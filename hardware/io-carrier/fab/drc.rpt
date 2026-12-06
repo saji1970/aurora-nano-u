@@ -1,0 +1,21 @@
+** Drc report for aurora_io_carrier.kicad_pcb **
+** Created on 2026-12-06T11:28:52 **
+** Report includes: Errors, Warnings **
+
+** Found 0 DRC violations **
+
+** Found 0 unconnected pads **
+
+** Found 1 Footprint errors **
+[net_conflict]: Pad missing net given by schematic (unconnected-(U3-CT-Pad4))
+    Local override; warning
+    @(129.6375 mm, 103.3375 mm): Pad 4 [<no net>] of U3 on F.Cu
+
+** Ignored checks **
+    - Footprint has no courtyard defined
+    - Track endpoint not centered on via
+    - Tuning profile track geometries
+    - Footprint doesn't match symbol's footprint filters
+    - Footprint component type doesn't match footprint pads
+
+** End of Report **
