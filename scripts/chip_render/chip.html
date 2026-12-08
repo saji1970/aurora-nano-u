@@ -1,0 +1,319 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Aurora G1 chip render</title>
+<style>
+  html, body { margin: 0; padding: 0; }
+  body { overflow: hidden; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  #wrap { position: relative; }
+  canvas { position: absolute; left: 0; top: 0; }
+  svg { position: absolute; left: 0; top: 0; pointer-events: none; }
+  .title { position: absolute; left: 70px; top: 54px; color: #1b1f24; }
+  .title h1 { margin: 0; font-size: 46px; font-weight: 600; letter-spacing: -0.5px; }
+  .title p { margin: 8px 0 0; font-size: 24px; color: #5b6470; }
+  .foot { position: absolute; right: 70px; bottom: 44px; font-size: 18px; color: #7b8490; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="wrap"><div class="title" id="title"></div><div class="foot" id="foot"></div></div>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+// Aurora G1 glasses SoC, from docs/open-source-chip-options.md (PR #13).
+// Die sizes follow the doc (G1 25-35 mm², +3-5 mm² LTE, +8-12 mm² 5G). Block placement and areas are illustrative.
+const params = new URLSearchParams(location.search);
+const MODE = params.get('mode') || 'die';          // die | variants | package
+const VARIANT = params.get('variant') || 'g1';      // g1 | lte | 5g
+const W = +params.get('w') || 2400, H = +params.get('h') || 1500;
+document.body.style.width = W + 'px'; document.body.style.height = H + 'px';
+document.getElementById('wrap').style.cssText = `width:${W}px;height:${H}px`;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(+params.get('dpr') || 1);
+renderer.setSize(W, H);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.getElementById('wrap').prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = (() => { const c = document.createElement('canvas'); c.width = 1200; c.height = 750; const g = c.getContext('2d');
+  const grd = g.createRadialGradient(600, 320, 60, 600, 375, 820); grd.addColorStop(0, '#ffffff'); grd.addColorStop(0.5, '#eef0f3'); grd.addColorStop(1, '#d6dae0');
+  g.fillStyle = grd; g.fillRect(0, 0, 1200, 750); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.55;
+const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(-6, 14, 9); key.castShadow = true;
+key.shadow.mapSize.set(4096, 4096); Object.assign(key.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 1, far: 60 }); key.shadow.bias = -0.0004;
+scene.add(key); scene.add(new THREE.HemisphereLight(0xffffff, 0xc8ccd2, 0.6));
+
+// ---------- floorplans (mm, origin bottom-left of the die, y away from the viewer) ----------
+const C = { cpu: '#2f5fb3', npu: '#6a3fb0', media: '#c7741e', disp: '#b85a2a', mem: '#2e7d5b', phy: '#3d6f63', sec: '#b23a48', io: '#5b6470', sys: '#47607a', modem: '#1d8ca3' };
+// kind: logic | sram | phy  (sets the surface pattern); sub: inner tiles
+const BASE = [
+  { id: 'ddrphy', name: 'LPDDR5/4X PHY', note: 'licensed', x: 0, y: 0, w: 4.4, h: 0.6, c: C.phy, kind: 'phy' },
+  { id: 'iophy', name: 'USB + I/O PHY', note: 'licensed', x: 4.4, y: 0, w: 1.6, h: 0.6, c: C.io, kind: 'phy' },
+  { id: 'mc', name: 'Memory controller', note: 'licensed', x: 0.5, y: 0.6, w: 3.9, h: 0.38, c: C.mem, kind: 'logic' },
+  { id: 'periph', name: 'Peripherals', note: 'I2C SPI UART timers', x: 4.4, y: 0.6, w: 1.6, h: 0.38, c: C.io, kind: 'logic' },
+  { id: 'mipi', name: 'MIPI', note: 'CSI/DSI', x: 0, y: 0.6, w: 0.5, h: 2.2, c: C.phy, kind: 'phy', vertical: true },
+  { id: 'isp', name: 'ISP', note: '12 MP, 4K30, 2 cameras', x: 0.5, y: 0.98, w: 1.8, h: 1.82, c: C.media, kind: 'logic' },
+  { id: 'venc', name: 'Video encoder', note: 'H.264 / H.265', x: 2.3, y: 0.98, w: 1.05, h: 1.82, c: C.media, kind: 'logic' },
+  { id: 'disp', name: 'Display', note: '2D compositor, DSI', x: 3.35, y: 0.98, w: 1.05, h: 1.82, c: C.disp, kind: 'logic' },
+  { id: 'noc', name: 'Interconnect', note: '+ 2 MB system cache', x: 4.4, y: 0.98, w: 1.6, h: 0.92, c: C.sys, kind: 'sram' },
+  { id: 'sec', name: 'OpenTitan', note: 'root of trust', x: 4.4, y: 1.9, w: 0.85, h: 0.9, c: C.sec, kind: 'logic' },
+  { id: 'aon', name: 'Always-on', note: 'power, clocks', x: 5.25, y: 1.9, w: 0.75, h: 0.9, c: C.sys, kind: 'logic' },
+  { id: 'cpu', name: 'RISC-V CPU cluster', note: '', x: 0, y: 2.8, w: 2.9, h: 2.2, c: C.cpu, kind: 'logic', sub: [
+      { name: 'XiangShan', note: 'big core', x: 0.1, y: 1.05, w: 1.05, h: 1.05, kind: 'logic' },
+      { name: 'XiangShan', note: 'big core', x: 1.25, y: 1.05, w: 1.05, h: 1.05, kind: 'logic' },
+      { name: 'L2 cache', note: '', x: 0.1, y: 0.1, w: 2.2, h: 0.85, kind: 'sram' },
+      { name: 'CVA6', note: 'small', x: 2.4, y: 1.15, w: 0.4, h: 0.9, kind: 'logic', vertical: true },
+      { name: 'CVA6', note: 'small', x: 2.4, y: 0.1, w: 0.4, h: 0.9, kind: 'logic', vertical: true } ] },
+  { id: 'npu', name: 'Aurora-Nano NPU', note: '', x: 2.9, y: 2.8, w: 3.1, h: 2.2, c: C.npu, kind: 'logic', sub: [
+      { name: 'MAC array', note: '4-8 TOPS INT8', x: 0.1, y: 0.75, w: 1.85, h: 1.35, kind: 'logic' },
+      { name: 'Weight SRAM', note: '', x: 2.05, y: 0.75, w: 0.95, h: 1.35, kind: 'sram', vertical: true },
+      { name: 'Activation SRAM', note: '', x: 0.1, y: 0.1, w: 2.3, h: 0.55, kind: 'sram' },
+      { name: 'Ctrl', note: '', x: 2.5, y: 0.1, w: 0.5, h: 0.55, kind: 'logic' } ] },
+];
+const MODEM = {
+  lte: { name: 'LTE Cat-1 modem', short: 'LTE', note: 'Ceva PentaG2-Lite (licensed)', w: 0.8, sub: [
+      { name: 'Baseband DSP', note: '', x: 0.08, y: 2.6, w: 0.64, h: 2.3, kind: 'logic', vertical: true },
+      { name: 'HARQ / buffers', note: '', x: 0.08, y: 0.85, w: 0.64, h: 1.65, kind: 'sram', vertical: true },
+      { name: 'RF i/f', note: '', x: 0.08, y: 0.1, w: 0.64, h: 0.65, kind: 'phy' } ] },
+  '5g': { name: '5G RedCap modem', short: '5G RedCap modem', note: 'Ceva PentaG2-Lite (licensed)', w: 2.0, sub: [
+      { name: 'Baseband DSP', note: 'vector DSPs', x: 0.1, y: 2.75, w: 1.8, h: 1.65, kind: 'logic' },
+      { name: 'L1 accelerators', note: 'FFT, LDPC, polar', x: 0.1, y: 1.6, w: 1.8, h: 1.05, kind: 'logic' },
+      { name: 'HARQ / buffers', note: '', x: 0.1, y: 0.75, w: 1.8, h: 0.75, kind: 'sram' },
+      { name: 'RF interface', note: 'to external transceiver', x: 0.1, y: 0.1, w: 1.8, h: 0.55, kind: 'phy' } ] },
+};
+function floorplan(v) {
+  const blocks = BASE.map(b => ({ ...b }));
+  let DW = 6.0; const DH = 5.0;
+  if (MODEM[v]) { const m = MODEM[v]; blocks.push({ id: 'modem', name: m.name, short: m.short, note: m.note, x: DW, y: 0, w: m.w, h: DH, c: C.modem, kind: 'logic', sub: m.sub, titleTop: true }); DW += m.w; }
+  return { blocks, DW, DH };
+}
+
+// ---------- block textures ----------
+const PX = 420;   // texture pixels per mm
+function shade(hex, k) { const c = new THREE.Color(hex); const hsl = {}; c.getHSL(hsl); c.setHSL(hsl.h, hsl.s, Math.min(1, Math.max(0, hsl.l + k))); return '#' + c.getHexString(); }
+function pattern(g, kind, w, h, col) {
+  g.fillStyle = col; g.fillRect(0, 0, w, h);
+  if (kind === 'sram') {       // regular bit-cell arrays
+    g.fillStyle = shade(col, 0.06); const s = 26;
+    for (let y = 8; y < h - 8; y += s) for (let x = 8; x < w - 8; x += s * 2.4) g.fillRect(x, y, s * 2.4 - 6, s - 6);
+  } else if (kind === 'phy') { // repeating I/O slices
+    g.fillStyle = shade(col, 0.08); const s = 30;
+    if (w >= h) for (let x = 6; x < w; x += s) g.fillRect(x, 6, s - 10, h - 12);
+    else for (let y = 6; y < h; y += s) g.fillRect(6, y, w - 12, s - 10);
+  } else {                     // standard-cell rows
+    for (let y = 0; y < h; y += 7) { g.fillStyle = (y / 7) % 2 ? shade(col, 0.025) : shade(col, -0.02); g.fillRect(0, y, w, 4); }
+    let s = 12345; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    g.fillStyle = shade(col, 0.07); for (let i = 0; i < w * h / 900; i++) g.fillRect(rnd() * w, rnd() * h, 10 + rnd() * 30, 3);
+  }
+}
+function fitText(g, text, maxW, size, weight) {
+  let s = size; g.font = `${weight} ${s}px Helvetica, Arial, sans-serif`;
+  while (g.measureText(text).width > maxW && s > 10) { s -= 2; g.font = `${weight} ${s}px Helvetica, Arial, sans-serif`; }
+  return s;
+}
+function blockTexture(b, parentCol, isSub) {
+  const w = Math.round(b.w * PX), h = Math.round(b.h * PX);
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d');
+  const col = isSub ? shade(parentCol, b.kind === 'sram' ? -0.07 : 0.05) : b.c;
+  pattern(g, b.kind, w, h, col);
+  g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 4; g.strokeRect(2, 2, w - 4, h - 4);
+  const hasSub = !!b.sub;
+  g.save();
+  if (b.vertical) { g.translate(w / 2, h / 2); g.rotate(-Math.PI / 2); g.translate(-h / 2, -w / 2); }
+  const tw = b.vertical ? h : w, th = b.vertical ? w : h;
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.shadowColor = 'rgba(0,0,0,0.45)'; g.shadowBlur = 6;
+  const big = Math.min(isSub ? 70 : 120, th * (b.note ? 0.34 : 0.5));
+  if (!hasSub) {
+    const s1 = fitText(g, b.name, tw * 0.9, big, 700); g.fillStyle = '#fff';
+    const y0 = b.note ? th / 2 - s1 * 0.42 : th / 2; g.fillText(b.name, tw / 2, y0);
+    if (b.note) { const s2 = fitText(g, b.note, tw * 0.9, Math.min(s1 * 0.62, 60), 400); g.fillStyle = 'rgba(255,255,255,0.88)'; g.fillText(b.note, tw / 2, y0 + s1 * 0.5 + s2 * 0.6); }
+  }
+  g.restore();
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+function titleTexture(text, note, wmm, col) {
+  const w = Math.round(wmm * PX), h = Math.round(0.34 * PX);
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d');
+  g.fillStyle = col; g.fillRect(0, 0, w, h);
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
+  const label = note ? `${text} · ${note}` : text; fitText(g, label, w * 0.94, 92, 700); g.fillText(label, w / 2, h / 2);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+function slab(w, d, h, topTex, sideCol) {
+  const side = new THREE.MeshStandardMaterial({ color: sideCol, roughness: 0.5, metalness: 0.2 });
+  const top = new THREE.MeshStandardMaterial({ map: topTex, roughness: 0.42, metalness: 0.15 });
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [side, side, top, side, side, side]);
+  m.castShadow = true; m.receiveShadow = true; return m;
+}
+
+// die: x right, -z away from viewer; blocks lift by `lift` (exploded floorplan)
+function buildDie(v, opts = {}) {
+  const { blocks, DW, DH } = floorplan(v);
+  const g = new THREE.Group();
+  const T = opts.flat ? 0.0 : 1;
+  const sub = new THREE.Mesh(new RoundedBoxGeometry(DW + 0.5, 0.25, DH + 0.5, 3, 0.05), new THREE.MeshPhysicalMaterial({ color: 0x8e949c, metalness: 0.85, roughness: 0.28, clearcoat: 0.6 }));
+  sub.position.set(DW / 2, -0.125, -DH / 2); sub.receiveShadow = true; sub.castShadow = true; g.add(sub);
+  // seal ring + pad ring
+  const ring = new THREE.Mesh(new THREE.BoxGeometry(DW + 0.3, 0.03, DH + 0.3), new THREE.MeshStandardMaterial({ color: 0xc9a85a, metalness: 0.9, roughness: 0.3 }));
+  ring.position.set(DW / 2, 0.015, -DH / 2); g.add(ring);
+  const GAP = 0.035;
+  blocks.forEach((b, i) => {
+    const hgt = opts.flat ? 0.04 : 0.12 + (b.sub ? 0.08 : 0) + (b.kind === 'phy' ? 0.02 : 0);
+    const titled = !!b.sub;
+    const bw = b.w - GAP, bd = b.h - GAP;
+    const m = slab(bw, bd, hgt, blockTexture(b, b.c, false), shade(b.c, -0.18));
+    m.position.set(b.x + b.w / 2, 0.03 + hgt / 2, -(b.y + b.h / 2)); g.add(m);
+    b.top = 0.03 + hgt; b.obj = m;
+    if (titled) {
+      // title strip along the far edge, sub-blocks raised on top
+      const tH = 0.34, tz = b.titleTop ? b.h - tH / 2 - 0.02 : b.h - tH / 2 - 0.02;
+      const strip = new THREE.Mesh(new THREE.PlaneGeometry(bw - 0.04, tH - 0.02), new THREE.MeshStandardMaterial({ map: titleTexture(b.short || b.name, b.short ? '' : b.note, bw - 0.04, shade(b.c, -0.12)), roughness: 0.5 }));
+      strip.rotation.x = -Math.PI / 2; strip.position.set(b.x + b.w / 2, b.top + 0.002, -(b.y + tz)); g.add(strip);
+      const scaleY = (b.h - 0.4) / (b.h - 0.0);   // squeeze subs below the title strip
+      b.sub.forEach(s => {
+        const sh = opts.flat ? 0.02 : 0.06 + (s.kind === 'sram' ? 0 : 0.03);
+        const sy = s.y * scaleY, sd = s.h * scaleY;
+        const sm = slab(s.w - 0.03, sd - 0.03, sh, blockTexture({ ...s, h: sd }, b.c, true), shade(b.c, -0.1));
+        sm.position.set(b.x + s.x + s.w / 2, b.top + sh / 2, -(b.y + sy + sd / 2)); g.add(sm);
+      });
+    }
+  });
+  g.userData = { blocks, DW, DH };
+  return g;
+}
+
+// ---------- scenes ----------
+const svgLabels = [];  // {p: world Vector3, title, sub, side}
+let camera;
+const titleEl = document.getElementById('title'), footEl = document.getElementById('foot');
+const VN = { g1: 'Aurora G1', lte: 'Aurora G1-LTE', '5g': 'Aurora G1-5G' };
+const VA = { g1: 'modem outside', lte: 'LTE Cat-1 modem inside', '5g': '5G RedCap modem inside' };
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.ShadowMaterial({ opacity: 0.18 }));
+ground.rotation.x = -Math.PI / 2; ground.position.y = -0.26; ground.receiveShadow = true; scene.add(ground);
+
+if (MODE === 'die') {
+  const die = buildDie(VARIANT); const { DW, DH } = die.userData;
+  die.position.set(-DW / 2, 0, DH / 2); scene.add(die);
+  camera = new THREE.PerspectiveCamera(20, W / H, 0.1, 500);
+  const dist = 7.2 + DW * 2.2;
+  camera.position.set(-0.10 * dist, 0.86 * dist, 0.62 * dist); camera.lookAt(0, 0, -0.15);
+  camera.setViewOffset(W, H, 0, -40, W, H);
+  titleEl.innerHTML = `<h1>${VN[VARIANT]} glasses chip: floorplan</h1><p>${VA[VARIANT]} · TSMC N6 · die ${DW.toFixed(1)} × ${DH.toFixed(1)} mm = ${(DW * DH).toFixed(0)} mm² · block sizes illustrative</p>`;
+} else if (MODE === 'variants') {
+  const vs = ['g1', 'lte', '5g']; let x = 0; const GAPX = 1.6; const dies = [];
+  vs.forEach(v => { const d = buildDie(v, { flat: true }); d.position.set(x, 0, 2.5); scene.add(d); dies.push(d); x += d.userData.DW + GAPX; });
+  const total = x - GAPX;
+  scene.position.x = -total / 2;
+  const width = total * 1.12, h = width * H / W;
+  camera = new THREE.OrthographicCamera(-width / 2, width / 2, h / 2, -h / 2, 0.1, 200);
+  camera.position.set(0, 50, -0.4); camera.up.set(0, 0, -1); camera.lookAt(0, 0, -0.4);
+  ground.visible = false; scene.background = new THREE.Color(0xf7f8fa);
+  key.position.set(-2, 30, 6); key.intensity = 0.9; scene.environmentIntensity = 0.3; renderer.toneMappingExposure = 0.85;
+  window.VARIANT_CAPS = dies.map((d, i) => ({ d, v: vs[i] }));
+  titleEl.innerHTML = `<h1>Aurora G1 family, drawn to scale</h1><p>Same compute and media blocks; the LTE and 5G versions add a licensed modem on the right edge</p>`;
+} else if (MODE === 'package') {
+  // exploded package stack: BGA balls, substrate, bumps, die, mold with through-mold vias, PoP balls, LPDDR package
+  const P = 12, E = 1;
+  const stack = new THREE.Group(); scene.add(stack);
+  const add = (o, y) => { o.position.y = y; stack.add(o); return o; };
+  const mat = (c, r = 0.5, m = 0.1) => new THREE.MeshPhysicalMaterial({ color: c, roughness: r, metalness: m, clearcoat: 0.2 });
+  const balls = (n, pitch, r, y, matl, holeR = 0) => {
+    const geo = new THREE.SphereGeometry(r, 16, 12); const g = new THREE.Group();
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const px = (i - (n - 1) / 2) * pitch, pz = (j - (n - 1) / 2) * pitch;
+      if (holeR && Math.abs(px) < holeR && Math.abs(pz) < holeR) continue;
+      const b = new THREE.Mesh(geo, matl); b.position.set(px, 0, pz); b.castShadow = true; g.add(b);
+    }
+    g.position.y = y; stack.add(g); return g;
+  };
+  const gold = mat(0xcfd3d8, 0.25, 0.9), solder = mat(0xbfc4ca, 0.3, 0.9);
+  const Y = { bga: 0, sub: 1.4, bump: 3.6, die: 4.8, mold: 7.8, pop: 10.0, mem: 11.6 };
+  const bga = balls(16, 0.72, 0.17, Y.bga, solder);
+  const subTex = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 1024; const g = cv.getContext('2d');
+    g.fillStyle = '#2f5b3a'; g.fillRect(0, 0, 1024, 1024); g.strokeStyle = '#c8a24a'; g.lineWidth = 3;
+    for (let i = 0; i < 140; i++) { const a = Math.random() * Math.PI * 2, r0 = 160 + Math.random() * 40, r1 = 380 + Math.random() * 120;
+      g.beginPath(); g.moveTo(512 + Math.cos(a) * r0, 512 + Math.sin(a) * r0); g.lineTo(512 + Math.cos(a) * r1, 512 + Math.sin(a) * r1); g.stroke(); }
+    g.fillStyle = '#c8a24a'; for (let i = 0; i < 26; i++) for (let j = 0; j < 26; j++) { const x = 40 + i * 36.5, y = 40 + j * 36.5; if (Math.abs(x - 512) > 300 || Math.abs(y - 512) > 300) g.fillRect(x - 5, y - 5, 10, 10); }
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  const substrate = add(slab(P, P, 0.45, subTex, '#24452d'), Y.sub);
+  const bumps = balls(22, 0.2, 0.05, Y.bump, gold);
+  bumps.scale.set(1, 1, 0.85);
+  const die = buildDie('g1'); const { DW, DH } = die.userData;
+  die.scale.set(0.82, 1, 0.82 * 1.0); die.position.set(-DW * 0.82 / 2, Y.die, DH * 0.82 / 2); stack.add(die);
+  // mold cap with through-mold vias, drawn as a translucent frame so the die stays visible
+  const moldM = new THREE.MeshPhysicalMaterial({ color: 0x26282c, roughness: 0.6, transparent: true, opacity: 0.55, depthWrite: false });
+  const frame = new THREE.Shape(); frame.moveTo(-P / 2, -P / 2); frame.lineTo(P / 2, -P / 2); frame.lineTo(P / 2, P / 2); frame.lineTo(-P / 2, P / 2); frame.lineTo(-P / 2, -P / 2);
+  const hole = new THREE.Path(); const hx = 3.9, hz = 3.4; hole.moveTo(-hx, -hz); hole.lineTo(-hx, hz); hole.lineTo(hx, hz); hole.lineTo(hx, -hz); hole.lineTo(-hx, -hz); frame.holes.push(hole);
+  const mold = new THREE.Mesh(new THREE.ExtrudeGeometry(frame, { depth: 0.55, bevelEnabled: false }), moldM); mold.rotation.x = -Math.PI / 2; add(mold, Y.mold - 0.27);
+  const pop = balls(14, 0.8, 0.2, Y.pop, solder, 4.3);
+  const memTex = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 1024; const g = cv.getContext('2d');
+    g.fillStyle = '#16181b'; g.fillRect(0, 0, 1024, 1024); g.fillStyle = '#d9dde3'; g.textAlign = 'center';
+    g.font = '700 120px Helvetica'; g.fillText('LPDDR5', 512, 470); g.font = '400 70px Helvetica'; g.fillText('2-4 GB · x32', 512, 580);
+    g.beginPath(); g.arc(90, 90, 24, 0, 7); g.fill();
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  const mem = add(slab(P, P, 0.8, memTex, '#111214'), Y.mem);
+  ground.position.y = -0.4;
+  camera = new THREE.PerspectiveCamera(22, W / H, 0.1, 500);
+  camera.position.set(-30, 25, 38); camera.lookAt(0, 5.6, 0);
+  camera.setViewOffset(W, H, 60, -20, W, H);
+  key.position.set(-10, 40, 16); Object.assign(key.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, far: 120 });
+  const L = (p, t, s, side) => svgLabels.push({ p, title: t, sub: s, side });
+  L(new THREE.Vector3(P / 2 - 0.5, Y.mem + 0.4, -P / 2 + 3), 'LPDDR5 memory package', '2–4 GB, stacked on top (package-on-package)', 'R');
+  L(new THREE.Vector3(P / 2 - 1.6, Y.pop, P / 2 - 0.4), 'PoP solder balls', 'join the memory to the package below', 'R');
+  L(new THREE.Vector3(P / 2 - 0.4, Y.mold + 0.28, P / 2 - 0.4), 'Mold cap', 'with through-mold vias for the memory signals', 'R');
+  L(new THREE.Vector3(1.6, Y.die + 0.32, -0.3), 'Aurora G1 die', '~30 mm² at N6, flip-chip (drawn face up)', 'L');
+  L(new THREE.Vector3(2.0, Y.bump, 2.0), 'Copper micro-bumps', 'thousands of die-to-substrate connections', 'L');
+  L(new THREE.Vector3(P / 2 - 0.3, Y.sub + 0.22, P / 2 - 2), 'Package substrate', '8–10 layer build-up laminate, fans out the bumps', 'R');
+  L(new THREE.Vector3(-P / 2 + 1.2, Y.bga, P / 2 - 0.6), 'BGA solder balls', 'to the glasses main board', 'L');
+  titleEl.innerHTML = `<h1>Aurora G1: package, exploded</h1><p>Layers pulled apart vertically; package about 12 × 12 mm, illustrative</p>`;
+}
+footEl.textContent = 'Concept render from docs/open-source-chip-options.md. Block placement and sizes are illustrative, not a real layout.';
+renderer.render(scene, camera); renderer.render(scene, camera);
+
+// ---------- SVG overlays ----------
+const svgNS = 'http://www.w3.org/2000/svg';
+const svg = document.createElementNS(svgNS, 'svg'); svg.setAttribute('width', W); svg.setAttribute('height', H); document.getElementById('wrap').appendChild(svg);
+const el = (tag, a) => { const e = document.createElementNS(svgNS, tag); for (const k in a) e.setAttribute(k, a[k]); svg.appendChild(e); return e; };
+const scr = p => { const v = p.clone().project(camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
+scene.updateMatrixWorld(true);
+if (svgLabels.length) {
+  const sides = { L: [], R: [] };
+  svgLabels.forEach(l => { const [x, y] = scr(l.p); sides[l.side].push({ ...l, sx: x, sy: y }); });
+  Object.entries(sides).forEach(([k, list]) => {
+    list.sort((a, b) => a.sy - b.sy); let y = 220; list.forEach(p => { p.ly = Math.max(p.sy, y); y = p.ly + 92; });
+    const lx = k === 'L' ? 520 : W - 520;
+    list.forEach(p => {
+      const elbow = k === 'L' ? lx + 26 : lx - 26;
+      el('polyline', { points: `${lx},${p.ly} ${elbow},${p.ly} ${p.sx},${p.sy}`, fill: 'none', stroke: '#2d6cdf', 'stroke-width': 2 });
+      el('circle', { cx: p.sx, cy: p.sy, r: 6, fill: '#fff', stroke: '#2d6cdf', 'stroke-width': 3 });
+      const anchor = k === 'L' ? 'end' : 'start', tx = k === 'L' ? lx - 10 : lx + 10;
+      el('text', { x: tx, y: p.ly - 4, 'text-anchor': anchor, 'font-size': 27, 'font-weight': 600, fill: '#15191e' }).textContent = p.title;
+      el('text', { x: tx, y: p.ly + 26, 'text-anchor': anchor, 'font-size': 20, fill: '#5b6470' }).textContent = p.sub;
+    });
+  });
+}
+if (MODE === 'variants') {
+  window.VARIANT_CAPS.forEach(({ d, v }) => {
+    const { DW, DH } = d.userData; const wp = new THREE.Vector3(); d.getWorldPosition(wp);
+    const [x0, y0] = scr(new THREE.Vector3(wp.x, 0, wp.z + 0.5)); const [x1] = scr(new THREE.Vector3(wp.x + DW, 0, wp.z));
+    const cx = (x0 + x1) / 2;
+    el('text', { x: cx, y: y0 + 60, 'text-anchor': 'middle', 'font-size': 34, 'font-weight': 700, fill: '#15191e' }).textContent = VN[v];
+    el('text', { x: cx, y: y0 + 100, 'text-anchor': 'middle', 'font-size': 24, fill: '#5b6470' }).textContent = `${DW.toFixed(1)} × ${DH.toFixed(1)} mm · ${(DW * DH).toFixed(0)} mm² · ${VA[v]}`;
+    const [, yt] = scr(new THREE.Vector3(wp.x, 0, wp.z - DH - 0.3));
+    el('line', { x1: x0 + 6, y1: yt - 10, x2: x1 + 6, y2: yt - 10, stroke: '#c2410c', 'stroke-width': 2 });
+    el('text', { x: cx, y: yt - 22, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 600, fill: '#c2410c' }).textContent = `${DW.toFixed(1)} mm`;
+  });
+}
+window.RENDER_DONE = true;
+</script>
+</body>
+</html>
