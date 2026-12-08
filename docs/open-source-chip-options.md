@@ -127,6 +127,49 @@ Timeline: about 6 months of architecture and IP selection, 15 to 18 months of de
 
 Team at peak: about 50 to 70 people. Roughly 15 architecture and RTL, 15 verification, 8 physical design, 5 analog and IP integration, 5 silicon validation and test, 12 to 20 software (kernel, drivers, NPU compiler, SDK), plus program, quality and customer support.
 
+## Versions with the modem inside
+
+Saji asked for a version with the modem on the chip. There are three ways to do it. All three use licensed modem IP, because no open-source cellular modem exists.
+
+### What the modem needs, checked against sources
+
+- **Baseband IP can be licensed.** Ceva's PentaG2 is the main licensable 5G baseband platform. Its "Lite" version covers LTE Cat-1 and 5G RedCap and is meant for building into an SoC. Its "Max" version covers full 5G phones and mmWave. It includes the signal processing hardware and the lowest software layer (L1). The rest of the protocol stack and its testing come from a partner or an in-house team. United Micro Technology is building a 5G RedCap SoC with it, so a smaller company can take this route.
+- **The radio is not included.** Baseband IP is digital. Every variant still needs an RF transceiver (designed in-house, licensed, or a separate chip), plus the power amplifiers, filters, switches and antenna tuning that every cellular device has outside the chip.
+- **Patent royalties are larger than "a few dollars" for 5G.** Published 5G rates: Qualcomm 2.275% of the device price (single-mode 5G) or 3.25% (multi-mode), with the device price capped at $400. Nokia charges a €3 cap and Ericsson $2.50 to $5. That adds up to roughly $15 to $25 per 5G device, and more once other patent holders are counted. Device makers usually pay these, not the chip vendor, so they land on the glasses' cost either way. A $399 pair of glasses would pay about $13 to Qualcomm alone. LTE-only royalties are lower but not zero.
+- **Certification is a big project for a modem chip.** A device that uses a certified module pays about $20,000 to $40,000 in lab fees. A custom radio design costs $60,000 to $100,000 or more per device and takes 2 to 4 months, plus $5,000 to $15,000 per carrier. A new modem chip also has to pass full 3GPP conformance (GCF and PTCRB) and each big carrier's lab and field tests. Our estimate is $10M to $30M and 12 to 18 months for 5G, and less for LTE Cat-1.
+
+So the earlier rough estimate holds up. A full 5G modem inside at least doubles the cost and adds 1 to 2 years. The one correction is that 5G patent royalties are $15 to $25 per device, not a few dollars.
+
+### The three versions
+
+| | **G1** (modem outside) | **G1-LTE** (LTE Cat-1 inside) | **G1-5G** (5G RedCap inside) |
+| --- | --- | --- | --- |
+| What the glasses get | Wi-Fi/BT; 4G or 5G through an external module or the phone | Phone-free LTE: up to 10 Mbps down, 5 Mbps up. Enough for voice assistant, messages, navigation, photo upload; marginal for live 1080p streaming. | 5G RedCap: about 85 to 150 Mbps down. Enough for live video and cloud AI. Full-speed 5G (mmWave, carrier aggregation) left out on purpose. |
+| Modem IP | None | Ceva PentaG2-Lite (Cat-1 configuration) or a similar LTE IoT core, plus an LTE protocol stack | Ceva PentaG2-Lite (RedCap), 5G and LTE protocol stack |
+| RF | External module | External LTE transceiver chip at first; on-chip in a later version | External or licensed 5G transceiver; on-chip RF at N6 is a major analog project |
+| Extra die area at N6 | 0 | About 3 to 5 mm² | About 8 to 12 mm² |
+| Total die | 25 to 35 mm² | 28 to 40 mm² | 35 to 47 mm² |
+| Extra team at peak | 0 | About 15 to 25 (modem DSP, protocol software, RF, test) | About 40 to 70 |
+| Total team at peak | 50 to 70 | 65 to 95 | 90 to 140 |
+| Modem IP and stack licences | 0 | $3M to $8M | $10M to $25M |
+| RF transceiver (license or design) | 0 | $2M to $6M | $10M to $30M |
+| Conformance, carrier certification, field trials | Device level only | $3M to $8M | $10M to $30M |
+| **Total cost to a production chip** | **$55M to $100M** | **$80M to $140M** | **$140M to $250M** |
+| Time to a sellable chip | 30 to 40 months | 36 to 48 months | 48 to 60 months |
+| Chip cost to make (incl. external RF chip) | $8 to $10 | $11 to $15 | $16 to $24 |
+| Chip price | $15 to $25 | $22 to $32 | $35 to $50 |
+| Patent royalties (paid by the glasses maker) | Paid on the external module | About $2 to $5 per device (our estimate) | About $15 to $25 per device |
+| Main rival setup | AR1 + phone, or BES2800 + ISP | Unisoc W517 (4G built in); any chip + a $2 to $4 Cat-1 bis chip | QCM8550 / AR1 + external 5G module |
+
+All costs and prices are estimates from industry rules of thumb, not quotes.
+
+### Recommendation on the modem
+
+1. **Version 1 keeps the modem outside (G1).** Glasses can use the phone, Wi-Fi, or a small external module. This is the version that can be funded and shipped.
+2. **LTE Cat-1 inside (G1-LTE) is the version 2 candidate, but it saves less than it looks.** Separate Cat-1 bis chips from Unisoc, ASR and others already cost only a few dollars. Building it in adds about $25M to $40M and a year of work to save $2 to $4 per pair of glasses and some board space. Do it only if a customer needs phone-free glasses and the board space matters.
+3. **5G inside (G1-5G) only with an anchor customer and $150M or more.** It competes directly with Qualcomm, which owns both the modem and the most 5G patents. The cost to build it is more than the whole Aurora glasses ask several times over.
+4. **The Aurora glasses stay on the QCM8550**, which already has 5G on the die and paid-up certification.
+
 ## Is selling the chip a good business?
 
 ### Market
@@ -179,4 +222,8 @@ The open-source angle does give three real advantages: no Arm royalty, a chip th
 - IDC Q2 2026 unit shipments (via TechNode): https://technode.com/2026/09/17/global-smart-eyewear-shipments-q2-2026/
 - IDC 2025 XR market: https://www.idc.com/resource-center/press-releases/xr-market-grew-44-4-in-2025-as-smart-glasses-redefine-the-category/
 - AI glasses chip landscape and BOM (Lisleapex, Jan 2026): https://www.lisleapex.com/solution-ai-smart-glasses-chip-solutions
+- Ceva PentaG2 5G and LTE Cat-1 baseband IP: https://semiwiki.com/ip/ceva/310001-ceva-pentag2-5g-nr-ip-platform/
+- United Micro Technology and Ceva 5G RedCap SoC: https://www.barchart.com/story/news/36043415/united-micro-technology-and-ceva-collaborate-for-5g-redcap-soc-to-accelerate-connected-vehicle-adoption
+- 5G patent royalty rates (Qualcomm, Nokia, Ericsson): https://appleinsider.com/articles/18/08/22/a-5g-iphone-will-cost-apple-about-21-in-licensing-fees-to-nokia-qualcomm-and-others
+- Cellular certification costs (PTCRB, carriers): https://hubble.com/community/comparisons/the-true-cost-of-cellular-iot
 - Chip design cost by node: https://siliconanalysts.com/market-data/nre-design-cost
