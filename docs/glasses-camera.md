@@ -25,7 +25,7 @@ Eye tracking is left out of the first version: it needs two more tiny cameras an
 | RGB camera | 12 MP, 1/2.8–1/3-inch class stacked CMOS sensor (Sony IMX or OmniVision OV class), fixed-focus wide lens about 100–110° diagonal | module about 7 × 7 × 5 | MIPI CSI-2, 4-lane D-PHY, about 2.5 Gbit/s per lane |
 | Tracking camera | 1 MP or smaller global-shutter mono sensor (OmniVision OV9282 / OG0VA class), fisheye lens | about 5 × 5 × 4 | MIPI CSI-2, 1–2 lanes |
 | Privacy LED | white LED behind a small diffuser in the front frame, beside the RGB lens | about 2 mm window | driven from the RGB camera's power rail (see below) |
-| Camera image processing (ISP) | inside the SoC: the XR2 Gen 2 and AR1+ both include Qualcomm Spectra ISPs that handle several concurrent cameras | on-die | — |
+| Camera image processing (ISP) | inside the SoC: the QCM8550's Spectra ISP (three 18-bit ISPs, up to eight camera ports) handles several concurrent cameras, as do the XR2 Gen 2 and AR1+ alternatives | on-die | — |
 
 Fixed focus keeps the RGB module small and avoids a focus motor rattling in the frame. With a wide lens and a small sensor, everything from about 30 cm to infinity stays sharp enough for photos and AI vision; close-up document reading may need a lens with a short focus range, to be tested on the proof of concept.
 
