@@ -6,13 +6,15 @@ This estimates what it costs to take the Aurora glasses from the [main-board des
 
 | | Low | High |
 | --- | --- | --- |
-| One-time development cost (engineering, prototypes, tooling, certification, 20% contingency) | **about $4M** | **about $11.2M** |
+| One-time development cost (engineering, prototypes, tooling, certification, 20% contingency) | **about $4.4M** | **about $12.4M** |
 | Time from start to first shipments | 18 months | 30 months |
 | Parts and assembly per unit, prototype builds (10–100 units) | $2,000 | $4,500 |
-| Parts and assembly per unit, volume (10,000–100,000 units) | $505 | $855 |
-| Likely retail price at a normal 2.5–3× markup on volume cost | $1,300 | $2,500 |
+| Parts and assembly per unit, volume (10,000–100,000 units) | $500 | $840 |
+| Likely retail price at a normal 2.5–3× markup on volume cost | $1,250 | $2,500 |
 
-Dropping standalone 5G (pairing with a phone over Bluetooth and Wi-Fi instead) cuts the one-time cost to about **$3M–7M** and the volume unit cost by about **$70–110** (modem, RF front end and cellular royalties).
+Dropping standalone 5G (pairing with a phone over Bluetooth and Wi-Fi instead, and using the QCS8550 or AR1+ Gen 1 without a modem) cuts the one-time cost to about **$3M–7M** and the volume unit cost by about **$45–75** (RF transceiver, front end, antennas and cellular royalties; the modem itself is on the QCM8550 die, so less is saved than with a separate modem).
+
+**Processor:** these figures are for the **Qualcomm QCM8550**, which has its 5G modem on the die ([why](glasses-board.md#why-the-qcm8550-and-what-it-changes)). Against the earlier XR2 Gen 2 plan it removes the separate modem chip, adds about $0.3M–0.7M of display and tracking software that an XR chip would have brought, and changes the unit cost very little.
 
 The estimate includes the [camera system](glasses-camera.md) (12 MP camera, privacy LED, tracking camera) and the [Android OS and apps plan](glasses-software-platform.md) (store, SDK, launch apps).
 
@@ -20,7 +22,7 @@ These are planning ranges, not quotes. They come from typical industry rates for
 
 ## Assumptions
 
-- **The product is the one in the existing docs:** Snapdragon XR2 Gen 2-class SoC, 16 GB LPDDR5X, 256 GB UFS 4.0, two full-color microLED projectors with waveguides, a 12 MP camera with a hardware privacy LED and a tracking camera, temple touchpad, 5G sub-6 GHz modem, Wi-Fi 7 and Bluetooth, cameras, two arm batteries, two rigid boards joined by flex.
+- **The product is the one in the existing docs:** Qualcomm QCM8550 SoC with its built-in 5G modem, 16 GB LPDDR5X, 256 GB UFS 4.0, two full-color microLED projectors with waveguides, a 12 MP camera with a hardware privacy LED and a tracking camera, temple touchpad, 5G sub-6 GHz RF on the SoC's modem, Wi-Fi 7 and Bluetooth, cameras, two arm batteries, two rigid boards joined by flex.
 - **The Aurora-Nano chip is not in the first product.** The 130 nm Aurora-Nano-U in this repository is a teaching tapeout, and the 3 nm glasses version is a design target. A 3 nm tapeout alone costs tens of millions of dollars, so it is left out here and the SoC's own NPU runs the AI. The board can keep a footprint for it for a later version.
 - **Sold in the US and EU first**, with US carrier approval on one to three networks.
 - **Built by a contract manufacturer or ODM**, not in your own factory.
@@ -36,14 +38,15 @@ These are planning ranges, not quotes. They come from typical industry rates for
 | RF and antenna design | antennas in the frame for 5G, Wi-Fi, Bluetooth and GPS, tuning, SAR (radio exposure to the head) optimisation | $150k | $400k |
 | Optics integration | projector-to-waveguide alignment, display calibration, eye-box and brightness tuning | $300k | $1.0M |
 | Software | Android board bring-up, display, camera, touch and audio drivers, power and thermal tuning, launcher, over-the-air updates, plus the app store, developer SDK and ten launch apps ([software plan](glasses-software-platform.md)). About 10–17 engineers for 12–18 months, and the largest single cost | $1.3M | $3.6M |
+| XR display and tracking software | the QCM8550 is an IoT chip without Qualcomm's XR stack, so two-display reprojection, head tracking from the IMU and tracking camera, and the OpenXR runtime are built in-house or licensed | $300k | $700k |
 | Camera tuning and test | image-quality tuning of the camera ISP for the chosen sensor and lens; factory camera test fixtures ([camera](glasses-camera.md#cost)) | $150k | $400k |
 | Program management, quality and reliability testing | drop, sweat, bend, hinge-cycle and battery tests; supplier management | $200k | $500k |
 | Prototype builds | three build rounds (EVT, DVT, PVT) of 20–100 units each, at prototype unit costs | $200k | $700k |
 | Production tooling | injection molds for the frame and arms, hinge tooling, custom battery cell tooling, test and assembly fixtures | $150k | $500k |
 | Certification | see the next table | $250k | $900k |
-| **Subtotal** | | **$3.35M** | **$9.6M** |
-| Contingency, 20% | at least one extra board or optics spin is normal for a first product | $0.65M | $1.6M |
-| **Total** | | **about $4M** | **about $11.2M** |
+| **Subtotal** | | **$3.65M** | **$10.3M** |
+| Contingency, 20% | at least one extra board or optics spin is normal for a first product | $0.73M | $2.06M |
+| **Total** | | **about $4.4M** | **about $12.4M** |
 
 ### Certification
 
@@ -71,10 +74,10 @@ Prototype prices assume buying tens of parts through a design house or as sample
 
 | Part | Prototype (10–100 units) | Volume (10k–100k units) |
 | --- | --- | --- |
-| SoC + matched PMICs (XR2 Gen 2-class) | $250–400 | $120–180 |
+| QCM8550 (SoC with 5G modem) + PM8550 PMIC set | $300–450 | $140–200 |
 | 16 GB LPDDR5X (package-on-package) | $80–120 | $45–70 |
 | 256 GB UFS 4.0 | $35–50 | $20–30 |
-| 5G modem, RF front end, antennas | $120–200 | $60–90 |
+| 5G RF transceiver, RF PMIC, front end, antennas (no modem chip) | $70–130 | $35–55 |
 | Wi-Fi 7 + Bluetooth combo | $15–25 | $8–12 |
 | Two full-color microLED projectors | $300–800 | $80–160 |
 | Two waveguides | $400–1,500 | $60–150 |
@@ -85,7 +88,7 @@ Prototype prices assume buying tens of parts through a design house or as sample
 | Frame, hinges, lenses, heat spreaders (CNC or 3D-printed at prototype, molded at volume) | $200–500 | $15–30 |
 | Assembly, optical alignment, test, packaging | $150–300 | $15–30 |
 | Charging case and cable | $30–60 | $8–15 |
-| **Total** | **about $2,000–4,500** | **about $505–855** |
+| **Total** | **about $2,000–4,500** | **about $500–840** |
 
 The display system (projectors plus waveguides) is the biggest cost, as it is in shipping display glasses: teardown analysis puts display parts at about 51% of Meta Ray-Ban Display's bill of materials and Qualcomm parts at about 16% ([TechInsights](https://www.techinsights.com/blog/meta-ray-ban-display-teardown-reveals-more-meets-eye)). Two ways to cut it: a single display in one eye (as Meta does), or monochrome green microLED, which costs a fraction of full color.
 
@@ -93,7 +96,7 @@ The display system (projectors plus waveguides) is the biggest cost, as it is in
 
 | Part | Where to get it | Notes |
 | --- | --- | --- |
-| Qualcomm SoC, PMIC, modem, Wi-Fi | Qualcomm directly (needs a business agreement and usually a volume forecast), or through an authorized design house such as **Thundercomm** or **Lantronix**, or an ODM that already holds a Qualcomm license such as **Goertek** | Qualcomm does not sell XR chips through retail distributors, and its datasheets and software need an NDA. A small company normally gets access through a design house or ODM. Qualcomm's XR2 Gen 2 reference design is the fastest starting point |
+| Qualcomm SoC, PMIC, modem, Wi-Fi | Qualcomm directly (needs a business agreement and usually a volume forecast), or through an authorized design house such as **Thundercomm** or **Lantronix**, or an ODM that already holds a Qualcomm license such as **Goertek** | The QCM8550 is sold through Qualcomm's IoT channel (pricing on request, 10-year longevity), which is easier for a small company than the XR program, but its datasheet and BSP still need an NDA. Ready modules (Thundercomm TurboX C8550, Lantronix Open-Q 8550, Quectel SG885G) use the QCS8550 without cellular; ask for a QCM8550 variant, otherwise the product board places the chip down from a reference design |
 | LPDDR5X and UFS | Samsung, Micron, SK hynix, through Arrow, Avnet, WPG or Future Electronics | must match the memory Qualcomm has validated for the SoC |
 | microLED projectors | **JBD (Jade Bird Display)**, Shanghai, the main volume supplier of tiny microLED panels and projectors for glasses | LCoS projectors (OmniVision, Himax) are cheaper and brighter in color today, if microLED is not a must |
 | Waveguides | **Lumus** (Israel), **DigiLens** (US), **Vuzix** (US, also sells waveguides to other brands), **Dispelix** (Finland), Goolton and Lochn (China) | ask for evaluation kits first; waveguide yield drives price |
@@ -102,9 +105,9 @@ The display system (projectors plus waveguides) is the biggest cost, as it is in
 | Passives, connectors, sensors | Digi-Key, Mouser (US), LCSC (China) | |
 | Certification labs | **Element** (which includes PCTEST, a lab the US carriers use), **UL**, **TÜV SÜD**, **Intertek**, **SGS**, **Eurofins**, **Bureau Veritas** | pick one lab that can do FCC, SAR, PTCRB and carrier testing together |
 
-### A cheaper SoC to consider
+### Alternatives to the QCM8550
 
-The XR2 Gen 2 is built for headsets that draw 5–10 W. Qualcomm's **Snapdragon AR1+ Gen 1** is built for glasses: smaller, cooler, and able to run a 1B-parameter model on the glasses ([Qualcomm](https://www.qualcomm.com/xr-vr-ar/products/ar-series/snapdragon-ar1-plus-gen-1-platform)). It has no built-in 5G and is meant to pair with a phone, but it would solve much of the power and heat problem in the [power budget](glasses-board.md#the-power-budget-is-the-main-risk), and it is the chip most display-glasses makers use.
+The XR2 Gen 2 (the earlier plan) is built for headsets that draw 5–10 W and brings Qualcomm's XR software, but needs a separate modem. The QCM8550 is a phone-flagship-class die that must be power-capped hard in a glasses arm. Qualcomm's **Snapdragon AR1+ Gen 1** is built for glasses: smaller, cooler, and able to run a 1B-parameter model on the glasses ([Qualcomm](https://www.qualcomm.com/xr-vr-ar/products/ar-series/snapdragon-ar1-plus-gen-1-platform)). It has no built-in 5G and is meant to pair with a phone, but it would solve much of the power and heat problem in the [power budget](glasses-board.md#the-power-budget-is-the-main-risk), and it is the chip most display-glasses makers use.
 
 ## Where to build it
 
@@ -125,7 +128,7 @@ Most ODMs want a minimum order of about **10,000–50,000 units** and an NRE pay
 | Phase | What happens | Rough cost | Time |
 | --- | --- | --- | --- |
 | 0. Proof of concept | Qualcomm development kit or a design house's XR board, plus a waveguide and projector evaluation kit on a 3D-printed frame. Proves the display, apps and battery life before any custom board. A cheaper first step, an off-the-shelf Android AR-glasses board from a Shenzhen ODM for about $8k–25k, is costed in the [build package](glasses-build-package.md#2-poc-bill-of-materials) | $50k–150k | 3–4 months |
-| 1. Pick the path | Answer the [open questions](glasses-board.md#open-questions): standalone 5G or phone pairing, 16 or 8 GB, XR2 Gen 2 or AR1+. Get quotes from two or three ODMs | — | 1 month |
+| 1. Pick the path | Answer the [open questions](glasses-board.md#open-questions): standalone 5G or phone pairing, 16 or 8 GB, QCM8550, XR2 Gen 2 or AR1+. Get quotes from two or three ODMs | — | 1 month |
 | 2. Engineering prototypes (EVT) | custom boards and frame, first software | $1M–3M | 6–9 months |
 | 3. Design and production validation (DVT, PVT) | fixes, tooling, reliability tests, certification | $1.5M–5M | 6–12 months |
 | 4. Mass production | first production run with the ODM | unit cost × volume | ongoing |
@@ -135,6 +138,6 @@ Working through an ODM that already has a Qualcomm glasses reference design (for
 ## Next steps
 
 - [ ] Decide standalone 5G or phone pairing; it is the single biggest swing in cost, power and weight.
-- [ ] Ask Qualcomm, Thundercomm and Goertek for access to their glasses and XR reference designs.
+- [ ] Ask Qualcomm's IoT channel, Thundercomm and Lantronix for QCM8550 samples, datasheet and BSP, and whether a QCM8550 module with 5G exists; ask Goertek for their glasses reference designs as the fallback.
 - [ ] Order microLED and waveguide evaluation kits from JBD and one waveguide supplier.
 - [ ] Request quotes from two ODMs and one certification lab to replace these ranges with real numbers.

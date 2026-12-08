@@ -27,15 +27,15 @@ Aurora is a pair of standalone display glasses: Android apps on a full-color mic
 
 | | |
 | --- | --- |
-| Processor | Qualcomm Snapdragon XR2 Gen 2-class, 16 GB memory, 256 GB storage |
+| Processor | Qualcomm QCM8550 with built-in 5G modem, 16 GB memory, 256 GB storage |
 | Display | two full-color microLED projectors with waveguide lenses |
 | Camera | 12 MP RGB with hardware privacy LED, plus a tracking camera for hand tracking |
 | Software | Android (AOSP) with the Aurora launcher, store and ten launch apps; Android XR pursued with Google |
-| Connectivity | 5G sub-6 GHz, Wi-Fi 7, Bluetooth 5.4 |
+| Connectivity | 5G sub-6 GHz (modem on the QCM8550), Wi-Fi 7, Bluetooth 5.3 |
 | Weight | about 65–85 g (target to bring down) |
 | Battery | about 2.7 Wh across two cells, one in each arm |
 | Target retail price | about $1,500 |
-| Volume unit cost | about $505–855 |
+| Volume unit cost | about $500–840 |
 
 ![Exploded view of the glasses with each part labeled](images/glasses-render-exploded.png)
 
@@ -56,7 +56,7 @@ The longer-term difference is the **Aurora-Nano** chip from this repository: a 2
 
 - A proof of concept worn on the head that shows Android apps on the display.
 - Measured power and heat, with a plan that reaches at least 2 hours of mixed use.
-- The architecture decided: standalone 5G or phone pairing, 16 or 8 GB, XR2 Gen 2 or Snapdragon AR1+ (the [open questions](glasses-board.md#open-questions)).
+- The architecture decided: standalone 5G or phone pairing, 16 or 8 GB, stay on the QCM8550 or move to the XR2 Gen 2 or Snapdragon AR1+ (the [open questions](glasses-board.md#open-questions)).
 - Signed quotes or a letter of intent from at least one ODM (for example Goertek or Thundercomm) and access to Qualcomm's reference design.
 - First patent applications filed.
 
@@ -114,7 +114,7 @@ The first production run is about a third of this stage. Part of it can be cover
 
 ## How this compares with the development cost estimate
 
-The [cost estimate](glasses-cost-and-sourcing.md) puts one-time development at $4M–11.2M. This ask is larger because it also pays for things a development budget leaves out:
+The [cost estimate](glasses-cost-and-sourcing.md) puts one-time development at $4.4M–12.4M (after the move to the QCM8550, which adds display and tracking software work). This ask is larger because it also pays for things a development budget leaves out:
 
 | | Amount in this plan |
 | --- | --- |
@@ -125,7 +125,7 @@ The [cost estimate](glasses-cost-and-sourcing.md) puts one-time development at $
 | Company running costs (office, legal, insurance, support) | about $0.5M |
 | **Total** | **about $17.7M** |
 
-The development part, with its contingency, sits at the top of the $4M–11.2M range because this plan budgets a full in-house team for 30 months rather than relying mostly on an ODM's reused design.
+The development part, with its contingency, sits at the top of the $4.4M–12.4M range because this plan budgets a full in-house team for 30 months rather than relying mostly on an ODM's reused design.
 
 ## Team and hiring plan
 
@@ -180,7 +180,7 @@ The first 5,000 units cost more (about $755 each), which lowers the first-run ma
 | --- | --- | --- |
 | Battery life and heat | the full feature set draws 4–10 W against a 2.7 Wh battery and a 1–2 W frame heat limit ([power budget](glasses-board.md#the-power-budget-is-the-main-risk)) | measured in the pre-seed proof of concept before any custom board; the glasses-specific Snapdragon AR1+ and dropping always-on 5G are ready fallbacks |
 | Weight and comfort | 65–85 g is heavy for all-day wear | weight target set at pre-seed; 8 GB memory, single-eye display or no 5G each save weight |
-| Qualcomm access | Qualcomm sells XR chips only to approved customers under NDA | work through an ODM or design house that already holds access; this is a pre-seed milestone |
+| Qualcomm access | the QCM8550 comes through Qualcomm's IoT channel, which is easier than the XR program, but its datasheet and BSP still need an NDA | work through an ODM or design house that already holds access; this is a pre-seed milestone |
 | Display supply and cost | projectors and waveguides are about half the parts cost and have limited suppliers | evaluate two waveguide suppliers early; keep a single-eye or monochrome option |
 | Certification | head-worn radios face strict SAR limits; carrier approval is slow | pre-compliance scans in the seed stage; 5G carrier approval can follow launch |
 | No Google Play | Google's Android XR is by partnership only, and without it there is no Play Store | the [software plan](glasses-software-platform.md) is built on AOSP with its own store and licensed maps, speech and AI; Android XR is pursued as an upside |
