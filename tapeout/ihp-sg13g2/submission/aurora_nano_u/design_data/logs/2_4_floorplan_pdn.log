@@ -18,13 +18,15 @@ source /OpenROAD-flow-scripts/flow/platforms/ihp-sg13g2/setRC.tcl
 [WARNING PDN-0110] No via inserted between TopMetal1 and TopMetal2 at (345.7900, 1653.3200) - (346.8600, 1660.5800) on VSS
 [WARNING PDN-0110] No via inserted between TopMetal1 and TopMetal2 at (1499.3600, 326.0400) - (1499.9900, 347.0400) on VSS
 [WARNING PDN-0110] No via inserted between TopMetal1 and TopMetal2 at (1499.3600, 1652.5800) - (1499.9900, 1673.5800) on VSS
-[INFO PDN-0500] Runtime: 0.70s
+[INFO PDN-0500] Runtime: 0.47s
+source /OpenROAD-flow-scripts/flow/designs/ihp-sg13g2/aurora_nano_u/post_pdn.tcl
+post_pdn: 43 placement blockages under Metal2 straps
 check_placement -fixed -verbose
 Design area 1410819 um^2 84% utilization.
 write_sdc -no_timestamp ./results/ihp-sg13g2/aurora_nano_u/base/2_4_floorplan_pdn.sdc
 write_db ./results/ihp-sg13g2/aurora_nano_u/base/2_4_floorplan_pdn.odb
-Elapsed time: 0:01.55[h:]min:sec. CPU time: user 1.43 sys 0.11 (99%). Peak memory: 245352KB.
+Elapsed time: 0:01.47[h:]min:sec. CPU time: user 1.32 sys 0.13 (98%). Peak memory: 249740KB.
 Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
                                      s        s  Elapsed       MB [0:10)
-2_4_floorplan_pdn      .odb          1        2     0.99      239 b4aa93faad
-2_4_floorplan_pdn      .sdc                                       4f37cdebbd
+2_4_floorplan_pdn      .odb          1        1     0.99      243 2de74bb579
+2_4_floorplan_pdn      .sdc                                       b3d7533696

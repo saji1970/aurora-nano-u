@@ -12,20 +12,24 @@ read_db $R/6_final.odb
 # (design and floorplan come from the routed database)
 read_sdc /d/constraint.sdc
 read_spef $R/6_final.spef
-foreach c {slow typ fast} {
-  set_scene $c
-  puts "=== corner $c ==="
-  report_worst_slack -max -digits 3
-  report_worst_slack -min -digits 3
-  report_tns -digits 3
-  puts "setup violations: [llength [find_timing_paths -path_delay max -slack_max 0 -group_path_count 1000]]"
-  puts "hold violations: [llength [find_timing_paths -path_delay min -slack_max 0 -group_path_count 1000]]"
-  report_clock_min_period
+# real clock tree delays from the routed design, not an ideal clock
+set_propagated_clock [all_clocks]
+proc worst {c d} {
+  set p [find_timing_paths -path_delay $d -scenes $c -group_path_count 1]
+  if {[llength $p] == 0} { return "n/a" }
+  return [format %.3f [expr {[[lindex $p 0] slack] * 1e9}]]
 }
-set_scene slow
+foreach c {slow typ fast} {
+  puts "=== corner $c ==="
+  puts "worst setup slack (ns): [worst $c max]"
+  puts "worst hold slack (ns):  [worst $c min]"
+  puts "setup violations: [llength [find_timing_paths -path_delay max -scenes $c -slack_max 0 -group_path_count 1000]]"
+  puts "hold violations: [llength [find_timing_paths -path_delay min -scenes $c -slack_max 0 -group_path_count 1000]]"
+}
+puts "=== all corners ==="
+report_clock_min_period
 puts "=== worst setup path, slow corner ==="
-report_checks -path_delay max -digits 3
-set_scene fast
+report_checks -path_delay max -scenes slow -digits 3
 puts "=== worst hold path, fast corner ==="
-report_checks -path_delay min -digits 3
+report_checks -path_delay min -scenes fast -digits 3
 exit

@@ -8,7 +8,7 @@ chip of the Aurora-Nano neural processor for smart glasses.
 * Technology: IHP SG13G2, digital only (standard cells and sg13g2_io pads)
 * Die: 2.0 × 2.0 mm including seal ring; top cell ``aurora_nano_u_chip``
 * Supplies: 1.2 V core (VDD/VSS), 3.3 V I/O (IOVDD/IOVSS)
-* Clock: 50 MHz target (timing met at slow, typical and fast corners; fmax about 82 MHz)
+* Clock: 50 MHz target (timing met at slow, typical and fast corners; fmax about 77 MHz)
 * Engine: 8 multiply-accumulates per clock, 3-stage pipeline, 32-bit accumulators
 * On-chip memory: 1 KB of weights (1,024 INT8 or 2,048 INT4), 64-byte activation vector, 32 results
 * Post-processing: rounding right shift, optional ReLU, saturation to INT8

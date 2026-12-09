@@ -47,7 +47,7 @@ Memory map and SPI commands are documented at the top of
 | Gate-level simulation of the synthesized netlist | pass: 3 configurations, 80 results (1 × 8 INT8, 32 × 32 INT8, 7 × 24 INT4 with ReLU) |
 | Logic timing estimate, slow corner (1.08 V, 125 °C) | 7.3 ns worst path, no wires, vs 20 ns clock |
 | Place and route, GDSII | done: OpenROAD-flow-scripts, 0 routing and antenna violations, seal ring and metal fill |
-| Sign-off timing, routed, 3 corners | 50 MHz met, fmax about 82 MHz, 0 setup or hold violations |
+| Sign-off timing, routed, 3 corners | 50 MHz met, fmax about 77 MHz, 0 setup or hold violations |
 | DRC, LVS (IHP KLayout decks) | see [tape-out package](tapeout/README.md) |
 
 The [tape-out package](tapeout/README.md) has the final GDSII, sign-off reports, a submission

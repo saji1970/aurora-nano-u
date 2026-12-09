@@ -43,16 +43,16 @@ Fanout     Cap    Slew   Delay    Time   Description
 
                   0.25    0.00    0.00   clock clk_core (rise edge)
                           0.48    0.48   clock network delay (ideal)
-                          0.25    0.73   clock uncertainty
-                          0.00    0.73   clock reconvergence pessimism
-                                  0.73 ^ u_core.u_spi.cs_s[1]$_DFF_PN1_/CLK (sg13g2_dfrbpq_1)
-                          0.02    0.75   library hold time
-                                  0.75   data required time
+                          0.10    0.58   clock uncertainty
+                          0.00    0.58   clock reconvergence pessimism
+                                  0.58 ^ u_core.u_spi.cs_s[1]$_DFF_PN1_/CLK (sg13g2_dfrbpq_1)
+                          0.02    0.60   library hold time
+                                  0.60   data required time
 -----------------------------------------------------------------------------
-                                  0.75   data required time
+                                  0.60   data required time
                                  -0.65   data arrival time
 -----------------------------------------------------------------------------
-                                 -0.10   slack (VIOLATED)
+                                  0.05   slack (MET)
 
 
 Startpoint: u_core.u_eng.busy$_DFFE_PN0P_

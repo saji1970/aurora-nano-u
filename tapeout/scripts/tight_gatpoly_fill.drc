@@ -1,0 +1,51 @@
+# Extra GatPoly fill for Aurora-Nano-U, run after IHP's filler macros and the
+# tight metal fill. IHP's fill leaves global GatPoly density at ~13.4 %
+# (GFil.g needs 15 %). This pass adds GatPoly:filler squares (4 um, then
+# 1 um; GFil.a/b allow 0.7-5 um) wherever they keep 1.1 um from Activ
+# (drawn and filler), GatPoly, Cont, pSD, nSD:block, SalBlock and TRANS
+# (GFil.d/f), 1.1 um from NWell and nBuLay edges (GFil.e) and 0.8 um from
+# other GatPoly fill (GFil.c), inside the seal ring. To make room, it first
+# deletes IHP's Activ:filler arrays that lie wholly in the left and right
+# pad-ring bands (outside the core): Activ density drops from ~45.6 % to
+# ~39.6 % (AFil.g needs 35-55 %), GatPoly rises to ~15.4 %.
+#   klayout -b -r tight_gatpoly_fill.drc -rd in_gds=in.gds -rd out_gds=out.gds -rd top=aurora_nano_u_chip
+source($in_gds, $top)
+ly = source.layout
+core = RBA::DBox::new(351.36, 351.54, 1648.32, 1648.08)
+drop = []
+ly.top_cell.each_inst do |inst|
+  next unless ly.cell(inst.cell_index).name =~ /^Act_FILL_CELL/
+  b = inst.dbbox
+  drop << inst if !core.overlaps?(b) && (b.center.x < core.left || b.center.x > core.right)
+end
+drop.each { |i| i.delete }
+log("deleted #{drop.size} Activ fill arrays in the side pad-ring bands")
+deep
+inside = input(39, 0).holes
+def edge_band(l, d)
+  l.sized(d) - l.sized(-d)
+end
+keep = (input(1, 0) + input(1, 22) + input(5, 0) + input(6, 0) + input(14, 0) +
+        input(7, 21) + input(28, 0) + input(26, 0)).sized(1.1) +
+       edge_band(input(31, 0), 1.1) + edge_band(input(32, 0), 1.1) + input(5, 23)
+[[4.0, "GatP_TFILL4"], [1.0, "GatP_TFILL1"]].each do |sz, cname|
+  # 5 nm extra margin: instances are snapped to the 5 nm grid below
+  room = inside - keep.sized(0.005) - input(5, 22).sized(0.805)
+  pat = fill_pattern(cname).shape(5, 22, box(0, 0, sz, sz))
+  room.fill(pat, hstep(sz + 0.8), vstep(sz + 0.8), multi_origin)
+end
+# multi-origin fill can place squares off IHP's 5 nm drawing grid: snap them
+grid = (0.005 / ly.dbu).round
+n = 0
+ly.top_cell.each_inst do |inst|
+  next unless ly.cell(inst.cell_index).name =~ /^GatP_TFILL/
+  t = inst.trans
+  d = t.disp
+  sx = (d.x.to_f / grid).round * grid
+  sy = (d.y.to_f / grid).round * grid
+  next if sx == d.x && sy == d.y
+  inst.trans = RBA::Trans::new(t.rot, t.is_mirror?, sx, sy)
+  n += 1
+end
+log("snapped #{n} GatPoly fill instances to the 5 nm grid")
+source.layout.write($out_gds)

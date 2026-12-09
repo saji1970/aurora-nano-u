@@ -18,8 +18,8 @@ No macros found: Skipping macro_placement
 Design area 1410819 um^2 84% utilization.
 write_sdc -no_timestamp ./results/ihp-sg13g2/aurora_nano_u/base/2_2_floorplan_macro.sdc
 write_db ./results/ihp-sg13g2/aurora_nano_u/base/2_2_floorplan_macro.odb
-Elapsed time: 0:00.56[h:]min:sec. CPU time: user 0.45 sys 0.10 (98%). Peak memory: 195636KB.
+Elapsed time: 0:00.67[h:]min:sec. CPU time: user 0.50 sys 0.12 (93%). Peak memory: 190492KB.
 Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
                                      s        s  Elapsed       MB [0:10)
-2_2_floorplan_macro    .odb          0        1     0.98      191 2ea62278b5
-2_2_floorplan_macro    .sdc                                       4f37cdebbd
+2_2_floorplan_macro    .odb          0        1     0.93      186 2ea62278b5
+2_2_floorplan_macro    .sdc                                       b3d7533696

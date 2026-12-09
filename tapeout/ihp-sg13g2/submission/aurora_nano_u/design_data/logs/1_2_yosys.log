@@ -212,7 +212,7 @@ abc -script /OpenROAD-flow-scripts/flow/scripts/abc_speed.script -liberty /OpenR
 13.1. Extracting gate netlist of module `\aurora_nano_u_chip' to `<abc-temp-dir>/input.blif'..
 13.1.1. Executed ABC.
 13.1.2. Re-integrating ABC results.
-Took 92 seconds: abc -script /OpenROAD-flow-scripts/flow/scripts/abc_speed.script -liberty /OpenROAD-flow-scripts/flow/platforms/ihp-sg13g2/lib/sg13g2_stdcell_typ_1p20V_25C.lib -liberty /OpenROAD-flow-scripts/flow/platforms/ihp-sg13g2/lib/sg13g2_io_typ_1p2V_3p3V_25C.lib -dont_use sg13g2_lgcp_1 -dont_use sg13g2_sighold -dont_use sg13g2_slgcp_1 -dont_use sg13g2_dfrbp_2 -constr ./objects/ihp-sg13g2/aurora_nano_u/base/abc.constr
+Took 100 seconds: abc -script /OpenROAD-flow-scripts/flow/scripts/abc_speed.script -liberty /OpenROAD-flow-scripts/flow/platforms/ihp-sg13g2/lib/sg13g2_stdcell_typ_1p20V_25C.lib -liberty /OpenROAD-flow-scripts/flow/platforms/ihp-sg13g2/lib/sg13g2_io_typ_1p2V_3p3V_25C.lib -dont_use sg13g2_lgcp_1 -dont_use sg13g2_sighold -dont_use sg13g2_slgcp_1 -dont_use sg13g2_dfrbp_2 -constr ./objects/ihp-sg13g2/aurora_nano_u/base/abc.constr
 14. Executing SPLITNETS pass (splitting up multi-bit signals).
 15. Executing OPT_CLEAN pass (remove unused cells and wires).
 16. Executing HILOMAP pass (mapping to constant drivers).
@@ -223,10 +223,10 @@ Took 92 seconds: abc -script /OpenROAD-flow-scripts/flow/scripts/abc_speed.scrip
 21. Executing Verilog backend.
 21.1. Executing BMUXMAP pass.
 21.2. Executing DEMUXMAP pass.
-End of script. Logfile hash: 8e563a03f9, time: 98.92s, user: 8.46s, system: 0.47s, MEM: 255.39 MB peak
+End of script. Logfile hash: 8e563a03f9, time: 108.14s, user: 10.15s, system: 0.50s, MEM: 249.63 MB peak
 Yosys 0.68+post (git sha1 a5af9d690, Release, GNU /usr/local/bin/wrapped-cc/g++ 15.2.0)
-Time spent: 91% 1x abc (91 sec), 2% 35x opt_clean (2 sec), ...
-Elapsed time: 1:39.04[h:]min:sec. CPU time: user 98.66 sys 0.76 (100%). Peak memory: 261520KB.
+Time spent: 91% 1x abc (99 sec), 2% 35x opt_clean (2 sec), ...
+Elapsed time: 1:48.28[h:]min:sec. CPU time: user 108.65 sys 0.79 (101%). Peak memory: 255624KB.
 Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
                                      s        s  Elapsed       MB [0:10)
-1_2_yosys              .v           99       99     1.00      255 76fe262aba
+1_2_yosys              .v          108      109     1.01      249 76fe262aba

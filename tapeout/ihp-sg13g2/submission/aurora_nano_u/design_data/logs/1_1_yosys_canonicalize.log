@@ -27,10 +27,10 @@ Warning: Ignoring module $paramod$46ea6e93f3a5134f250cbcf0fc79799a654ee01c\an_mv
 Warning: Ignoring module an_spi_slave because it contains processes (run 'proc' command first).
 14. Executing RTLIL backend.
 Warnings: 4 unique messages, 9 total
-End of script. Logfile hash: 04c3ae6588, time: 0.19s, user: 0.08s, system: 0.01s, MEM: 29.11 MB peak
+End of script. Logfile hash: 04c3ae6588, time: 0.32s, user: 0.13s, system: 0.02s, MEM: 27.36 MB peak
 Yosys 0.68+post (git sha1 a5af9d690, Release, GNU /usr/local/bin/wrapped-cc/g++ 15.2.0)
-Time spent: 50% 1x hierarchy (0 sec), 31% 6x read_liberty (0 sec), ...
-Elapsed time: 0:00.20[h:]min:sec. CPU time: user 0.18 sys 0.02 (97%). Peak memory: 34412KB.
+Time spent: 50% 1x hierarchy (0 sec), 32% 6x read_liberty (0 sec), ...
+Elapsed time: 0:00.34[h:]min:sec. CPU time: user 0.30 sys 0.02 (92%). Peak memory: 31508KB.
 Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
                                      s        s  Elapsed       MB [0:10)
-1_1_yosys_canonicalize .rtlil        0        0     1.00       33 8c246014fe
+1_1_yosys_canonicalize .rtlil        0        0     0.94       30 8c246014fe

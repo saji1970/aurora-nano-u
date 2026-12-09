@@ -2,34 +2,29 @@ OpenROAD 26Q4-2853-g93e80ffb10
 Features included (+) or not (-): -GPU +GUI
 This program is licensed under the BSD-3 license. See the LICENSE file for details.
 Components of this program may be licensed under more restrictive licenses which must be honored.
+[WARNING STA-0450] virtual clock vclk_core can not be propagated.
 === corner slow ===
-worst slack max 7.579
-worst slack min 0.168
-tns max 0.000
+worst setup slack (ns): 7.058
+worst hold slack (ns):  0.202
 setup violations: 0
 hold violations: 0
-clk_core period_min = 12.23 fmax = 81.73
-vclk_core period_min = 0.00 fmax = inf
 === corner typ ===
-worst slack max 7.579
-worst slack min 0.168
-tns max 0.000
+worst setup slack (ns): 11.986
+worst hold slack (ns):  0.091
 setup violations: 0
 hold violations: 0
-clk_core period_min = 12.23 fmax = 81.73
-vclk_core period_min = 0.00 fmax = inf
 === corner fast ===
-worst slack max 7.579
-worst slack min 0.168
-tns max 0.000
+worst setup slack (ns): 14.820
+worst hold slack (ns):  0.027
 setup violations: 0
 hold violations: 0
-clk_core period_min = 12.23 fmax = 81.73
+=== all corners ===
+clk_core period_min = 12.94 fmax = 77.27
 vclk_core period_min = 0.00 fmax = inf
 === worst setup path, slow corner ===
 Startpoint: u_core.addr[4]$_DFFE_PN0P_
             (rising edge-triggered flip-flop clocked by clk_core)
-Endpoint: u_core.tx_next[7]$_DFFE_PN0P_
+Endpoint: u_core.tx_next[0]$_DFFE_PN0P_
           (rising edge-triggered flip-flop clocked by clk_core)
 Path Group: clk_core
 Path Type: max
@@ -38,46 +33,45 @@ Corner: slow
    Delay     Time   Description
 -----------------------------------------------------------
    0.000    0.000   clock clk_core (rise edge)
-   0.480    0.480   clock network delay (ideal)
-   0.000    0.480 ^ u_core.addr[4]$_DFFE_PN0P_/CLK (sg13g2_dfrbpq_1)
-   0.689    1.169 ^ u_core.addr[4]$_DFFE_PN0P_/Q (sg13g2_dfrbpq_1)
-   0.205    1.374 v _084277_/Y (sg13g2_inv_1)
-   0.317    1.691 v place27178/X (sg13g2_buf_1)
-   0.642    2.333 v place27177/X (sg13g2_buf_1)
-   1.374    3.707 ^ _084300_/Y (sg13g2_nor3_1)
-   0.841    4.548 ^ place27017/X (sg13g2_buf_1)
-   0.727    5.275 ^ place26985/X (sg13g2_buf_1)
-   0.625    5.900 ^ place26970/X (sg13g2_buf_1)
-   0.781    6.680 ^ place26960/X (sg13g2_buf_1)
-   0.453    7.133 ^ place26957/X (sg13g2_buf_1)
-   0.432    7.566 ^ place26956/X (sg13g2_buf_1)
-   0.248    7.813 v _128559_/Y (sg13g2_a22oi_1)
-   0.264    8.077 v _128563_/X (sg13g2_and4_1)
-   0.424    8.501 ^ _128579_/Y (sg13g2_o21ai_1)
-   0.299    8.800 v _128706_/Y (sg13g2_a221oi_1)
-   0.334    9.135 ^ _128708_/Y (sg13g2_o21ai_1)
-   1.271   10.405 v _128911_/Y (sg13g2_nand3_1)
-   0.490   10.895 ^ _128913_/Y (sg13g2_nand3_1)
-   0.205   11.100 v _129113_/Y (sg13g2_nor4_1)
-   0.459   11.560 v _129115_/X (sg13g2_or3_1)
-   0.370   11.930 ^ _129117_/Y (sg13g2_o21ai_1)
-   0.215   12.145 v _129119_/Y (sg13g2_o21ai_1)
-   0.151   12.296 ^ _129123_/Y (sg13g2_a21oi_1)
-   0.000   12.296 ^ u_core.tx_next[7]$_DFFE_PN0P_/D (sg13g2_dfrbpq_1)
-           12.296   data arrival time
+   1.171    1.171   clock network delay (propagated)
+   0.000    1.171 ^ u_core.addr[4]$_DFFE_PN0P_/CLK (sg13g2_dfrbpq_1)
+   0.551    1.722 v u_core.addr[4]$_DFFE_PN0P_/Q (sg13g2_dfrbpq_1)
+   0.491    2.213 ^ _084277_/Y (sg13g2_inv_1)
+   1.205    3.418 v _084563_/Y (sg13g2_nand2_1)
+   0.801    4.219 v place26856/X (sg13g2_buf_2)
+   1.557    5.776 ^ _084565_/Y (sg13g2_nor2_1)
+   0.833    6.609 ^ place25970/X (sg13g2_buf_1)
+   0.734    7.343 ^ place25948/X (sg13g2_buf_1)
+   0.488    7.832 ^ place25947/X (sg13g2_buf_1)
+   0.539    8.370 ^ place25946/X (sg13g2_buf_1)
+   0.531    8.901 ^ place25943/X (sg13g2_buf_1)
+   0.441    9.342 ^ place25942/X (sg13g2_buf_1)
+   0.352    9.694 ^ place25941/X (sg13g2_buf_1)
+   0.184    9.878 v _098676_/Y (sg13g2_a22oi_1)
+   0.173   10.052 v _098684_/X (sg13g2_and4_1)
+   0.398   10.449 ^ _098698_/Y (sg13g2_a221oi_1)
+   0.419   10.868 v _098700_/Y (sg13g2_a21oi_1)
+   0.587   11.455 ^ _098762_/Y (sg13g2_a21oi_1)
+   0.427   11.882 v _098858_/Y (sg13g2_a221oi_1)
+   0.226   12.108 ^ _098860_/Y (sg13g2_a21oi_1)
+   0.286   12.394 v _098861_/Y (sg13g2_nor3_1)
+   0.897   13.291 ^ _099997_/Y (sg13g2_o21ai_1)
+   0.379   13.670 ^ _099999_/X (sg13g2_mux2_1)
+   0.000   13.670 ^ u_core.tx_next[0]$_DFFE_PN0P_/D (sg13g2_dfrbpq_1)
+           13.670   data arrival time
 
   20.000   20.000   clock clk_core (rise edge)
-   0.480   20.480   clock network delay (ideal)
-  -0.250   20.230   clock uncertainty
-   0.000   20.230   clock reconvergence pessimism
-           20.230 ^ u_core.tx_next[7]$_DFFE_PN0P_/CLK (sg13g2_dfrbpq_1)
-  -0.169   20.061   library setup time
-           20.061   data required time
+   1.167   21.167   clock network delay (propagated)
+  -0.250   20.917   clock uncertainty
+   0.017   20.934   clock reconvergence pessimism
+           20.934 ^ u_core.tx_next[0]$_DFFE_PN0P_/CLK (sg13g2_dfrbpq_1)
+  -0.206   20.728   library setup time
+           20.728   data required time
 -----------------------------------------------------------
-           20.061   data required time
-          -12.296   data arrival time
+           20.728   data required time
+          -13.670   data arrival time
 -----------------------------------------------------------
-            7.765   slack (MET)
+            7.058   slack (MET)
 
 
 Startpoint: u_core.u_eng.done$_DFFE_PN0P_
@@ -90,13 +84,13 @@ Corner: slow
    Delay     Time   Description
 -----------------------------------------------------------
    0.000    0.000   clock clk_core (rise edge)
-   0.480    0.480   clock network delay (ideal)
-   0.000    0.480 ^ u_core.u_eng.done$_DFFE_PN0P_/CLK (sg13g2_dfrbpq_1)
-   0.840    1.320 ^ u_core.u_eng.done$_DFFE_PN0P_/Q (sg13g2_dfrbpq_1)
-   0.777    2.098 ^ place28992/X (sg13g2_buf_1)
-   5.803    7.901 ^ sg13g2_IOPad_irq_done/pad (sg13g2_IOPadOut4mA)
-   0.000    7.901 ^ irq_done_PAD (inout)
-            7.901   data arrival time
+   1.208    1.208   clock network delay (propagated)
+   0.000    1.208 ^ u_core.u_eng.done$_DFFE_PN0P_/CLK (sg13g2_dfrbpq_1)
+   0.907    2.115 ^ u_core.u_eng.done$_DFFE_PN0P_/Q (sg13g2_dfrbpq_1)
+   0.794    2.909 ^ place28966/X (sg13g2_buf_1)
+   5.770    8.679 ^ sg13g2_IOPad_irq_done/pad (sg13g2_IOPadOut4mA)
+   0.000    8.679 ^ irq_done_PAD (inout)
+            8.679   data arrival time
 
   20.000   20.000   clock vclk_core (rise edge)
    0.480   20.480   clock network delay (ideal)
@@ -105,15 +99,15 @@ Corner: slow
            15.480   data required time
 -----------------------------------------------------------
            15.480   data required time
-           -7.901   data arrival time
+           -8.679   data arrival time
 -----------------------------------------------------------
-            7.579   slack (MET)
+            6.801   slack (MET)
 
 
 === worst hold path, fast corner ===
-Startpoint: u_core.c_wbase[2]$_DFFE_PN0P_
+Startpoint: u_core.u_spi.sck_s[0]$_DFF_PN0_
             (rising edge-triggered flip-flop clocked by clk_core)
-Endpoint: u_core.c_wbase[2]$_DFFE_PN0P_
+Endpoint: u_core.u_spi.sck_s[1]$_DFF_PN0_
           (rising edge-triggered flip-flop clocked by clk_core)
 Path Group: clk_core
 Path Type: min
@@ -122,30 +116,29 @@ Corner: fast
    Delay     Time   Description
 -----------------------------------------------------------
    0.000    0.000   clock clk_core (rise edge)
-   0.480    0.480   clock network delay (ideal)
-   0.000    0.480 ^ u_core.c_wbase[2]$_DFFE_PN0P_/CLK (sg13g2_dfrbpq_1)
-   0.204    0.684 v u_core.c_wbase[2]$_DFFE_PN0P_/Q (sg13g2_dfrbpq_1)
-   0.079    0.763 v _100016_/X (sg13g2_mux2_1)
-   0.000    0.763 v u_core.c_wbase[2]$_DFFE_PN0P_/D (sg13g2_dfrbpq_1)
-            0.763   data arrival time
+   0.614    0.614   clock network delay (propagated)
+   0.000    0.614 ^ u_core.u_spi.sck_s[0]$_DFF_PN0_/CLK (sg13g2_dfrbpq_1)
+   0.108    0.722 v u_core.u_spi.sck_s[0]$_DFF_PN0_/Q (sg13g2_dfrbpq_1)
+   0.000    0.722 v u_core.u_spi.sck_s[1]$_DFF_PN0_/D (sg13g2_dfrbpq_1)
+            0.722   data arrival time
 
    0.000    0.000   clock clk_core (rise edge)
-   0.480    0.480   clock network delay (ideal)
-   0.100    0.580   clock uncertainty
-   0.000    0.580   clock reconvergence pessimism
-            0.580 ^ u_core.c_wbase[2]$_DFFE_PN0P_/CLK (sg13g2_dfrbpq_1)
-   0.015    0.595   library hold time
-            0.595   data required time
+   0.636    0.636   clock network delay (propagated)
+   0.100    0.736   clock uncertainty
+  -0.020    0.716   clock reconvergence pessimism
+            0.716 ^ u_core.u_spi.sck_s[1]$_DFF_PN0_/CLK (sg13g2_dfrbpq_1)
+  -0.021    0.695   library hold time
+            0.695   data required time
 -----------------------------------------------------------
-            0.595   data required time
-           -0.763   data arrival time
+            0.695   data required time
+           -0.722   data arrival time
 -----------------------------------------------------------
-            0.168   slack (MET)
+            0.027   slack (MET)
 
 
-Startpoint: u_core.u_spi.tx_shift[7]$_DFFE_PN0P_
+Startpoint: u_core.u_eng.busy$_DFFE_PN0P_
             (rising edge-triggered flip-flop clocked by clk_core)
-Endpoint: spi_miso_PAD (output port clocked by vclk_core)
+Endpoint: busy_PAD (output port clocked by vclk_core)
 Path Group: vclk_core
 Path Type: min
 Corner: fast
@@ -153,12 +146,12 @@ Corner: fast
    Delay     Time   Description
 -----------------------------------------------------------
    0.000    0.000   clock clk_core (rise edge)
-   0.480    0.480   clock network delay (ideal)
-   0.000    0.480 ^ u_core.u_spi.tx_shift[7]$_DFFE_PN0P_/CLK (sg13g2_dfrbpq_1)
-   0.297    0.777 v u_core.u_spi.tx_shift[7]$_DFFE_PN0P_/Q (sg13g2_dfrbpq_1)
-   2.118    2.895 v sg13g2_IOPad_spi_miso/pad (sg13g2_IOPadOut4mA)
-   0.000    2.895 v spi_miso_PAD (inout)
-            2.895   data arrival time
+   0.618    0.618   clock network delay (propagated)
+   0.000    0.618 ^ u_core.u_eng.busy$_DFFE_PN0P_/CLK (sg13g2_dfrbpq_1)
+   0.260    0.878 v u_core.u_eng.busy$_DFFE_PN0P_/Q (sg13g2_dfrbpq_1)
+   2.131    3.009 v sg13g2_IOPad_busy/pad (sg13g2_IOPadOut4mA)
+   0.000    3.009 v busy_PAD (inout)
+            3.009   data arrival time
 
    0.000    0.000   clock vclk_core (rise edge)
    0.480    0.480   clock network delay (ideal)
@@ -167,8 +160,8 @@ Corner: fast
            -4.520   data required time
 -----------------------------------------------------------
            -4.520   data required time
-           -2.895   data arrival time
+           -3.009   data arrival time
 -----------------------------------------------------------
-            7.415   slack (MET)
+            7.529   slack (MET)
 
 

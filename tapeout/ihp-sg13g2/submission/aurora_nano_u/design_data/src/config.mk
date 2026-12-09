@@ -50,3 +50,4 @@ export SEAL_GDS = $(DESIGN_HOME)/$(PLATFORM)/$(DESIGN_NICKNAME)/sealring.gds.gz
 # The 1 KB weight memory and 32 x 32-bit result buffer are built from
 # flip-flops (no SRAM macro), which keeps LVS and integration simple.
 export SYNTH_MEMORY_MAX_BITS = 16384
+export POST_PDN_TCL       = $(DESIGN_HOME)/$(PLATFORM)/$(DESIGN_NICKNAME)/post_pdn.tcl

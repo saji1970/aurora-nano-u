@@ -16,12 +16,12 @@ read_sdc ./results/ihp-sg13g2/aurora_nano_u/base/5_2_route.sdc
 source /OpenROAD-flow-scripts/flow/platforms/ihp-sg13g2/setRC.tcl
 [WARNING STA-0450] virtual clock vclk_core can not be propagated.
 filler_placement "sg13g2_fill_1 sg13g2_fill_2 sg13g2_decap_4 sg13g2_decap_8"
-[INFO DPL-0001] Placed 55997 filler instances.
-Design area 1348732 um^2 80% utilization.
+[INFO DPL-0001] Placed 39350 filler instances.
+Design area 1183733 um^2 70% utilization.
 write_sdc -no_timestamp ./results/ihp-sg13g2/aurora_nano_u/base/5_3_fillcell.sdc
 write_db ./results/ihp-sg13g2/aurora_nano_u/base/5_3_fillcell.odb
-Elapsed time: 0:01.96[h:]min:sec. CPU time: user 1.72 sys 0.22 (98%). Peak memory: 380844KB.
+Elapsed time: 0:01.45[h:]min:sec. CPU time: user 1.27 sys 0.18 (99%). Peak memory: 350104KB.
 Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
                                      s        s  Elapsed       MB [0:10)
-5_3_fillcell           .odb          1        2     0.99      371 d6daa95859
-5_3_fillcell           .sdc                                       d9992aa4d5
+5_3_fillcell           .odb          1        1     1.00      341 c885258ee9
+5_3_fillcell           .sdc                                       7929384a80

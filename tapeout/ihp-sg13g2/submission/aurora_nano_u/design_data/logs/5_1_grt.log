@@ -20,7 +20,7 @@ pin_access
 Units:                1000
 Number of layers:     15
 Number of macros:     107
-Number of vias:       102
+Number of vias:       100
 Number of viarulegen: 6
 
 [INFO DRT-0150] Reading design.
@@ -29,10 +29,10 @@ Design:                   aurora_nano_u_chip
 Die area:                 ( 0 0 ) ( 1999680 1999620 )
 Number of track patterns: 14
 Number of DEF vias:       0
-Number of components:     68329
+Number of components:     58249
 Number of terminals:      12
 Number of snets:          12
-Number of nets:           68136
+Number of nets:           58057
 
 [INFO DRT-0167] List of default vias:
   Layer Via2
@@ -66,17 +66,17 @@ Number of nets:           68136
 [INFO DRT-0024]   Complete TopMetal2.
 [INFO DRT-0033] GatPoly shape region query size = 0.
 [INFO DRT-0033] Cont shape region query size = 0.
-[INFO DRT-0033] Metal1 shape region query size = 2307319.
-[INFO DRT-0033] Via1 shape region query size = 87172.
-[INFO DRT-0033] Metal2 shape region query size = 16364.
-[INFO DRT-0033] Via2 shape region query size = 87172.
-[INFO DRT-0033] Metal3 shape region query size = 17372.
-[INFO DRT-0033] Via3 shape region query size = 87032.
-[INFO DRT-0033] Metal4 shape region query size = 17364.
-[INFO DRT-0033] Via4 shape region query size = 87032.
-[INFO DRT-0033] Metal5 shape region query size = 25601.
-[INFO DRT-0033] TopVia1 shape region query size = 44191.
-[INFO DRT-0033] TopMetal1 shape region query size = 10838.
+[INFO DRT-0033] Metal1 shape region query size = 2064505.
+[INFO DRT-0033] Via1 shape region query size = 74100.
+[INFO DRT-0033] Metal2 shape region query size = 9119.
+[INFO DRT-0033] Via2 shape region query size = 47628.
+[INFO DRT-0033] Metal3 shape region query size = 4379.
+[INFO DRT-0033] Via3 shape region query size = 56872.
+[INFO DRT-0033] Metal4 shape region query size = 4440.
+[INFO DRT-0033] Via4 shape region query size = 56872.
+[INFO DRT-0033] Metal5 shape region query size = 4593.
+[INFO DRT-0033] TopVia1 shape region query size = 15593.
+[INFO DRT-0033] TopMetal1 shape region query size = 4376.
 [INFO DRT-0033] TopVia2 shape region query size = 14080.
 [INFO DRT-0033] TopMetal2 shape region query size = 2717.
 [INFO DRT-0165] Start pin access.
@@ -85,22 +85,22 @@ Number of nets:           68136
 [INFO DRT-0082]   Complete 10000 groups.
 [INFO DRT-0082]   Complete 20000 groups.
 [INFO DRT-0082]   Complete 30000 groups.
-[INFO DRT-0084]   Complete 33026 groups.
-#scanned instances     = 68329
+[INFO DRT-0084]   Complete 31061 groups.
+#scanned instances     = 58249
 #unique  instances     = 154
-#stdCellGenAp          = 4145
+#stdCellGenAp          = 4192
 #stdCellValidPlanarAp  = 0
-#stdCellValidViaAp     = 3145
+#stdCellValidViaAp     = 3173
 #stdCellPinNoAp        = 0
-#stdCellPinCnt         = 215426
+#stdCellPinCnt         = 195267
 #instTermValidViaApCnt = 0
 #macroGenAp            = 1153
 #macroValidPlanarAp    = 55
 #macroValidViaAp       = 6
 #macroNoAp             = 0
 [INFO DRT-0166] Complete pin access.
-[INFO DRT-0267] cpu time = 00:05:06, elapsed time = 00:01:17, memory = 429.62 (MB), peak = 508.89 (MB)
-Took 79 seconds: pin_access
+[INFO DRT-0267] cpu time = 00:03:47, elapsed time = 00:00:57, memory = 402.83 (MB), peak = 456.68 (MB)
+Took 59 seconds: pin_access
 set_global_routing_layer_adjustment Metal2 0.02500000037252903
 set_global_routing_layer_adjustment Metal3 0.02500000037252903
 set_global_routing_layer_adjustment Metal4 0.02500000037252903
@@ -125,7 +125,7 @@ global_route -congestion_report_file ./reports/ihp-sg13g2/aurora_nano_u/base/con
 [INFO GRT-0001] Minimum degree: 2
 [INFO GRT-0002] Maximum degree: 17
 Design statistics
-Nets:                68136
+Nets:                58057
 Special nets:        2
 Routing layers:      7
 
@@ -134,10 +134,10 @@ Routing layers:      7
 Layer     Direction    Resources     Resources    Reduction (%)
 ---------------------------------------------------------------
 Metal1     Horizontal          0             0          0.00%
-Metal2     Vertical       780834        761313          2.50%
-Metal3     Horizontal     915006        892131          2.50%
-Metal4     Vertical       783130        763552          2.50%
-Metal5     Horizontal     886192        864043          2.50%
+Metal2     Vertical       726610        708444          2.50%
+Metal3     Horizontal     832081        811280          2.50%
+Metal4     Vertical       798425        778464          2.50%
+Metal5     Horizontal     899557        877074          2.50%
 TopMetal1    Vertical       101325         98975          2.32%
 TopMetal2    Horizontal      81371         79819          1.91%
 ---------------------------------------------------------------
@@ -146,8 +146,8 @@ Stage 1: Pattern routing.
 Stage 3: Pattern routing with detours.
 Stage 4: Maze routing on sparsified graph.
 Routing statistics
-Wire length:           6715545
-Total via count:       368154
+Wire length:           7075890
+Total via count:       380819
 Total congestion:      0.30
 Min resource:          -0.04
 Bottleneck:            (2, 43, 78)
@@ -155,16 +155,16 @@ Bottleneck:            (2, 43, 78)
 Layer   Dir     Resource     Wire Dmd      Via Dmd    Total Dmd  Usage (%)   Wire Ovf    Via Ovf  Max Edge Ovf
 --------------------------------------------------------------------------------------------------------------
 Metal1    H         0.00         0.00         0.00         0.00       0.00       0.00       0.00          0.00
-Metal2    V    761313.49    177994.42     13068.86    191063.27      25.10       0.00       0.03          0.03
-Metal3    H    892131.43    201797.25     12750.39    214547.64      24.05       0.00       0.16          0.04
-Metal4    V    763551.76     37524.92      1186.69     38711.60       5.07       0.00       0.03          0.03
-Metal5    H    864043.07     31107.42       802.47     31909.88       3.69       0.00       0.08          0.04
+Metal2    V    708444.40    169308.67     12548.82    181857.48      25.67       0.00       0.03          0.03
+Metal3    H    811279.67    177213.08     12370.07    189583.15      23.37       0.00       0.16          0.04
+Metal4    V    778464.27     62642.08      2290.73     64932.82       8.34       0.00       0.03          0.03
+Metal5    H    877073.66     63286.42      1710.51     64996.93       7.41       0.00       0.08          0.04
 TopMetal1   V     98974.52         0.00         0.00         0.00       0.00       0.00       0.00          0.00
 TopMetal2   H     79818.96         0.00         0.00         0.00       0.00       0.00       0.00          0.00
 --------------------------------------------------------------------------------------------------------------
-Total         3459833.23    448424.00     27808.40    476232.40      13.76       0.00       0.30          0.04
-[INFO GRT-0018] Total wirelength: 4479955 um
-[INFO GRT-0014] Routed nets: 68136
+Total         3354055.48    472450.25     28920.13    501370.38      14.95       0.00       0.30          0.04
+[INFO GRT-0018] Total wirelength: 4656614 um
+[INFO GRT-0014] Routed nets: 58057
 [INFO GRT-0303] Global routing runtime = 00:00:16
 Took 16 seconds: global_route -congestion_report_file ./reports/ihp-sg13g2/aurora_nano_u/base/congestion.rpt -congestion_iterations 10 -congestion_report_iter_step 5 -verbose -use_cugr
 [WARNING STA-0450] virtual clock vclk_core can not be propagated.
@@ -173,117 +173,115 @@ Perform buffer insertion and gate resizing...
 repair_design -verbose -match_cell_footprint
 Iteration |   Area    | Resized | Buffers | Nets repaired | Remaining
 ---------------------------------------------------------------------
-        0 |     +0.0% |       0 |       0 |             0 |     68189
-     1000 |     +0.0% |       0 |       0 |             0 |     67189
-     2000 |     +0.0% |       0 |       0 |             0 |     66189
-     3000 |     +0.0% |       0 |       0 |             0 |     65189
-     4000 |     +0.0% |       0 |       0 |             0 |     64189
-     5000 |     +0.0% |       0 |       0 |             0 |     63189
-     6000 |     +0.0% |       0 |       0 |             0 |     62189
-     7000 |     +0.0% |       0 |       0 |             0 |     61189
-     8000 |     +0.0% |       0 |       0 |             0 |     60189
-     9000 |     +0.0% |       0 |       0 |             0 |     59189
-    10000 |     +0.0% |       0 |       0 |             0 |     58189
-    11000 |     +0.0% |       0 |       0 |             0 |     57189
-    12000 |     +0.0% |       0 |       0 |             0 |     56189
-    13000 |     +0.0% |       0 |       0 |             0 |     55189
-    14000 |     +0.0% |       0 |       0 |             0 |     54189
-    15000 |     +0.0% |       0 |       0 |             0 |     53189
-    16000 |     +0.0% |       0 |       0 |             0 |     52189
-    17000 |     +0.0% |       0 |       0 |             0 |     51189
-    18000 |     +0.0% |       0 |       0 |             0 |     50189
-    19000 |     +0.0% |       0 |       0 |             0 |     49189
-    20000 |     +0.0% |       0 |       0 |             0 |     48189
-    21000 |     +0.0% |       0 |       0 |             0 |     47189
-    22000 |     +0.0% |       0 |       0 |             0 |     46189
-    23000 |     +0.0% |       0 |       0 |             0 |     45189
-    24000 |     +0.0% |       0 |       0 |             0 |     44189
-    25000 |     +0.0% |       0 |       0 |             0 |     43189
-    26000 |     +0.0% |       0 |       0 |             0 |     42189
-    27000 |     +0.0% |       0 |       0 |             0 |     41189
-    28000 |     +0.0% |       0 |       0 |             0 |     40189
-    29000 |     +0.0% |       0 |       0 |             0 |     39189
-    30000 |     +0.0% |       0 |       0 |             0 |     38189
-    31000 |     +0.0% |       0 |       0 |             0 |     37189
-    32000 |     +0.0% |       0 |       0 |             0 |     36189
-    33000 |     +0.0% |       0 |       0 |             0 |     35189
-    34000 |     +0.0% |       0 |       0 |             0 |     34189
-    35000 |     +0.0% |       0 |       0 |             0 |     33189
-    36000 |     +0.0% |       0 |       0 |             0 |     32189
-    37000 |     +0.0% |       0 |       0 |             0 |     31189
-    38000 |     +0.0% |       0 |       0 |             0 |     30189
-    39000 |     +0.0% |       0 |       0 |             0 |     29189
-    40000 |     +0.0% |       0 |       0 |             0 |     28189
-    41000 |     +0.0% |       0 |       0 |             0 |     27189
-    42000 |     +0.0% |       0 |       0 |             0 |     26189
-    43000 |     +0.0% |       0 |       0 |             0 |     25189
-    44000 |     +0.0% |       0 |       0 |             0 |     24189
-    45000 |     +0.0% |       0 |       0 |             0 |     23189
-    46000 |     +0.0% |       0 |       0 |             0 |     22189
-    47000 |     +0.0% |       0 |       0 |             0 |     21189
-    48000 |     +0.0% |       0 |       0 |             0 |     20189
-    49000 |     +0.0% |       0 |       0 |             0 |     19189
-    50000 |     +0.0% |       0 |       0 |             0 |     18189
-    51000 |     +0.0% |       0 |       0 |             0 |     17189
-    52000 |     +0.0% |       0 |       0 |             0 |     16189
-    53000 |     +0.0% |       0 |       0 |             0 |     15189
-    54000 |     +0.0% |       0 |       0 |             0 |     14189
-    55000 |     +0.0% |       0 |       0 |             0 |     13189
-    56000 |     +0.0% |       0 |       0 |             0 |     12189
-    57000 |     +0.0% |       0 |       0 |             0 |     11189
-    58000 |     +0.0% |       0 |       0 |             0 |     10189
-    59000 |     +0.0% |       0 |       0 |             0 |      9189
-    60000 |     +0.0% |       0 |       0 |             0 |      8189
-    61000 |     +0.0% |       0 |       0 |             0 |      7189
-    62000 |     +0.0% |       0 |       0 |             0 |      6189
-    63000 |     +0.0% |       0 |       0 |             0 |      5189
-    64000 |     +0.0% |       0 |       0 |             0 |      4189
-    65000 |     +0.0% |       0 |       0 |             0 |      3189
-    66000 |     +0.0% |       0 |       0 |             0 |      2189
-    67000 |     +0.0% |       0 |       0 |             0 |      1189
-    68000 |     +0.0% |       0 |       0 |             0 |       189
+        0 |     +0.0% |       0 |       0 |             0 |     58109
+     1000 |     +0.0% |       0 |       0 |             0 |     57109
+     2000 |     +0.0% |       0 |       0 |             0 |     56109
+     3000 |     +0.0% |       0 |       0 |             0 |     55109
+     4000 |     +0.0% |       0 |       0 |             0 |     54109
+     5000 |     +0.0% |       0 |       0 |             0 |     53109
+     6000 |     +0.0% |       0 |       0 |             0 |     52109
+     7000 |     +0.0% |       0 |       0 |             0 |     51109
+     8000 |     +0.0% |       0 |       0 |             0 |     50109
+     9000 |     +0.0% |       0 |       0 |             0 |     49109
+    10000 |     +0.0% |       0 |       0 |             0 |     48109
+    11000 |     +0.0% |       0 |       0 |             0 |     47109
+    12000 |     +0.0% |       0 |       0 |             0 |     46109
+    13000 |     +0.0% |       0 |       0 |             0 |     45109
+    14000 |     +0.0% |       0 |       0 |             0 |     44109
+    15000 |     +0.0% |       0 |       0 |             0 |     43109
+    16000 |     +0.0% |       0 |       0 |             0 |     42109
+    17000 |     +0.0% |       0 |       0 |             0 |     41109
+    18000 |     +0.0% |       0 |       0 |             0 |     40109
+    19000 |     +0.0% |       0 |       0 |             0 |     39109
+    20000 |     +0.0% |       0 |       0 |             0 |     38109
+    21000 |     +0.0% |       0 |       0 |             0 |     37109
+    22000 |     +0.0% |       0 |       0 |             0 |     36109
+    23000 |     +0.0% |       0 |       0 |             0 |     35109
+    24000 |     +0.0% |       0 |       0 |             0 |     34109
+    25000 |     +0.0% |       0 |       0 |             0 |     33109
+    26000 |     +0.0% |       0 |       0 |             0 |     32109
+    27000 |     +0.0% |       0 |       0 |             0 |     31109
+    28000 |     +0.0% |       0 |       0 |             0 |     30109
+    29000 |     +0.0% |       0 |       0 |             0 |     29109
+    30000 |     +0.0% |       0 |       0 |             0 |     28109
+    31000 |     +0.0% |       0 |       0 |             0 |     27109
+    32000 |     +0.0% |       0 |       0 |             0 |     26109
+    33000 |     +0.0% |       0 |       0 |             0 |     25109
+    34000 |     +0.0% |       0 |       0 |             0 |     24109
+    35000 |     +0.0% |       0 |       0 |             0 |     23109
+    36000 |     +0.0% |       0 |       0 |             0 |     22109
+    37000 |     +0.0% |       0 |       0 |             0 |     21109
+    38000 |     +0.0% |       0 |       0 |             0 |     20109
+    39000 |     +0.0% |       0 |       0 |             0 |     19109
+    40000 |     +0.0% |       0 |       0 |             0 |     18109
+    41000 |     +0.0% |       0 |       0 |             0 |     17109
+    42000 |     +0.0% |       0 |       0 |             0 |     16109
+    43000 |     +0.0% |       0 |       0 |             0 |     15109
+    44000 |     +0.0% |       0 |       0 |             0 |     14109
+    45000 |     +0.0% |       0 |       0 |             0 |     13109
+    46000 |     +0.0% |       0 |       0 |             0 |     12109
+    47000 |     +0.0% |       0 |       0 |             0 |     11109
+    48000 |     +0.0% |       0 |       0 |             0 |     10109
+    49000 |     +0.0% |       0 |       0 |             0 |      9109
+    50000 |     +0.0% |       0 |       0 |             0 |      8109
+    51000 |     +0.0% |       0 |       0 |             0 |      7109
+    52000 |     +0.0% |       0 |       0 |             0 |      6109
+    53000 |     +0.0% |       0 |       0 |             0 |      5109
+    54000 |     +0.0% |       0 |       0 |             0 |      4109
+    55000 |     +0.0% |       0 |       0 |             0 |      3109
+    56000 |     +0.0% |       0 |       0 |             0 |      2109
+    57000 |     +0.0% |       0 |       0 |             0 |      1109
+    58000 |     +0.0% |       0 |       0 |             0 |       109
     final |     +0.0% |       0 |       0 |             0 |         0
 ---------------------------------------------------------------------
-[INFO RSZ-0504] Runtime: 8.02s
-Took 9 seconds: repair_design -verbose -match_cell_footprint
+[INFO RSZ-0504] Runtime: 7.57s
+Took 7 seconds: repair_design -verbose -match_cell_footprint
 global_route -start_incremental
 detailed_placement -quiet
-[INFO DPL-0009] Utilization: 80.1%
-[INFO DPL-0501] Legalized with 0 moves: displacement total 0.0 u, max 0.0 u; HPWL 2854223.5 -> 2854223.5 u (+0.0 %).
-[INFO DPL-0500] Runtime: 0.65s
+[INFO DPL-0009] Utilization: 70.3%
+[INFO DPL-0501] Legalized with 0 moves: displacement total 0.0 u, max 0.0 u; HPWL 3014725.1 -> 3014725.1 u (+0.0 %).
+[INFO DPL-0500] Runtime: 0.45s
 global_route -end_incremental -congestion_report_file ./reports/ihp-sg13g2/aurora_nano_u/base/congestion_post_repair_design.rpt
 Repair setup and hold violations...
 estimate_parasitics
 repair_timing -setup_margin 0 -hold_margin 0 -repair_tns 100 -match_cell_footprint -verbose
 [INFO RSZ-0100] Repair move sequence: UnbufferMove SizeUpMove SwapPinsMove BufferMove CloneMove SplitLoadMove 
 [INFO RSZ-0098] No setup violations found
-[INFO RSZ-0505] Runtime: 3.33s
-[INFO RSZ-0046] Found 2 endpoints with hold violations.
-Iteration | Resized | Buffers | Cloned Gates |   Area   |   WNS   |   TNS   | Endpoint
---------------------------------------------------------------------------------------
-        0 |       0 |       0 |            0 |    +0.0% |  -0.007 |  -0.009 | u_core.u_spi.mosi_s[1]$_DFF_PN0_/D
-    final |       0 |       2 |            0 |    +0.0% |   0.000 |   0.000 | u_core.rq[3][2]$_DFFE_PP_/D
---------------------------------------------------------------------------------------
-[INFO RSZ-0032] Inserted 2 hold buffers.
-[INFO RSZ-0506] Runtime: 0.75s
+[INFO RSZ-0505] Runtime: 3.15s
+[INFO RSZ-0033] No hold violations found.
+[INFO RSZ-0506] Runtime: 0.42s
 global_route -start_incremental
 detailed_placement -quiet
-[INFO DPL-0009] Utilization: 80.1%
-[INFO DPL-0501] Legalized with 136 moves: displacement total 22.8 u, max 9.1 u; HPWL 2854239.7 -> 2854248.7 u (+0.0 %).
-[INFO DPL-0500] Runtime: 0.71s
+[INFO DPL-0009] Utilization: 70.3%
+[INFO DPL-0501] Legalized with 0 moves: displacement total 0.0 u, max 0.0 u; HPWL 3014725.1 -> 3014725.1 u (+0.0 %).
+[INFO DPL-0500] Runtime: 0.49s
 check_placement -placeable -verbose
 global_route -end_incremental -congestion_report_file ./reports/ihp-sg13g2/aurora_nano_u/base/congestion_post_repair_timing.rpt
 estimate_parasitics
 Repair antennas...
-[INFO GRT-0012] Found 241 antenna violations.
-[INFO GRT-0302] Inserted 552 jumpers for 236 nets.
-[INFO GRT-0012] Found 16 antenna violations.
-[INFO DPL-0009] Utilization: 80.1%
-[INFO DPL-0501] Legalized with 1842 moves: displacement total 284.2 u, max 18.5 u; HPWL 2854277.6 -> 2854495.3 u (+0.0 %).
-[INFO DPL-0500] Runtime: 0.74s
-[INFO GRT-0015] Inserted 66 diodes.
+[INFO GRT-0012] Found 214 antenna violations.
+[INFO GRT-0302] Inserted 369 jumpers for 200 nets.
+[INFO GRT-0012] Found 31 antenna violations.
+[INFO DPL-0009] Utilization: 70.3%
+[INFO DPL-0501] Legalized with 3657 moves: displacement total 2770.1 u, max 41.3 u; HPWL 3014780.3 -> 3017077.6 u (+0.1 %).
+[INFO DPL-0500] Runtime: 3.01s
+[INFO GRT-0015] Inserted 95 diodes.
+[INFO GRT-0012] Found 10 antenna violations.
+[INFO GRT-0302] Inserted 24 jumpers for 9 nets.
 [INFO GRT-0012] Found 3 antenna violations.
-[INFO GRT-0302] Inserted 4 jumpers for 3 nets.
+[INFO DPL-0009] Utilization: 70.3%
+[INFO DPL-0501] Legalized with 1862 moves: displacement total 2590.9 u, max 43.2 u; HPWL 3017105.5 -> 3019281.9 u (+0.1 %).
+[INFO DPL-0500] Runtime: 8.73s
+[INFO GRT-0015] Inserted 47 diodes.
+[INFO GRT-0012] Found 3 antenna violations.
+[INFO GRT-0302] Inserted 6 jumpers for 3 nets.
+[INFO GRT-0012] Found 1 antenna violations.
+[INFO DPL-0009] Utilization: 70.3%
+[INFO DPL-0501] Legalized with 0 moves: displacement total 1.4 u, max 1.0 u; HPWL 3019281.9 -> 3019283.3 u (+0.0 %).
+[INFO DPL-0500] Runtime: 0.47s
+[INFO GRT-0015] Inserted 1 diodes.
+[INFO GRT-0012] Found 1 antenna violations.
+[INFO GRT-0302] Inserted 2 jumpers for 1 nets.
 [INFO GRT-0012] Found 0 antenna violations.
 check_placement -placeable -verbose
 [INFO ANT-0002] Found 0 net violations.
@@ -295,14 +293,14 @@ Report metrics stage 5, global route...
 ==========================================================================
 global route report_design_area
 --------------------------------------------------------------------------
-Design area 1347127 um^2 80% utilization.
+Design area 1182709 um^2 70% utilization.
 [INFO FLW-0007] clock clk_core period 20.000000
 [WARNING FLW-0010] more than one clock found. Skipping sdc update.
-[INFO FLW-0011] Path endpoint path count 10806
+[INFO FLW-0011] Path endpoint path count 10882
 write_sdc -no_timestamp ./results/ihp-sg13g2/aurora_nano_u/base/5_1_grt.sdc
 write_db ./results/ihp-sg13g2/aurora_nano_u/base/5_1_grt.odb
-Elapsed time: 2:59.57[h:]min:sec. CPU time: user 545.44 sys 6.97 (307%). Peak memory: 1426600KB.
+Elapsed time: 2:50.68[h:]min:sec. CPU time: user 485.38 sys 7.17 (288%). Peak memory: 1334508KB.
 Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
                                      s        s  Elapsed       MB [0:10)
-5_1_grt                .odb        179      552     3.08     1393 8fdf3f43aa
-5_1_grt                .sdc                                       d9992aa4d5
+5_1_grt                .odb        170      493     2.89     1303 398cc63b73
+5_1_grt                .sdc                                       7929384a80

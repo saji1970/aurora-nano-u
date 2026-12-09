@@ -18,71 +18,69 @@ source /OpenROAD-flow-scripts/flow/platforms/ihp-sg13g2/setRC.tcl
 write_sdc -no_timestamp ./results/ihp-sg13g2/aurora_nano_u/base/6_final.sdc
 write_db ./results/ihp-sg13g2/aurora_nano_u/base/6_final.odb
 Deleted 0 routing obstructions
-Elapsed time: 0:00.64[h:]min:sec. CPU time: user 0.61 sys 0.01 (96%). Peak memory: 81120KB.
+Elapsed time: 0:00.50[h:]min:sec. CPU time: user 0.46 sys 0.03 (98%). Peak memory: 76268KB.
 Global output passed lec test
 [INFO RCX-0431] Defined process_corner X with ext_model_index 0
 [INFO RCX-0029] Defined extraction corner X
 [INFO RCX-0435] Reading extraction model file /OpenROAD-flow-scripts/flow/platforms/ihp-sg13g2/rcx_patterns.rules ...
 [INFO RCX-0436] RC segment generation aurora_nano_u_chip (max_merge_res 50.0) ...
-[INFO RCX-0040] Final 330112 rc segments
+[INFO RCX-0040] Final 323442 rc segments
 [INFO RCX-0439] Coupling Cap extraction aurora_nano_u_chip ...
 [INFO RCX-0440] Coupling threshhold is 0.1000 fF, coupling capacitance less than 0.1000 fF will be grounded.
-[INFO RCX-0442] 22% of 509647 wires extracted
-[INFO RCX-0442] 40% of 509647 wires extracted
-[INFO RCX-0442] 47% of 509647 wires extracted
-[INFO RCX-0442] 51% of 509647 wires extracted
-[INFO RCX-0442] 70% of 509647 wires extracted
-[INFO RCX-0442] 91% of 509647 wires extracted
-[INFO RCX-0442] 100% of 509647 wires extracted
-[INFO RCX-0045] Extract 68146 nets, 398250 rsegs, 398250 caps, 657915 ccs
-[INFO RCX-0443] 68146 nets finished
+[INFO RCX-0442] 21% of 481348 wires extracted
+[INFO RCX-0442] 39% of 481348 wires extracted
+[INFO RCX-0442] 45% of 481348 wires extracted
+[INFO RCX-0442] 69% of 481348 wires extracted
+[INFO RCX-0442] 90% of 481348 wires extracted
+[INFO RCX-0442] 100% of 481348 wires extracted
+[INFO RCX-0045] Extract 58065 nets, 381499 rsegs, 381499 caps, 630386 ccs
+[INFO RCX-0443] 58065 nets finished
 [INFO PSM-0040] All shapes on net VDD are connected.
 [WARNING STA-2402] power activity propagation through registers did not converge after 50 passes.
 ########## IR report #################
 Net              : VDD
 Corner           : slow
-Total power      : 1.95e-03 W
+Total power      : 1.93e-03 W
 Supply voltage   : 1.20e+00 V
 Worstcase voltage: 1.20e+00 V
 Average voltage  : 1.20e+00 V
-Average IR drop  : 2.04e-06 V
-Worstcase IR drop: 1.52e-04 V
-Percentage drop  : 0.01 %
+Average IR drop  : 5.20e-06 V
+Worstcase IR drop: 3.58e-04 V
+Percentage drop  : 0.03 %
 ######################################
 [INFO PSM-0040] All shapes on net VSS are connected.
 ########## IR report #################
 Net              : VSS
 Corner           : slow
-Total power      : 1.95e-03 W
+Total power      : 1.93e-03 W
 Supply voltage   : 0.00e+00 V
-Worstcase voltage: 7.00e-05 V
-Average voltage  : 1.86e-06 V
-Average IR drop  : 1.86e-06 V
-Worstcase IR drop: 7.00e-05 V
-Percentage drop  : 0.01 %
+Worstcase voltage: 4.39e-05 V
+Average voltage  : 4.42e-06 V
+Average IR drop  : 4.42e-06 V
+Worstcase IR drop: 4.39e-05 V
+Percentage drop  : 0.00 %
 ######################################
-Cell type report:                        Count         Area
-  Input pad                                  5     72000.00
-  Output pad                                 3     43200.00
-  Power pad                                  8    115200.00
-  Pad spacer                               124    877680.00
-  Fill cell                              55997    332828.09
-  Cover                                     16     78400.00
-  Antenna cell                             361      1965.00
-  Clock buffer                            1658     75206.88
-  Timing Repair Buffer                   16484    211851.16
-  Inverter                                 304      1868.83
-  Clock inverter                             2        12.70
-  Sequential cell                        10335    506299.25
-  Multi-Input combinational cell         39392    551528.61
-  Total                                 124689   2868040.52
+Cell type report:                       Count         Area
+  Input pad                                 5     72000.00
+  Output pad                                3     43200.00
+  Power pad                                 8    115200.00
+  Pad spacer                              124    877680.00
+  Fill cell                             39350    176700.79
+  Cover                                    16     78400.00
+  Antenna cell                            331      1801.70
+  Clock buffer                           1659     75230.47
+  Timing Repair Buffer                   6403     47025.62
+  Inverter                                304      1868.83
+  Sequential cell                       10335    506299.25
+  Multi-Input combinational cell        39392    551506.84
+  Total                                 97930   2546913.49
 Report metrics stage 6, finish...
 
 ==========================================================================
 finish report_design_area
 --------------------------------------------------------------------------
-Design area 1348732 um^2 80% utilization.
-Elapsed time: 2:08.33[h:]min:sec. CPU time: user 142.22 sys 5.12 (114%). Peak memory: 2073300KB.
+Design area 1183733 um^2 70% utilization.
+Elapsed time: 1:40.84[h:]min:sec. CPU time: user 112.29 sys 4.65 (115%). Peak memory: 1654936KB.
 Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
                                      s        s  Elapsed       MB [0:10)
-6_report                             0        1     0.97       79 N/A
+6_report                             0        0     0.98       74 N/A

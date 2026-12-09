@@ -25,8 +25,8 @@ Removed 0 unused instances and 0 unused nets.
 Design area 1338367 um^2 100% utilization.
 write_sdc -no_timestamp ./results/ihp-sg13g2/aurora_nano_u/base/1_synth.sdc
 write_db ./results/ihp-sg13g2/aurora_nano_u/base/1_synth.odb
-Elapsed time: 0:02.08[h:]min:sec. CPU time: user 1.92 sys 0.13 (98%). Peak memory: 257868KB.
+Elapsed time: 0:02.35[h:]min:sec. CPU time: user 2.13 sys 0.14 (96%). Peak memory: 251128KB.
 Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
                                      s        s  Elapsed       MB [0:10)
-1_synth                .odb          2        2     0.99      251 82e7dffd90
-1_synth                .sdc                                       4f37cdebbd
+1_synth                .odb          2        2     0.97      245 82e7dffd90
+1_synth                .sdc                                       b3d7533696

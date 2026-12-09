@@ -10,7 +10,17 @@ OUT=${OUT:?}; PDK=${PDK:?}; SRC=${SRC:?}
 HERE=$(cd "$(dirname "$0")" && pwd)
 SIG=${SIG:-$PWD/signoff}; mkdir -p "$SIG"
 GDS=$SIG/aurora_nano_u_chip.gds
-cp "$OUT/results/ihp-sg13g2/aurora_nano_u/base/6_final.gds" "$GDS"
+cp "$OUT/results/ihp-sg13g2/aurora_nano_u/base/6_final.gds" "$SIG/aurora_nano_u_chip_nofill.gds"
+
+# 0. metal and active fill: IHP's filler macros, then a tighter Metal1-5 pass
+#    in the core so every 800 um window reaches the 25 % minimum density,
+#    then extra GatPoly fill to reach the 15 % global minimum
+klayout -b -r "$HERE/ihp_fill.drc" -rd in_gds="$SIG/aurora_nano_u_chip_nofill.gds" \
+  -rd out_gds="$SIG/aurora_nano_u_chip_ihpfill.gds" -rd top=aurora_nano_u_chip > "$SIG/fill_ihp.log"
+klayout -b -r "$HERE/tight_metal_fill.drc" -rd in_gds="$SIG/aurora_nano_u_chip_ihpfill.gds" \
+  -rd out_gds="$SIG/aurora_nano_u_chip_mfill.gds" -rd top=aurora_nano_u_chip -rd core="351.36 351.54 1648.32 1648.08" > "$SIG/fill_tight.log"
+klayout -b -r "$HERE/tight_gatpoly_fill.drc" -rd in_gds="$SIG/aurora_nano_u_chip_mfill.gds" \
+  -rd out_gds="$GDS" -rd top=aurora_nano_u_chip > "$SIG/fill_gatpoly.log"
 
 # 1. static timing, three corners, routed parasitics
 docker run --rm -v "$OUT":/out -v "$SRC":/d -v "$HERE/sta_signoff.tcl":/sta.tcl openroad/orfs:latest \

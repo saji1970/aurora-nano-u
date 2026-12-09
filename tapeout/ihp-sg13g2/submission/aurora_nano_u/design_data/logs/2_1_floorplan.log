@@ -66,7 +66,7 @@ repair_timing -setup_margin 0 -hold_margin 0 -repair_tns 100 -match_cell_footpri
 [WARNING EST-0027] no estimated parasitics. Using wire load models.
 [INFO RSZ-0100] Repair move sequence: UnbufferMove SizeUpMove SwapPinsMove 
 [INFO RSZ-0098] No setup violations found
-[INFO RSZ-0505] Runtime: 2.45s
+[INFO RSZ-0505] Runtime: 2.84s
 Default units for flow
  time 1ns
  capacitance 1pF
@@ -105,8 +105,8 @@ floorplan final report_design_area
 Design area 1410819 um^2 84% utilization.
 write_sdc -no_timestamp ./results/ihp-sg13g2/aurora_nano_u/base/2_1_floorplan.sdc
 write_db ./results/ihp-sg13g2/aurora_nano_u/base/2_1_floorplan.odb
-Elapsed time: 0:18.69[h:]min:sec. CPU time: user 23.01 sys 0.85 (127%). Peak memory: 492340KB.
+Elapsed time: 0:22.11[h:]min:sec. CPU time: user 27.68 sys 1.18 (130%). Peak memory: 486880KB.
 Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
                                      s        s  Elapsed       MB [0:10)
-2_1_floorplan          .odb         18       24     1.28      480 2ea62278b5
-2_1_floorplan          .sdc                                       4f37cdebbd
+2_1_floorplan          .odb         22       29     1.31      475 2ea62278b5
+2_1_floorplan          .sdc                                       b3d7533696

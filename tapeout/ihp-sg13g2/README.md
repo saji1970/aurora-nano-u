@@ -29,22 +29,28 @@ here.
 | RTL simulation vs Python golden model | Icarus Verilog | pass: 20 tests, 690 results, 2 seeds (earlier run, `results/`) |
 | Synthesis | Yosys (OpenROAD-flow-scripts) | 38,700 cells before buffering; flip-flop memories |
 | Place and route | OpenROAD-flow-scripts (Docker `openroad/orfs:latest`, OpenROAD 26Q4) | done, 0 routing violations, 0 antenna violations |
+| Metal and active fill | IHP filler macros + `../scripts/tight_metal_fill.drc` + `../scripts/tight_gatpoly_fill.drc` | every layer meets its global and 800 µm window density (table below) |
 | Logic equivalence, routed netlist vs post-clock-tree netlist | OpenROAD LEC (`6_final_lec_check.log`) | identical |
-| Static timing, routed with extracted parasitics, slow / typ / fast corners | OpenSTA | 50 MHz met: worst setup slack 7.6 ns, worst hold slack 0.17 ns, 0 violations; fmax about 82 MHz |
-| IR drop, VDD, slow corner | OpenROAD PSM | 0.15 mV worst |
+| Static timing, routed with extracted parasitics and propagated clocks, slow / typ / fast corners | OpenSTA | 50 MHz met at every corner, 0 violations: worst setup slack 7.06 ns (slow), worst hold slack 0.03 ns (fast) on top of a 0.10 ns hold margin; fmax about 77 MHz |
+| IR drop, VDD, slow corner | OpenROAD PSM | 0.36 mV worst |
 | DRC, full IHP deck (`sg13g2_maximal`, including density) | KLayout 0.30, IHP-Open-PDK `run_drc.py` | DRC_RESULT |
 | LVS, layout vs routed netlist + IHP cell netlists | KLayout, IHP-Open-PDK `run_lvs.py` | **match**, with IHP's I/O cells compared as black boxes (see below) |
 | Gate-level simulation of the routed netlist through the pad models | Icarus Verilog | pass: 3 tests, 98 results (1 × 8, 32 × 32 and 16 × 64 with ReLU) |
+
+Global density after fill (IHP limits in brackets): Activ 39.6 % (35 to 55), GatPoly 15.4 % (≥ 15), Metal1 48.8 %,
+Metal2 39.5 %, Metal3 47.8 %, Metal4 47.9 %, Metal5 50.7 % (35 to 60), TopMetal1 49.4 %, TopMetal2 44.6 % (25 to 70).
+No 800 µm window falls below 25 %.
 
 Design numbers:
 
 | Item | Value |
 | --- | --- |
 | Die | 2.0 × 2.0 mm (1999.68 × 1999.62 µm placement grid, 1999.6 µm seal ring) |
-| Core | 1.30 × 1.30 mm, 60 % of it used by logic (1.02 mm² of cells plus fill) |
-| Cells | 68,536 standard cells (10,335 flip-flops, 16,484 buffers added for timing and fanout, 1,658 clock buffers) |
+| Core | 1.30 × 1.30 mm, 70 % of the placeable area used by cells (1.18 mm²) |
+| Cells | 58,424 standard cells (10,335 flip-flops, 6,403 buffers added for timing and fanout, 1,659 clock buffers, 331 antenna diodes) plus 39,350 filler cells |
 | Pads | 16 (8 signal, 8 power) with 70 µm bond pads, 124 pad fillers, 4 corners |
-| Power estimate | about 2 to 3 mW at 50 MHz, 1.2 V (OpenROAD, default switching activity) |
+| Power estimate | about 3 mW at 50 MHz, 1.2 V (OpenROAD, default switching activity) |
+| Power grid | Metal1 rails; Metal2 (4 µm) and Metal3 (2 µm) straps that also carry the Metal2/Metal3 density; TopMetal1/TopMetal2 straps; Metal5/TopMetal1 core ring |
 
 ### Known items, judged acceptable
 
@@ -54,10 +60,18 @@ Design numbers:
   revision if faster outputs are wanted.
 * **Fanout above 8.** The constraint `set_max_fanout 8` is a guideline; the nets above it meet slew and
   capacitance limits and timing.
-* **Hold margin.** OpenROAD-flow-scripts' own final report used a 0.25 ns hold margin and showed 16 paths
-  at −0.01 ns. Sign-off uses 0.25 ns setup and 0.10 ns hold margin (common clock edge, with clock
-  reconvergence pessimism removal), which leaves 0.17 ns of real hold slack at the fast corner; see
-  `submission/aurora_nano_u/design_data/reports/sta_signoff.rpt`.
+* **Hold margin.** Timing uses 0.25 ns setup and 0.10 ns hold margin (clock uncertainty in
+  `constraint.sdc`). The tightest hold path, at the fast corner, still has 0.03 ns beyond that margin,
+  so about 0.13 ns of real hold slack; see `submission/aurora_nano_u/design_data/reports/sta_signoff.rpt`.
+* **Pad exit rule `Pad.fR` (recommended, not required).** DRC lists 234 places where metal leaves a bond
+  pad over less than the recommended 7 µm. They are all inside IHP's own `sg13g2_IOPad*` and
+  `bondpad_70x70` cells, which IHP ships and has qualified; IHP's deck marks `Pad.fR` as a
+  recommendation. Every required rule is clean.
+* **Fill.** IHP's filler macros alone left the core short of Metal2-Metal4 density and the die short of
+  GatPoly. The power grid therefore has Metal2 and Metal3 straps (with no cells under the Metal2 straps,
+  so every cell pin stays reachable), a second pass fills the gaps in the core with 1-4 µm metal squares,
+  and a third replaces IHP's Activ fill in the left and right pad-ring bands with GatPoly fill. All fill
+  is floating and on IHP's 5 nm grid.
 * **LVS of the I/O cells.** Compared transistor by transistor, IHP's own `sg13g2_io` cells do not match
   their library netlist: the GDS labels split supply rails into several pieces and leave the substrate
   unnamed, and the clamp cells extract differently. These are foundry cells that IHP has already

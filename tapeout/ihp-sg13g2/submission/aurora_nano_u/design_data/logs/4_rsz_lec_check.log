@@ -1,11 +1,11 @@
-[2026-12-08 23:31:07.601] [miter_logger] [info] MiterStrategy::run starting
-[2026-12-08 23:31:07.601] [miter_logger] [info] Collecting POs for design 0: aurora_nano_u_chip
+[2026-12-09 05:19:20.650] [miter_logger] [info] MiterStrategy::run starting
+[2026-12-09 05:19:20.650] [miter_logger] [info] Collecting POs for design 0: aurora_nano_u_chip
 
-[2026-12-08 23:31:07.603] [miter_logger] [info] Collected 8 PIs for design 0
+[2026-12-09 05:19:20.651] [miter_logger] [info] Collected 8 PIs for design 0
 
-[2026-12-08 23:31:07.603] [miter_logger] [info] Collected 8 POs for design 0
+[2026-12-09 05:19:20.651] [miter_logger] [info] Collected 8 POs for design 0
 
-[2026-12-08 23:31:07.603] [miter_logger] [info] design 0 PI summary by model/term (8 total terminals, 8 unique rows):
+[2026-12-09 05:19:20.651] [miter_logger] [info] design 0 PI summary by model/term (8 total terminals, 8 unique rows):
 | Model              | Term         | Count |
 |--------------------|--------------|-------|
 | aurora_nano_u_chip | busy_PAD     |     1 |
@@ -17,7 +17,7 @@
 | aurora_nano_u_chip | spi_mosi_PAD |     1 |
 | aurora_nano_u_chip | spi_sck_PAD  |     1 |
 
-[2026-12-08 23:31:07.603] [miter_logger] [info] design 0 PO summary by model/term (8 total terminals, 8 unique rows):
+[2026-12-09 05:19:20.652] [miter_logger] [info] design 0 PO summary by model/term (8 total terminals, 8 unique rows):
 | Model              | Term         | Count |
 |--------------------|--------------|-------|
 | aurora_nano_u_chip | busy_PAD     |     1 |
@@ -29,16 +29,16 @@
 | aurora_nano_u_chip | spi_mosi_PAD |     1 |
 | aurora_nano_u_chip | spi_sck_PAD  |     1 |
 
-[2026-12-08 23:31:07.603] [miter_logger] [info] Collecting POs for design 1: aurora_nano_u_chip
+[2026-12-09 05:19:20.652] [miter_logger] [info] Collecting POs for design 1: aurora_nano_u_chip
 
-[2026-12-08 23:31:07.603] [miter_logger] [info] size of common inputs: 8
-[2026-12-08 23:31:07.603] [miter_logger] [info] size of diff0 inputs: 0
-[2026-12-08 23:31:07.603] [miter_logger] [info] size of diff1 inputs: 0
-[2026-12-08 23:31:07.603] [miter_logger] [info] Collected 8 PIs for design 1
+[2026-12-09 05:19:20.652] [miter_logger] [info] size of common inputs: 8
+[2026-12-09 05:19:20.652] [miter_logger] [info] size of diff0 inputs: 0
+[2026-12-09 05:19:20.652] [miter_logger] [info] size of diff1 inputs: 0
+[2026-12-09 05:19:20.652] [miter_logger] [info] Collected 8 PIs for design 1
 
-[2026-12-08 23:31:07.603] [miter_logger] [info] Collected 8 POs for design 1
+[2026-12-09 05:19:20.652] [miter_logger] [info] Collected 8 POs for design 1
 
-[2026-12-08 23:31:07.603] [miter_logger] [info] design 1 PI summary by model/term (8 total terminals, 8 unique rows):
+[2026-12-09 05:19:20.652] [miter_logger] [info] design 1 PI summary by model/term (8 total terminals, 8 unique rows):
 | Model              | Term         | Count |
 |--------------------|--------------|-------|
 | aurora_nano_u_chip | busy_PAD     |     1 |
@@ -50,7 +50,7 @@
 | aurora_nano_u_chip | spi_mosi_PAD |     1 |
 | aurora_nano_u_chip | spi_sck_PAD  |     1 |
 
-[2026-12-08 23:31:07.603] [miter_logger] [info] design 1 PO summary by model/term (8 total terminals, 8 unique rows):
+[2026-12-09 05:19:20.652] [miter_logger] [info] design 1 PO summary by model/term (8 total terminals, 8 unique rows):
 | Model              | Term         | Count |
 |--------------------|--------------|-------|
 | aurora_nano_u_chip | busy_PAD     |     1 |
@@ -62,20 +62,20 @@
 | aurora_nano_u_chip | spi_mosi_PAD |     1 |
 | aurora_nano_u_chip | spi_sck_PAD  |     1 |
 
-[2026-12-08 23:31:07.603] [miter_logger] [info] normalizeInputs: starting
-[2026-12-08 23:31:07.603] [miter_logger] [info] size of common inputs: 8
-[2026-12-08 23:31:07.603] [miter_logger] [info] size of diff0 inputs: 0
-[2026-12-08 23:31:07.603] [miter_logger] [info] size of diff1 inputs: 0
-[2026-12-08 23:31:07.603] [miter_logger] [info] normalizeOutputs: starting
-[2026-12-08 23:31:07.603] [miter_logger] [info] size of common outputs: 8
-[2026-12-08 23:31:07.603] [miter_logger] [info] size of diff0 outputs: 0
-[2026-12-08 23:31:07.603] [miter_logger] [info] size of diff1 outputs: 0
-[2026-12-08 23:31:07.603] [miter_logger] [info] size of PIs in circuit 0: 8
-[2026-12-08 23:31:07.603] [miter_logger] [info] size of PIs in circuit 1: 8
-[2026-12-08 23:31:07.603] [miter_logger] [info] size of POs in circuit 0: 8
-[2026-12-08 23:31:07.603] [miter_logger] [info] size of POs in circuit 1: 8
-[2026-12-08 23:31:07.603] [miter_logger] [info] Building miter expression
-[2026-12-08 23:31:07.603] [miter_logger] [info] Finished building miter expression
-[2026-12-08 23:31:07.604] [miter_logger] [info] Starting solver
-[2026-12-08 23:31:07.604] [miter_logger] [info] SAT solver finished: UNSAT
-[2026-12-08 23:31:07.604] [miter_logger] [info] Circuits are IDENTICAL
+[2026-12-09 05:19:20.652] [miter_logger] [info] normalizeInputs: starting
+[2026-12-09 05:19:20.652] [miter_logger] [info] size of common inputs: 8
+[2026-12-09 05:19:20.652] [miter_logger] [info] size of diff0 inputs: 0
+[2026-12-09 05:19:20.652] [miter_logger] [info] size of diff1 inputs: 0
+[2026-12-09 05:19:20.652] [miter_logger] [info] normalizeOutputs: starting
+[2026-12-09 05:19:20.652] [miter_logger] [info] size of common outputs: 8
+[2026-12-09 05:19:20.652] [miter_logger] [info] size of diff0 outputs: 0
+[2026-12-09 05:19:20.652] [miter_logger] [info] size of diff1 outputs: 0
+[2026-12-09 05:19:20.652] [miter_logger] [info] size of PIs in circuit 0: 8
+[2026-12-09 05:19:20.652] [miter_logger] [info] size of PIs in circuit 1: 8
+[2026-12-09 05:19:20.652] [miter_logger] [info] size of POs in circuit 0: 8
+[2026-12-09 05:19:20.652] [miter_logger] [info] size of POs in circuit 1: 8
+[2026-12-09 05:19:20.652] [miter_logger] [info] Building miter expression
+[2026-12-09 05:19:20.652] [miter_logger] [info] Finished building miter expression
+[2026-12-09 05:19:20.652] [miter_logger] [info] Starting solver
+[2026-12-09 05:19:20.652] [miter_logger] [info] SAT solver finished: UNSAT
+[2026-12-09 05:19:20.652] [miter_logger] [info] Circuits are IDENTICAL
