@@ -1,0 +1,27 @@
+OpenROAD 26Q4-2853-g93e80ffb10 
+Features included (+) or not (-): -GPU +GUI
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 4 thread(s).
+source /OpenROAD-flow-scripts/flow/platforms/ihp-sg13g2/suppress_message.tcl
+read_liberty ./objects/binary_libs/ihp-sg13g2/sg13g2_stdcell_slow_1p08V_125C@1715979-1796494904-fcbeb325.blib
+read_liberty ./objects/binary_libs/ihp-sg13g2/sg13g2_io_slow_1p08V_3p0V_125C@194153-1796494904-fcbeb325.blib
+read_liberty ./objects/binary_libs/ihp-sg13g2/sg13g2_stdcell_fast_1p32V_m40C@1721355-1796494904-fcbeb325.blib
+read_liberty ./objects/binary_libs/ihp-sg13g2/sg13g2_io_fast_1p32V_3p6V_m40C@195462-1796494904-fcbeb325.blib
+define_scene slow -liberty "./objects/binary_libs/ihp-sg13g2/sg13g2_stdcell_slow_1p08V_125C@1715979-1796494904-fcbeb325.blib ./objects/binary_libs/ihp-sg13g2/sg13g2_io_slow_1p08V_3p0V_125C@194153-1796494904-fcbeb325.blib ./objects/binary_libs/ihp-sg13g2/sg13g2_io_slow_1p08V_3p0V_125C@194153-1796494904-fcbeb325.blib"
+define_scene fast -liberty "./objects/binary_libs/ihp-sg13g2/sg13g2_stdcell_fast_1p32V_m40C@1721355-1796494904-fcbeb325.blib ./objects/binary_libs/ihp-sg13g2/sg13g2_io_fast_1p32V_3p6V_m40C@195462-1796494904-fcbeb325.blib ./objects/binary_libs/ihp-sg13g2/sg13g2_io_fast_1p32V_3p6V_m40C@195462-1796494904-fcbeb325.blib"
+set_scene slow
+read_db ./results/ihp-sg13g2/aurora_nano_u/base/5_2_route.odb
+read_sdc ./results/ihp-sg13g2/aurora_nano_u/base/5_2_route.sdc
+source /OpenROAD-flow-scripts/flow/platforms/ihp-sg13g2/setRC.tcl
+[WARNING STA-0450] virtual clock vclk_core can not be propagated.
+filler_placement "sg13g2_fill_1 sg13g2_fill_2 sg13g2_decap_4 sg13g2_decap_8"
+[INFO DPL-0001] Placed 39350 filler instances.
+Design area 1183733 um^2 70% utilization.
+write_sdc -no_timestamp ./results/ihp-sg13g2/aurora_nano_u/base/5_3_fillcell.sdc
+write_db ./results/ihp-sg13g2/aurora_nano_u/base/5_3_fillcell.odb
+Elapsed time: 0:01.45[h:]min:sec. CPU time: user 1.27 sys 0.18 (99%). Peak memory: 350104KB.
+Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
+                                     s        s  Elapsed       MB [0:10)
+5_3_fillcell           .odb          1        1     1.00      341 c885258ee9
+5_3_fillcell           .sdc                                       7929384a80

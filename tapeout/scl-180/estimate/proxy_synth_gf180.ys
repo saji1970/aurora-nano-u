@@ -1,0 +1,6 @@
+read_verilog -sv rtl/an_spi_slave.v rtl/an_mv_engine.v rtl/aurora_nano_u.v
+synth -top aurora_nano_u -flatten
+dfflibmap -liberty gf180mcu_fd_sc_mcu7t5v0__tt_025C_1v80.lib
+abc -liberty gf180mcu_fd_sc_mcu7t5v0__tt_025C_1v80.lib -D 25000
+opt_clean -purge
+stat -liberty gf180mcu_fd_sc_mcu7t5v0__tt_025C_1v80.lib

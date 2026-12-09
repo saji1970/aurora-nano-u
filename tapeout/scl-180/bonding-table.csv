@@ -1,0 +1,17 @@
+package_pin,side,signal
+1,left,busy
+2,left,IOVSS
+3,left,IOVDD
+4,left,irq_done
+5,bottom,clk
+6,bottom,VDD
+7,bottom,VSS
+8,bottom,rst_n
+9,right,spi_mosi
+10,right,IOVDD
+11,right,IOVSS
+12,right,spi_miso
+13,top,spi_cs_n
+14,top,VSS
+15,top,VDD
+16,top,spi_sck

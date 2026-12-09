@@ -1,0 +1,1 @@
+ABC: WireLoad = "none"  Gates =  64334 ( 17.3 %)   Cap =  8.3 ff (  4.1 %)   Area =   985906.00 ( 90.5 %)   Delay =115418.95 ps  (  3.7 %)               

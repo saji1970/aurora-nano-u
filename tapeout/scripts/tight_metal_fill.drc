@@ -1,0 +1,25 @@
+# Extra Metal1-Metal5 fill for Aurora-Nano-U, run after IHP's own filler
+# macros. IHP's macro fills on a fixed grid, which leaves the gaps between
+# the core's routing mostly empty; this pass fills what is left with 1 um
+# squares (IHP minimum fill width, MxFil.a1) that keep 0.42 um from all metal
+# and from other fill (MxFil.b, MFil_c), using KLayout's multi-origin fill so
+# each gap gets its own best grid. Only the core area is filled.
+#   klayout -b -r tight_metal_fill.drc -rd in_gds=filled.gds -rd out_gds=out.gds
+#     -rd top=aurora_nano_u_chip -rd core="351.36 351.54 1648.32 1648.08"
+source($in_gds, $top)
+deep
+c = $core.split.map(&:to_f)
+core = polygon_layer
+core.insert(box(c[0], c[1], c[2], c[3]))
+[[8, "M1"], [10, "M2"], [30, "M3"], [50, "M4"], [67, "M5"]].each do |ly, nm|
+  metal = input(ly, 0) + input(ly, 2) + input(ly, 22) + input(ly, 23)
+  room = core - metal.sized(0.42)
+  [[4.0, "#{nm}_TFILL4"], [1.0, "#{nm}_TFILL1"]].each do |sz, cname|
+    pat = fill_pattern(cname).shape(ly, 22, box(0, 0, sz, sz))
+    room.fill(pat, hstep(sz + 0.42), vstep(sz + 0.42), multi_origin)
+    # fill just placed is now metal for the next, smaller pass
+    metal = input(ly, 0) + input(ly, 2) + input(ly, 22) + input(ly, 23)
+    room = core - metal.sized(0.42)
+  end
+end
+source.layout.write($out_gds)
