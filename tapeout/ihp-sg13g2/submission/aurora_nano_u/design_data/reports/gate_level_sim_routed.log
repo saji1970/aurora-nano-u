@@ -1,0 +1,7 @@
+WARNING: /home/user/aurora-nano-u/tb/tb_chip.v:54: $readmemh(tests.hex): Not enough words in the file for the requested range [0:200000].
+ID register reads a5
+test 0: int4=0 relu=0 rows=1 cols=8 shift=0 wbase=0 done
+test 1: int4=0 relu=0 rows=32 cols=32 shift=8 wbase=0 done
+test 2: int4=0 relu=1 rows=16 cols=64 shift=10 wbase=0 done
+PASS: 3 tests, 98 results checked, 0 errors
+/home/user/aurora-nano-u/tb/tb_chip.v:131: $finish called at 3093400000 (1ps)

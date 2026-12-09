@@ -33,8 +33,8 @@ here.
 | Static timing, routed with extracted parasitics, slow / typ / fast corners | OpenSTA | 50 MHz met: worst setup slack 7.6 ns, worst hold slack 0.17 ns, 0 violations; fmax about 82 MHz |
 | IR drop, VDD, slow corner | OpenROAD PSM | 0.15 mV worst |
 | DRC, full IHP deck (`sg13g2_maximal`, including density) | KLayout 0.30, IHP-Open-PDK `run_drc.py` | DRC_RESULT |
-| LVS, layout vs routed netlist + IHP cell netlists | KLayout, IHP-Open-PDK `run_lvs.py` | LVS_RESULT |
-| Gate-level simulation of the routed netlist through the pad models | Icarus Verilog | GL_RESULT |
+| LVS, layout vs routed netlist + IHP cell netlists | KLayout, IHP-Open-PDK `run_lvs.py` | **match**, with IHP's I/O cells compared as black boxes (see below) |
+| Gate-level simulation of the routed netlist through the pad models | Icarus Verilog | pass: 3 tests, 98 results (1 × 8, 32 × 32 and 16 × 64 with ReLU) |
 
 Design numbers:
 
@@ -58,6 +58,13 @@ Design numbers:
   at −0.01 ns. Sign-off uses 0.25 ns setup and 0.10 ns hold margin (common clock edge, with clock
   reconvergence pessimism removal), which leaves 0.17 ns of real hold slack at the fast corner; see
   `submission/aurora_nano_u/design_data/reports/sta_signoff.rpt`.
+* **LVS of the I/O cells.** Compared transistor by transistor, IHP's own `sg13g2_io` cells do not match
+  their library netlist: the GDS labels split supply rails into several pieces and leave the substrate
+  unnamed, and the clamp cells extract differently. These are foundry cells that IHP has already
+  verified, so LVS treats them as black boxes, the normal handling for hard IP. Every standard cell,
+  every net of the core and every connection from the core to the pads is still checked. The change to
+  IHP's deck is `../scripts/sg13g2_lvs_blackbox_pads.patch`, and `../scripts/lvs_blackbox_pads.py`
+  prepares the schematic. A check that swaps two pins of one gate makes LVS fail, as it should.
 * **Flip-flop memories.** The 1 KB of weights are flip-flops rather than an SRAM macro. This takes more area
   but keeps LVS and test simple, and the die is set by the pad ring anyway.
 

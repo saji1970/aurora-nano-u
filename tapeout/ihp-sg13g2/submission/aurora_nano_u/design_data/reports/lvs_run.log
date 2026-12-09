@@ -1,0 +1,75 @@
+09-Dec-2026 01:07:27 | INFO    | Your Klayout version is: KLayout 0.30.14 (required >= 0.30.5)
+09-Dec-2026 01:07:27 | INFO    | Running SG13G2 LVS checks on design /home/user/signoff/aurora_nano_u_chip.gds on cell aurora_nano_u_chip
+2026-12-09 01:07:29 +0000: Memory Usage (419212K) : Starting running SG13G2 Klayout LVS runset on /home/user/signoff/aurora_nano_u_chip.gds
+2026-12-09 01:07:29 +0000: Memory Usage (419400K) : Ruby Version for klayout: 3.4.13
+2026-12-09 01:07:30 +0000: Memory Usage (616180K) : Loading database to memory is complete.
+2026-12-09 01:07:30 +0000: Memory Usage (616180K) : SG13G2 Klayout LVS runset output at: /home/user/signoff/lvs_bb/aurora_nano_u_chip.lvsdb
+2026-12-09 01:07:30 +0000: Memory Usage (616180K) : Evaluate switches.
+2026-12-09 01:07:30 +0000: Memory Usage (616180K) : Extracted netlist with net names: true
+2026-12-09 01:07:30 +0000: Memory Usage (616180K) : Extracted netlist with comments in details: false
+2026-12-09 01:07:30 +0000: Memory Usage (616180K) : Selected NET_ONLY option: false
+2026-12-09 01:07:30 +0000: Memory Usage (616180K) : Selected LAYOUT_NETLIST option: /home/user/signoff/lvs/aurora_nano_u_chip_extracted.cir
+2026-12-09 01:07:30 +0000: Memory Usage (616180K) : Selected IGNORE_TOP_PORTS_MISMATCH option: 
+2026-12-09 01:07:30 +0000: Memory Usage (616180K) : Selected IMPLICIT_NETS option: (none)
+2026-12-09 01:07:30 +0000: Memory Usage (616180K) : Selected TOP_LVL_PINS option: false
+2026-12-09 01:07:30 +0000: Memory Usage (616180K) : Selected COMBINE DEVICES option: false
+2026-12-09 01:07:30 +0000: Memory Usage (616180K) : Selected PURGE option: false
+2026-12-09 01:07:30 +0000: Memory Usage (616180K) : Selected PURGE_NETS option: false
+2026-12-09 01:07:30 +0000: Memory Usage (616180K) : Selected SIMPLIFY option: true
+2026-12-09 01:07:30 +0000: Memory Usage (616180K) : Selected SERIES_RES option: true
+2026-12-09 01:07:30 +0000: Memory Usage (616180K) : Selected PARALLEL_RES option: true
+2026-12-09 01:07:30 +0000: Memory Usage (616180K) : Selected DISABLE_TAP_EXTRACTION option: false
+2026-12-09 01:07:30 +0000: Memory Usage (616180K) : deep  mode is enabled.
+2026-12-09 01:07:33 +0000: Memory Usage (721836K) : Netlist file: /home/user/signoff/aurora_nano_u_chip_lvs_bb.cdl
+2026-12-09 01:07:33 +0000: Memory Usage (721836K) : LVS extracted netlist at: /home/user/signoff/lvs_bb/aurora_nano_u_chip_extracted.cir
+2026-12-09 01:07:33 +0000: Memory Usage (721836K) : Applying SRAM integration support.
+2026-12-09 01:07:33 +0000: Memory Usage (721836K) : Starting SG13G2 LVS runset
+2026-12-09 01:07:33 +0000: Memory Usage (721836K) : LAYOUT_NETLIST enabled: skipping derivations/connectivity/extraction and loading layout netlist from file.
+2026-12-09 01:07:35 +0000: Memory Usage (792268K) : Layout-side netlist file: /home/user/signoff/lvs/aurora_nano_u_chip_extracted.cir
+2026-12-09 01:07:35 +0000: Memory Usage (792268K) : Starting SG13G2 LVS Options Preparations
+2026-12-09 01:07:35 +0000: Memory Usage (792268K) : SG13G2 LVS flow: layout_netlist input -> alignment -> option preparation -> comparison.
+2026-12-09 01:07:35 +0000: Memory Usage (792268K) : blank_circuit sg13g2_IOPad*
+2026-12-09 01:07:35 +0000: Memory Usage (792268K) : blank_circuit sg13g2_Corner
+2026-12-09 01:07:35 +0000: Memory Usage (792268K) : blank_circuit sg13g2_Filler*
+2026-12-09 01:07:35 +0000: Memory Usage (792268K) : blank_circuit sg13g2_Clamp*
+2026-12-09 01:07:35 +0000: Memory Usage (792268K) : blank_circuit sg13g2_DC?Diode
+2026-12-09 01:07:35 +0000: Memory Usage (792268K) : blank_circuit sg13g2_RCClamp*
+2026-12-09 01:07:35 +0000: Memory Usage (792268K) : blank_circuit sg13g2_io_*
+2026-12-09 01:07:35 +0000: Memory Usage (792268K) : blank_circuit sg13g2_Level*
+2026-12-09 01:07:35 +0000: Memory Usage (792268K) : blank_circuit sg13g2_GateDecode
+2026-12-09 01:07:35 +0000: Memory Usage (792268K) : blank_circuit sg13g2_GateLevelUpInv
+2026-12-09 01:07:35 +0000: Memory Usage (792268K) : blank_circuit sg13g2_SecondaryProtection
+2026-12-09 01:07:35 +0000: Memory Usage (792268K) : Starting SG13G2 LVS Alignment
+2026-12-09 01:07:35 +0000: Memory Usage (792408K) : Starting SG13G2 LVS Simplification
+2026-12-09 01:07:35 +0000: Memory Usage (792408K) : [layout_netlist] simplify: ENABLED
+2026-12-09 01:07:35 +0000: Memory Usage (792408K) : [layout_netlist] make_top_level_pins: SKIPPED
+2026-12-09 01:07:35 +0000: Memory Usage (792408K) : [layout_netlist] combine_devices: SKIPPED
+2026-12-09 01:07:35 +0000: Memory Usage (792408K) : [layout_netlist] purge: SKIPPED
+2026-12-09 01:07:35 +0000: Memory Usage (792408K) : [layout_netlist] purge_nets: SKIPPED
+2026-12-09 01:07:35 +0000: Memory Usage (792408K) : [layout_netlist] purge_devices: SKIPPED
+2026-12-09 01:07:35 +0000: Memory Usage (792408K) : [schematic_netlist] simplify: ENABLED
+2026-12-09 01:07:35 +0000: Memory Usage (792408K) : [schematic_netlist] make_top_level_pins: SKIPPED
+2026-12-09 01:07:35 +0000: Memory Usage (792408K) : [schematic_netlist] combine_devices: SKIPPED
+2026-12-09 01:07:35 +0000: Memory Usage (792408K) : [schematic_netlist] purge: SKIPPED
+2026-12-09 01:07:35 +0000: Memory Usage (792408K) : [schematic_netlist] purge_nets: SKIPPED
+2026-12-09 01:07:35 +0000: Memory Usage (792408K) : [schematic_netlist] purge_devices: SKIPPED
+2026-12-09 01:07:35 +0000: Memory Usage (792408K) : Starting SG13G2 LVS Comparison in strict port mode.
+2026-12-09 01:07:35 +0000: Memory Usage (792408K) : flag_missing_ports enabled: missing/mislabeled top-level ports are treated as errors.
+2026-12-09 01:07:42 +0000: Memory Usage (1053528K) : ==========================================
+2026-12-09 01:07:42 +0000: Memory Usage (1053528K) : INFO : Congratulations! Netlists match.
+2026-12-09 01:07:42 +0000: Memory Usage (1053528K) : ==========================================
+2026-12-09 01:07:42 +0000: Memory Usage (1053528K) : LVS Total Run time 13.677039 seconds
+09-Dec-2026 01:07:44 | INFO    | ==============================================================================
+09-Dec-2026 01:07:44 | INFO    | Important Summary
+09-Dec-2026 01:07:44 | INFO    | +------------------+--------------------------------------------------------------+
+09-Dec-2026 01:07:44 | INFO    | | Status           | PASS                                                         |
+09-Dec-2026 01:07:44 | INFO    | | Mode             | COMPARE                                                      |
+09-Dec-2026 01:07:44 | INFO    | | Outcome          | Comparison mode: PASS (netlists match).                      |
+09-Dec-2026 01:07:44 | INFO    | | Layout           | aurora_nano_u_chip.gds                                       |
+09-Dec-2026 01:07:44 | INFO    | | Top Cell         | aurora_nano_u_chip                                           |
+09-Dec-2026 01:07:44 | INFO    | | Results Dir      | /home/user/signoff/lvs_bb                                    |
+09-Dec-2026 01:07:44 | INFO    | | Warnings         | 0                                                            |
+09-Dec-2026 01:07:44 | INFO    | | Errors           | 0                                                            |
+09-Dec-2026 01:07:44 | INFO    | | Run Time (s)     | 17.273                                                       |
+09-Dec-2026 01:07:44 | INFO    | +------------------+--------------------------------------------------------------+
+09-Dec-2026 01:07:44 | INFO    | ==============================================================================

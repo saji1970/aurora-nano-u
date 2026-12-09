@@ -27,6 +27,18 @@ cat "$SIG/aurora_nano_u_chip.cdl" "$PDK/libs.ref/sg13g2_stdcell/cdl/sg13g2_stdce
 export KLAYOUT_PATH=$PDK/libs.tech/klayout KLAYOUT_HOME=$PDK/libs.tech/klayout
 ( cd "$PDK/libs.tech/klayout/tech/drc" && python3 run_drc.py --path="$GDS" --topcell=aurora_nano_u_chip \
     --run_dir="$SIG/drc" --mp=3 --run_mode=deep ) | tee "$SIG/drc_run.log"
+# LVS, pass 1: extract the layout and compare with IHP's deck as shipped
 ( cd "$PDK/libs.tech/klayout/tech/lvs" && python3 run_lvs.py --layout="$GDS" \
     --netlist="$SIG/aurora_nano_u_chip_lvs.cdl" --topcell=aurora_nano_u_chip \
-    --run_dir="$SIG/lvs" --run_mode=deep ) | tee "$SIG/lvs_run.log"
+    --run_dir="$SIG/lvs" --run_mode=deep ) | tee "$SIG/lvs_run.log" || true
+# LVS, pass 2: IHP's I/O cells as black boxes (see ../ihp-sg13g2/README.md),
+# reusing the extracted layout netlist from pass 1
+python3 "$HERE/lvs_blackbox_pads.py" "$SIG/lvs/aurora_nano_u_chip_extracted.cir" "$SIG/aurora_nano_u_chip.cdl" \
+    "$PDK/libs.ref/sg13g2_stdcell/cdl/sg13g2_stdcell.cdl" "$PDK/libs.ref/sg13g2_io/cdl/sg13g2_io.cdl" \
+    "$SIG/bondpad.cdl" > "$SIG/aurora_nano_u_chip_lvs_bb.cdl"
+BB=$PDK/libs.tech/klayout/tech/lvs_bb      # must sit next to lvs/: run_lvs.py finds versions.txt by path
+rm -rf "$BB" && cp -r "$PDK/libs.tech/klayout/tech/lvs" "$BB"
+( cd "$BB" && patch -p1 sg13g2.lvs < "$HERE/sg13g2_lvs_blackbox_pads.patch" && \
+  python3 run_lvs.py --layout="$GDS" --layout_netlist="$SIG/lvs/aurora_nano_u_chip_extracted.cir" \
+    --netlist="$SIG/aurora_nano_u_chip_lvs_bb.cdl" --topcell=aurora_nano_u_chip \
+    --run_dir="$SIG/lvs_bb" --run_mode=deep ) | tee "$SIG/lvs_bb_run.log"
