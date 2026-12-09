@@ -33,7 +33,7 @@ here.
 | Logic equivalence, routed netlist vs post-clock-tree netlist | OpenROAD LEC (`6_final_lec_check.log`) | identical |
 | Static timing, routed with extracted parasitics and propagated clocks, slow / typ / fast corners | OpenSTA | 50 MHz met at every corner, 0 violations: worst setup slack 7.06 ns (slow), worst hold slack 0.03 ns (fast) on top of a 0.10 ns hold margin; fmax about 77 MHz |
 | IR drop, VDD, slow corner | OpenROAD PSM | 0.36 mV worst |
-| DRC, full IHP deck (`sg13g2_maximal`, including density) | KLayout 0.30, IHP-Open-PDK `run_drc.py` | DRC_RESULT |
+| DRC, full IHP deck (all 38 rule tables plus `sg13g2_maximal`, density and off-grid included) | KLayout 0.30, IHP-Open-PDK `run_drc.py` | **clean on every required rule**; 814 hits on three recommended-only pad rules (`Pad.fR`, `Pad.kR`, `Pad.d1R`), all at IHP's bond pads (see below) |
 | LVS, layout vs routed netlist + IHP cell netlists | KLayout, IHP-Open-PDK `run_lvs.py` | **match**, with IHP's I/O cells compared as black boxes (see below) |
 | Gate-level simulation of the routed netlist through the pad models | Icarus Verilog | pass: 3 tests, 98 results (1 × 8, 32 × 32 and 16 × 64 with ReLU) |
 
@@ -63,10 +63,12 @@ Design numbers:
 * **Hold margin.** Timing uses 0.25 ns setup and 0.10 ns hold margin (clock uncertainty in
   `constraint.sdc`). The tightest hold path, at the fast corner, still has 0.03 ns beyond that margin,
   so about 0.13 ns of real hold slack; see `submission/aurora_nano_u/design_data/reports/sta_signoff.rpt`.
-* **Pad exit rule `Pad.fR` (recommended, not required).** DRC lists 234 places where metal leaves a bond
-  pad over less than the recommended 7 µm. They are all inside IHP's own `sg13g2_IOPad*` and
-  `bondpad_70x70` cells, which IHP ships and has qualified; IHP's deck marks `Pad.fR` as a
-  recommendation. Every required rule is clean.
+* **Recommended pad rules (not required).** IHP marks rules ending in `R` as recommendations. Three of
+  them fire, all at the 16 bond pads, which are IHP's own `bondpad_70x70` cells sitting on IHP's I/O cells as
+  IHP's pad-ring script places them: `Pad.fR` (234, metal leaves a pad over less than the recommended 7 µm),
+  `Pad.kR` (576, TopVia2 inside IHP's bond pad cell itself) and `Pad.d1R` (4, active area 11.2 µm from a pad
+  corner). Every required rule is clean. The full result is
+  `submission/aurora_nano_u/design_data/reports/drc_full.lyrdb` (open it in KLayout over the GDS).
 * **Fill.** IHP's filler macros alone left the core short of Metal2-Metal4 density and the die short of
   GatPoly. The power grid therefore has Metal2 and Metal3 straps (with no cells under the Metal2 straps,
   so every cell pin stays reachable), a second pass fills the gaps in the core with 1-4 µm metal squares,

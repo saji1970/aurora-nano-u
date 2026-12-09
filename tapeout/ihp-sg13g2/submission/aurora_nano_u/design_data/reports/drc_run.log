@@ -1,0 +1,937 @@
+# IHP-Open-PDK run_drc.py on aurora_nano_u_chip.gds (md5 4894338523a0c2de483e8260ff267f1a), all tables, deep mode
+Executing rule AFil.g
+Executing rule AFil.g1
+Executing rule AFil.g2
+Executing rule AFil.g3
+Executing rule GFil.g
+Executing rule M1.j
+Executing rule M1.k
+Executing rule M2.j
+Executing rule M2.k
+Executing rule M3.j
+Executing rule M3.k
+Executing rule M4.j
+Executing rule M4.k
+Executing rule M5.j
+Executing rule M5.k
+Executing rule M1Fil.h
+Executing rule Sdiod.b
+Executing rule Sdiod.c
+Executing rule Sdiod.d
+Executing rule Sdiod.e
+KLayout DRC run for tables 'schottkydiode' completed in 97.18 seconds
+Executing rule M1Fil.k
+Executing rule M2Fil.h
+Executing rule M2Fil.k
+Executing rule M3Fil.h
+Executing rule M3Fil.k
+Executing rule M4Fil.h
+Executing rule M4Fil.k
+Executing rule M5Fil.h
+Executing rule M5Fil.k
+Executing rule TM1.c
+Executing rule TM1.d
+Executing rule TM2.c
+Executing rule TM2.d
+Executing rule LBE.i
+Executing rule Slt.i_M1
+Executing rule Slt.i_M2
+Executing rule Slt.i_M3
+Executing rule NW.b
+Executing rule Slt.i_M4
+Executing rule Slt.i_M5
+Executing rule NW.b1
+Executing rule Slt.i_TM1
+Executing rule Slt.i_TM2
+KLayout DRC run for density table completed in 337.83 seconds
+Executing rule NW.f1
+Executing rule NW.f1.digibnd
+KLayout DRC run for tables 'nwell' completed in 238.03 seconds
+Executing rule Act.a
+Executing rule AFil.c1
+Executing rule Act.b
+Executing rule AFil.c
+KLayout DRC run for tables 'activ' completed in 69.44 seconds
+Executing rule AFil.d
+Executing rule AFil.e
+Executing rule AFil.j
+KLayout DRC run for tables 'activfiller' completed in 139.27 seconds
+Executing rule GFil.d
+Executing rule Gat.a
+Executing rule Gat.b
+Executing rule Gat.d
+Executing rule Gat.a1
+Executing rule Gat.a2
+Executing rule Gat.g
+KLayout DRC run for tables 'gatpoly' completed in 140.73 seconds
+Executing rule npn13G2.bR 
+Executing rule npn13G2L.cR 
+Executing rule npn13G2V.cR 
+KLayout DRC run for tables 'npnsubstratetie' completed in 112.11 seconds
+Executing rule GFil.e
+Executing rule GFil.i
+KLayout DRC run for tables 'gatpolyfiller' completed in 373.55 seconds
+Executing rule PWB.e
+Executing rule PWB.e1
+Executing rule PWB.f
+Executing rule PWB.f1
+KLayout DRC run for tables 'pwellblock' completed in 70.24 seconds
+Executing rule Cnt.a
+Executing rule CntB.a
+Executing rule Cnt.b
+Executing rule Cnt.c
+Executing rule CntB.a1
+Executing rule CntB.b1
+Executing rule CntB.h1
+KLayout DRC run for tables 'contbar' completed in 116.67 seconds
+Executing rule Cnt.c.digibnd
+Executing rule Cnt.c.SRAM
+Executing rule Cnt.d
+Executing rule Cnt.e
+Executing rule Cnt.g1
+Executing rule Cnt.g2
+Executing rule TGO.f
+KLayout DRC run for tables 'thickgateox' completed in 55.83 seconds
+KLayout DRC run for tables 'cont' completed in 201.4 seconds
+Executing rule pSD.c1
+Executing rule LU.b
+KLayout DRC run for tables 'psd' completed in 71.78 seconds
+KLayout DRC run for tables 'latchup' completed in 100.03 seconds
+Executing rule TM1.a
+Executing rule TM1.b
+KLayout DRC run for tables 'topmetal1' completed in 53.32 seconds
+Executing rule M1.a
+Executing rule M1.b
+Executing rule NBL.b
+Executing rule NBL.c
+Executing rule NBL.d
+Executing rule NBL.e
+Executing rule M1.e
+Executing rule NBL.f
+KLayout DRC run for tables 'nbulay' completed in 216.86 seconds
+Executing rule M1.f
+Executing rule M1.g
+Executing rule M1.i
+Executing rule TM2Fil.c
+Executing rule TM2Fil.a1
+KLayout DRC run for tables 'topmetal2filler' completed in 51.59 seconds
+KLayout DRC run for tables 'metal1' completed in 188.45 seconds
+Executing rule TM1Fil.c
+Executing rule TM1Fil.a1
+Executing rule Pad.m
+KLayout DRC run for tables 'topmetal1filler' completed in 53.56 seconds
+Executing rule Pad.fR_M1
+Executing rule Pad.fR_M2
+Executing rule Pad.fR_M3
+Executing rule Pad.fR_M4
+Executing rule Pad.fR_M5
+Executing rule Pad.fR_TM1
+Executing rule Pad.fR_TM2
+Executing rule Pad.i
+KLayout DRC run for tables 'pad' completed in 99.56 seconds
+Executing rule Pas.a
+Executing rule Pas.b
+Executing rule Pas.c
+KLayout DRC run for tables 'passiv' completed in 57.33 seconds
+Executing rule M2.a
+Executing rule Slt.e1_M1
+Executing rule Slt.e1_M2
+Executing rule M2.b
+Executing rule Slt.e1_M3
+Executing rule Slt.e1_M4
+Executing rule Slt.e1_M5
+Executing rule Slt.e1_TM1
+Executing rule Slt.e1_TM2
+KLayout DRC run for tables 'metalslits' completed in 54.73 seconds
+Executing rule M2.e
+Executing rule M2.f
+Executing rule M2.g
+Executing rule M2.i
+Executing rule M3.a
+Executing rule M3.b
+Executing rule Padb.a
+Executing rule Padb.b
+Executing rule Padb.c
+Executing rule Padb.f
+Executing rule Padb.d
+KLayout DRC run for tables 'solderbump' completed in 56.03 seconds
+Executing rule M3.e
+Executing rule M3.f
+Executing rule M3.g
+Executing rule M3.i
+Executing rule M4.a
+Executing rule M4.b
+Executing rule M4.e
+Executing rule M4.f
+Executing rule M4.g
+Executing rule M4.i
+Executing rule M5.a
+Executing rule M5.b
+Executing rule M5.e
+Executing rule M5.f
+Executing rule M5.g
+Executing rule M5.i
+KLayout DRC run for tables 'metaln' completed in 178.12 seconds
+Executing rule TV2.a
+Executing rule TV2.b
+Executing rule TV2.c
+Executing rule TV2.d
+KLayout DRC run for tables 'topvia2' completed in 59.16 seconds
+Executing rule TV1.a
+Executing rule TV1.b
+Executing rule TV1.c
+Executing rule TV1.d
+KLayout DRC run for tables 'topvia1' completed in 60.04 seconds
+Executing rule M1Fil.c
+Executing rule M1Fil.a2
+Executing rule M2Fil.c
+Executing rule M2Fil.a2
+Executing rule M3Fil.c
+Executing rule M3Fil.a2
+Executing rule M4Fil.c
+Executing rule M4Fil.a2
+Executing rule M5Fil.c
+Executing rule M5Fil.a2
+KLayout DRC run for tables 'metalnfiller' completed in 86.62 seconds
+Executing rule Seal.l
+Executing rule TM2.a
+Executing rule TM2.b
+Executing rule TM2.bR
+KLayout DRC run for tables 'topmetal2' completed in 70.08 seconds
+Executing rule Seal.n
+Executing rule seal.b_metal1
+Executing rule seal.b_metal2
+Executing rule V1.a
+Executing rule V1.b
+Executing rule V1.c
+KLayout DRC run for tables 'via1' completed in 81.34 seconds
+Executing rule seal.b_metal3
+Executing rule seal.b_metal4
+Executing rule seal.b_metal5
+Executing rule seal.b_topmetal1
+Executing rule seal.b_topmetal2
+Executing rule seal.b_activ
+Executing rule seal.b_psd
+Executing rule Padc.a
+Executing rule Padc.b
+Executing rule Padc.c
+Executing rule Padb.f
+KLayout DRC run for tables 'copperpillar' completed in 56.37 seconds
+Executing rule Seal.k
+Executing rule Seal.m
+KLayout DRC run for tables 'sealring' completed in 261.76 seconds
+Executing rule MIM.c
+Executing rule MIM.d
+Executing rule MIM.gR
+KLayout DRC run for tables 'mim' completed in 55.9 seconds
+Executing rule LBE.a
+Executing rule LBE.b
+Executing rule LBE.b1
+Executing rule LBE.c
+Executing rule LBE.d
+Executing rule LBE.h
+KLayout DRC run for tables 'lbe' completed in 52.82 seconds
+Executing rule V2.a
+Executing rule V2.b
+Executing rule V2.c
+Executing rule forbidden.biwind
+Executing rule forbidden.pemwind
+Executing rule forbidden.baspoly
+Executing rule forbidden.deepco
+Executing rule forbidden.pempoly
+Executing rule forbidden.empoly
+Executing rule forbidden.ldmos
+Executing rule forbidden.pbiwind
+Executing rule forbidden.nodrc
+Executing rule forbidden.flash
+Executing rule forbidden.colwind
+KLayout DRC run for tables 'forbidden' completed in 55.78 seconds
+Executing rule V3.a
+Executing rule V3.b
+Executing rule V3.c
+Executing rule V4.a
+Executing rule V4.b
+Executing rule V4.c
+KLayout DRC run for tables 'vian' completed in 72.74 seconds
+Executing rule activ_drw_Acute
+Executing rule activ_drw_Offgrid
+Executing rule activ_pin_Acute
+Executing rule activ_mask_Acute
+Executing rule activ_filler_Acute
+Executing rule activ_nofill_Acute
+Executing rule activ_opc_Acute
+Executing rule activ_iopc_Acute
+Executing rule activ_noqrc_Acute
+Executing rule biwind_drw_Acute
+Executing rule biwind_opc_Acute
+Executing rule pemwind_drw_Acute
+Executing rule gatpoly_drw_Acute
+Executing rule activ_mask_Offgrid
+Executing rule activ_filler_Offgrid
+Executing rule gatpoly_pin_Acute
+Executing rule activ_opc_Offgrid
+Executing rule gatpoly_filler_Acute
+Executing rule activ_iopc_Offgrid
+Executing rule biwind_drw_Offgrid
+Executing rule biwind_opc_Offgrid
+Executing rule gatpoly_nofill_Acute
+Executing rule pemwind_drw_Offgrid
+Executing rule gatpoly_drw_Offgrid
+Executing rule gatpoly_opc_Acute
+Executing rule gatpoly_iopc_Acute
+Executing rule gatpoly_filler_Offgrid
+Executing rule gatpoly_noqrc_Acute
+Executing rule cont_drw_Acute
+Executing rule gatpoly_opc_Offgrid
+Executing rule gatpoly_iopc_Offgrid
+Executing rule gatpoly_noqrc_Offgrid
+Executing rule cont_drw_Offgrid
+Executing rule cont_opc_Acute
+Executing rule nsd_drw_Acute
+Executing rule nsd_block_Acute
+Executing rule metal1_drw_Acute
+Executing rule cont_opc_Offgrid
+Executing rule nsd_drw_Offgrid
+Executing rule nsd_block_Offgrid
+Executing rule metal1_drw_Offgrid
+Executing rule metal1_pin_Acute
+Executing rule metal1_mask_Offgrid
+Executing rule metal1_filler_Offgrid
+Executing rule metal1_slit_Offgrid
+Executing rule metal1_opc_Offgrid
+Executing rule metal1_noqrc_Offgrid
+Executing rule metal1_res_Offgrid
+Executing rule metal1_mask_Acute
+Executing rule metal1_iprobe_Offgrid
+Executing rule metal1_diffprb_Offgrid
+Executing rule passiv_drw_Offgrid
+Executing rule metal1_filler_Acute
+Executing rule passiv_pillar_Offgrid
+Executing rule metal1_nofill_Acute
+Executing rule passiv_sbump_Offgrid
+Executing rule metal1_slit_Acute
+Executing rule passiv_pdl_Offgrid
+Executing rule metal1_opc_Acute
+Executing rule metal1_noqrc_Acute
+Executing rule metal2_drw_Offgrid
+Executing rule metal1_res_Acute
+Executing rule metal1_iprobe_Acute
+Executing rule metal1_diffprb_Acute
+Executing rule passiv_drw_Acute
+Executing rule passiv_pin_Acute
+Executing rule passiv_pillar_Acute
+Executing rule passiv_sbump_Acute
+Executing rule passiv_pdl_Acute
+Executing rule metal2_drw_Acute
+Executing rule metal2_mask_Offgrid
+Executing rule metal2_filler_Offgrid
+Executing rule metal2_slit_Offgrid
+Executing rule metal2_opc_Offgrid
+Executing rule metal2_pin_Acute
+Executing rule metal2_noqrc_Offgrid
+Executing rule metal2_res_Offgrid
+Executing rule metal2_iprobe_Offgrid
+Executing rule metal2_mask_Acute
+Executing rule metal2_diffprb_Offgrid
+Executing rule baspoly_drw_Offgrid
+Executing rule metal2_filler_Acute
+Executing rule psd_drw_Offgrid
+Executing rule metal2_nofill_Acute
+Executing rule metal2_slit_Acute
+Executing rule metal2_opc_Acute
+Executing rule metal2_noqrc_Acute
+Executing rule metal2_res_Acute
+Executing rule metal2_iprobe_Acute
+Executing rule metal2_diffprb_Acute
+Executing rule baspoly_drw_Acute
+Executing rule baspoly_pin_Acute
+Executing rule nldb_drw_Offgrid
+Executing rule psd_drw_Acute
+Executing rule via1_drw_Offgrid
+Executing rule backmetal1_drw_Offgrid
+Executing rule backmetal1_mask_Offgrid
+Executing rule backmetal1_filler_Offgrid
+Executing rule backmetal1_slit_Offgrid
+Executing rule backmetal1_opc_Offgrid
+Executing rule nldb_drw_Acute
+Executing rule backmetal1_noqrc_Offgrid
+Executing rule via1_drw_Acute
+Executing rule backmetal1_res_Offgrid
+Executing rule backmetal1_iprobe_Offgrid
+Executing rule backmetal1_diffprb_Offgrid
+Executing rule backpassiv_drw_Offgrid
+Executing rule salblock_drw_Offgrid
+Executing rule via2_drw_Offgrid
+Executing rule backmetal1_drw_Acute
+Executing rule backmetal1_pin_Acute
+Executing rule backmetal1_mask_Acute
+Executing rule backmetal1_filler_Acute
+Executing rule backmetal1_nofill_Acute
+Executing rule backmetal1_slit_Acute
+Executing rule backmetal1_opc_Acute
+Executing rule backmetal1_noqrc_Acute
+Executing rule backmetal1_res_Acute
+Executing rule metal3_drw_Offgrid
+Executing rule backmetal1_iprobe_Acute
+Executing rule backmetal1_diffprb_Acute
+Executing rule backpassiv_drw_Acute
+Executing rule salblock_drw_Acute
+Executing rule via2_drw_Acute
+Executing rule metal3_drw_Acute
+Executing rule metal3_mask_Offgrid
+Executing rule metal3_filler_Offgrid
+Executing rule metal3_slit_Offgrid
+Executing rule metal3_opc_Offgrid
+Executing rule metal3_noqrc_Offgrid
+Executing rule metal3_res_Offgrid
+Executing rule metal3_iprobe_Offgrid
+Executing rule metal3_diffprb_Offgrid
+Executing rule nwell_drw_Offgrid
+Executing rule metal3_pin_Acute
+Executing rule nbulay_drw_Offgrid
+Executing rule nbulay_block_Offgrid
+Executing rule metal3_mask_Acute
+Executing rule pwell_drw_Offgrid
+Executing rule metal3_filler_Acute
+Executing rule pwell_block_Offgrid
+Executing rule emwind_drw_Offgrid
+Executing rule emwind_opc_Offgrid
+Executing rule deepco_drw_Offgrid
+Executing rule metal3_nofill_Acute
+Executing rule mim_drw_Offgrid
+Executing rule substrate_drw_Offgrid
+Executing rule metal3_slit_Acute
+Executing rule metal3_opc_Acute
+Executing rule metal3_noqrc_Acute
+Executing rule ic_drw_Offgrid
+Executing rule metal3_res_Acute
+Executing rule via3_drw_Offgrid
+Executing rule metal3_iprobe_Acute
+Executing rule metal3_diffprb_Acute
+Executing rule nwell_drw_Acute
+Executing rule pldb_drw_Offgrid
+Executing rule metal4_drw_Offgrid
+Executing rule nwell_pin_Acute
+Executing rule nbulay_drw_Acute
+Executing rule nbulay_pin_Acute
+Executing rule nbulay_block_Acute
+Executing rule pwell_drw_Acute
+Executing rule pwell_pin_Acute
+Executing rule pwell_block_Acute
+Executing rule metal4_mask_Offgrid
+Executing rule emwind_drw_Acute
+Executing rule metal4_filler_Offgrid
+Executing rule emwind_opc_Acute
+Executing rule deepco_drw_Acute
+Executing rule mim_drw_Acute
+Executing rule substrate_drw_Acute
+Executing rule metal4_slit_Offgrid
+Executing rule ic_drw_Acute
+Executing rule metal4_opc_Offgrid
+Executing rule via3_drw_Acute
+Executing rule metal4_noqrc_Offgrid
+Executing rule metal4_res_Offgrid
+Executing rule metal4_iprobe_Offgrid
+Executing rule metal4_diffprb_Offgrid
+Executing rule via4_drw_Offgrid
+Executing rule pldb_drw_Acute
+Executing rule metal4_drw_Acute
+Executing rule metal5_drw_Offgrid
+Executing rule metal5_mask_Offgrid
+Executing rule metal5_filler_Offgrid
+Executing rule metal4_pin_Acute
+Executing rule metal4_mask_Acute
+Executing rule metal4_filler_Acute
+Executing rule metal5_slit_Offgrid
+Executing rule metal5_opc_Offgrid
+Executing rule metal5_noqrc_Offgrid
+Executing rule metal4_nofill_Acute
+Executing rule metal5_res_Offgrid
+Executing rule metal4_slit_Acute
+Executing rule metal5_iprobe_Offgrid
+Executing rule metal4_opc_Acute
+Executing rule metal5_diffprb_Offgrid
+Executing rule metal4_noqrc_Acute
+Executing rule prboundary_drw_Offgrid
+Executing rule exchange0_drw_Offgrid
+Executing rule metal4_res_Acute
+Executing rule exchange1_drw_Offgrid
+Executing rule metal4_iprobe_Acute
+Executing rule exchange2_drw_Offgrid
+Executing rule metal4_diffprb_Acute
+Executing rule exchange3_drw_Offgrid
+Executing rule via4_drw_Acute
+Executing rule exchange4_drw_Offgrid
+Executing rule isonwell_drw_Offgrid
+Executing rule thickgateox_drw_Offgrid
+Executing rule pempoly_drw_Offgrid
+Executing rule fbe_drw_Offgrid
+Executing rule metal5_drw_Acute
+Executing rule empoly_drw_Offgrid
+Executing rule ldmos_drw_Offgrid
+Executing rule pbiwind_drw_Offgrid
+Executing rule colopen_drw_Offgrid
+Executing rule metal5_pin_Acute
+Executing rule extblock_drw_Offgrid
+Executing rule metal5_mask_Acute
+Executing rule nldd_drw_Offgrid
+Executing rule pldd_drw_Offgrid
+Executing rule metal5_filler_Acute
+Executing rule next_drw_Offgrid
+Executing rule pext_drw_Offgrid
+Executing rule nexthv_drw_Offgrid
+Executing rule pexthv_drw_Offgrid
+Executing rule graphgate_drw_Offgrid
+Executing rule mempad_drw_Offgrid
+Executing rule topvia1_drw_Offgrid
+Executing rule metal5_nofill_Acute
+Executing rule metal5_slit_Acute
+Executing rule metal5_opc_Acute
+Executing rule metal5_noqrc_Acute
+Executing rule topmetal1_drw_Offgrid
+Executing rule metal5_res_Acute
+Executing rule metal5_iprobe_Acute
+Executing rule metal5_diffprb_Acute
+Executing rule topmetal1_mask_Offgrid
+Executing rule prboundary_drw_Acute
+Executing rule exchange0_drw_Acute
+Executing rule topmetal1_filler_Offgrid
+Executing rule exchange0_pin_Acute
+Executing rule exchange1_drw_Acute
+Executing rule exchange1_pin_Acute
+Executing rule topmetal1_slit_Offgrid
+Executing rule exchange2_drw_Acute
+Executing rule topmetal1_noqrc_Offgrid
+Executing rule exchange2_pin_Acute
+Executing rule topmetal1_res_Offgrid
+Executing rule exchange3_drw_Acute
+Executing rule topmetal1_iprobe_Offgrid
+Executing rule exchange3_pin_Acute
+Executing rule topmetal1_diffprb_Offgrid
+Executing rule exchange4_drw_Acute
+Executing rule inldpwl_drw_Offgrid
+Executing rule polyres_drw_Offgrid
+Executing rule exchange4_pin_Acute
+Executing rule vmim_drw_Offgrid
+Executing rule isonwell_drw_Acute
+Executing rule nbulaycut_drw_Offgrid
+Executing rule thickgateox_drw_Acute
+Executing rule antmetal1_drw_Offgrid
+Executing rule topvia2_drw_Offgrid
+Executing rule pempoly_drw_Acute
+Executing rule fbe_drw_Acute
+Executing rule empoly_drw_Acute
+Executing rule ldmos_drw_Acute
+Executing rule topmetal2_drw_Offgrid
+Executing rule pbiwind_drw_Acute
+Executing rule colopen_drw_Acute
+Executing rule extblock_drw_Acute
+Executing rule topmetal2_mask_Offgrid
+Executing rule topmetal2_filler_Offgrid
+Executing rule nldd_drw_Acute
+Executing rule pldd_drw_Acute
+Executing rule topmetal2_slit_Offgrid
+Executing rule topmetal2_noqrc_Offgrid
+Executing rule next_drw_Acute
+Executing rule topmetal2_res_Offgrid
+Executing rule pext_drw_Acute
+Executing rule topmetal2_iprobe_Offgrid
+Executing rule nexthv_drw_Acute
+Executing rule topmetal2_diffprb_Offgrid
+Executing rule pexthv_drw_Acute
+Executing rule snsring_drw_Offgrid
+Executing rule graphgate_drw_Acute
+Executing rule sensor_drw_Offgrid
+Executing rule mempad_drw_Acute
+Executing rule snsarms_drw_Offgrid
+Executing rule topvia1_drw_Acute
+Executing rule snscmosvia_drw_Offgrid
+Executing rule colwind_drw_Offgrid
+Executing rule flm_drw_Offgrid
+Executing rule hafniumox_drw_Offgrid
+Executing rule memvia_drw_Offgrid
+Executing rule topmetal1_drw_Acute
+Executing rule thinfilmres_drw_Offgrid
+Executing rule rfmem_drw_Offgrid
+Executing rule snsbotvia_drw_Offgrid
+Executing rule snstopvia_drw_Offgrid
+Executing rule topmetal1_pin_Acute
+Executing rule deepvia_drw_Offgrid
+Executing rule fgetch_drw_Offgrid
+Executing rule ctrgat_drw_Offgrid
+Executing rule fgimp_drw_Offgrid
+Executing rule topmetal1_mask_Acute
+Executing rule emwihv_drw_Offgrid
+Executing rule topmetal1_filler_Acute
+Executing rule lbe_drw_Offgrid
+Executing rule alcustop_drw_Offgrid
+KLayout DRC run for tables 'offgrid' completed in 423.61 seconds
+Executing rule topmetal1_nofill_Acute
+Executing rule topmetal1_slit_Acute
+Executing rule topmetal1_noqrc_Acute
+Executing rule topmetal1_res_Acute
+Executing rule topmetal1_iprobe_Acute
+Executing rule topmetal1_diffprb_Acute
+Executing rule inldpwl_drw_Acute
+Executing rule polyres_drw_Acute
+Executing rule polyres_pin_Acute
+Executing rule vmim_drw_Acute
+Executing rule nbulaycut_drw_Acute
+Executing rule antmetal1_drw_Acute
+Executing rule topvia2_drw_Acute
+Executing rule topmetal2_drw_Acute
+Executing rule topmetal2_pin_Acute
+Executing rule topmetal2_mask_Acute
+Executing rule topmetal2_filler_Acute
+Executing rule topmetal2_nofill_Acute
+Executing rule topmetal2_slit_Acute
+Executing rule topmetal2_noqrc_Acute
+Executing rule topmetal2_res_Acute
+Executing rule topmetal2_iprobe_Acute
+Executing rule topmetal2_diffprb_Acute
+Executing rule snsring_drw_Acute
+Executing rule sensor_drw_Acute
+Executing rule snsarms_drw_Acute
+Executing rule snscmosvia_drw_Acute
+Executing rule colwind_drw_Acute
+Executing rule flm_drw_Acute
+Executing rule hafniumox_drw_Acute
+Executing rule memvia_drw_Acute
+Executing rule thinfilmres_drw_Acute
+Executing rule rfmem_drw_Acute
+Executing rule snsbotvia_drw_Acute
+Executing rule snstopvia_drw_Acute
+Executing rule deepvia_drw_Acute
+Executing rule fgetch_drw_Acute
+Executing rule ctrgat_drw_Acute
+Executing rule fgimp_drw_Acute
+Executing rule emwihv_drw_Acute
+Executing rule lbe_drw_Acute
+Executing rule alcustop_drw_Acute
+Executing rule cont_drw_Angle90
+Executing rule Pin.a
+Executing rule Pin.b
+Executing rule Pin.e
+Executing rule Pin.f_M2
+Executing rule Pin.f_M3
+Executing rule Pin.f_M4
+Executing rule Pin.f_M5
+Executing rule Pin.g
+Executing rule Pin.h
+KLayout DRC run for tables 'pin' completed in 69.97 seconds
+Executing rule via1_drw_Angle90
+Executing rule via2_drw_Angle90
+Executing rule via3_drw_Angle90
+Executing rule via4_drw_Angle90
+Executing rule vmim_drw_Angle90
+Executing rule topvia1_drw_Angle90
+Executing rule topvia2_drw_Angle90
+Executing rule gatpoly_drw_Angle45
+Executing rule activ_drw_Angle45
+Executing rule metal1_drw_Angle45
+Executing rule metal2_drw_Angle45
+Executing rule metal3_drw_Angle45
+Executing rule metal4_drw_Angle45
+Executing rule metal5_drw_Angle45
+Executing rule topmetal1_drw_Angle45
+Executing rule topmetal2_drw_Angle45
+KLayout DRC run for tables 'angle' completed in 815.05 seconds
+Rule NW.a: 0 error(s)
+Rule NW.c: 0 error(s)
+Rule NW.c1: 0 error(s)
+Rule NW.d: 0 error(s)
+Rule NW.d1: 0 error(s)
+Rule NW.e: 0 error(s)
+Rule NW.e1: 0 error(s)
+Rule NW.f: 0 error(s)
+Rule PWB.a: 0 error(s)
+Rule PWB.b: 0 error(s)
+Rule PWB.c: 0 error(s)
+Rule NBL.a: 0 error(s)
+Rule NBLB.a: 0 error(s)
+Rule NBLB.b: 0 error(s)
+Rule NBLB.c: 0 error(s)
+Rule NBLB.d: 0 error(s)
+Rule Act.c: 0 error(s)
+Rule Act.d: 0 error(s)
+Rule Act.e: 0 error(s)
+Rule AFil.a: 0 error(s)
+Rule AFil.a1: 0 error(s)
+Rule AFil.b: 0 error(s)
+Rule AFil.i: 0 error(s)
+Rule TGO.a: 0 error(s)
+Rule TGO.b: 0 error(s)
+Rule TGO.c: 0 error(s)
+Rule TGO.d: 0 error(s)
+Rule TGO.e: 0 error(s)
+Rule Gat.a3: 0 error(s)
+Rule Gat.a4: 0 error(s)
+Rule Gat.b1: 0 error(s)
+Rule Gat.c: 0 error(s)
+Rule Gat.c: 0 error(s)
+Rule Gat.e: 0 error(s)
+Rule Gat.f: 0 error(s)
+Rule GFil.a: 0 error(s)
+Rule GFil.b: 0 error(s)
+Rule GFil.c: 0 error(s)
+Rule GFil.f: 0 error(s)
+Rule GFil.j: 0 error(s)
+Rule pSD.a: 0 error(s)
+Rule pSD.b: 0 error(s)
+Rule pSD.c: 0 error(s)
+Rule pSD.d: 0 error(s)
+Rule pSD.d1: 0 error(s)
+Rule pSD.e: 0 error(s)
+Rule pSD.f: 0 error(s)
+Rule pSD.g: 0 error(s)
+Rule pSD.g: 0 error(s)
+Rule pSD.i: 0 error(s)
+Rule pSD.i1: 0 error(s)
+Rule pSD.j: 0 error(s)
+Rule pSD.j1: 0 error(s)
+Rule pSD.k: 0 error(s)
+Rule pSD.l: 0 error(s)
+Rule pSD.m: 0 error(s)
+Rule pSD.n: 0 error(s)
+Rule nSDB.a: 0 error(s)
+Rule nSDB.b: 0 error(s)
+Rule nSDB.c: 0 error(s)
+Rule nSDB.e: 0 error(s)
+Rule EXTB.a: 0 error(s)
+Rule EXTB.b: 0 error(s)
+Rule EXTB.c: 0 error(s)
+Rule Sal.a: 0 error(s)
+Rule Sal.b: 0 error(s)
+Rule Sal.c: 0 error(s)
+Rule Sal.c: 0 error(s)
+Rule Sal.d: 0 error(s)
+Rule Sal.d: 0 error(s)
+Rule Sal.e: 0 error(s)
+Rule Cnt.b1: 0 error(s)
+Rule Cnt.f: 0 error(s)
+Rule Cnt.g: 0 error(s)
+Rule Cnt.h: 0 error(s)
+Rule Cnt.j: 0 error(s)
+Rule CntB.a: 0 error(s)
+Rule CntB.a: 0 error(s)
+Rule CntB.a1: 0 error(s)
+Rule CntB.b: 0 error(s)
+Rule CntB.b2: 0 error(s)
+Rule CntB.c: 0 error(s)
+Rule CntB.d: 0 error(s)
+Rule CntB.e: 0 error(s)
+Rule CntB.f: 0 error(s)
+Rule CntB.g: 0 error(s)
+Rule CntB.g1: 0 error(s)
+Rule CntB.g2: 0 error(s)
+Rule CntB.h: 0 error(s)
+Rule CntB.j: 0 error(s)
+Rule M1.c: 0 error(s)
+Rule M1.c1: 0 error(s)
+Rule M1.d: 0 error(s)
+Rule M2.c: 0 error(s)
+Rule M2.c1: 0 error(s)
+Rule M2.d: 0 error(s)
+Rule M3.c: 0 error(s)
+Rule M3.c1: 0 error(s)
+Rule M3.d: 0 error(s)
+Rule M4.c: 0 error(s)
+Rule M4.c1: 0 error(s)
+Rule M4.d: 0 error(s)
+Rule M5.c: 0 error(s)
+Rule M5.c1: 0 error(s)
+Rule M5.d: 0 error(s)
+Rule M1Fil.a1: 0 error(s)
+Rule M1Fil.b: 0 error(s)
+Rule M1Fil.d: 0 error(s)
+Rule M2Fil.a1: 0 error(s)
+Rule M2Fil.b: 0 error(s)
+Rule M2Fil.d: 0 error(s)
+Rule M3Fil.a1: 0 error(s)
+Rule M3Fil.b: 0 error(s)
+Rule M3Fil.d: 0 error(s)
+Rule M4Fil.a1: 0 error(s)
+Rule M4Fil.b: 0 error(s)
+Rule M4Fil.d: 0 error(s)
+Rule M5Fil.a1: 0 error(s)
+Rule M5Fil.b: 0 error(s)
+Rule M5Fil.d: 0 error(s)
+Rule V1.b1: 0 error(s)
+Rule V1.c1: 0 error(s)
+Rule V2.b1: 0 error(s)
+Rule V2.c1: 0 error(s)
+Rule V3.b1: 0 error(s)
+Rule V3.c1: 0 error(s)
+Rule V4.b1: 0 error(s)
+Rule V4.c1: 0 error(s)
+Rule TM1Fil.a: 0 error(s)
+Rule TM1Fil.b: 0 error(s)
+Rule TM1Fil.d: 0 error(s)
+Rule TM2Fil.a: 0 error(s)
+Rule TM2Fil.b: 0 error(s)
+Rule TM2Fil.d: 0 error(s)
+Rule npnG2.b: 0 error(s)
+Rule npnG2.c: 0 error(s)
+Rule npnG2.d.N_Activ: 0 error(s)
+Rule npnG2.d.NWell: 0 error(s)
+Rule npnG2.d.PWell_block: 0 error(s)
+Rule npnG2.d.nBuLay: 0 error(s)
+Rule npnG2.d.nSD_block: 0 error(s)
+Rule npnG2.d1: 0 error(s)
+Rule npnG2.d2: 0 error(s)
+Rule npnG2.e: 0 error(s)
+Rule npn13G2.a: 0 error(s)
+Rule npn13G2L.a: 0 error(s)
+Rule npn13G2L.b: 0 error(s)
+Rule npn13G2V.a: 0 error(s)
+Rule npn13G2V.b: 0 error(s)
+Rule Rsil.a: 0 error(s)
+Rule Rsil.b: 0 error(s)
+Rule Rsil.c: 0 error(s)
+Rule Rsil.d: 0 error(s)
+Rule Rsil.e: 0 error(s)
+Rule Rsil.f: 0 error(s)
+Rule Rppd.a: 0 error(s)
+Rule Rppd.b: 0 error(s)
+Rule Rppd.c: 0 error(s)
+Rule Rppd.c: 0 error(s)
+Rule Rppd.d: 0 error(s)
+Rule Rppd.e: 0 error(s)
+Rule Rhi.a: 0 error(s)
+Rule Rhi.b: 0 error(s)
+Rule Rhi.c: 0 error(s)
+Rule Rhi.d: 0 error(s)
+Rule Rhi.d: 0 error(s)
+Rule Rhi.e: 0 error(s)
+Rule Rhi.f: 0 error(s)
+Rule nmosi.b: 0 error(s)
+Rule nmosi.c: 0 error(s)
+Rule nmosi.d: 0 error(s)
+Rule nmosi.f: 0 error(s)
+Rule nmosi.g: 0 error(s)
+Rule Sdiod.a: 0 error(s)
+Rule Pad.aR: 0 error(s)
+Rule Pad.a1: 0 error(s)
+Rule Pad.bR: 0 error(s)
+Rule Pad.d: 0 error(s)
+Rule Pad.dR: 0 error(s)
+Rule Pad.d1R: 4 error(s)
+Rule Pad.gR: 0 error(s)
+Rule Pad.jR: 0 error(s)
+Rule Pad.jR: 0 error(s)
+Rule Pad.kR: 576 error(s)
+Rule Padc.d: 0 error(s)
+Rule Seal.a_Activ: 0 error(s)
+Rule Seal.a_pSD: 0 error(s)
+Rule Seal.a_Metal1: 0 error(s)
+Rule Seal.a_Metal2: 0 error(s)
+Rule Seal.a_Metal3: 0 error(s)
+Rule Seal.a_Metal4: 0 error(s)
+Rule Seal.a_Metal5: 0 error(s)
+Rule Seal.a_TopMetal1: 0 error(s)
+Rule Seal.a_TopMetal2: 0 error(s)
+Rule Seal.c: 0 error(s)
+Rule Seal.c: 0 error(s)
+Rule Seal.c1.Via1: 0 error(s)
+Rule Seal.c1.Via1: 0 error(s)
+Rule Seal.c1.Via2: 0 error(s)
+Rule Seal.c1.Via2: 0 error(s)
+Rule Seal.c1.Via3: 0 error(s)
+Rule Seal.c1.Via3: 0 error(s)
+Rule Seal.c1.Via4: 0 error(s)
+Rule Seal.c1.Via4: 0 error(s)
+Rule Seal.c2: 0 error(s)
+Rule Seal.c2: 0 error(s)
+Rule Seal.c3: 0 error(s)
+Rule Seal.c3: 0 error(s)
+Rule Seal.d.Cont: 0 error(s)
+Rule Seal.d.Via1: 0 error(s)
+Rule Seal.d.Via2: 0 error(s)
+Rule Seal.d.Via3: 0 error(s)
+Rule Seal.d.Via4: 0 error(s)
+Rule Seal.d.TopVia1: 0 error(s)
+Rule Seal.d.TopVia2: 0 error(s)
+Rule Seal.e: 0 error(s)
+Rule Seal.f.Activ: 0 error(s)
+Rule Seal.f.pSD: 0 error(s)
+Rule Seal.f.Metal1: 0 error(s)
+Rule Seal.f.Metal2: 0 error(s)
+Rule Seal.f.Metal3: 0 error(s)
+Rule Seal.f.Metal4: 0 error(s)
+Rule Seal.f.Metal5: 0 error(s)
+Rule Seal.f.TopMetal1: 0 error(s)
+Rule Seal.f.TopMetal2: 0 error(s)
+Rule MIM.a: 0 error(s)
+Rule MIM.b: 0 error(s)
+Rule MIM.e: 0 error(s)
+Rule MIM.f: 0 error(s)
+Rule MIM.g: 0 error(s)
+Rule MIM.h: 0 error(s)
+Rule LU.a: 0 error(s)
+Rule LU.c: 0 error(s)
+Rule LU.c1: 0 error(s)
+Rule LU.d: 0 error(s)
+Rule LU.d1: 0 error(s)
+Rule Slt.a.M1: 0 error(s)
+Rule Slt.b.M1: 0 error(s)
+Rule Slt.c.M1: 0 error(s)
+Rule Slt.e.M1: 0 error(s)
+Rule Slt.f.M1: 0 error(s)
+Rule Slt.h1: 0 error(s)
+Rule Slt.h1: 0 error(s)
+Rule Slt.a.M2: 0 error(s)
+Rule Slt.b.M2: 0 error(s)
+Rule Slt.c.M2: 0 error(s)
+Rule Slt.e.M2: 0 error(s)
+Rule Slt.f.M2: 0 error(s)
+Rule Slt.h2.M2: 0 error(s)
+Rule Slt.h2.M2: 0 error(s)
+Rule Slt.a.M3: 0 error(s)
+Rule Slt.b.M3: 0 error(s)
+Rule Slt.c.M3: 0 error(s)
+Rule Slt.e.M3: 0 error(s)
+Rule Slt.f.M3: 0 error(s)
+Rule Slt.h2.M3: 0 error(s)
+Rule Slt.h2.M3: 0 error(s)
+Rule Slt.a.M4: 0 error(s)
+Rule Slt.b.M4: 0 error(s)
+Rule Slt.c.M4: 0 error(s)
+Rule Slt.e.M4: 0 error(s)
+Rule Slt.f.M4: 0 error(s)
+Rule Slt.h2.M4: 0 error(s)
+Rule Slt.h2.M4: 0 error(s)
+Rule Slt.a.M5: 0 error(s)
+Rule Slt.b.M5: 0 error(s)
+Rule Slt.c.M5: 0 error(s)
+Rule Slt.e.M5: 0 error(s)
+Rule Slt.f.M5: 0 error(s)
+Rule Slt.g.M5: 0 error(s)
+Rule Slt.h2.M5: 0 error(s)
+Rule Slt.h2.M5: 0 error(s)
+Rule Slt.a.TM1: 0 error(s)
+Rule Slt.b.TM1: 0 error(s)
+Rule Slt.c.TM1: 0 error(s)
+Rule Slt.e.TM1: 0 error(s)
+Rule Slt.f.TM1: 0 error(s)
+Rule Slt.g.TM1: 0 error(s)
+Rule Slt.h3: 0 error(s)
+Rule Slt.a.TM2: 0 error(s)
+Rule Slt.b.TM2: 0 error(s)
+Rule Slt.c.TM2: 0 error(s)
+Rule Slt.e.TM2: 0 error(s)
+Rule Slt.f.TM2: 0 error(s)
+Rule Slt.h4: 0 error(s)
+Rule NW.c1.dig: 0 error(s)
+Rule NW.d1.dig: 0 error(s)
+Rule NW.e1.dig: 0 error(s)
+Rule LBE.b2: 0 error(s)
+Rule LBE.e.dfPad: 0 error(s)
+Rule LBE.e.Passiv: 0 error(s)
+Rule LBE.f: 0 error(s)
+Number of DRC errors for maximum rule set: 580
+KLayout DRC run for maximum ruleSet completed in 4833.44 seconds
+09-Dec-2026 09:30:23 | ERROR   | ==================================================================================
+09-Dec-2026 09:30:23 | ERROR   | ❌ --- KLayout DRC Check Failed: Violations were detected in the layout. --- ❌
+09-Dec-2026 09:30:23 | ERROR   | ==================================================================================
+09-Dec-2026 09:30:23 | ERROR   | Violated rules are : {'Pad.d1R', 'Pad.fR_TM1', 'Pad.fR_M4', 'Pad.kR', 'Pad.fR_M5', 'Pad.fR_M2', 'Pad.fR_TM2', 'Pad.fR_M3'}
+09-Dec-2026 09:30:23 | INFO    | Total DRC Run time: 4837.50 seconds (including execution, analysis, and reporting)
