@@ -1,0 +1,30 @@
+OpenROAD 26Q4-2853-g93e80ffb10 
+Features included (+) or not (-): -GPU +GUI
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 4 thread(s).
+source /OpenROAD-flow-scripts/flow/platforms/ihp-sg13g2/suppress_message.tcl
+read_liberty ./objects/binary_libs/ihp-sg13g2/sg13g2_stdcell_slow_1p08V_125C@1715979-1796494904-fcbeb325.blib
+read_liberty ./objects/binary_libs/ihp-sg13g2/sg13g2_io_slow_1p08V_3p0V_125C@194153-1796494904-fcbeb325.blib
+read_liberty ./objects/binary_libs/ihp-sg13g2/sg13g2_stdcell_fast_1p32V_m40C@1721355-1796494904-fcbeb325.blib
+read_liberty ./objects/binary_libs/ihp-sg13g2/sg13g2_io_fast_1p32V_3p6V_m40C@195462-1796494904-fcbeb325.blib
+define_scene slow -liberty "./objects/binary_libs/ihp-sg13g2/sg13g2_stdcell_slow_1p08V_125C@1715979-1796494904-fcbeb325.blib ./objects/binary_libs/ihp-sg13g2/sg13g2_io_slow_1p08V_3p0V_125C@194153-1796494904-fcbeb325.blib ./objects/binary_libs/ihp-sg13g2/sg13g2_io_slow_1p08V_3p0V_125C@194153-1796494904-fcbeb325.blib"
+define_scene fast -liberty "./objects/binary_libs/ihp-sg13g2/sg13g2_stdcell_fast_1p32V_m40C@1721355-1796494904-fcbeb325.blib ./objects/binary_libs/ihp-sg13g2/sg13g2_io_fast_1p32V_3p6V_m40C@195462-1796494904-fcbeb325.blib ./objects/binary_libs/ihp-sg13g2/sg13g2_io_fast_1p32V_3p6V_m40C@195462-1796494904-fcbeb325.blib"
+set_scene slow
+read_db ./results/ihp-sg13g2/aurora_nano_u/base/2_3_floorplan_tapcell.odb
+read_sdc ./results/ihp-sg13g2/aurora_nano_u/base/2_3_floorplan_tapcell.sdc
+source /OpenROAD-flow-scripts/flow/platforms/ihp-sg13g2/setRC.tcl
+[INFO PDN-0001] Inserting grid: grid
+[WARNING PDN-0110] No via inserted between TopMetal1 and TopMetal2 at (345.7900, 1653.3200) - (346.8600, 1660.5800) on VSS
+[WARNING PDN-0110] No via inserted between TopMetal1 and TopMetal2 at (1499.3600, 326.0400) - (1499.9900, 347.0400) on VSS
+[WARNING PDN-0110] No via inserted between TopMetal1 and TopMetal2 at (1499.3600, 1652.5800) - (1499.9900, 1673.5800) on VSS
+[INFO PDN-0500] Runtime: 0.70s
+check_placement -fixed -verbose
+Design area 1410819 um^2 84% utilization.
+write_sdc -no_timestamp ./results/ihp-sg13g2/aurora_nano_u/base/2_4_floorplan_pdn.sdc
+write_db ./results/ihp-sg13g2/aurora_nano_u/base/2_4_floorplan_pdn.odb
+Elapsed time: 0:01.55[h:]min:sec. CPU time: user 1.43 sys 0.11 (99%). Peak memory: 245352KB.
+Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
+                                     s        s  Elapsed       MB [0:10)
+2_4_floorplan_pdn      .odb          1        2     0.99      239 b4aa93faad
+2_4_floorplan_pdn      .sdc                                       4f37cdebbd

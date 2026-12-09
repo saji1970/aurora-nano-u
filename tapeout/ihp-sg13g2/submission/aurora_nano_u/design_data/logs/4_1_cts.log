@@ -1,0 +1,1142 @@
+OpenROAD 26Q4-2853-g93e80ffb10 
+Features included (+) or not (-): -GPU +GUI
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 4 thread(s).
+source /OpenROAD-flow-scripts/flow/platforms/ihp-sg13g2/suppress_message.tcl
+read_liberty ./objects/binary_libs/ihp-sg13g2/sg13g2_stdcell_slow_1p08V_125C@1715979-1796494904-fcbeb325.blib
+read_liberty ./objects/binary_libs/ihp-sg13g2/sg13g2_io_slow_1p08V_3p0V_125C@194153-1796494904-fcbeb325.blib
+read_liberty ./objects/binary_libs/ihp-sg13g2/sg13g2_stdcell_fast_1p32V_m40C@1721355-1796494904-fcbeb325.blib
+read_liberty ./objects/binary_libs/ihp-sg13g2/sg13g2_io_fast_1p32V_3p6V_m40C@195462-1796494904-fcbeb325.blib
+define_scene slow -liberty "./objects/binary_libs/ihp-sg13g2/sg13g2_stdcell_slow_1p08V_125C@1715979-1796494904-fcbeb325.blib ./objects/binary_libs/ihp-sg13g2/sg13g2_io_slow_1p08V_3p0V_125C@194153-1796494904-fcbeb325.blib ./objects/binary_libs/ihp-sg13g2/sg13g2_io_slow_1p08V_3p0V_125C@194153-1796494904-fcbeb325.blib"
+define_scene fast -liberty "./objects/binary_libs/ihp-sg13g2/sg13g2_stdcell_fast_1p32V_m40C@1721355-1796494904-fcbeb325.blib ./objects/binary_libs/ihp-sg13g2/sg13g2_io_fast_1p32V_3p6V_m40C@195462-1796494904-fcbeb325.blib ./objects/binary_libs/ihp-sg13g2/sg13g2_io_fast_1p32V_3p6V_m40C@195462-1796494904-fcbeb325.blib"
+set_scene slow
+read_db ./results/ihp-sg13g2/aurora_nano_u/base/3_place.odb
+read_sdc ./results/ihp-sg13g2/aurora_nano_u/base/3_place.sdc
+source /OpenROAD-flow-scripts/flow/platforms/ihp-sg13g2/setRC.tcl
+clock_tree_synthesis -sink_clustering_enable -repair_clock_nets
+[INFO CTS-0050] Root buffer is sg13g2_buf_16.
+[INFO CTS-0051] Sink buffer is sg13g2_buf_16.
+[INFO CTS-0052] The following clock buffers will be used for CTS:
+                    sg13g2_buf_16
+[INFO CTS-0049] Characterization buffer is sg13g2_buf_16.
+[INFO CTS-0007] Net "clk" found for clock "clk_core".
+[INFO CTS-0010]  Clock net "clk" has 10335 sinks.
+[INFO CTS-0008] TritonCTS found 1 clock nets.
+[INFO CTS-0097] Characterization used 1 buffer(s) types.
+[INFO CTS-0201] 0 blockages from hard placement blockages and placed macros will be used.
+[INFO CTS-0027] Generating H-Tree topology for net clk.
+[INFO CTS-0028]  Total number of sinks: 10335.
+[INFO CTS-0060]  Register sinks will be clustered in groups of up to 8 and based on buffer max cap.
+[INFO CTS-0030]  Number of static layers: 0.
+[INFO CTS-0020]  Wire segment unit: 18900  dbu (18 um).
+[INFO CTS-0204] A clustering solution was found from clustering size of 8 and max clustering diameter of 243.
+[INFO CTS-0205] Better solution may be possible if either -sink_clustering_size, -sink_clustering_max_diameter, or both options are omitted to enable automatic clustering.
+[INFO CTS-0019]  Total number of sinks after clustering: 1293.
+[INFO CTS-0024]  Normalized sink region: [(19.2984, 19.0722), (86.7175, 86.75)].
+[INFO CTS-0025]     Width:  67.4190.
+[INFO CTS-0026]     Height: 67.6778.
+ Level 1
+    Direction: Vertical
+    Sinks per sub-region: 647
+    Sub-region size: 67.4190 X 33.8389
+[INFO CTS-0034]     Segment length (rounded): 16.
+ Level 2
+    Direction: Horizontal
+    Sinks per sub-region: 324
+    Sub-region size: 33.7095 X 33.8389
+[INFO CTS-0034]     Segment length (rounded): 16.
+ Level 3
+    Direction: Vertical
+    Sinks per sub-region: 162
+    Sub-region size: 33.7095 X 16.9194
+[INFO CTS-0034]     Segment length (rounded): 8.
+ Level 4
+    Direction: Horizontal
+    Sinks per sub-region: 81
+    Sub-region size: 16.8548 X 16.9194
+[INFO CTS-0034]     Segment length (rounded): 8.
+ Level 5
+    Direction: Vertical
+    Sinks per sub-region: 41
+    Sub-region size: 16.8548 X 8.4597
+[INFO CTS-0034]     Segment length (rounded): 4.
+ Level 6
+    Direction: Horizontal
+    Sinks per sub-region: 21
+    Sub-region size: 8.4274 X 8.4597
+[INFO CTS-0034]     Segment length (rounded): 4.
+ Level 7
+    Direction: Vertical
+    Sinks per sub-region: 11
+    Sub-region size: 8.4274 X 4.2299
+[INFO CTS-0034]     Segment length (rounded): 2.
+ Level 8
+    Direction: Horizontal
+    Sinks per sub-region: 6
+    Sub-region size: 4.2137 X 4.2299
+[INFO CTS-0034]     Segment length (rounded): 2.
+[INFO CTS-0038]  Stop criterion found. Sink region hpwl is smaller than max wirelength (1482.510 um) and max number of sinks is 8.
+[INFO CTS-0035]  Number of sinks covered: 1293.
+[INFO CTS-0018]     Created 1618 clock buffers.
+[INFO CTS-0012]     Minimum number of buffers in the clock path: 5.
+[INFO CTS-0013]     Maximum number of buffers in the clock path: 5.
+[INFO CTS-0015]     Created 1618 clock nets.
+[INFO CTS-0016]     Fanout distribution for the current clock = 2:1, 5:243, 6:14, 7:1, 8:1290..
+[INFO CTS-0017]     Max level of the clock tree: 8.
+[INFO CTS-0098] Clock net "clk"
+[INFO CTS-0099]  Sinks 10377
+[INFO CTS-0100]  Leaf buffers 1293
+[INFO CTS-0101]  Average sink wire length 2019.84 um
+[INFO CTS-0102]  Path depth 4 - 5
+[INFO CTS-0207]  Dummy loads inserted 42
+[INFO CTS-0500] Runtime: 4.16s
+detailed_placement -quiet
+[INFO DPL-0009] Utilization: 70.3%
+[INFO DPL-0501] Legalized with 53280 moves: displacement total 70966.6 u, max 32.8 u; HPWL 2644892.0 -> 2688171.1 u (+1.6 %).
+[INFO DPL-0500] Runtime: 1.97s
+estimate_parasitics
+repair_timing -setup_margin 0 -hold_margin 0 -repair_tns 100 -match_cell_footprint -verbose
+[INFO RSZ-0100] Repair move sequence: UnbufferMove SizeUpMove SwapPinsMove BufferMove CloneMove SplitLoadMove 
+[INFO RSZ-0098] No setup violations found
+[INFO RSZ-0505] Runtime: 3.76s
+[INFO RSZ-0046] Found 10081 endpoints with hold violations.
+Iteration | Resized | Buffers | Cloned Gates |   Area   |   WNS   |   TNS   | Endpoint
+--------------------------------------------------------------------------------------
+        0 |       0 |       0 |            0 |    +0.0% |  -0.199 | -309.568 | u_core.u_eng.b_last$_DFF_PN0_/D
+       10 |       0 |       9 |            0 |    +0.0% |  -0.103 | -308.254 | u_core.u_eng.acc[3]$_DFFE_PN0P_/D
+       20 |       0 |      25 |            0 |    +0.0% |  -0.060 | -307.440 | u_core.rq[19][5]$_DFFE_PP_/D
+       30 |       0 |      37 |            0 |    +0.1% |  -0.057 | -306.884 | u_core.u_eng.res_acc[23]$_DFFE_PN0P_/D
+       40 |       0 |      48 |            0 |    +0.1% |  -0.056 | -306.351 | u_core.wmem[57][41]$_DFFE_PP_/D
+       50 |       0 |      58 |            0 |    +0.1% |  -0.055 | -305.798 | u_core.wmem[115][9]$_DFFE_PP_/D
+       60 |       0 |      70 |            0 |    +0.1% |  -0.055 | -305.249 | u_core.wmem[26][41]$_DFFE_PP_/D
+       70 |       0 |      80 |            0 |    +0.1% |  -0.055 | -304.702 | u_core.wmem[45][25]$_DFFE_PP_/D
+       80 |       0 |      90 |            0 |    +0.1% |  -0.054 | -304.158 | u_core.wmem[5][25]$_DFFE_PP_/D
+       90 |       0 |     100 |            0 |    +0.1% |  -0.054 | -303.617 | u_core.rq[3][6]$_DFFE_PP_/D
+      100 |       0 |     111 |            0 |    +0.2% |  -0.054 | -303.077 | u_core.wmem[106][41]$_DFFE_PP_/D
+      110 |       0 |     121 |            0 |    +0.2% |  -0.054 | -302.539 | u_core.xmem[35][1]$_DFFE_PP_/D
+      120 |       0 |     131 |            0 |    +0.2% |  -0.054 | -302.003 | u_core.st[0]$_DFF_PN1_/D
+      130 |       0 |     142 |            0 |    +0.2% |  -0.053 | -301.468 | u_core.wmem[18][25]$_DFFE_PP_/D
+      140 |       0 |     152 |            0 |    +0.2% |  -0.053 | -300.936 | u_core.wmem[78][25]$_DFFE_PP_/D
+      150 |       0 |     162 |            0 |    +0.2% |  -0.053 | -300.404 | u_core.wmem[67][9]$_DFFE_PP_/D
+      160 |       0 |     171 |            0 |    +0.2% |  -0.053 | -299.926 | u_core.wmem[45][33]$_DFFE_PP_/D
+      170 |       0 |     181 |            0 |    +0.3% |  -0.053 | -299.396 | u_core.xmem[32][1]$_DFFE_PP_/D
+      180 |       0 |     191 |            0 |    +0.3% |  -0.053 | -298.868 | u_core.wmem[94][33]$_DFFE_PP_/D
+      190 |       0 |     201 |            0 |    +0.3% |  -0.053 | -298.341 | u_core.wmem[74][9]$_DFFE_PP_/D
+      200 |       0 |     211 |            0 |    +0.3% |  -0.053 | -297.814 | u_core.wmem[87][25]$_DFFE_PP_/D
+      210 |       0 |     221 |            0 |    +0.3% |  -0.052 | -297.289 | u_core.wmem[87][17]$_DFFE_PP_/D
+      220 |       0 |     231 |            0 |    +0.3% |  -0.052 | -296.765 | u_core.wmem[20][49]$_DFFE_PP_/D
+      230 |       0 |     241 |            0 |    +0.3% |  -0.052 | -296.242 | u_core.wmem[80][17]$_DFFE_PP_/D
+      240 |       0 |     251 |            0 |    +0.3% |  -0.052 | -295.720 | u_core.wmem[111][57]$_DFFE_PP_/D
+      250 |       0 |     261 |            0 |    +0.4% |  -0.052 | -295.200 | u_core.xmem[33][1]$_DFFE_PP_/D
+      260 |       0 |     271 |            0 |    +0.4% |  -0.052 | -294.681 | u_core.wmem[78][1]$_DFFE_PP_/D
+      270 |       0 |     281 |            0 |    +0.4% |  -0.052 | -294.164 | u_core.wmem[89][41]$_DFFE_PP_/D
+      280 |       0 |     291 |            0 |    +0.4% |  -0.052 | -293.648 | u_core.wmem[95][41]$_DFFE_PP_/D
+      290 |       0 |     301 |            0 |    +0.4% |  -0.051 | -293.133 | u_core.wmem[14][17]$_DFFE_PP_/D
+      300 |       0 |     311 |            0 |    +0.4% |  -0.051 | -292.619 | u_core.wmem[99][25]$_DFFE_PP_/D
+      310 |       0 |     321 |            0 |    +0.4% |  -0.051 | -292.106 | u_core.wmem[34][49]$_DFFE_PP_/D
+      320 |       0 |     331 |            0 |    +0.5% |  -0.051 | -291.594 | u_core.wmem[5][49]$_DFFE_PP_/D
+      330 |       0 |     341 |            0 |    +0.5% |  -0.051 | -291.083 | u_core.wmem[112][25]$_DFFE_PP_/D
+      340 |       0 |     351 |            0 |    +0.5% |  -0.051 | -290.573 | u_core.wmem[86][1]$_DFFE_PP_/D
+      350 |       0 |     361 |            0 |    +0.5% |  -0.051 | -290.064 | u_core.wmem[18][33]$_DFFE_PP_/D
+      360 |       0 |     371 |            0 |    +0.5% |  -0.051 | -289.555 | u_core.wmem[75][9]$_DFFE_PP_/D
+      370 |       0 |     381 |            0 |    +0.5% |  -0.051 | -289.047 | u_core.wmem[30][17]$_DFFE_PP_/D
+      380 |       0 |     391 |            0 |    +0.5% |  -0.051 | -288.541 | u_core.wmem[125][17]$_DFFE_PP_/D
+      390 |       0 |     401 |            0 |    +0.6% |  -0.051 | -288.035 | u_core.wmem[116][1]$_DFFE_PP_/D
+      400 |       0 |     411 |            0 |    +0.6% |  -0.050 | -287.530 | u_core.wmem[83][25]$_DFFE_PP_/D
+      410 |       0 |     421 |            0 |    +0.6% |  -0.050 | -287.026 | u_core.wmem[30][33]$_DFFE_PP_/D
+      420 |       0 |     431 |            0 |    +0.6% |  -0.050 | -286.524 | u_core.wmem[83][33]$_DFFE_PP_/D
+      430 |       0 |     441 |            0 |    +0.6% |  -0.050 | -286.022 | u_core.wmem[116][41]$_DFFE_PP_/D
+      440 |       0 |     451 |            0 |    +0.6% |  -0.050 | -285.522 | u_core.wmem[10][49]$_DFFE_PP_/D
+      450 |       0 |     461 |            0 |    +0.6% |  -0.050 | -285.022 | u_core.wmem[72][41]$_DFFE_PP_/D
+      460 |       0 |     471 |            0 |    +0.7% |  -0.050 | -284.525 | u_core.wmem[90][1]$_DFFE_PP_/D
+      470 |       0 |     481 |            0 |    +0.7% |  -0.050 | -284.027 | u_core.wmem[99][57]$_DFFE_PP_/D
+      480 |       0 |     491 |            0 |    +0.7% |  -0.050 | -283.531 | u_core.wmem[114][57]$_DFFE_PP_/D
+      490 |       0 |     501 |            0 |    +0.7% |  -0.049 | -283.036 | u_core.u_eng.idx[2]$_DFFE_PN0P_/D
+      500 |       0 |     511 |            0 |    +0.7% |  -0.049 | -282.543 | u_core.wmem[112][9]$_DFFE_PP_/D
+      510 |       0 |     521 |            0 |    +0.7% |  -0.049 | -282.051 | u_core.wmem[38][1]$_DFFE_PP_/D
+      520 |       0 |     533 |            0 |    +0.7% |  -0.049 | -281.560 | u_core.wmem[100][9]$_DFFE_PP_/D
+      530 |       0 |     543 |            0 |    +0.8% |  -0.049 | -281.072 | u_core.wmem[42][57]$_DFFE_PP_/D
+      540 |       0 |     553 |            0 |    +0.8% |  -0.049 | -280.585 | u_core.wmem[107][9]$_DFFE_PP_/D
+      550 |       0 |     563 |            0 |    +0.8% |  -0.049 | -280.099 | u_core.wmem[35][9]$_DFFE_PP_/D
+      560 |       0 |     573 |            0 |    +0.8% |  -0.048 | -279.613 | u_core.wmem[26][57]$_DFFE_PP_/D
+      570 |       0 |     583 |            0 |    +0.8% |  -0.048 | -279.129 | u_core.wmem[69][17]$_DFFE_PP_/D
+      580 |       0 |     593 |            0 |    +0.8% |  -0.048 | -278.646 | u_core.wmem[54][17]$_DFFE_PP_/D
+      590 |       0 |     603 |            0 |    +0.8% |  -0.048 | -278.164 | u_core.wmem[45][41]$_DFFE_PP_/D
+      600 |       0 |     613 |            0 |    +0.8% |  -0.048 | -277.683 | u_core.wmem[40][17]$_DFFE_PP_/D
+      610 |       0 |     623 |            0 |    +0.9% |  -0.048 | -277.204 | u_core.wmem[70][57]$_DFFE_PP_/D
+      620 |       0 |     633 |            0 |    +0.9% |  -0.048 | -276.726 | u_core.wmem[114][1]$_DFFE_PP_/D
+      630 |       0 |     643 |            0 |    +0.9% |  -0.048 | -276.249 | u_core.xmem[26][1]$_DFFE_PP_/D
+      640 |       0 |     653 |            0 |    +0.9% |  -0.048 | -275.774 | u_core.wmem[84][17]$_DFFE_PP_/D
+      650 |       0 |     663 |            0 |    +0.9% |  -0.047 | -275.299 | u_core.wmem[119][17]$_DFFE_PP_/D
+      660 |       0 |     673 |            0 |    +0.9% |  -0.047 | -274.827 | u_core.wmem[2][1]$_DFFE_PP_/D
+      670 |       0 |     683 |            0 |    +0.9% |  -0.047 | -274.356 | u_core.wmem[36][41]$_DFFE_PP_/D
+      680 |       0 |     693 |            0 |    +1.0% |  -0.047 | -273.887 | u_core.wmem[53][57]$_DFFE_PP_/D
+      690 |       0 |     703 |            0 |    +1.0% |  -0.047 | -273.418 | u_core.wmem[47][25]$_DFFE_PP_/D
+      700 |       0 |     713 |            0 |    +1.0% |  -0.047 | -272.952 | u_core.u_eng.a_x[1]$_DFFE_PN0P_/D
+      710 |       0 |     723 |            0 |    +1.0% |  -0.046 | -272.486 | u_core.wmem[6][41]$_DFFE_PP_/D
+      720 |       0 |     733 |            0 |    +1.0% |  -0.046 | -272.022 | u_core.wmem[11][25]$_DFFE_PP_/D
+      730 |       0 |     743 |            0 |    +1.0% |  -0.046 | -271.560 | u_core.wmem[83][1]$_DFFE_PP_/D
+      740 |       0 |     753 |            0 |    +1.0% |  -0.046 | -271.100 | u_core.wmem[102][41]$_DFFE_PP_/D
+      750 |       0 |     764 |            0 |    +1.1% |  -0.046 | -270.616 | u_core.addr[12]$_DFFE_PN0P_/D
+      760 |       0 |     774 |            0 |    +1.1% |  -0.046 | -270.159 | u_core.wmem[95][57]$_DFFE_PP_/D
+      770 |       0 |     784 |            0 |    +1.1% |  -0.045 | -269.703 | u_core.wmem[51][1]$_DFFE_PP_/D
+      780 |       0 |     794 |            0 |    +1.1% |  -0.045 | -269.251 | u_core.wmem[77][25]$_DFFE_PP_/D
+      790 |       0 |     804 |            0 |    +1.1% |  -0.045 | -268.800 | u_core.wmem[3][17]$_DFFE_PP_/D
+      800 |       0 |     814 |            0 |    +1.1% |  -0.045 | -268.351 | u_core.wmem[79][1]$_DFFE_PP_/D
+      810 |       0 |     824 |            0 |    +1.1% |  -0.044 | -267.906 | u_core.wmem[11][1]$_DFFE_PP_/D
+      820 |       0 |     834 |            0 |    +1.2% |  -0.044 | -267.463 | u_core.wmem[84][9]$_DFFE_PP_/D
+      830 |       0 |     844 |            0 |    +1.2% |  -0.044 | -267.022 | u_core.wmem[27][1]$_DFFE_PP_/D
+      840 |       0 |     854 |            0 |    +1.2% |  -0.044 | -266.582 | u_core.wmem[42][17]$_DFFE_PP_/D
+      850 |       0 |     864 |            0 |    +1.2% |  -0.043 | -266.146 | u_core.wmem[76][1]$_DFFE_PP_/D
+      860 |       0 |     875 |            0 |    +1.2% |  -0.043 | -265.713 | u_core.wmem[85][25]$_DFFE_PP_/D
+      870 |       0 |     885 |            0 |    +1.2% |  -0.043 | -265.284 | u_core.racc[9][30]$_DFFE_PP_/D
+      880 |       0 |     895 |            0 |    +1.2% |  -0.043 | -264.856 | u_core.racc[0][20]$_DFFE_PP_/D
+      890 |       0 |     905 |            0 |    +1.3% |  -0.043 | -264.428 | u_core.racc[21][4]$_DFFE_PP_/D
+      900 |       0 |     915 |            0 |    +1.3% |  -0.043 | -264.001 | u_core.racc[10][7]$_DFFE_PP_/D
+      910 |       0 |     925 |            0 |    +1.3% |  -0.043 | -263.575 | u_core.racc[6][9]$_DFFE_PP_/D
+      920 |       0 |     935 |            0 |    +1.3% |  -0.043 | -263.149 | u_core.racc[3][16]$_DFFE_PP_/D
+      930 |       0 |     945 |            0 |    +1.3% |  -0.042 | -262.725 | u_core.u_spi.tx_shift[5]$_DFFE_PN0P_/D
+      940 |       0 |     955 |            0 |    +1.3% |  -0.042 | -262.301 | u_core.wmem[83][17]$_DFFE_PP_/D
+      950 |       0 |     965 |            0 |    +1.3% |  -0.042 | -261.878 | u_core.rq[3][7]$_DFFE_PP_/D
+      960 |       0 |     975 |            0 |    +1.3% |  -0.042 | -261.457 | u_core.racc[6][20]$_DFFE_PP_/D
+      970 |       0 |     986 |            0 |    +1.4% |  -0.042 | -261.036 | u_core.rq[13][4]$_DFFE_PP_/D
+      980 |       0 |     996 |            0 |    +1.4% |  -0.042 | -260.616 | u_core.racc[14][6]$_DFFE_PP_/D
+      990 |       0 |    1006 |            0 |    +1.4% |  -0.042 | -260.196 | u_core.racc[19][21]$_DFFE_PP_/D
+     1000 |       0 |    1016 |            0 |    +1.4% |  -0.042 | -259.778 | u_core.racc[7][29]$_DFFE_PP_/D
+     1010 |       0 |    1027 |            0 |    +1.4% |  -0.042 | -259.360 | u_core.racc[12][21]$_DFFE_PP_/D
+     1020 |       0 |    1037 |            0 |    +1.4% |  -0.042 | -258.943 | u_core.rq[26][4]$_DFFE_PP_/D
+     1030 |       0 |    1047 |            0 |    +1.4% |  -0.041 | -258.527 | u_core.racc[9][25]$_DFFE_PP_/D
+     1040 |       0 |    1057 |            0 |    +1.5% |  -0.041 | -258.113 | u_core.wmem[88][17]$_DFFE_PP_/D
+     1050 |       0 |    1067 |            0 |    +1.5% |  -0.041 | -257.699 | u_core.racc[6][31]$_DFFE_PP_/D
+     1060 |       0 |    1077 |            0 |    +1.5% |  -0.041 | -257.286 | u_core.racc[21][23]$_DFFE_PP_/D
+     1070 |       0 |    1087 |            0 |    +1.5% |  -0.041 | -256.874 | u_core.racc[14][11]$_DFFE_PP_/D
+     1080 |       0 |    1097 |            0 |    +1.5% |  -0.041 | -256.462 | u_core.racc[13][7]$_DFFE_PP_/D
+     1090 |       0 |    1107 |            0 |    +1.5% |  -0.041 | -256.050 | u_core.racc[6][5]$_DFFE_PP_/D
+     1100 |       0 |    1118 |            0 |    +1.5% |  -0.041 | -255.639 | u_core.rq[0][6]$_DFFE_PP_/D
+     1110 |       0 |    1128 |            0 |    +1.6% |  -0.041 | -255.228 | u_core.racc[15][24]$_DFFE_PP_/D
+     1120 |       0 |    1138 |            0 |    +1.6% |  -0.041 | -254.818 | u_core.racc[3][7]$_DFFE_PP_/D
+     1130 |       0 |    1148 |            0 |    +1.6% |  -0.041 | -254.408 | u_core.rq[18][2]$_DFFE_PP_/D
+     1140 |       0 |    1158 |            0 |    +1.6% |  -0.041 | -253.998 | u_core.rq[21][3]$_DFFE_PP_/D
+     1150 |       0 |    1169 |            0 |    +1.6% |  -0.041 | -253.589 | u_core.racc[20][17]$_DFFE_PP_/D
+     1160 |       0 |    1179 |            0 |    +1.6% |  -0.041 | -253.180 | u_core.racc[25][31]$_DFFE_PP_/D
+     1170 |       0 |    1189 |            0 |    +1.6% |  -0.041 | -252.772 | u_core.rq[29][4]$_DFFE_PP_/D
+     1180 |       0 |    1199 |            0 |    +1.7% |  -0.041 | -252.365 | u_core.racc[11][4]$_DFFE_PP_/D
+     1190 |       0 |    1209 |            0 |    +1.7% |  -0.041 | -251.959 | u_core.racc[1][1]$_DFFE_PP_/D
+     1200 |       0 |    1219 |            0 |    +1.7% |  -0.040 | -251.554 | u_core.wmem[118][17]$_DFFE_PP_/D
+     1210 |       0 |    1229 |            0 |    +1.7% |  -0.040 | -251.149 | u_core.racc[5][28]$_DFFE_PP_/D
+     1220 |       0 |    1239 |            0 |    +1.7% |  -0.040 | -250.745 | u_core.wmem[34][41]$_DFFE_PP_/D
+     1230 |       0 |    1249 |            0 |    +1.7% |  -0.040 | -250.342 | u_core.u_eng.res_row[3]$_DFFE_PN0P_/D
+     1240 |       0 |    1261 |            0 |    +1.7% |  -0.040 | -249.938 | u_core.racc[4][0]$_DFFE_PP_/D
+     1250 |       0 |    1272 |            0 |    +1.8% |  -0.040 | -249.497 | u_core.racc[4][5]$_DFFE_PP_/D
+     1260 |       0 |    1282 |            0 |    +1.8% |  -0.040 | -249.095 | u_core.racc[9][6]$_DFFE_PP_/D
+     1270 |       0 |    1292 |            0 |    +1.8% |  -0.040 | -248.692 | u_core.racc[21][1]$_DFFE_PP_/D
+     1280 |       0 |    1302 |            0 |    +1.8% |  -0.040 | -248.290 | u_core.wmem[108][1]$_DFFE_PP_/D
+     1290 |       0 |    1313 |            0 |    +1.8% |  -0.040 | -247.889 | u_core.racc[2][15]$_DFFE_PP_/D
+     1300 |       0 |    1324 |            0 |    +1.8% |  -0.040 | -247.511 | u_core.racc[23][26]$_DFFE_PP_/D
+     1310 |       0 |    1334 |            0 |    +1.8% |  -0.040 | -247.111 | u_core.racc[4][14]$_DFFE_PP_/D
+     1320 |       0 |    1345 |            0 |    +1.9% |  -0.040 | -246.711 | u_core.racc[2][20]$_DFFE_PP_/D
+     1330 |       0 |    1355 |            0 |    +1.9% |  -0.040 | -246.311 | u_core.racc[24][19]$_DFFE_PP_/D
+     1340 |       0 |    1365 |            0 |    +1.9% |  -0.040 | -245.912 | u_core.racc[14][4]$_DFFE_PP_/D
+     1350 |       0 |    1375 |            0 |    +1.9% |  -0.040 | -245.514 | u_core.racc[24][11]$_DFFE_PP_/D
+     1360 |       0 |    1386 |            0 |    +1.9% |  -0.040 | -245.115 | u_core.racc[23][1]$_DFFE_PP_/D
+     1370 |       0 |    1396 |            0 |    +1.9% |  -0.040 | -244.718 | u_core.racc[7][14]$_DFFE_PP_/D
+     1380 |       0 |    1406 |            0 |    +1.9% |  -0.040 | -244.320 | u_core.racc[21][15]$_DFFE_PP_/D
+     1390 |       0 |    1416 |            0 |    +2.0% |  -0.040 | -243.923 | u_core.racc[19][1]$_DFFE_PP_/D
+     1400 |       0 |    1426 |            0 |    +2.0% |  -0.040 | -243.526 | u_core.racc[6][19]$_DFFE_PP_/D
+     1410 |       0 |    1436 |            0 |    +2.0% |  -0.040 | -243.130 | u_core.wmem[22][33]$_DFFE_PP_/D
+     1420 |       0 |    1446 |            0 |    +2.0% |  -0.040 | -242.734 | u_core.racc[5][31]$_DFFE_PP_/D
+     1430 |       0 |    1456 |            0 |    +2.0% |  -0.040 | -242.338 | u_core.racc[4][29]$_DFFE_PP_/D
+     1440 |       0 |    1466 |            0 |    +2.0% |  -0.039 | -241.943 | u_core.racc[3][26]$_DFFE_PP_/D
+     1450 |       0 |    1476 |            0 |    +2.0% |  -0.039 | -241.549 | u_core.racc[1][2]$_DFFE_PP_/D
+     1460 |       0 |    1486 |            0 |    +2.1% |  -0.039 | -241.155 | u_core.rq[13][2]$_DFFE_PP_/D
+     1470 |       0 |    1496 |            0 |    +2.1% |  -0.039 | -240.761 | u_core.rq[6][0]$_DFFE_PP_/D
+     1480 |       0 |    1506 |            0 |    +2.1% |  -0.039 | -240.367 | u_core.racc[16][18]$_DFFE_PP_/D
+     1490 |       0 |    1517 |            0 |    +2.1% |  -0.039 | -239.975 | u_core.rq[26][0]$_DFFE_PP_/D
+     1500 |       0 |    1527 |            0 |    +2.1% |  -0.039 | -239.583 | u_core.racc[19][7]$_DFFE_PP_/D
+     1510 |       0 |    1537 |            0 |    +2.1% |  -0.039 | -239.192 | u_core.racc[23][25]$_DFFE_PP_/D
+     1520 |       0 |    1547 |            0 |    +2.1% |  -0.039 | -238.801 | u_core.racc[6][2]$_DFFE_PP_/D
+     1530 |       0 |    1558 |            0 |    +2.2% |  -0.039 | -238.411 | u_core.racc[28][4]$_DFFE_PP_/D
+     1540 |       0 |    1568 |            0 |    +2.2% |  -0.039 | -238.021 | u_core.racc[25][23]$_DFFE_PP_/D
+     1550 |       0 |    1578 |            0 |    +2.2% |  -0.039 | -237.632 | u_core.racc[9][19]$_DFFE_PP_/D
+     1560 |       0 |    1589 |            0 |    +2.2% |  -0.039 | -237.244 | u_core.rq[11][3]$_DFFE_PP_/D
+     1570 |       0 |    1599 |            0 |    +2.2% |  -0.039 | -236.856 | u_core.racc[8][28]$_DFFE_PP_/D
+     1580 |       0 |    1609 |            0 |    +2.2% |  -0.039 | -236.469 | u_core.racc[10][14]$_DFFE_PP_/D
+     1590 |       0 |    1619 |            0 |    +2.2% |  -0.039 | -236.082 | u_core.racc[6][6]$_DFFE_PP_/D
+     1600 |       0 |    1629 |            0 |    +2.3% |  -0.039 | -235.696 | u_core.racc[2][2]$_DFFE_PP_/D
+     1610 |       0 |    1639 |            0 |    +2.3% |  -0.039 | -235.311 | u_core.racc[20][20]$_DFFE_PP_/D
+     1620 |       0 |    1649 |            0 |    +2.3% |  -0.038 | -234.926 | u_core.rq[29][7]$_DFFE_PP_/D
+     1630 |       0 |    1659 |            0 |    +2.3% |  -0.038 | -234.541 | u_core.racc[7][15]$_DFFE_PP_/D
+     1640 |       0 |    1669 |            0 |    +2.3% |  -0.038 | -234.157 | u_core.racc[18][15]$_DFFE_PP_/D
+     1650 |       0 |    1679 |            0 |    +2.3% |  -0.038 | -233.774 | u_core.rq[25][5]$_DFFE_PP_/D
+     1660 |       0 |    1689 |            0 |    +2.3% |  -0.038 | -233.390 | u_core.racc[10][6]$_DFFE_PP_/D
+     1670 |       0 |    1699 |            0 |    +2.3% |  -0.038 | -233.008 | u_core.racc[17][27]$_DFFE_PP_/D
+     1680 |       0 |    1709 |            0 |    +2.4% |  -0.038 | -232.625 | u_core.racc[2][18]$_DFFE_PP_/D
+     1690 |       0 |    1719 |            0 |    +2.4% |  -0.038 | -232.243 | u_core.racc[2][17]$_DFFE_PP_/D
+     1700 |       0 |    1729 |            0 |    +2.4% |  -0.038 | -231.862 | u_core.rq[8][4]$_DFFE_PP_/D
+     1710 |       0 |    1739 |            0 |    +2.4% |  -0.038 | -231.481 | u_core.racc[12][19]$_DFFE_PP_/D
+     1720 |       0 |    1749 |            0 |    +2.4% |  -0.038 | -231.100 | u_core.racc[3][13]$_DFFE_PP_/D
+     1730 |       0 |    1759 |            0 |    +2.4% |  -0.038 | -230.720 | u_core.racc[15][3]$_DFFE_PP_/D
+     1740 |       0 |    1768 |            0 |    +2.4% |  -0.038 | -230.378 | u_core.racc[21][16]$_DFFE_PP_/D
+     1750 |       0 |    1778 |            0 |    +2.5% |  -0.038 | -229.999 | u_core.racc[25][20]$_DFFE_PP_/D
+     1760 |       0 |    1788 |            0 |    +2.5% |  -0.038 | -229.620 | u_core.racc[30][12]$_DFFE_PP_/D
+     1770 |       0 |    1798 |            0 |    +2.5% |  -0.038 | -229.243 | u_core.racc[24][25]$_DFFE_PP_/D
+     1780 |       0 |    1808 |            0 |    +2.5% |  -0.038 | -228.866 | u_core.racc[20][19]$_DFFE_PP_/D
+     1790 |       0 |    1818 |            0 |    +2.5% |  -0.038 | -228.490 | u_core.racc[9][24]$_DFFE_PP_/D
+     1800 |       0 |    1828 |            0 |    +2.5% |  -0.037 | -228.115 | u_core.rq[0][4]$_DFFE_PP_/D
+     1810 |       0 |    1838 |            0 |    +2.5% |  -0.037 | -227.774 | u_core.racc[9][17]$_DFFE_PP_/D
+     1820 |       0 |    1848 |            0 |    +2.6% |  -0.037 | -227.401 | u_core.racc[8][15]$_DFFE_PP_/D
+     1830 |       0 |    1858 |            0 |    +2.6% |  -0.037 | -227.029 | u_core.racc[14][13]$_DFFE_PP_/D
+     1840 |       0 |    1869 |            0 |    +2.6% |  -0.037 | -226.658 | u_core.racc[31][13]$_DFFE_PP_/D
+     1850 |       0 |    1880 |            0 |    +2.6% |  -0.037 | -226.288 | u_core.racc[31][1]$_DFFE_PP_/D
+     1860 |       0 |    1890 |            0 |    +2.6% |  -0.037 | -225.919 | u_core.racc[15][4]$_DFFE_PP_/D
+     1870 |       0 |    1900 |            0 |    +2.6% |  -0.037 | -225.550 | u_core.racc[2][9]$_DFFE_PP_/D
+     1880 |       0 |    1910 |            0 |    +2.6% |  -0.037 | -225.182 | u_core.rq[8][1]$_DFFE_PP_/D
+     1890 |       0 |    1921 |            0 |    +2.7% |  -0.037 | -224.830 | u_core.racc[21][8]$_DFFE_PP_/D
+     1900 |       0 |    1931 |            0 |    +2.7% |  -0.037 | -224.463 | u_core.racc[6][28]$_DFFE_PP_/D
+     1910 |       0 |    1941 |            0 |    +2.7% |  -0.037 | -224.097 | u_core.rq[14][4]$_DFFE_PP_/D
+     1920 |       0 |    1951 |            0 |    +2.7% |  -0.036 | -223.695 | u_core.racc[0][0]$_DFFE_PP_/D
+     1930 |       0 |    1961 |            0 |    +2.7% |  -0.036 | -223.330 | u_core.racc[24][14]$_DFFE_PP_/D
+     1940 |       0 |    1971 |            0 |    +2.7% |  -0.036 | -222.994 | u_core.racc[22][11]$_DFFE_PP_/D
+     1950 |       0 |    1982 |            0 |    +2.7% |  -0.036 | -222.609 | u_core.racc[9][21]$_DFFE_PP_/D
+     1960 |       0 |    1992 |            0 |    +2.8% |  -0.036 | -222.247 | u_core.racc[11][12]$_DFFE_PP_/D
+     1970 |       0 |    2002 |            0 |    +2.8% |  -0.036 | -221.888 | u_core.racc[25][3]$_DFFE_PP_/D
+     1980 |       0 |    2012 |            0 |    +2.8% |  -0.036 | -221.530 | u_core.wmem[71][1]$_DFFE_PP_/D
+     1990 |       0 |    2022 |            0 |    +2.8% |  -0.036 | -221.173 | u_core.racc[5][0]$_DFFE_PP_/D
+     2000 |       0 |    2033 |            0 |    +2.8% |  -0.036 | -220.786 | u_core.racc[28][30]$_DFFE_PP_/D
+     2010 |       0 |    2043 |            0 |    +2.8% |  -0.035 | -220.431 | u_core.racc[29][24]$_DFFE_PP_/D
+     2020 |       0 |    2053 |            0 |    +2.8% |  -0.035 | -220.077 | u_core.wmem[111][17]$_DFFE_PP_/D
+     2030 |       0 |    2063 |            0 |    +2.9% |  -0.035 | -219.724 | u_core.racc[18][22]$_DFFE_PP_/D
+     2040 |       0 |    2073 |            0 |    +2.9% |  -0.035 | -219.372 | u_core.wmem[112][7]$_DFFE_PP_/D
+     2050 |       0 |    2083 |            0 |    +2.9% |  -0.035 | -219.020 | u_core.wmem[49][31]$_DFFE_PP_/D
+     2060 |       0 |    2093 |            0 |    +2.9% |  -0.035 | -218.670 | u_core.wmem[0][55]$_DFFE_PP_/D
+     2070 |       0 |    2103 |            0 |    +2.9% |  -0.035 | -218.320 | u_core.wmem[87][49]$_DFFE_PP_/D
+     2080 |       0 |    2113 |            0 |    +2.9% |  -0.035 | -217.971 | u_core.racc[11][30]$_DFFE_PP_/D
+     2090 |       0 |    2123 |            0 |    +2.9% |  -0.035 | -217.623 | u_core.rq[4][2]$_DFFE_PP_/D
+     2100 |       0 |    2133 |            0 |    +2.9% |  -0.035 | -217.275 | u_core.wmem[70][13]$_DFFE_PP_/D
+     2110 |       0 |    2143 |            0 |    +3.0% |  -0.035 | -216.928 | u_core.xmem[23][6]$_DFFE_PP_/D
+     2120 |       0 |    2153 |            0 |    +3.0% |  -0.035 | -216.581 | u_core.wmem[124][30]$_DFFE_PP_/D
+     2130 |       0 |    2163 |            0 |    +3.0% |  -0.035 | -216.235 | u_core.racc[29][30]$_DFFE_PP_/D
+     2140 |       0 |    2173 |            0 |    +3.0% |  -0.035 | -215.890 | u_core.wmem[1][58]$_DFFE_PP_/D
+     2150 |       0 |    2183 |            0 |    +3.0% |  -0.034 | -215.545 | u_core.wmem[33][45]$_DFFE_PP_/D
+     2160 |       0 |    2193 |            0 |    +3.0% |  -0.034 | -215.200 | u_core.wmem[41][19]$_DFFE_PP_/D
+     2170 |       0 |    2203 |            0 |    +3.0% |  -0.034 | -214.856 | u_core.wmem[10][10]$_DFFE_PP_/D
+     2180 |       0 |    2213 |            0 |    +3.1% |  -0.034 | -214.512 | u_core.racc[23][14]$_DFFE_PP_/D
+     2190 |       0 |    2223 |            0 |    +3.1% |  -0.034 | -214.169 | u_core.wmem[118][19]$_DFFE_PP_/D
+     2200 |       0 |    2233 |            0 |    +3.1% |  -0.034 | -213.826 | u_core.wmem[29][28]$_DFFE_PP_/D
+     2210 |       0 |    2243 |            0 |    +3.1% |  -0.034 | -213.484 | u_core.wmem[67][7]$_DFFE_PP_/D
+     2220 |       0 |    2253 |            0 |    +3.1% |  -0.034 | -213.142 | u_core.wmem[45][45]$_DFFE_PP_/D
+     2230 |       0 |    2263 |            0 |    +3.1% |  -0.034 | -212.800 | u_core.wmem[52][54]$_DFFE_PP_/D
+     2240 |       0 |    2273 |            0 |    +3.1% |  -0.034 | -212.459 | u_core.racc[14][21]$_DFFE_PP_/D
+     2250 |       0 |    2283 |            0 |    +3.2% |  -0.034 | -212.118 | u_core.racc[9][5]$_DFFE_PP_/D
+     2260 |       0 |    2293 |            0 |    +3.2% |  -0.034 | -211.777 | u_core.wmem[101][6]$_DFFE_PP_/D
+     2270 |       0 |    2303 |            0 |    +3.2% |  -0.034 | -211.437 | u_core.wmem[72][5]$_DFFE_PP_/D
+     2280 |       0 |    2313 |            0 |    +3.2% |  -0.034 | -211.097 | u_core.wmem[28][15]$_DFFE_PP_/D
+     2290 |       0 |    2323 |            0 |    +3.2% |  -0.034 | -210.758 | u_core.racc[5][1]$_DFFE_PP_/D
+     2300 |       0 |    2333 |            0 |    +3.2% |  -0.034 | -210.419 | u_core.wmem[15][22]$_DFFE_PP_/D
+     2310 |       0 |    2343 |            0 |    +3.2% |  -0.034 | -210.080 | u_core.wmem[66][60]$_DFFE_PP_/D
+     2320 |       0 |    2353 |            0 |    +3.3% |  -0.034 | -209.742 | u_core.wmem[46][8]$_DFFE_PP_/D
+     2330 |       0 |    2363 |            0 |    +3.3% |  -0.034 | -209.404 | u_core.wmem[103][63]$_DFFE_PP_/D
+     2340 |       0 |    2373 |            0 |    +3.3% |  -0.034 | -209.066 | u_core.wmem[123][30]$_DFFE_PP_/D
+     2350 |       0 |    2382 |            0 |    +3.3% |  -0.034 | -208.762 | u_core.racc[5][25]$_DFFE_PP_/D
+     2360 |       0 |    2392 |            0 |    +3.3% |  -0.034 | -208.425 | u_core.wmem[62][55]$_DFFE_PP_/D
+     2370 |       0 |    2402 |            0 |    +3.3% |  -0.034 | -208.088 | u_core.wmem[54][3]$_DFFE_PP_/D
+     2380 |       0 |    2412 |            0 |    +3.3% |  -0.034 | -207.752 | u_core.wmem[3][26]$_DFFE_PP_/D
+     2390 |       0 |    2422 |            0 |    +3.3% |  -0.034 | -207.416 | u_core.racc[16][5]$_DFFE_PP_/D
+     2400 |       0 |    2432 |            0 |    +3.4% |  -0.034 | -207.080 | u_core.wmem[105][23]$_DFFE_PP_/D
+     2410 |       0 |    2442 |            0 |    +3.4% |  -0.034 | -206.744 | u_core.wmem[26][35]$_DFFE_PP_/D
+     2420 |       0 |    2452 |            0 |    +3.4% |  -0.034 | -206.409 | u_core.wmem[122][11]$_DFFE_PP_/D
+     2430 |       0 |    2462 |            0 |    +3.4% |  -0.033 | -206.074 | u_core.wmem[88][6]$_DFFE_PP_/D
+     2440 |       0 |    2472 |            0 |    +3.4% |  -0.033 | -205.739 | u_core.wmem[31][43]$_DFFE_PP_/D
+     2450 |       0 |    2482 |            0 |    +3.4% |  -0.033 | -205.404 | u_core.wmem[47][48]$_DFFE_PP_/D
+     2460 |       0 |    2492 |            0 |    +3.4% |  -0.033 | -205.070 | u_core.wmem[99][52]$_DFFE_PP_/D
+     2470 |       0 |    2502 |            0 |    +3.5% |  -0.033 | -204.736 | u_core.wmem[81][33]$_DFFE_PP_/D
+     2480 |       0 |    2512 |            0 |    +3.5% |  -0.033 | -204.370 | u_core.wmem[51][36]$_DFFE_PP_/D
+     2490 |       0 |    2522 |            0 |    +3.5% |  -0.033 | -204.036 | u_core.wmem[46][37]$_DFFE_PP_/D
+     2500 |       0 |    2532 |            0 |    +3.5% |  -0.033 | -203.702 | u_core.rq[26][3]$_DFFE_PP_/D
+     2510 |       0 |    2542 |            0 |    +3.5% |  -0.033 | -203.369 | u_core.wmem[7][33]$_DFFE_PP_/D
+     2520 |       0 |    2552 |            0 |    +3.5% |  -0.033 | -203.036 | u_core.wmem[98][28]$_DFFE_PP_/D
+     2530 |       0 |    2562 |            0 |    +3.5% |  -0.033 | -202.703 | u_core.wmem[39][53]$_DFFE_PP_/D
+     2540 |       0 |    2572 |            0 |    +3.6% |  -0.033 | -202.370 | u_core.wmem[89][57]$_DFFE_PP_/D
+     2550 |       0 |    2582 |            0 |    +3.6% |  -0.033 | -202.037 | u_core.wmem[106][58]$_DFFE_PP_/D
+     2560 |       0 |    2592 |            0 |    +3.6% |  -0.033 | -201.705 | u_core.wmem[102][50]$_DFFE_PP_/D
+     2570 |       0 |    2602 |            0 |    +3.6% |  -0.033 | -201.373 | u_core.wmem[21][46]$_DFFE_PP_/D
+     2580 |       0 |    2612 |            0 |    +3.6% |  -0.033 | -201.041 | u_core.wmem[32][22]$_DFFE_PP_/D
+     2590 |       0 |    2622 |            0 |    +3.6% |  -0.033 | -200.709 | u_core.wmem[83][59]$_DFFE_PP_/D
+     2600 |       0 |    2632 |            0 |    +3.6% |  -0.033 | -200.378 | u_core.wmem[118][43]$_DFFE_PP_/D
+     2610 |       0 |    2642 |            0 |    +3.7% |  -0.033 | -200.047 | u_core.wmem[116][61]$_DFFE_PP_/D
+     2620 |       0 |    2652 |            0 |    +3.7% |  -0.033 | -199.716 | u_core.wmem[83][36]$_DFFE_PP_/D
+     2630 |       0 |    2662 |            0 |    +3.7% |  -0.033 | -199.386 | u_core.wmem[11][22]$_DFFE_PP_/D
+     2640 |       0 |    2672 |            0 |    +3.7% |  -0.033 | -199.055 | u_core.wmem[17][30]$_DFFE_PP_/D
+     2650 |       0 |    2682 |            0 |    +3.7% |  -0.033 | -198.725 | u_core.wmem[19][32]$_DFFE_PP_/D
+     2660 |       0 |    2692 |            0 |    +3.7% |  -0.033 | -198.395 | u_core.wmem[51][24]$_DFFE_PP_/D
+     2670 |       0 |    2702 |            0 |    +3.7% |  -0.033 | -198.065 | u_core.wmem[85][61]$_DFFE_PP_/D
+     2680 |       0 |    2712 |            0 |    +3.7% |  -0.033 | -197.735 | u_core.wmem[89][45]$_DFFE_PP_/D
+     2690 |       0 |    2722 |            0 |    +3.8% |  -0.033 | -197.406 | u_core.wmem[117][53]$_DFFE_PP_/D
+     2700 |       0 |    2732 |            0 |    +3.8% |  -0.033 | -197.076 | u_core.wmem[17][49]$_DFFE_PP_/D
+     2710 |       0 |    2742 |            0 |    +3.8% |  -0.033 | -196.747 | u_core.wmem[104][36]$_DFFE_PP_/D
+     2720 |       0 |    2752 |            0 |    +3.8% |  -0.033 | -196.418 | u_core.wmem[93][28]$_DFFE_PP_/D
+     2730 |       0 |    2762 |            0 |    +3.8% |  -0.033 | -196.089 | u_core.wmem[77][36]$_DFFE_PP_/D
+     2740 |       0 |    2772 |            0 |    +3.8% |  -0.033 | -195.761 | u_core.wmem[120][7]$_DFFE_PP_/D
+     2750 |       0 |    2782 |            0 |    +3.8% |  -0.033 | -195.433 | u_core.wmem[54][54]$_DFFE_PP_/D
+     2760 |       0 |    2792 |            0 |    +3.9% |  -0.033 | -195.105 | u_core.wmem[25][11]$_DFFE_PP_/D
+     2770 |       0 |    2802 |            0 |    +3.9% |  -0.033 | -194.777 | u_core.wmem[53][56]$_DFFE_PP_/D
+     2780 |       0 |    2812 |            0 |    +3.9% |  -0.033 | -194.450 | u_core.wmem[82][15]$_DFFE_PP_/D
+     2790 |       0 |    2822 |            0 |    +3.9% |  -0.033 | -194.123 | u_core.wmem[33][30]$_DFFE_PP_/D
+     2800 |       0 |    2832 |            0 |    +3.9% |  -0.033 | -193.796 | u_core.wmem[120][30]$_DFFE_PP_/D
+     2810 |       0 |    2842 |            0 |    +3.9% |  -0.033 | -193.469 | u_core.wmem[122][7]$_DFFE_PP_/D
+     2820 |       0 |    2852 |            0 |    +3.9% |  -0.033 | -193.142 | u_core.wmem[122][16]$_DFFE_PP_/D
+     2830 |       0 |    2862 |            0 |    +4.0% |  -0.033 | -192.816 | u_core.wmem[65][33]$_DFFE_PP_/D
+     2840 |       0 |    2872 |            0 |    +4.0% |  -0.033 | -192.489 | u_core.wmem[67][23]$_DFFE_PP_/D
+     2850 |       0 |    2882 |            0 |    +4.0% |  -0.033 | -192.163 | u_core.wmem[79][35]$_DFFE_PP_/D
+     2860 |       0 |    2892 |            0 |    +4.0% |  -0.033 | -191.838 | u_core.wmem[72][32]$_DFFE_PP_/D
+     2870 |       0 |    2902 |            0 |    +4.0% |  -0.033 | -191.512 | u_core.wmem[103][33]$_DFFE_PP_/D
+     2880 |       0 |    2912 |            0 |    +4.0% |  -0.033 | -191.187 | u_core.wmem[66][51]$_DFFE_PP_/D
+     2890 |       0 |    2922 |            0 |    +4.0% |  -0.033 | -190.861 | u_core.wmem[10][43]$_DFFE_PP_/D
+     2900 |       0 |    2932 |            0 |    +4.1% |  -0.032 | -190.537 | u_core.wmem[77][8]$_DFFE_PP_/D
+     2910 |       0 |    2942 |            0 |    +4.1% |  -0.032 | -190.212 | u_core.racc[28][11]$_DFFE_PP_/D
+     2920 |       0 |    2952 |            0 |    +4.1% |  -0.032 | -189.887 | u_core.wmem[125][4]$_DFFE_PP_/D
+     2930 |       0 |    2962 |            0 |    +4.1% |  -0.032 | -189.563 | u_core.wmem[119][37]$_DFFE_PP_/D
+     2940 |       0 |    2972 |            0 |    +4.1% |  -0.032 | -189.238 | u_core.wmem[65][17]$_DFFE_PP_/D
+     2950 |       0 |    2982 |            0 |    +4.1% |  -0.032 | -188.914 | u_core.wmem[9][14]$_DFFE_PP_/D
+     2960 |       0 |    2992 |            0 |    +4.1% |  -0.032 | -188.590 | u_core.wmem[73][17]$_DFFE_PP_/D
+     2970 |       0 |    3002 |            0 |    +4.1% |  -0.032 | -188.266 | u_core.wmem[47][15]$_DFFE_PP_/D
+     2980 |       0 |    3012 |            0 |    +4.2% |  -0.032 | -187.943 | u_core.wmem[30][63]$_DFFE_PP_/D
+     2990 |       0 |    3022 |            0 |    +4.2% |  -0.032 | -187.619 | u_core.wmem[8][0]$_DFFE_PP_/D
+     3000 |       0 |    3032 |            0 |    +4.2% |  -0.032 | -187.296 | u_core.wmem[31][49]$_DFFE_PP_/D
+     3010 |       0 |    3042 |            0 |    +4.2% |  -0.032 | -186.973 | u_core.wmem[105][53]$_DFFE_PP_/D
+     3020 |       0 |    3052 |            0 |    +4.2% |  -0.032 | -186.650 | u_core.wmem[95][30]$_DFFE_PP_/D
+     3030 |       0 |    3062 |            0 |    +4.2% |  -0.032 | -186.327 | u_core.wmem[107][53]$_DFFE_PP_/D
+     3040 |       0 |    3072 |            0 |    +4.2% |  -0.032 | -186.004 | u_core.wmem[121][25]$_DFFE_PP_/D
+     3050 |       0 |    3082 |            0 |    +4.3% |  -0.032 | -185.682 | u_core.wmem[17][50]$_DFFE_PP_/D
+     3060 |       0 |    3092 |            0 |    +4.3% |  -0.032 | -185.359 | u_core.wmem[98][11]$_DFFE_PP_/D
+     3070 |       0 |    3102 |            0 |    +4.3% |  -0.032 | -185.037 | u_core.wmem[93][39]$_DFFE_PP_/D
+     3080 |       0 |    3112 |            0 |    +4.3% |  -0.032 | -184.715 | u_core.xmem[46][3]$_DFFE_PP_/D
+     3090 |       0 |    3122 |            0 |    +4.3% |  -0.032 | -184.393 | u_core.wmem[45][59]$_DFFE_PP_/D
+     3100 |       0 |    3132 |            0 |    +4.3% |  -0.032 | -184.072 | u_core.wmem[81][5]$_DFFE_PP_/D
+     3110 |       0 |    3142 |            0 |    +4.3% |  -0.032 | -183.751 | u_core.wmem[11][62]$_DFFE_PP_/D
+     3120 |       0 |    3152 |            0 |    +4.4% |  -0.032 | -183.429 | u_core.wmem[31][47]$_DFFE_PP_/D
+     3130 |       0 |    3161 |            0 |    +4.4% |  -0.032 | -183.141 | u_core.wmem[51][4]$_DFFE_PP_/D
+     3140 |       0 |    3171 |            0 |    +4.4% |  -0.032 | -182.820 | u_core.wmem[22][31]$_DFFE_PP_/D
+     3150 |       0 |    3181 |            0 |    +4.4% |  -0.032 | -182.499 | u_core.xmem[45][6]$_DFFE_PP_/D
+     3160 |       0 |    3192 |            0 |    +4.4% |  -0.032 | -182.179 | u_core.wmem[81][44]$_DFFE_PP_/D
+     3170 |       0 |    3202 |            0 |    +4.4% |  -0.032 | -181.859 | u_core.wmem[48][7]$_DFFE_PP_/D
+     3180 |       0 |    3212 |            0 |    +4.4% |  -0.032 | -181.539 | u_core.wmem[54][11]$_DFFE_PP_/D
+     3190 |       0 |    3222 |            0 |    +4.5% |  -0.032 | -181.219 | u_core.wmem[89][44]$_DFFE_PP_/D
+     3200 |       0 |    3232 |            0 |    +4.5% |  -0.032 | -180.899 | u_core.wmem[92][2]$_DFFE_PP_/D
+     3210 |       0 |    3242 |            0 |    +4.5% |  -0.032 | -180.579 | u_core.wmem[113][56]$_DFFE_PP_/D
+     3220 |       0 |    3252 |            0 |    +4.5% |  -0.032 | -180.259 | u_core.wmem[62][50]$_DFFE_PP_/D
+     3230 |       0 |    3262 |            0 |    +4.5% |  -0.032 | -179.939 | u_core.wmem[123][36]$_DFFE_PP_/D
+     3240 |       0 |    3272 |            0 |    +4.5% |  -0.032 | -179.620 | u_core.wmem[119][38]$_DFFE_PP_/D
+     3250 |       0 |    3282 |            0 |    +4.5% |  -0.032 | -179.301 | u_core.wmem[24][59]$_DFFE_PP_/D
+     3260 |       0 |    3292 |            0 |    +4.5% |  -0.032 | -178.982 | u_core.wmem[77][32]$_DFFE_PP_/D
+     3270 |       0 |    3302 |            0 |    +4.6% |  -0.032 | -178.663 | u_core.wmem[94][4]$_DFFE_PP_/D
+     3280 |       0 |    3312 |            0 |    +4.6% |  -0.032 | -178.344 | u_core.wmem[33][26]$_DFFE_PP_/D
+     3290 |       0 |    3322 |            0 |    +4.6% |  -0.032 | -178.025 | u_core.wmem[26][43]$_DFFE_PP_/D
+     3300 |       0 |    3332 |            0 |    +4.6% |  -0.032 | -177.707 | u_core.wmem[111][42]$_DFFE_PP_/D
+     3310 |       0 |    3342 |            0 |    +4.6% |  -0.032 | -177.389 | u_core.wmem[101][28]$_DFFE_PP_/D
+     3320 |       0 |    3352 |            0 |    +4.6% |  -0.032 | -177.071 | u_core.wmem[109][44]$_DFFE_PP_/D
+     3330 |       0 |    3362 |            0 |    +4.6% |  -0.032 | -176.753 | u_core.wmem[53][31]$_DFFE_PP_/D
+     3340 |       0 |    3372 |            0 |    +4.7% |  -0.032 | -176.435 | u_core.wmem[56][28]$_DFFE_PP_/D
+     3350 |       0 |    3382 |            0 |    +4.7% |  -0.032 | -176.117 | u_core.xmem[48][4]$_DFFE_PP_/D
+     3360 |       0 |    3392 |            0 |    +4.7% |  -0.032 | -175.800 | u_core.wmem[62][51]$_DFFE_PP_/D
+     3370 |       0 |    3402 |            0 |    +4.7% |  -0.032 | -175.483 | u_core.wmem[40][12]$_DFFE_PP_/D
+     3380 |       0 |    3412 |            0 |    +4.7% |  -0.032 | -175.166 | u_core.wmem[58][3]$_DFFE_PP_/D
+     3390 |       0 |    3422 |            0 |    +4.7% |  -0.032 | -174.849 | u_core.wmem[117][36]$_DFFE_PP_/D
+     3400 |       0 |    3432 |            0 |    +4.7% |  -0.032 | -174.532 | u_core.wmem[27][0]$_DFFE_PP_/D
+     3410 |       0 |    3442 |            0 |    +4.8% |  -0.032 | -174.216 | u_core.wmem[126][12]$_DFFE_PP_/D
+     3420 |       0 |    3452 |            0 |    +4.8% |  -0.032 | -173.899 | u_core.wmem[15][16]$_DFFE_PP_/D
+     3430 |       0 |    3462 |            0 |    +4.8% |  -0.032 | -173.583 | u_core.wmem[54][38]$_DFFE_PP_/D
+     3440 |       0 |    3472 |            0 |    +4.8% |  -0.032 | -173.267 | u_core.wmem[11][46]$_DFFE_PP_/D
+     3450 |       0 |    3482 |            0 |    +4.8% |  -0.032 | -172.951 | u_core.wmem[71][46]$_DFFE_PP_/D
+     3460 |       0 |    3493 |            0 |    +4.8% |  -0.032 | -172.635 | u_core.wmem[83][5]$_DFFE_PP_/D
+     3470 |       0 |    3503 |            0 |    +4.8% |  -0.032 | -172.319 | u_core.wmem[103][31]$_DFFE_PP_/D
+     3480 |       0 |    3513 |            0 |    +4.9% |  -0.032 | -172.004 | u_core.wmem[14][62]$_DFFE_PP_/D
+     3490 |       0 |    3523 |            0 |    +4.9% |  -0.032 | -171.688 | u_core.wmem[118][32]$_DFFE_PP_/D
+     3500 |       0 |    3533 |            0 |    +4.9% |  -0.032 | -171.373 | u_core.wmem[33][52]$_DFFE_PP_/D
+     3510 |       0 |    3543 |            0 |    +4.9% |  -0.032 | -171.058 | u_core.wmem[13][55]$_DFFE_PP_/D
+     3520 |       0 |    3553 |            0 |    +4.9% |  -0.031 | -170.743 | u_core.wmem[1][11]$_DFFE_PP_/D
+     3530 |       0 |    3563 |            0 |    +4.9% |  -0.031 | -170.428 | u_core.wmem[72][63]$_DFFE_PP_/D
+     3540 |       0 |    3573 |            0 |    +4.9% |  -0.031 | -170.114 | u_core.wmem[66][30]$_DFFE_PP_/D
+     3550 |       0 |    3583 |            0 |    +5.0% |  -0.031 | -169.799 | u_core.wmem[113][28]$_DFFE_PP_/D
+     3560 |       0 |    3593 |            0 |    +5.0% |  -0.031 | -169.484 | u_core.wmem[48][62]$_DFFE_PP_/D
+     3570 |       0 |    3603 |            0 |    +5.0% |  -0.031 | -169.170 | u_core.wmem[21][48]$_DFFE_PP_/D
+     3580 |       0 |    3613 |            0 |    +5.0% |  -0.031 | -168.856 | u_core.wmem[88][29]$_DFFE_PP_/D
+     3590 |       0 |    3623 |            0 |    +5.0% |  -0.031 | -168.542 | u_core.wmem[104][49]$_DFFE_PP_/D
+     3600 |       0 |    3633 |            0 |    +5.0% |  -0.031 | -168.228 | u_core.wmem[73][42]$_DFFE_PP_/D
+     3610 |       0 |    3643 |            0 |    +5.0% |  -0.031 | -167.914 | u_core.wmem[38][50]$_DFFE_PP_/D
+     3620 |       0 |    3653 |            0 |    +5.0% |  -0.031 | -167.600 | u_core.wmem[49][4]$_DFFE_PP_/D
+     3630 |       0 |    3663 |            0 |    +5.1% |  -0.031 | -167.287 | u_core.wmem[57][59]$_DFFE_PP_/D
+     3640 |       0 |    3673 |            0 |    +5.1% |  -0.031 | -166.973 | u_core.wmem[104][10]$_DFFE_PP_/D
+     3650 |       0 |    3683 |            0 |    +5.1% |  -0.031 | -166.660 | u_core.wmem[35][4]$_DFFE_PP_/D
+     3660 |       0 |    3693 |            0 |    +5.1% |  -0.031 | -166.347 | u_core.xmem[4][1]$_DFFE_PP_/D
+     3670 |       0 |    3703 |            0 |    +5.1% |  -0.031 | -166.034 | u_core.wmem[84][39]$_DFFE_PP_/D
+     3680 |       0 |    3713 |            0 |    +5.1% |  -0.031 | -165.721 | u_core.wmem[123][31]$_DFFE_PP_/D
+     3690 |       0 |    3723 |            0 |    +5.1% |  -0.031 | -165.408 | u_core.wmem[57][33]$_DFFE_PP_/D
+     3700 |       0 |    3733 |            0 |    +5.2% |  -0.031 | -165.095 | u_core.wmem[51][22]$_DFFE_PP_/D
+     3710 |       0 |    3743 |            0 |    +5.2% |  -0.031 | -164.783 | u_core.wmem[51][56]$_DFFE_PP_/D
+     3720 |       0 |    3753 |            0 |    +5.2% |  -0.031 | -164.470 | u_core.wmem[0][32]$_DFFE_PP_/D
+     3730 |       0 |    3763 |            0 |    +5.2% |  -0.031 | -164.158 | u_core.wmem[79][24]$_DFFE_PP_/D
+     3740 |       0 |    3773 |            0 |    +5.2% |  -0.031 | -163.846 | u_core.wmem[57][27]$_DFFE_PP_/D
+     3750 |       0 |    3783 |            0 |    +5.2% |  -0.031 | -163.533 | u_core.wmem[46][45]$_DFFE_PP_/D
+     3760 |       0 |    3793 |            0 |    +5.2% |  -0.031 | -163.221 | u_core.wmem[115][32]$_DFFE_PP_/D
+     3770 |       0 |    3803 |            0 |    +5.3% |  -0.031 | -162.909 | u_core.wmem[106][51]$_DFFE_PP_/D
+     3780 |       0 |    3813 |            0 |    +5.3% |  -0.031 | -162.598 | u_core.wmem[99][7]$_DFFE_PP_/D
+     3790 |       0 |    3823 |            0 |    +5.3% |  -0.031 | -162.286 | u_core.wmem[42][45]$_DFFE_PP_/D
+     3800 |       0 |    3833 |            0 |    +5.3% |  -0.031 | -161.975 | u_core.wmem[48][26]$_DFFE_PP_/D
+     3810 |       0 |    3843 |            0 |    +5.3% |  -0.031 | -161.663 | u_core.wmem[28][61]$_DFFE_PP_/D
+     3820 |       0 |    3853 |            0 |    +5.3% |  -0.031 | -161.352 | u_core.wmem[104][22]$_DFFE_PP_/D
+     3830 |       0 |    3863 |            0 |    +5.3% |  -0.031 | -161.041 | u_core.wmem[52][26]$_DFFE_PP_/D
+     3840 |       0 |    3873 |            0 |    +5.4% |  -0.031 | -160.730 | u_core.wmem[28][45]$_DFFE_PP_/D
+     3850 |       0 |    3883 |            0 |    +5.4% |  -0.031 | -160.420 | u_core.wmem[56][60]$_DFFE_PP_/D
+     3860 |       0 |    3893 |            0 |    +5.4% |  -0.031 | -160.109 | u_core.wmem[42][55]$_DFFE_PP_/D
+     3870 |       0 |    3903 |            0 |    +5.4% |  -0.031 | -159.799 | u_core.wmem[28][7]$_DFFE_PP_/D
+     3880 |       0 |    3913 |            0 |    +5.4% |  -0.031 | -159.489 | u_core.wmem[114][18]$_DFFE_PP_/D
+     3890 |       0 |    3923 |            0 |    +5.4% |  -0.031 | -159.178 | u_core.wmem[89][43]$_DFFE_PP_/D
+     3900 |       0 |    3933 |            0 |    +5.4% |  -0.031 | -158.868 | u_core.wmem[111][50]$_DFFE_PP_/D
+     3910 |       0 |    3943 |            0 |    +5.4% |  -0.031 | -158.558 | u_core.wmem[103][15]$_DFFE_PP_/D
+     3920 |       0 |    3953 |            0 |    +5.5% |  -0.031 | -158.248 | u_core.wmem[123][27]$_DFFE_PP_/D
+     3930 |       0 |    3963 |            0 |    +5.5% |  -0.031 | -157.939 | u_core.wmem[62][23]$_DFFE_PP_/D
+     3940 |       0 |    3973 |            0 |    +5.5% |  -0.031 | -157.629 | u_core.wmem[23][60]$_DFFE_PP_/D
+     3950 |       0 |    3983 |            0 |    +5.5% |  -0.031 | -157.320 | u_core.u_spi.tx_shift[3]$_DFFE_PN0P_/D
+     3960 |       0 |    3994 |            0 |    +5.5% |  -0.031 | -157.010 | u_core.wmem[66][63]$_DFFE_PP_/D
+     3970 |       0 |    4004 |            0 |    +5.5% |  -0.031 | -156.701 | u_core.wmem[34][23]$_DFFE_PP_/D
+     3980 |       0 |    4014 |            0 |    +5.5% |  -0.031 | -156.392 | u_core.wmem[65][14]$_DFFE_PP_/D
+     3990 |       0 |    4024 |            0 |    +5.6% |  -0.031 | -156.083 | u_core.wmem[78][8]$_DFFE_PP_/D
+     4000 |       0 |    4034 |            0 |    +5.6% |  -0.031 | -155.774 | u_core.wmem[35][26]$_DFFE_PP_/D
+     4010 |       0 |    4044 |            0 |    +5.6% |  -0.031 | -155.466 | u_core.wmem[124][15]$_DFFE_PP_/D
+     4020 |       0 |    4054 |            0 |    +5.6% |  -0.031 | -155.157 | u_core.xmem[19][4]$_DFFE_PP_/D
+     4030 |       0 |    4064 |            0 |    +5.6% |  -0.031 | -154.848 | u_core.wmem[36][48]$_DFFE_PP_/D
+     4040 |       0 |    4074 |            0 |    +5.6% |  -0.031 | -154.540 | u_core.wmem[76][61]$_DFFE_PP_/D
+     4050 |       0 |    4084 |            0 |    +5.6% |  -0.031 | -154.232 | u_core.wmem[93][2]$_DFFE_PP_/D
+     4060 |       0 |    4094 |            0 |    +5.7% |  -0.031 | -153.924 | u_core.wmem[23][31]$_DFFE_PP_/D
+     4070 |       0 |    4104 |            0 |    +5.7% |  -0.031 | -153.616 | u_core.wmem[38][15]$_DFFE_PP_/D
+     4080 |       0 |    4114 |            0 |    +5.7% |  -0.031 | -153.308 | u_core.xmem[11][6]$_DFFE_PP_/D
+     4090 |       0 |    4124 |            0 |    +5.7% |  -0.031 | -153.001 | u_core.wmem[83][27]$_DFFE_PP_/D
+     4100 |       0 |    4133 |            0 |    +5.7% |  -0.031 | -152.724 | u_core.wmem[40][39]$_DFFE_PP_/D
+     4110 |       0 |    4143 |            0 |    +5.7% |  -0.031 | -152.417 | u_core.wmem[33][11]$_DFFE_PP_/D
+     4120 |       0 |    4153 |            0 |    +5.7% |  -0.031 | -152.109 | u_core.wmem[92][12]$_DFFE_PP_/D
+     4130 |       0 |    4163 |            0 |    +5.8% |  -0.031 | -151.802 | u_core.wmem[101][42]$_DFFE_PP_/D
+     4140 |       0 |    4173 |            0 |    +5.8% |  -0.031 | -151.495 | u_core.wmem[74][51]$_DFFE_PP_/D
+     4150 |       0 |    4183 |            0 |    +5.8% |  -0.031 | -151.189 | u_core.wmem[75][62]$_DFFE_PP_/D
+     4160 |       0 |    4193 |            0 |    +5.8% |  -0.031 | -150.882 | u_core.wmem[79][48]$_DFFE_PP_/D
+     4170 |       0 |    4203 |            0 |    +5.8% |  -0.031 | -150.575 | u_core.wmem[103][11]$_DFFE_PP_/D
+     4180 |       0 |    4213 |            0 |    +5.8% |  -0.031 | -150.269 | u_core.wmem[56][13]$_DFFE_PP_/D
+     4190 |       0 |    4223 |            0 |    +5.8% |  -0.031 | -149.963 | u_core.wmem[71][32]$_DFFE_PP_/D
+     4200 |       0 |    4233 |            0 |    +5.8% |  -0.031 | -149.656 | u_core.wmem[92][43]$_DFFE_PP_/D
+     4210 |       0 |    4243 |            0 |    +5.9% |  -0.031 | -149.350 | u_core.wmem[61][11]$_DFFE_PP_/D
+     4220 |       0 |    4253 |            0 |    +5.9% |  -0.031 | -149.044 | u_core.wmem[42][36]$_DFFE_PP_/D
+     4230 |       0 |    4263 |            0 |    +5.9% |  -0.031 | -148.738 | u_core.wmem[125][11]$_DFFE_PP_/D
+     4240 |       0 |    4273 |            0 |    +5.9% |  -0.031 | -148.433 | u_core.racc[14][3]$_DFFE_PP_/D
+     4250 |       0 |    4283 |            0 |    +5.9% |  -0.031 | -148.127 | u_core.wmem[51][34]$_DFFE_PP_/D
+     4260 |       0 |    4293 |            0 |    +5.9% |  -0.031 | -147.822 | u_core.wmem[49][33]$_DFFE_PP_/D
+     4270 |       0 |    4303 |            0 |    +5.9% |  -0.031 | -147.516 | u_core.wmem[76][60]$_DFFE_PP_/D
+     4280 |       0 |    4313 |            0 |    +6.0% |  -0.031 | -147.211 | u_core.wmem[120][62]$_DFFE_PP_/D
+     4290 |       0 |    4323 |            0 |    +6.0% |  -0.031 | -146.906 | u_core.wmem[97][53]$_DFFE_PP_/D
+     4300 |       0 |    4333 |            0 |    +6.0% |  -0.030 | -146.601 | u_core.wmem[58][22]$_DFFE_PP_/D
+     4310 |       0 |    4343 |            0 |    +6.0% |  -0.030 | -146.296 | u_core.wmem[104][50]$_DFFE_PP_/D
+     4320 |       0 |    4353 |            0 |    +6.0% |  -0.030 | -145.991 | u_core.wmem[88][50]$_DFFE_PP_/D
+     4330 |       0 |    4363 |            0 |    +6.0% |  -0.030 | -145.687 | u_core.wmem[15][24]$_DFFE_PP_/D
+     4340 |       0 |    4373 |            0 |    +6.0% |  -0.030 | -145.383 | u_core.wmem[35][5]$_DFFE_PP_/D
+     4350 |       0 |    4383 |            0 |    +6.1% |  -0.030 | -145.078 | u_core.wmem[96][29]$_DFFE_PP_/D
+     4360 |       0 |    4393 |            0 |    +6.1% |  -0.030 | -144.774 | u_core.wmem[98][21]$_DFFE_PP_/D
+     4370 |       0 |    4403 |            0 |    +6.1% |  -0.030 | -144.470 | u_core.wmem[82][50]$_DFFE_PP_/D
+     4380 |       0 |    4413 |            0 |    +6.1% |  -0.030 | -144.166 | u_core.wmem[92][4]$_DFFE_PP_/D
+     4390 |       0 |    4423 |            0 |    +6.1% |  -0.030 | -143.862 | u_core.wmem[56][59]$_DFFE_PP_/D
+     4400 |       0 |    4433 |            0 |    +6.1% |  -0.030 | -143.559 | u_core.wmem[24][63]$_DFFE_PP_/D
+     4410 |       0 |    4443 |            0 |    +6.1% |  -0.030 | -143.255 | u_core.xmem[0][0]$_DFFE_PP_/D
+     4420 |       0 |    4453 |            0 |    +6.2% |  -0.030 | -142.952 | u_core.wmem[104][42]$_DFFE_PP_/D
+     4430 |       0 |    4463 |            0 |    +6.2% |  -0.030 | -142.649 | u_core.wmem[32][40]$_DFFE_PP_/D
+     4440 |       0 |    4473 |            0 |    +6.2% |  -0.030 | -142.346 | u_core.wmem[2][8]$_DFFE_PP_/D
+     4450 |       0 |    4483 |            0 |    +6.2% |  -0.030 | -142.043 | u_core.wmem[68][39]$_DFFE_PP_/D
+     4460 |       0 |    4493 |            0 |    +6.2% |  -0.030 | -141.740 | u_core.wmem[77][22]$_DFFE_PP_/D
+     4470 |       0 |    4503 |            0 |    +6.2% |  -0.030 | -141.437 | u_core.wmem[101][0]$_DFFE_PP_/D
+     4480 |       0 |    4513 |            0 |    +6.2% |  -0.030 | -141.134 | u_core.wmem[76][19]$_DFFE_PP_/D
+     4490 |       0 |    4523 |            0 |    +6.3% |  -0.030 | -140.832 | u_core.wmem[75][51]$_DFFE_PP_/D
+     4500 |       0 |    4533 |            0 |    +6.3% |  -0.030 | -140.543 | u_core.wmem[99][24]$_DFFE_PP_/D
+     4510 |       0 |    4543 |            0 |    +6.3% |  -0.030 | -140.241 | u_core.wmem[95][24]$_DFFE_PP_/D
+     4520 |       0 |    4553 |            0 |    +6.3% |  -0.030 | -139.938 | u_core.wmem[6][63]$_DFFE_PP_/D
+     4530 |       0 |    4563 |            0 |    +6.3% |  -0.030 | -139.637 | u_core.wmem[64][18]$_DFFE_PP_/D
+     4540 |       0 |    4573 |            0 |    +6.3% |  -0.030 | -139.335 | u_core.wmem[12][20]$_DFFE_PP_/D
+     4550 |       0 |    4583 |            0 |    +6.3% |  -0.030 | -139.033 | u_core.wmem[120][61]$_DFFE_PP_/D
+     4560 |       0 |    4593 |            0 |    +6.3% |  -0.030 | -138.731 | u_core.wmem[31][22]$_DFFE_PP_/D
+     4570 |       0 |    4603 |            0 |    +6.4% |  -0.030 | -138.430 | u_core.wmem[73][7]$_DFFE_PP_/D
+     4580 |       0 |    4613 |            0 |    +6.4% |  -0.030 | -138.129 | u_core.wmem[37][39]$_DFFE_PP_/D
+     4590 |       0 |    4623 |            0 |    +6.4% |  -0.030 | -137.828 | u_core.wmem[111][37]$_DFFE_PP_/D
+     4600 |       0 |    4633 |            0 |    +6.4% |  -0.030 | -137.527 | u_core.wmem[100][15]$_DFFE_PP_/D
+     4610 |       0 |    4643 |            0 |    +6.4% |  -0.030 | -137.226 | u_core.wmem[86][31]$_DFFE_PP_/D
+     4620 |       0 |    4653 |            0 |    +6.4% |  -0.030 | -136.925 | u_core.wmem[32][53]$_DFFE_PP_/D
+     4630 |       0 |    4663 |            0 |    +6.4% |  -0.030 | -136.624 | u_core.wmem[123][52]$_DFFE_PP_/D
+     4640 |       0 |    4673 |            0 |    +6.5% |  -0.030 | -136.324 | u_core.wmem[127][52]$_DFFE_PP_/D
+     4650 |       0 |    4683 |            0 |    +6.5% |  -0.030 | -136.023 | u_core.wmem[83][28]$_DFFE_PP_/D
+     4660 |       0 |    4693 |            0 |    +6.5% |  -0.030 | -135.723 | u_core.wmem[102][52]$_DFFE_PP_/D
+     4670 |       0 |    4703 |            0 |    +6.5% |  -0.030 | -135.423 | u_core.wmem[68][30]$_DFFE_PP_/D
+     4680 |       0 |    4713 |            0 |    +6.5% |  -0.030 | -135.123 | u_core.wmem[1][52]$_DFFE_PP_/D
+     4690 |       0 |    4723 |            0 |    +6.5% |  -0.030 | -134.823 | u_core.wmem[105][21]$_DFFE_PP_/D
+     4700 |       0 |    4733 |            0 |    +6.5% |  -0.030 | -134.523 | u_core.wmem[105][9]$_DFFE_PP_/D
+     4710 |       0 |    4743 |            0 |    +6.6% |  -0.030 | -134.223 | u_core.wmem[24][4]$_DFFE_PP_/D
+     4720 |       0 |    4753 |            0 |    +6.6% |  -0.030 | -133.924 | u_core.wmem[18][47]$_DFFE_PP_/D
+     4730 |       0 |    4763 |            0 |    +6.6% |  -0.030 | -133.624 | u_core.wmem[65][48]$_DFFE_PP_/D
+     4740 |       0 |    4773 |            0 |    +6.6% |  -0.030 | -133.325 | u_core.wmem[111][40]$_DFFE_PP_/D
+     4750 |       0 |    4783 |            0 |    +6.6% |  -0.030 | -133.025 | u_core.wmem[81][40]$_DFFE_PP_/D
+     4760 |       0 |    4793 |            0 |    +6.6% |  -0.030 | -132.726 | u_core.wmem[111][8]$_DFFE_PP_/D
+     4770 |       0 |    4803 |            0 |    +6.6% |  -0.030 | -132.427 | u_core.wmem[52][48]$_DFFE_PP_/D
+     4780 |       0 |    4813 |            0 |    +6.7% |  -0.030 | -132.128 | u_core.wmem[32][59]$_DFFE_PP_/D
+     4790 |       0 |    4823 |            0 |    +6.7% |  -0.030 | -131.829 | u_core.wmem[13][2]$_DFFE_PP_/D
+     4800 |       0 |    4833 |            0 |    +6.7% |  -0.030 | -131.531 | u_core.wmem[121][33]$_DFFE_PP_/D
+     4810 |       0 |    4843 |            0 |    +6.7% |  -0.030 | -131.232 | u_core.wmem[88][27]$_DFFE_PP_/D
+     4820 |       0 |    4853 |            0 |    +6.7% |  -0.030 | -130.933 | u_core.wmem[45][56]$_DFFE_PP_/D
+     4830 |       0 |    4863 |            0 |    +6.7% |  -0.030 | -130.635 | u_core.wmem[14][44]$_DFFE_PP_/D
+     4840 |       0 |    4873 |            0 |    +6.7% |  -0.030 | -130.337 | u_core.xmem[16][5]$_DFFE_PP_/D
+     4850 |       0 |    4883 |            0 |    +6.7% |  -0.030 | -130.039 | u_core.wmem[16][20]$_DFFE_PP_/D
+     4860 |       0 |    4893 |            0 |    +6.8% |  -0.030 | -129.741 | u_core.wmem[16][38]$_DFFE_PP_/D
+     4870 |       0 |    4903 |            0 |    +6.8% |  -0.030 | -129.443 | u_core.wmem[122][28]$_DFFE_PP_/D
+     4880 |       0 |    4913 |            0 |    +6.8% |  -0.030 | -129.145 | u_core.wmem[108][31]$_DFFE_PP_/D
+     4890 |       0 |    4923 |            0 |    +6.8% |  -0.030 | -128.847 | u_core.wmem[22][47]$_DFFE_PP_/D
+     4900 |       0 |    4933 |            0 |    +6.8% |  -0.030 | -128.550 | u_core.wmem[81][55]$_DFFE_PP_/D
+     4910 |       0 |    4943 |            0 |    +6.8% |  -0.030 | -128.252 | u_core.wmem[37][52]$_DFFE_PP_/D
+     4920 |       0 |    4953 |            0 |    +6.8% |  -0.030 | -127.955 | u_core.wmem[113][10]$_DFFE_PP_/D
+     4930 |       0 |    4963 |            0 |    +6.9% |  -0.030 | -127.657 | u_core.wmem[124][27]$_DFFE_PP_/D
+     4940 |       0 |    4973 |            0 |    +6.9% |  -0.030 | -127.360 | u_core.wmem[114][52]$_DFFE_PP_/D
+     4950 |       0 |    4983 |            0 |    +6.9% |  -0.030 | -127.063 | u_core.wmem[80][40]$_DFFE_PP_/D
+     4960 |       0 |    4993 |            0 |    +6.9% |  -0.030 | -126.766 | u_core.wmem[65][51]$_DFFE_PP_/D
+     4970 |       0 |    5003 |            0 |    +6.9% |  -0.030 | -126.469 | u_core.wmem[108][44]$_DFFE_PP_/D
+     4980 |       0 |    5013 |            0 |    +6.9% |  -0.030 | -126.172 | u_core.wmem[68][51]$_DFFE_PP_/D
+     4990 |       0 |    5023 |            0 |    +6.9% |  -0.030 | -125.875 | u_core.wmem[44][32]$_DFFE_PP_/D
+     5000 |       0 |    5033 |            0 |    +7.0% |  -0.030 | -125.578 | u_core.wmem[21][63]$_DFFE_PP_/D
+     5010 |       0 |    5043 |            0 |    +7.0% |  -0.030 | -125.282 | u_core.wmem[81][27]$_DFFE_PP_/D
+     5020 |       0 |    5053 |            0 |    +7.0% |  -0.030 | -124.985 | u_core.wmem[112][43]$_DFFE_PP_/D
+     5030 |       0 |    5063 |            0 |    +7.0% |  -0.030 | -124.689 | u_core.wmem[60][62]$_DFFE_PP_/D
+     5040 |       0 |    5073 |            0 |    +7.0% |  -0.030 | -124.393 | u_core.wmem[12][43]$_DFFE_PP_/D
+     5050 |       0 |    5083 |            0 |    +7.0% |  -0.030 | -124.096 | u_core.wmem[30][46]$_DFFE_PP_/D
+     5060 |       0 |    5093 |            0 |    +7.0% |  -0.030 | -123.800 | u_core.wmem[80][3]$_DFFE_PP_/D
+     5070 |       0 |    5103 |            0 |    +7.1% |  -0.030 | -123.504 | u_core.wmem[100][5]$_DFFE_PP_/D
+     5080 |       0 |    5113 |            0 |    +7.1% |  -0.030 | -123.209 | u_core.wmem[27][5]$_DFFE_PP_/D
+     5090 |       0 |    5123 |            0 |    +7.1% |  -0.030 | -122.913 | u_core.wmem[96][8]$_DFFE_PP_/D
+     5100 |       0 |    5133 |            0 |    +7.1% |  -0.030 | -122.617 | u_core.wmem[53][54]$_DFFE_PP_/D
+     5110 |       0 |    5143 |            0 |    +7.1% |  -0.030 | -122.322 | u_core.wmem[69][14]$_DFFE_PP_/D
+     5120 |       0 |    5153 |            0 |    +7.1% |  -0.030 | -122.026 | u_core.wmem[70][0]$_DFFE_PP_/D
+     5130 |       0 |    5163 |            0 |    +7.1% |  -0.030 | -121.731 | u_core.wmem[41][58]$_DFFE_PP_/D
+     5140 |       0 |    5173 |            0 |    +7.1% |  -0.030 | -121.436 | u_core.wmem[41][38]$_DFFE_PP_/D
+     5150 |       0 |    5183 |            0 |    +7.2% |  -0.029 | -121.141 | u_core.wmem[88][47]$_DFFE_PP_/D
+     5160 |       0 |    5193 |            0 |    +7.2% |  -0.029 | -120.846 | u_core.wmem[126][32]$_DFFE_PP_/D
+     5170 |       0 |    5203 |            0 |    +7.2% |  -0.029 | -120.551 | u_core.wmem[51][27]$_DFFE_PP_/D
+     5180 |       0 |    5213 |            0 |    +7.2% |  -0.029 | -120.257 | u_core.wmem[34][22]$_DFFE_PP_/D
+     5190 |       0 |    5223 |            0 |    +7.2% |  -0.029 | -119.962 | u_core.wmem[33][24]$_DFFE_PP_/D
+     5200 |       0 |    5233 |            0 |    +7.2% |  -0.029 | -119.668 | u_core.wmem[124][10]$_DFFE_PP_/D
+     5210 |       0 |    5243 |            0 |    +7.2% |  -0.029 | -119.374 | u_core.wmem[76][4]$_DFFE_PP_/D
+     5220 |       0 |    5253 |            0 |    +7.3% |  -0.029 | -119.080 | u_core.wmem[80][14]$_DFFE_PP_/D
+     5230 |       0 |    5263 |            0 |    +7.3% |  -0.029 | -118.786 | u_core.wmem[86][38]$_DFFE_PP_/D
+     5240 |       0 |    5273 |            0 |    +7.3% |  -0.029 | -118.492 | u_core.wmem[62][59]$_DFFE_PP_/D
+     5250 |       0 |    5283 |            0 |    +7.3% |  -0.029 | -118.199 | u_core.wmem[46][38]$_DFFE_PP_/D
+     5260 |       0 |    5293 |            0 |    +7.3% |  -0.029 | -117.905 | u_core.wmem[44][59]$_DFFE_PP_/D
+     5270 |       0 |    5303 |            0 |    +7.3% |  -0.029 | -117.612 | u_core.wmem[16][15]$_DFFE_PP_/D
+     5280 |       0 |    5313 |            0 |    +7.3% |  -0.029 | -117.319 | u_core.wmem[90][19]$_DFFE_PP_/D
+     5290 |       0 |    5323 |            0 |    +7.4% |  -0.029 | -117.026 | u_core.wmem[117][31]$_DFFE_PP_/D
+     5300 |       0 |    5333 |            0 |    +7.4% |  -0.029 | -116.733 | u_core.wmem[126][60]$_DFFE_PP_/D
+     5310 |       0 |    5343 |            0 |    +7.4% |  -0.029 | -116.440 | u_core.wmem[114][56]$_DFFE_PP_/D
+     5320 |       0 |    5353 |            0 |    +7.4% |  -0.029 | -116.148 | u_core.wmem[6][16]$_DFFE_PP_/D
+     5330 |       0 |    5363 |            0 |    +7.4% |  -0.029 | -115.855 | u_core.wmem[120][33]$_DFFE_PP_/D
+     5340 |       0 |    5373 |            0 |    +7.4% |  -0.029 | -115.563 | u_core.wmem[67][32]$_DFFE_PP_/D
+     5350 |       0 |    5383 |            0 |    +7.4% |  -0.029 | -115.271 | u_core.wmem[59][10]$_DFFE_PP_/D
+     5360 |       0 |    5393 |            0 |    +7.5% |  -0.029 | -114.979 | u_core.wmem[61][15]$_DFFE_PP_/D
+     5370 |       0 |    5403 |            0 |    +7.5% |  -0.029 | -114.687 | u_core.wmem[41][52]$_DFFE_PP_/D
+     5380 |       0 |    5413 |            0 |    +7.5% |  -0.029 | -114.395 | u_core.wmem[4][16]$_DFFE_PP_/D
+     5390 |       0 |    5423 |            0 |    +7.5% |  -0.029 | -114.103 | u_core.wmem[20][10]$_DFFE_PP_/D
+     5400 |       0 |    5433 |            0 |    +7.5% |  -0.029 | -113.812 | u_core.wmem[50][15]$_DFFE_PP_/D
+     5410 |       0 |    5443 |            0 |    +7.5% |  -0.029 | -113.520 | u_core.wmem[21][32]$_DFFE_PP_/D
+     5420 |       0 |    5453 |            0 |    +7.5% |  -0.029 | -113.229 | u_core.wmem[15][5]$_DFFE_PP_/D
+     5430 |       0 |    5463 |            0 |    +7.5% |  -0.029 | -112.938 | u_core.wmem[123][51]$_DFFE_PP_/D
+     5440 |       0 |    5473 |            0 |    +7.6% |  -0.029 | -112.647 | u_core.wmem[11][35]$_DFFE_PP_/D
+     5450 |       0 |    5483 |            0 |    +7.6% |  -0.029 | -112.356 | u_core.wmem[6][26]$_DFFE_PP_/D
+     5460 |       0 |    5493 |            0 |    +7.6% |  -0.029 | -112.065 | u_core.wmem[91][21]$_DFFE_PP_/D
+     5470 |       0 |    5503 |            0 |    +7.6% |  -0.029 | -111.774 | u_core.xmem[45][7]$_DFFE_PP_/D
+     5480 |       0 |    5513 |            0 |    +7.6% |  -0.029 | -111.483 | u_core.wmem[109][45]$_DFFE_PP_/D
+     5490 |       0 |    5523 |            0 |    +7.6% |  -0.029 | -111.193 | u_core.wmem[14][11]$_DFFE_PP_/D
+     5500 |       0 |    5533 |            0 |    +7.6% |  -0.029 | -110.902 | u_core.wmem[99][39]$_DFFE_PP_/D
+     5510 |       0 |    5543 |            0 |    +7.7% |  -0.029 | -110.612 | u_core.wmem[90][42]$_DFFE_PP_/D
+     5520 |       0 |    5553 |            0 |    +7.7% |  -0.029 | -110.322 | u_core.wmem[120][19]$_DFFE_PP_/D
+     5530 |       0 |    5563 |            0 |    +7.7% |  -0.029 | -110.032 | u_core.wmem[104][48]$_DFFE_PP_/D
+     5540 |       0 |    5573 |            0 |    +7.7% |  -0.029 | -109.742 | u_core.wmem[105][19]$_DFFE_PP_/D
+     5550 |       0 |    5583 |            0 |    +7.7% |  -0.029 | -109.452 | u_core.wmem[0][42]$_DFFE_PP_/D
+     5560 |       0 |    5593 |            0 |    +7.7% |  -0.029 | -109.163 | u_core.wmem[14][58]$_DFFE_PP_/D
+     5570 |       0 |    5603 |            0 |    +7.7% |  -0.029 | -108.873 | u_core.wmem[112][5]$_DFFE_PP_/D
+     5580 |       0 |    5613 |            0 |    +7.8% |  -0.029 | -108.584 | u_core.wmem[101][29]$_DFFE_PP_/D
+     5590 |       0 |    5623 |            0 |    +7.8% |  -0.029 | -108.294 | u_core.wmem[87][60]$_DFFE_PP_/D
+     5600 |       0 |    5633 |            0 |    +7.8% |  -0.029 | -108.005 | u_core.wmem[115][34]$_DFFE_PP_/D
+     5610 |       0 |    5643 |            0 |    +7.8% |  -0.029 | -107.716 | u_core.wmem[33][60]$_DFFE_PP_/D
+     5620 |       0 |    5653 |            0 |    +7.8% |  -0.029 | -107.428 | u_core.wmem[88][15]$_DFFE_PP_/D
+     5630 |       0 |    5663 |            0 |    +7.8% |  -0.029 | -107.139 | u_core.wmem[14][14]$_DFFE_PP_/D
+     5640 |       0 |    5673 |            0 |    +7.8% |  -0.029 | -106.850 | u_core.xmem[1][7]$_DFFE_PP_/D
+     5650 |       0 |    5683 |            0 |    +7.9% |  -0.029 | -106.562 | u_core.wmem[52][7]$_DFFE_PP_/D
+     5660 |       0 |    5693 |            0 |    +7.9% |  -0.029 | -106.274 | u_core.wmem[117][59]$_DFFE_PP_/D
+     5670 |       0 |    5703 |            0 |    +7.9% |  -0.029 | -105.986 | u_core.wmem[75][60]$_DFFE_PP_/D
+     5680 |       0 |    5713 |            0 |    +7.9% |  -0.029 | -105.698 | u_core.wmem[21][12]$_DFFE_PP_/D
+     5690 |       0 |    5723 |            0 |    +7.9% |  -0.029 | -105.410 | u_core.wmem[114][38]$_DFFE_PP_/D
+     5700 |       0 |    5733 |            0 |    +7.9% |  -0.029 | -105.123 | u_core.wmem[37][0]$_DFFE_PP_/D
+     5710 |       0 |    5743 |            0 |    +7.9% |  -0.029 | -104.835 | u_core.wmem[82][39]$_DFFE_PP_/D
+     5720 |       0 |    5753 |            0 |    +8.0% |  -0.029 | -104.548 | u_core.wmem[109][63]$_DFFE_PP_/D
+     5730 |       0 |    5762 |            0 |    +8.0% |  -0.029 | -104.290 | u_core.wmem[44][30]$_DFFE_PP_/D
+     5740 |       0 |    5772 |            0 |    +8.0% |  -0.029 | -104.003 | u_core.wmem[86][21]$_DFFE_PP_/D
+     5750 |       0 |    5782 |            0 |    +8.0% |  -0.029 | -103.716 | u_core.wmem[20][11]$_DFFE_PP_/D
+     5760 |       0 |    5792 |            0 |    +8.0% |  -0.029 | -103.429 | u_core.wmem[17][45]$_DFFE_PP_/D
+     5770 |       0 |    5802 |            0 |    +8.0% |  -0.029 | -103.142 | u_core.wmem[9][16]$_DFFE_PP_/D
+     5780 |       0 |    5812 |            0 |    +8.0% |  -0.029 | -102.855 | u_core.wmem[25][6]$_DFFE_PP_/D
+     5790 |       0 |    5822 |            0 |    +8.0% |  -0.029 | -102.569 | u_core.wmem[40][13]$_DFFE_PP_/D
+     5800 |       0 |    5832 |            0 |    +8.1% |  -0.029 | -102.282 | u_core.wmem[66][58]$_DFFE_PP_/D
+     5810 |       0 |    5842 |            0 |    +8.1% |  -0.029 | -101.996 | u_core.wmem[110][34]$_DFFE_PP_/D
+     5820 |       0 |    5852 |            0 |    +8.1% |  -0.029 | -101.710 | u_core.wmem[34][24]$_DFFE_PP_/D
+     5830 |       0 |    5862 |            0 |    +8.1% |  -0.029 | -101.424 | u_core.wmem[68][18]$_DFFE_PP_/D
+     5840 |       0 |    5872 |            0 |    +8.1% |  -0.029 | -101.138 | u_core.xmem[26][4]$_DFFE_PP_/D
+     5850 |       0 |    5882 |            0 |    +8.1% |  -0.029 | -100.852 | u_core.xmem[9][2]$_DFFE_PP_/D
+     5860 |       0 |    5892 |            0 |    +8.1% |  -0.029 | -100.567 | u_core.wmem[37][59]$_DFFE_PP_/D
+     5870 |       0 |    5902 |            0 |    +8.2% |  -0.029 | -100.281 | u_core.wmem[102][12]$_DFFE_PP_/D
+     5880 |       0 |    5912 |            0 |    +8.2% |  -0.029 | -99.996 | u_core.wmem[106][60]$_DFFE_PP_/D
+     5890 |       0 |    5922 |            0 |    +8.2% |  -0.029 | -99.711 | u_core.wmem[105][6]$_DFFE_PP_/D
+     5900 |       0 |    5932 |            0 |    +8.2% |  -0.029 | -99.426 | u_core.xmem[63][3]$_DFFE_PP_/D
+     5910 |       0 |    5942 |            0 |    +8.2% |  -0.028 | -99.141 | u_core.wmem[100][23]$_DFFE_PP_/D
+     5920 |       0 |    5952 |            0 |    +8.2% |  -0.028 | -98.856 | u_core.xmem[22][7]$_DFFE_PP_/D
+     5930 |       0 |    5962 |            0 |    +8.2% |  -0.028 | -98.571 | u_core.wmem[99][20]$_DFFE_PP_/D
+     5940 |       0 |    5972 |            0 |    +8.3% |  -0.028 | -98.286 | u_core.wmem[24][12]$_DFFE_PP_/D
+     5950 |       0 |    5982 |            0 |    +8.3% |  -0.028 | -98.002 | u_core.wmem[52][61]$_DFFE_PP_/D
+     5960 |       0 |    5992 |            0 |    +8.3% |  -0.028 | -97.718 | u_core.wmem[68][20]$_DFFE_PP_/D
+     5970 |       0 |    6002 |            0 |    +8.3% |  -0.028 | -97.434 | u_core.wmem[55][39]$_DFFE_PP_/D
+     5980 |       0 |    6012 |            0 |    +8.3% |  -0.028 | -97.149 | u_core.wmem[10][14]$_DFFE_PP_/D
+     5990 |       0 |    6022 |            0 |    +8.3% |  -0.028 | -96.865 | u_core.wmem[26][24]$_DFFE_PP_/D
+     6000 |       0 |    6032 |            0 |    +8.3% |  -0.028 | -96.582 | u_core.wmem[23][61]$_DFFE_PP_/D
+     6010 |       0 |    6042 |            0 |    +8.3% |  -0.028 | -96.298 | u_core.wmem[6][4]$_DFFE_PP_/D
+     6020 |       0 |    6052 |            0 |    +8.4% |  -0.028 | -96.014 | u_core.wmem[89][37]$_DFFE_PP_/D
+     6030 |       0 |    6062 |            0 |    +8.4% |  -0.028 | -95.731 | u_core.wmem[62][14]$_DFFE_PP_/D
+     6040 |       0 |    6072 |            0 |    +8.4% |  -0.028 | -95.447 | u_core.wmem[112][48]$_DFFE_PP_/D
+     6050 |       0 |    6082 |            0 |    +8.4% |  -0.028 | -95.164 | u_core.wmem[114][45]$_DFFE_PP_/D
+     6060 |       0 |    6092 |            0 |    +8.4% |  -0.028 | -94.881 | u_core.racc[2][27]$_DFFE_PP_/D
+     6070 |       0 |    6102 |            0 |    +8.4% |  -0.028 | -94.598 | u_core.wmem[50][47]$_DFFE_PP_/D
+     6080 |       0 |    6112 |            0 |    +8.4% |  -0.028 | -94.315 | u_core.wmem[30][16]$_DFFE_PP_/D
+     6090 |       0 |    6122 |            0 |    +8.5% |  -0.028 | -94.032 | u_core.wmem[5][37]$_DFFE_PP_/D
+     6100 |       0 |    6132 |            0 |    +8.5% |  -0.028 | -93.750 | u_core.wmem[117][20]$_DFFE_PP_/D
+     6110 |       0 |    6142 |            0 |    +8.5% |  -0.028 | -93.467 | u_core.wmem[44][0]$_DFFE_PP_/D
+     6120 |       0 |    6152 |            0 |    +8.5% |  -0.028 | -93.185 | u_core.wmem[22][27]$_DFFE_PP_/D
+     6130 |       0 |    6162 |            0 |    +8.5% |  -0.028 | -92.903 | u_core.wmem[0][34]$_DFFE_PP_/D
+     6140 |       0 |    6172 |            0 |    +8.5% |  -0.028 | -92.621 | u_core.wmem[95][14]$_DFFE_PP_/D
+     6150 |       0 |    6182 |            0 |    +8.5% |  -0.028 | -92.339 | u_core.wmem[94][45]$_DFFE_PP_/D
+     6160 |       0 |    6192 |            0 |    +8.6% |  -0.028 | -92.057 | u_core.wmem[29][62]$_DFFE_PP_/D
+     6170 |       0 |    6202 |            0 |    +8.6% |  -0.028 | -91.775 | u_core.xmem[23][5]$_DFFE_PP_/D
+     6180 |       0 |    6212 |            0 |    +8.6% |  -0.028 | -91.494 | u_core.wmem[28][46]$_DFFE_PP_/D
+     6190 |       0 |    6222 |            0 |    +8.6% |  -0.028 | -91.212 | u_core.wmem[19][45]$_DFFE_PP_/D
+     6200 |       0 |    6232 |            0 |    +8.6% |  -0.028 | -90.931 | u_core.wmem[78][35]$_DFFE_PP_/D
+     6210 |       0 |    6242 |            0 |    +8.6% |  -0.028 | -90.650 | u_core.wmem[98][19]$_DFFE_PP_/D
+     6220 |       0 |    6252 |            0 |    +8.6% |  -0.028 | -90.369 | u_core.wmem[29][27]$_DFFE_PP_/D
+     6230 |       0 |    6262 |            0 |    +8.7% |  -0.028 | -90.088 | u_core.wmem[16][6]$_DFFE_PP_/D
+     6240 |       0 |    6272 |            0 |    +8.7% |  -0.028 | -89.808 | u_core.wmem[60][50]$_DFFE_PP_/D
+     6250 |       0 |    6282 |            0 |    +8.7% |  -0.028 | -89.527 | u_core.xmem[9][4]$_DFFE_PP_/D
+     6260 |       0 |    6292 |            0 |    +8.7% |  -0.028 | -89.247 | u_core.wmem[43][11]$_DFFE_PP_/D
+     6270 |       0 |    6302 |            0 |    +8.7% |  -0.028 | -88.966 | u_core.wmem[116][40]$_DFFE_PP_/D
+     6280 |       0 |    6312 |            0 |    +8.7% |  -0.028 | -88.686 | u_core.wmem[49][18]$_DFFE_PP_/D
+     6290 |       0 |    6322 |            0 |    +8.7% |  -0.028 | -88.406 | u_core.wmem[121][2]$_DFFE_PP_/D
+     6300 |       0 |    6332 |            0 |    +8.8% |  -0.028 | -88.126 | u_core.wmem[66][6]$_DFFE_PP_/D
+     6310 |       0 |    6342 |            0 |    +8.8% |  -0.028 | -87.846 | u_core.wmem[114][44]$_DFFE_PP_/D
+     6320 |       0 |    6352 |            0 |    +8.8% |  -0.028 | -87.567 | u_core.wmem[54][44]$_DFFE_PP_/D
+     6330 |       0 |    6362 |            0 |    +8.8% |  -0.028 | -87.287 | u_core.wmem[121][14]$_DFFE_PP_/D
+     6340 |       0 |    6372 |            0 |    +8.8% |  -0.028 | -87.008 | u_core.wmem[103][52]$_DFFE_PP_/D
+     6350 |       0 |    6382 |            0 |    +8.8% |  -0.028 | -86.729 | u_core.wmem[51][55]$_DFFE_PP_/D
+     6360 |       0 |    6392 |            0 |    +8.8% |  -0.028 | -86.450 | u_core.wmem[126][44]$_DFFE_PP_/D
+     6370 |       0 |    6402 |            0 |    +8.8% |  -0.028 | -86.171 | u_core.wmem[42][21]$_DFFE_PP_/D
+     6380 |       0 |    6412 |            0 |    +8.9% |  -0.028 | -85.893 | u_core.wmem[34][52]$_DFFE_PP_/D
+     6390 |       0 |    6422 |            0 |    +8.9% |  -0.028 | -85.614 | u_core.wmem[3][6]$_DFFE_PP_/D
+     6400 |       0 |    6432 |            0 |    +8.9% |  -0.028 | -85.336 | u_core.wmem[103][55]$_DFFE_PP_/D
+     6410 |       0 |    6442 |            0 |    +8.9% |  -0.028 | -85.057 | u_core.wmem[39][31]$_DFFE_PP_/D
+     6420 |       0 |    6452 |            0 |    +8.9% |  -0.028 | -84.779 | u_core.wmem[86][50]$_DFFE_PP_/D
+     6430 |       0 |    6462 |            0 |    +8.9% |  -0.028 | -84.501 | u_core.wmem[10][56]$_DFFE_PP_/D
+     6440 |       0 |    6472 |            0 |    +8.9% |  -0.028 | -84.223 | u_core.wmem[89][50]$_DFFE_PP_/D
+     6450 |       0 |    6482 |            0 |    +9.0% |  -0.028 | -83.946 | u_core.wmem[20][48]$_DFFE_PP_/D
+     6460 |       0 |    6492 |            0 |    +9.0% |  -0.028 | -83.669 | u_core.xmem[59][4]$_DFFE_PP_/D
+     6470 |       0 |    6502 |            0 |    +9.0% |  -0.028 | -83.391 | u_core.wmem[18][40]$_DFFE_PP_/D
+     6480 |       0 |    6512 |            0 |    +9.0% |  -0.028 | -83.114 | u_core.wmem[75][3]$_DFFE_PP_/D
+     6490 |       0 |    6522 |            0 |    +9.0% |  -0.028 | -82.837 | u_core.wmem[105][7]$_DFFE_PP_/D
+     6500 |       0 |    6532 |            0 |    +9.0% |  -0.028 | -82.561 | u_core.wmem[12][28]$_DFFE_PP_/D
+     6510 |       0 |    6542 |            0 |    +9.0% |  -0.028 | -82.284 | u_core.wmem[113][7]$_DFFE_PP_/D
+     6520 |       0 |    6552 |            0 |    +9.1% |  -0.028 | -82.007 | u_core.wmem[69][50]$_DFFE_PP_/D
+     6530 |       0 |    6562 |            0 |    +9.1% |  -0.028 | -81.731 | u_core.wmem[13][47]$_DFFE_PP_/D
+     6540 |       0 |    6572 |            0 |    +9.1% |  -0.028 | -81.455 | u_core.wmem[109][39]$_DFFE_PP_/D
+     6550 |       0 |    6582 |            0 |    +9.1% |  -0.028 | -81.179 | u_core.wmem[97][27]$_DFFE_PP_/D
+     6560 |       0 |    6591 |            0 |    +9.1% |  -0.028 | -80.930 | u_core.wmem[24][21]$_DFFE_PP_/D
+     6570 |       0 |    6601 |            0 |    +9.1% |  -0.028 | -80.655 | u_core.wmem[27][40]$_DFFE_PP_/D
+     6580 |       0 |    6611 |            0 |    +9.1% |  -0.028 | -80.379 | u_core.wmem[8][44]$_DFFE_PP_/D
+     6590 |       0 |    6621 |            0 |    +9.1% |  -0.028 | -80.104 | u_core.wmem[41][46]$_DFFE_PP_/D
+     6600 |       0 |    6631 |            0 |    +9.2% |  -0.028 | -79.828 | u_core.rq[8][0]$_DFFE_PP_/D
+     6610 |       0 |    6641 |            0 |    +9.2% |  -0.028 | -79.553 | u_core.wmem[121][13]$_DFFE_PP_/D
+     6620 |       0 |    6651 |            0 |    +9.2% |  -0.027 | -79.278 | u_core.wmem[24][3]$_DFFE_PP_/D
+     6630 |       0 |    6661 |            0 |    +9.2% |  -0.027 | -79.003 | u_core.wmem[70][62]$_DFFE_PP_/D
+     6640 |       0 |    6671 |            0 |    +9.2% |  -0.027 | -78.728 | u_core.wmem[110][40]$_DFFE_PP_/D
+     6650 |       0 |    6681 |            0 |    +9.2% |  -0.027 | -78.454 | u_core.xmem[61][6]$_DFFE_PP_/D
+     6660 |       0 |    6691 |            0 |    +9.2% |  -0.027 | -78.179 | u_core.wmem[110][12]$_DFFE_PP_/D
+     6670 |       0 |    6701 |            0 |    +9.3% |  -0.027 | -77.905 | u_core.wmem[56][40]$_DFFE_PP_/D
+     6680 |       0 |    6711 |            0 |    +9.3% |  -0.027 | -77.631 | u_core.wmem[74][45]$_DFFE_PP_/D
+     6690 |       0 |    6721 |            0 |    +9.3% |  -0.027 | -77.357 | u_core.wmem[94][0]$_DFFE_PP_/D
+     6700 |       0 |    6731 |            0 |    +9.3% |  -0.027 | -77.083 | u_core.wmem[92][35]$_DFFE_PP_/D
+     6710 |       0 |    6741 |            0 |    +9.3% |  -0.027 | -76.810 | u_core.wmem[70][36]$_DFFE_PP_/D
+     6720 |       0 |    6751 |            0 |    +9.3% |  -0.027 | -76.536 | u_core.wmem[106][45]$_DFFE_PP_/D
+     6730 |       0 |    6761 |            0 |    +9.3% |  -0.027 | -76.263 | u_core.wmem[87][18]$_DFFE_PP_/D
+     6740 |       0 |    6771 |            0 |    +9.4% |  -0.027 | -75.990 | u_core.xmem[14][3]$_DFFE_PP_/D
+     6750 |       0 |    6781 |            0 |    +9.4% |  -0.027 | -75.717 | u_core.wmem[96][44]$_DFFE_PP_/D
+     6760 |       0 |    6791 |            0 |    +9.4% |  -0.027 | -75.444 | u_core.wmem[66][53]$_DFFE_PP_/D
+     6770 |       0 |    6801 |            0 |    +9.4% |  -0.027 | -75.171 | u_core.wmem[46][63]$_DFFE_PP_/D
+     6780 |       0 |    6811 |            0 |    +9.4% |  -0.027 | -74.899 | u_core.wmem[127][16]$_DFFE_PP_/D
+     6790 |       0 |    6821 |            0 |    +9.4% |  -0.027 | -74.626 | u_core.wmem[85][6]$_DFFE_PP_/D
+     6800 |       0 |    6831 |            0 |    +9.4% |  -0.027 | -74.354 | u_core.wmem[111][32]$_DFFE_PP_/D
+     6810 |       0 |    6841 |            0 |    +9.5% |  -0.027 | -74.082 | u_core.wmem[121][54]$_DFFE_PP_/D
+     6820 |       0 |    6851 |            0 |    +9.5% |  -0.027 | -73.810 | u_core.wmem[70][29]$_DFFE_PP_/D
+     6830 |       0 |    6861 |            0 |    +9.5% |  -0.027 | -73.538 | u_core.wmem[45][16]$_DFFE_PP_/D
+     6840 |       0 |    6871 |            0 |    +9.5% |  -0.027 | -73.266 | u_core.wmem[113][8]$_DFFE_PP_/D
+     6850 |       0 |    6881 |            0 |    +9.5% |  -0.027 | -72.994 | u_core.wmem[104][12]$_DFFE_PP_/D
+     6860 |       0 |    6891 |            0 |    +9.5% |  -0.027 | -72.723 | u_core.wmem[72][62]$_DFFE_PP_/D
+     6870 |       0 |    6901 |            0 |    +9.5% |  -0.027 | -72.452 | u_core.wmem[22][36]$_DFFE_PP_/D
+     6880 |       0 |    6911 |            0 |    +9.6% |  -0.027 | -72.181 | u_core.wmem[4][4]$_DFFE_PP_/D
+     6890 |       0 |    6921 |            0 |    +9.6% |  -0.027 | -71.910 | u_core.wmem[7][63]$_DFFE_PP_/D
+     6900 |       0 |    6931 |            0 |    +9.6% |  -0.027 | -71.640 | u_core.wmem[48][37]$_DFFE_PP_/D
+     6910 |       0 |    6941 |            0 |    +9.6% |  -0.027 | -71.369 | u_core.xmem[49][3]$_DFFE_PP_/D
+     6920 |       0 |    6951 |            0 |    +9.6% |  -0.027 | -71.099 | u_core.wmem[82][3]$_DFFE_PP_/D
+     6930 |       0 |    6961 |            0 |    +9.6% |  -0.027 | -70.829 | u_core.wmem[32][61]$_DFFE_PP_/D
+     6940 |       0 |    6971 |            0 |    +9.6% |  -0.027 | -70.559 | u_core.wmem[16][2]$_DFFE_PP_/D
+     6950 |       0 |    6981 |            0 |    +9.6% |  -0.027 | -70.289 | u_core.wmem[10][32]$_DFFE_PP_/D
+     6960 |       0 |    6991 |            0 |    +9.7% |  -0.027 | -70.020 | u_core.wmem[59][44]$_DFFE_PP_/D
+     6970 |       0 |    7001 |            0 |    +9.7% |  -0.027 | -69.750 | u_core.wmem[110][18]$_DFFE_PP_/D
+     6980 |       0 |    7011 |            0 |    +9.7% |  -0.027 | -69.481 | u_core.wmem[7][56]$_DFFE_PP_/D
+     6990 |       0 |    7021 |            0 |    +9.7% |  -0.027 | -69.212 | u_core.wmem[102][16]$_DFFE_PP_/D
+     7000 |       0 |    7031 |            0 |    +9.7% |  -0.027 | -68.943 | u_core.wmem[127][44]$_DFFE_PP_/D
+     7010 |       0 |    7041 |            0 |    +9.7% |  -0.027 | -68.674 | u_core.wmem[1][12]$_DFFE_PP_/D
+     7020 |       0 |    7051 |            0 |    +9.7% |  -0.027 | -68.406 | u_core.wmem[38][58]$_DFFE_PP_/D
+     7030 |       0 |    7061 |            0 |    +9.8% |  -0.027 | -68.138 | u_core.wmem[121][40]$_DFFE_PP_/D
+     7040 |       0 |    7071 |            0 |    +9.8% |  -0.027 | -67.869 | u_core.wmem[95][3]$_DFFE_PP_/D
+     7050 |       0 |    7081 |            0 |    +9.8% |  -0.027 | -67.601 | u_core.wmem[13][38]$_DFFE_PP_/D
+     7060 |       0 |    7091 |            0 |    +9.8% |  -0.027 | -67.333 | u_core.wmem[103][30]$_DFFE_PP_/D
+     7070 |       0 |    7101 |            0 |    +9.8% |  -0.027 | -67.066 | u_core.wmem[18][39]$_DFFE_PP_/D
+     7080 |       0 |    7111 |            0 |    +9.8% |  -0.027 | -66.798 | u_core.wmem[61][22]$_DFFE_PP_/D
+     7090 |       0 |    7121 |            0 |    +9.8% |  -0.027 | -66.530 | u_core.wmem[3][15]$_DFFE_PP_/D
+     7100 |       0 |    7131 |            0 |    +9.9% |  -0.027 | -66.263 | u_core.wmem[100][48]$_DFFE_PP_/D
+     7110 |       0 |    7141 |            0 |    +9.9% |  -0.027 | -65.996 | u_core.wmem[51][47]$_DFFE_PP_/D
+     7120 |       0 |    7151 |            0 |    +9.9% |  -0.027 | -65.707 | u_core.wmem[126][43]$_DFFE_PP_/D
+     7130 |       0 |    7161 |            0 |    +9.9% |  -0.027 | -65.440 | u_core.xmem[50][6]$_DFFE_PP_/D
+     7140 |       0 |    7171 |            0 |    +9.9% |  -0.027 | -65.173 | u_core.wmem[124][7]$_DFFE_PP_/D
+     7150 |       0 |    7181 |            0 |    +9.9% |  -0.027 | -64.907 | u_core.wmem[107][32]$_DFFE_PP_/D
+     7160 |       0 |    7191 |            0 |    +9.9% |  -0.027 | -64.641 | u_core.wmem[33][38]$_DFFE_PP_/D
+     7170 |       0 |    7201 |            0 |   +10.0% |  -0.027 | -64.375 | u_core.wmem[37][55]$_DFFE_PP_/D
+     7180 |       0 |    7211 |            0 |   +10.0% |  -0.027 | -64.109 | u_core.wmem[115][0]$_DFFE_PP_/D
+     7190 |       0 |    7221 |            0 |   +10.0% |  -0.027 | -63.843 | u_core.wmem[94][2]$_DFFE_PP_/D
+     7200 |       0 |    7231 |            0 |   +10.0% |  -0.027 | -63.578 | u_core.wmem[116][2]$_DFFE_PP_/D
+     7210 |       0 |    7241 |            0 |   +10.0% |  -0.027 | -63.312 | u_core.wmem[112][0]$_DFFE_PP_/D
+     7220 |       0 |    7251 |            0 |   +10.0% |  -0.027 | -63.047 | u_core.c_wbase[6]$_DFFE_PN0P_/D
+     7230 |       0 |    7261 |            0 |   +10.0% |  -0.027 | -62.782 | u_core.wmem[108][18]$_DFFE_PP_/D
+     7240 |       0 |    7271 |            0 |   +10.0% |  -0.026 | -62.517 | u_core.xmem[63][7]$_DFFE_PP_/D
+     7250 |       0 |    7281 |            0 |   +10.1% |  -0.026 | -62.252 | u_core.wmem[43][16]$_DFFE_PP_/D
+     7260 |       0 |    7291 |            0 |   +10.1% |  -0.026 | -61.987 | u_core.wmem[84][53]$_DFFE_PP_/D
+     7270 |       0 |    7301 |            0 |   +10.1% |  -0.026 | -61.723 | u_core.wmem[13][35]$_DFFE_PP_/D
+     7280 |       0 |    7311 |            0 |   +10.1% |  -0.026 | -61.459 | u_core.wmem[9][33]$_DFFE_PP_/D
+     7290 |       0 |    7321 |            0 |   +10.1% |  -0.026 | -61.195 | u_core.wmem[118][22]$_DFFE_PP_/D
+     7300 |       0 |    7331 |            0 |   +10.1% |  -0.026 | -60.931 | u_core.wmem[48][3]$_DFFE_PP_/D
+     7310 |       0 |    7341 |            0 |   +10.1% |  -0.026 | -60.667 | u_core.wmem[56][12]$_DFFE_PP_/D
+     7320 |       0 |    7351 |            0 |   +10.2% |  -0.026 | -60.403 | u_core.wmem[46][48]$_DFFE_PP_/D
+     7330 |       0 |    7361 |            0 |   +10.2% |  -0.026 | -60.140 | u_core.wmem[1][47]$_DFFE_PP_/D
+     7340 |       0 |    7371 |            0 |   +10.2% |  -0.026 | -59.877 | u_core.wmem[27][3]$_DFFE_PP_/D
+     7350 |       0 |    7381 |            0 |   +10.2% |  -0.026 | -59.614 | u_core.wmem[88][7]$_DFFE_PP_/D
+     7360 |       0 |    7391 |            0 |   +10.2% |  -0.026 | -59.351 | u_core.wmem[107][60]$_DFFE_PP_/D
+     7370 |       0 |    7401 |            0 |   +10.2% |  -0.026 | -59.088 | u_core.wmem[40][1]$_DFFE_PP_/D
+     7380 |       0 |    7412 |            0 |   +10.2% |  -0.026 | -58.826 | u_core.wmem[127][6]$_DFFE_PP_/D
+     7390 |       0 |    7422 |            0 |   +10.3% |  -0.026 | -58.564 | u_core.wmem[43][18]$_DFFE_PP_/D
+     7400 |       0 |    7432 |            0 |   +10.3% |  -0.026 | -58.302 | u_core.wmem[78][7]$_DFFE_PP_/D
+     7410 |       0 |    7442 |            0 |   +10.3% |  -0.026 | -58.040 | u_core.wmem[19][27]$_DFFE_PP_/D
+     7420 |       0 |    7452 |            0 |   +10.3% |  -0.026 | -57.778 | u_core.wmem[119][56]$_DFFE_PP_/D
+     7430 |       0 |    7462 |            0 |   +10.3% |  -0.026 | -57.517 | u_core.wmem[79][52]$_DFFE_PP_/D
+     7440 |       0 |    7472 |            0 |   +10.3% |  -0.026 | -57.255 | u_core.wmem[46][53]$_DFFE_PP_/D
+     7450 |       0 |    7482 |            0 |   +10.3% |  -0.026 | -56.994 | u_core.wmem[31][10]$_DFFE_PP_/D
+     7460 |       0 |    7492 |            0 |   +10.4% |  -0.026 | -56.733 | u_core.wmem[38][30]$_DFFE_PP_/D
+     7470 |       0 |    7502 |            0 |   +10.4% |  -0.026 | -56.473 | u_core.wmem[114][19]$_DFFE_PP_/D
+     7480 |       0 |    7512 |            0 |   +10.4% |  -0.026 | -56.212 | u_core.wmem[96][40]$_DFFE_PP_/D
+     7490 |       0 |    7523 |            0 |   +10.4% |  -0.026 | -55.952 | u_core.wmem[86][52]$_DFFE_PP_/D
+     7500 |       0 |    7533 |            0 |   +10.4% |  -0.026 | -55.692 | u_core.wmem[113][42]$_DFFE_PP_/D
+     7510 |       0 |    7543 |            0 |   +10.4% |  -0.026 | -55.432 | u_core.wmem[122][6]$_DFFE_PP_/D
+     7520 |       0 |    7553 |            0 |   +10.4% |  -0.026 | -55.172 | u_core.wmem[112][4]$_DFFE_PP_/D
+     7530 |       0 |    7563 |            0 |   +10.5% |  -0.026 | -54.912 | u_core.wmem[23][45]$_DFFE_PP_/D
+     7540 |       0 |    7573 |            0 |   +10.5% |  -0.026 | -54.653 | u_core.wmem[28][34]$_DFFE_PP_/D
+     7550 |       0 |    7583 |            0 |   +10.5% |  -0.026 | -54.394 | u_core.wmem[67][52]$_DFFE_PP_/D
+     7560 |       0 |    7593 |            0 |   +10.5% |  -0.026 | -54.135 | u_core.wmem[16][59]$_DFFE_PP_/D
+     7570 |       0 |    7603 |            0 |   +10.5% |  -0.026 | -53.876 | u_core.wmem[71][61]$_DFFE_PP_/D
+     7580 |       0 |    7613 |            0 |   +10.5% |  -0.026 | -53.618 | u_core.wmem[27][58]$_DFFE_PP_/D
+     7590 |       0 |    7623 |            0 |   +10.5% |  -0.026 | -53.359 | u_core.wmem[25][5]$_DFFE_PP_/D
+     7600 |       0 |    7633 |            0 |   +10.5% |  -0.026 | -53.101 | u_core.wmem[113][23]$_DFFE_PP_/D
+     7610 |       0 |    7643 |            0 |   +10.6% |  -0.026 | -52.843 | u_core.wmem[32][18]$_DFFE_PP_/D
+     7620 |       0 |    7653 |            0 |   +10.6% |  -0.026 | -52.585 | u_core.wmem[102][38]$_DFFE_PP_/D
+     7630 |       0 |    7663 |            0 |   +10.6% |  -0.026 | -52.327 | u_core.wmem[114][62]$_DFFE_PP_/D
+     7640 |       0 |    7673 |            0 |   +10.6% |  -0.026 | -52.070 | u_core.wmem[91][34]$_DFFE_PP_/D
+     7650 |       0 |    7683 |            0 |   +10.6% |  -0.026 | -51.812 | u_core.xmem[27][5]$_DFFE_PP_/D
+     7660 |       0 |    7693 |            0 |   +10.6% |  -0.026 | -51.555 | u_core.wmem[66][16]$_DFFE_PP_/D
+     7670 |       0 |    7703 |            0 |   +10.6% |  -0.026 | -51.298 | u_core.wmem[114][5]$_DFFE_PP_/D
+     7680 |       0 |    7713 |            0 |   +10.7% |  -0.026 | -51.041 | u_core.wmem[103][14]$_DFFE_PP_/D
+     7690 |       0 |    7723 |            0 |   +10.7% |  -0.026 | -50.785 | u_core.wmem[30][0]$_DFFE_PP_/D
+     7700 |       0 |    7733 |            0 |   +10.7% |  -0.026 | -50.528 | u_core.wmem[86][58]$_DFFE_PP_/D
+     7710 |       0 |    7743 |            0 |   +10.7% |  -0.026 | -50.272 | u_core.wmem[47][58]$_DFFE_PP_/D
+     7720 |       0 |    7753 |            0 |   +10.7% |  -0.026 | -50.020 | u_core.wmem[58][50]$_DFFE_PP_/D
+     7730 |       0 |    7763 |            0 |   +10.7% |  -0.026 | -49.764 | u_core.wmem[10][52]$_DFFE_PP_/D
+     7740 |       0 |    7773 |            0 |   +10.7% |  -0.026 | -49.509 | u_core.wmem[103][50]$_DFFE_PP_/D
+     7750 |       0 |    7783 |            0 |   +10.8% |  -0.026 | -49.253 | u_core.wmem[7][5]$_DFFE_PP_/D
+     7760 |       0 |    7793 |            0 |   +10.8% |  -0.026 | -48.997 | u_core.wmem[27][35]$_DFFE_PP_/D
+     7770 |       0 |    7802 |            0 |   +10.8% |  -0.026 | -48.767 | u_core.wmem[91][4]$_DFFE_PP_/D
+     7780 |       0 |    7812 |            0 |   +10.8% |  -0.026 | -48.512 | u_core.wmem[126][4]$_DFFE_PP_/D
+     7790 |       0 |    7822 |            0 |   +10.8% |  -0.025 | -48.257 | u_core.wmem[18][42]$_DFFE_PP_/D
+     7800 |       0 |    7832 |            0 |   +10.8% |  -0.025 | -48.002 | u_core.wmem[127][56]$_DFFE_PP_/D
+     7810 |       0 |    7842 |            0 |   +10.8% |  -0.025 | -47.748 | u_core.wmem[106][12]$_DFFE_PP_/D
+     7820 |       0 |    7852 |            0 |   +10.9% |  -0.025 | -47.493 | u_core.wmem[29][4]$_DFFE_PP_/D
+     7830 |       0 |    7862 |            0 |   +10.9% |  -0.025 | -47.239 | u_core.wmem[64][45]$_DFFE_PP_/D
+     7840 |       0 |    7872 |            0 |   +10.9% |  -0.025 | -46.985 | u_core.wmem[108][8]$_DFFE_PP_/D
+     7850 |       0 |    7882 |            0 |   +10.9% |  -0.025 | -46.731 | u_core.wmem[119][30]$_DFFE_PP_/D
+     7860 |       0 |    7892 |            0 |   +10.9% |  -0.025 | -46.477 | u_core.wmem[107][62]$_DFFE_PP_/D
+     7870 |       0 |    7902 |            0 |   +10.9% |  -0.025 | -46.224 | u_core.wmem[93][29]$_DFFE_PP_/D
+     7880 |       0 |    7912 |            0 |   +10.9% |  -0.025 | -45.970 | u_core.wmem[48][2]$_DFFE_PP_/D
+     7890 |       0 |    7922 |            0 |   +10.9% |  -0.025 | -45.717 | u_core.wmem[105][27]$_DFFE_PP_/D
+     7900 |       0 |    7932 |            0 |   +11.0% |  -0.025 | -45.464 | u_core.wmem[53][0]$_DFFE_PP_/D
+     7910 |       0 |    7942 |            0 |   +11.0% |  -0.025 | -45.211 | u_core.wmem[1][50]$_DFFE_PP_/D
+     7920 |       0 |    7952 |            0 |   +11.0% |  -0.025 | -44.959 | u_core.wmem[24][40]$_DFFE_PP_/D
+     7930 |       0 |    7962 |            0 |   +11.0% |  -0.025 | -44.706 | u_core.wmem[16][37]$_DFFE_PP_/D
+     7940 |       0 |    7972 |            0 |   +11.0% |  -0.025 | -44.454 | u_core.wmem[43][8]$_DFFE_PP_/D
+     7950 |       0 |    7982 |            0 |   +11.0% |  -0.025 | -44.202 | u_core.wmem[121][3]$_DFFE_PP_/D
+     7960 |       0 |    7992 |            0 |   +11.0% |  -0.025 | -43.950 | u_core.wmem[81][51]$_DFFE_PP_/D
+     7970 |       0 |    8002 |            0 |   +11.1% |  -0.025 | -43.698 | u_core.wmem[32][39]$_DFFE_PP_/D
+     7980 |       0 |    8012 |            0 |   +11.1% |  -0.025 | -43.447 | u_core.wmem[90][16]$_DFFE_PP_/D
+     7990 |       0 |    8022 |            0 |   +11.1% |  -0.025 | -43.195 | u_core.wmem[56][34]$_DFFE_PP_/D
+     8000 |       0 |    8032 |            0 |   +11.1% |  -0.025 | -42.944 | u_core.wmem[53][3]$_DFFE_PP_/D
+     8010 |       0 |    8042 |            0 |   +11.1% |  -0.025 | -42.694 | u_core.wmem[70][21]$_DFFE_PP_/D
+     8020 |       0 |    8052 |            0 |   +11.1% |  -0.025 | -42.443 | u_core.wmem[71][60]$_DFFE_PP_/D
+     8030 |       0 |    8062 |            0 |   +11.1% |  -0.025 | -42.192 | u_core.wmem[105][5]$_DFFE_PP_/D
+     8040 |       0 |    8072 |            0 |   +11.2% |  -0.025 | -41.942 | u_core.xmem[16][7]$_DFFE_PP_/D
+     8050 |       0 |    8082 |            0 |   +11.2% |  -0.025 | -41.692 | u_core.wmem[56][10]$_DFFE_PP_/D
+     8060 |       0 |    8092 |            0 |   +11.2% |  -0.025 | -41.442 | u_core.wmem[29][61]$_DFFE_PP_/D
+     8070 |       0 |    8102 |            0 |   +11.2% |  -0.025 | -41.193 | u_core.wmem[96][45]$_DFFE_PP_/D
+     8080 |       0 |    8112 |            0 |   +11.2% |  -0.025 | -40.944 | u_core.wmem[90][46]$_DFFE_PP_/D
+     8090 |       0 |    8122 |            0 |   +11.2% |  -0.025 | -40.695 | u_core.wmem[2][63]$_DFFE_PP_/D
+     8100 |       0 |    8132 |            0 |   +11.2% |  -0.025 | -40.446 | u_core.wmem[15][49]$_DFFE_PP_/D
+     8110 |       0 |    8142 |            0 |   +11.3% |  -0.025 | -40.197 | u_core.wmem[12][63]$_DFFE_PP_/D
+     8120 |       0 |    8152 |            0 |   +11.3% |  -0.025 | -39.949 | u_core.wmem[85][0]$_DFFE_PP_/D
+     8130 |       0 |    8162 |            0 |   +11.3% |  -0.025 | -39.701 | u_core.wmem[113][24]$_DFFE_PP_/D
+     8140 |       0 |    8172 |            0 |   +11.3% |  -0.025 | -39.453 | u_core.wmem[122][20]$_DFFE_PP_/D
+     8150 |       0 |    8182 |            0 |   +11.3% |  -0.025 | -39.205 | u_core.wmem[115][27]$_DFFE_PP_/D
+     8160 |       0 |    8192 |            0 |   +11.3% |  -0.025 | -38.958 | u_core.wmem[5][14]$_DFFE_PP_/D
+     8170 |       0 |    8202 |            0 |   +11.3% |  -0.025 | -38.711 | u_core.wmem[78][61]$_DFFE_PP_/D
+     8180 |       0 |    8212 |            0 |   +11.3% |  -0.025 | -38.464 | u_core.wmem[36][14]$_DFFE_PP_/D
+     8190 |       0 |    8222 |            0 |   +11.4% |  -0.025 | -38.217 | u_core.wmem[61][45]$_DFFE_PP_/D
+     8200 |       0 |    8232 |            0 |   +11.4% |  -0.025 | -37.971 | u_core.wmem[62][12]$_DFFE_PP_/D
+     8210 |       0 |    8242 |            0 |   +11.4% |  -0.025 | -37.725 | u_core.wmem[15][13]$_DFFE_PP_/D
+     8220 |       0 |    8252 |            0 |   +11.4% |  -0.025 | -37.479 | u_core.wmem[34][18]$_DFFE_PP_/D
+     8230 |       0 |    8262 |            0 |   +11.4% |  -0.025 | -37.233 | u_core.wmem[52][15]$_DFFE_PP_/D
+     8240 |       0 |    8272 |            0 |   +11.4% |  -0.025 | -36.988 | u_core.wmem[111][43]$_DFFE_PP_/D
+     8250 |       0 |    8282 |            0 |   +11.4% |  -0.024 | -36.743 | u_core.wmem[2][53]$_DFFE_PP_/D
+     8260 |       0 |    8292 |            0 |   +11.5% |  -0.024 | -36.499 | u_core.xmem[59][5]$_DFFE_PP_/D
+     8270 |       0 |    8302 |            0 |   +11.5% |  -0.024 | -36.254 | u_core.xmem[41][4]$_DFFE_PP_/D
+     8280 |       0 |    8312 |            0 |   +11.5% |  -0.024 | -36.010 | u_core.wmem[36][32]$_DFFE_PP_/D
+     8290 |       0 |    8322 |            0 |   +11.5% |  -0.024 | -35.767 | u_core.wmem[100][14]$_DFFE_PP_/D
+     8300 |       0 |    8332 |            0 |   +11.5% |  -0.024 | -35.523 | u_core.wmem[107][48]$_DFFE_PP_/D
+     8310 |       0 |    8342 |            0 |   +11.5% |  -0.024 | -35.280 | u_core.wmem[50][27]$_DFFE_PP_/D
+     8320 |       0 |    8352 |            0 |   +11.5% |  -0.024 | -35.037 | u_core.wmem[66][2]$_DFFE_PP_/D
+     8330 |       0 |    8362 |            0 |   +11.6% |  -0.024 | -34.794 | u_core.wmem[8][19]$_DFFE_PP_/D
+     8340 |       0 |    8372 |            0 |   +11.6% |  -0.024 | -34.552 | u_core.wmem[23][13]$_DFFE_PP_/D
+     8350 |       0 |    8382 |            0 |   +11.6% |  -0.024 | -34.310 | u_core.wmem[25][59]$_DFFE_PP_/D
+     8360 |       0 |    8392 |            0 |   +11.6% |  -0.024 | -34.068 | u_core.wmem[25][0]$_DFFE_PP_/D
+     8370 |       0 |    8402 |            0 |   +11.6% |  -0.024 | -33.826 | u_core.wmem[120][43]$_DFFE_PP_/D
+     8380 |       0 |    8412 |            0 |   +11.6% |  -0.024 | -33.585 | u_core.wmem[115][31]$_DFFE_PP_/D
+     8390 |       0 |    8422 |            0 |   +11.6% |  -0.024 | -33.344 | u_core.wmem[28][37]$_DFFE_PP_/D
+     8400 |       0 |    8432 |            0 |   +11.7% |  -0.024 | -33.103 | u_core.wmem[50][26]$_DFFE_PP_/D
+     8410 |       0 |    8442 |            0 |   +11.7% |  -0.024 | -32.862 | u_core.wmem[4][7]$_DFFE_PP_/D
+     8420 |       0 |    8452 |            0 |   +11.7% |  -0.024 | -32.622 | u_core.xmem[52][0]$_DFFE_PP_/D
+     8430 |       0 |    8462 |            0 |   +11.7% |  -0.024 | -32.382 | u_core.wmem[100][24]$_DFFE_PP_/D
+     8440 |       0 |    8472 |            0 |   +11.7% |  -0.024 | -32.142 | u_core.wmem[67][28]$_DFFE_PP_/D
+     8450 |       0 |    8482 |            0 |   +11.7% |  -0.024 | -31.902 | u_core.wmem[110][42]$_DFFE_PP_/D
+     8460 |       0 |    8492 |            0 |   +11.7% |  -0.024 | -31.663 | u_core.xmem[1][2]$_DFFE_PP_/D
+     8470 |       0 |    8502 |            0 |   +11.7% |  -0.024 | -31.424 | u_core.wmem[44][35]$_DFFE_PP_/D
+     8480 |       0 |    8512 |            0 |   +11.8% |  -0.024 | -31.185 | u_core.wmem[124][28]$_DFFE_PP_/D
+     8490 |       0 |    8522 |            0 |   +11.8% |  -0.024 | -30.947 | u_core.wmem[96][18]$_DFFE_PP_/D
+     8500 |       0 |    8532 |            0 |   +11.8% |  -0.024 | -30.708 | u_core.wmem[111][29]$_DFFE_PP_/D
+     8510 |       0 |    8542 |            0 |   +11.8% |  -0.024 | -30.471 | u_core.wmem[82][56]$_DFFE_PP_/D
+     8520 |       0 |    8552 |            0 |   +11.8% |  -0.024 | -30.233 | u_core.wmem[3][63]$_DFFE_PP_/D
+     8530 |       0 |    8562 |            0 |   +11.8% |  -0.024 | -29.996 | u_core.wmem[47][6]$_DFFE_PP_/D
+     8540 |       0 |    8572 |            0 |   +11.8% |  -0.024 | -29.759 | u_core.wmem[124][13]$_DFFE_PP_/D
+     8550 |       0 |    8582 |            0 |   +11.9% |  -0.024 | -29.522 | u_core.wmem[120][31]$_DFFE_PP_/D
+     8560 |       0 |    8592 |            0 |   +11.9% |  -0.024 | -29.286 | u_core.wmem[7][11]$_DFFE_PP_/D
+     8570 |       0 |    8602 |            0 |   +11.9% |  -0.024 | -29.049 | u_core.wmem[26][34]$_DFFE_PP_/D
+     8580 |       0 |    8612 |            0 |   +11.9% |  -0.024 | -28.814 | u_core.wmem[102][15]$_DFFE_PP_/D
+     8590 |       0 |    8622 |            0 |   +11.9% |  -0.024 | -28.578 | u_core.wmem[40][32]$_DFFE_PP_/D
+     8600 |       0 |    8632 |            0 |   +11.9% |  -0.023 | -28.343 | u_core.wmem[30][45]$_DFFE_PP_/D
+     8610 |       0 |    8642 |            0 |   +11.9% |  -0.023 | -28.108 | u_core.wmem[58][42]$_DFFE_PP_/D
+     8620 |       0 |    8652 |            0 |   +12.0% |  -0.023 | -27.874 | u_core.wmem[119][27]$_DFFE_PP_/D
+     8630 |       0 |    8662 |            0 |   +12.0% |  -0.023 | -27.639 | u_core.wmem[73][11]$_DFFE_PP_/D
+     8640 |       0 |    8671 |            0 |   +12.0% |  -0.023 | -27.429 | u_core.wmem[52][46]$_DFFE_PP_/D
+     8650 |       0 |    8681 |            0 |   +12.0% |  -0.023 | -27.196 | u_core.wmem[12][30]$_DFFE_PP_/D
+     8660 |       0 |    8691 |            0 |   +12.0% |  -0.023 | -26.962 | u_core.wmem[88][32]$_DFFE_PP_/D
+     8670 |       0 |    8701 |            0 |   +12.0% |  -0.023 | -26.730 | u_core.xmem[43][4]$_DFFE_PP_/D
+     8680 |       0 |    8711 |            0 |   +12.0% |  -0.023 | -26.497 | u_core.wmem[68][46]$_DFFE_PP_/D
+     8690 |       0 |    8721 |            0 |   +12.1% |  -0.023 | -26.265 | u_core.xmem[28][3]$_DFFE_PP_/D
+     8700 |       0 |    8731 |            0 |   +12.1% |  -0.023 | -26.033 | u_core.wmem[109][46]$_DFFE_PP_/D
+     8710 |       0 |    8741 |            0 |   +12.1% |  -0.023 | -25.802 | u_core.wmem[49][3]$_DFFE_PP_/D
+     8720 |       0 |    8751 |            0 |   +12.1% |  -0.023 | -25.571 | u_core.wmem[46][31]$_DFFE_PP_/D
+     8730 |       0 |    8761 |            0 |   +12.1% |  -0.023 | -25.340 | u_core.wmem[27][30]$_DFFE_PP_/D
+     8740 |       0 |    8771 |            0 |   +12.1% |  -0.023 | -25.109 | u_core.wmem[9][24]$_DFFE_PP_/D
+     8750 |       0 |    8781 |            0 |   +12.1% |  -0.023 | -24.879 | u_core.wmem[64][60]$_DFFE_PP_/D
+     8760 |       0 |    8791 |            0 |   +12.1% |  -0.023 | -24.649 | u_core.wmem[90][18]$_DFFE_PP_/D
+     8770 |       0 |    8801 |            0 |   +12.2% |  -0.023 | -24.419 | u_core.wmem[111][54]$_DFFE_PP_/D
+     8780 |       0 |    8811 |            0 |   +12.2% |  -0.023 | -24.190 | u_core.wmem[119][16]$_DFFE_PP_/D
+     8790 |       0 |    8821 |            0 |   +12.2% |  -0.023 | -23.961 | u_core.xmem[9][5]$_DFFE_PP_/D
+     8800 |       0 |    8831 |            0 |   +12.2% |  -0.023 | -23.732 | u_core.wmem[2][28]$_DFFE_PP_/D
+     8810 |       0 |    8841 |            0 |   +12.2% |  -0.023 | -23.504 | u_core.wmem[127][0]$_DFFE_PP_/D
+     8820 |       0 |    8851 |            0 |   +12.2% |  -0.023 | -23.276 | u_core.wmem[109][28]$_DFFE_PP_/D
+     8830 |       0 |    8861 |            0 |   +12.2% |  -0.023 | -23.049 | u_core.wmem[50][20]$_DFFE_PP_/D
+     8840 |       0 |    8871 |            0 |   +12.3% |  -0.023 | -22.822 | u_core.wmem[76][8]$_DFFE_PP_/D
+     8850 |       0 |    8881 |            0 |   +12.3% |  -0.023 | -22.595 | u_core.wmem[81][16]$_DFFE_PP_/D
+     8860 |       0 |    8891 |            0 |   +12.3% |  -0.023 | -22.369 | u_core.wmem[38][22]$_DFFE_PP_/D
+     8870 |       0 |    8901 |            0 |   +12.3% |  -0.023 | -22.143 | u_core.wmem[39][8]$_DFFE_PP_/D
+     8880 |       0 |    8911 |            0 |   +12.3% |  -0.022 | -21.918 | u_core.wmem[110][23]$_DFFE_PP_/D
+     8890 |       0 |    8921 |            0 |   +12.3% |  -0.022 | -21.694 | u_core.wmem[50][63]$_DFFE_PP_/D
+     8900 |       0 |    8931 |            0 |   +12.3% |  -0.022 | -21.470 | u_core.xmem[45][2]$_DFFE_PP_/D
+     8910 |       0 |    8941 |            0 |   +12.4% |  -0.022 | -21.246 | u_core.xmem[61][2]$_DFFE_PP_/D
+     8920 |       0 |    8951 |            0 |   +12.4% |  -0.022 | -21.023 | u_core.wmem[76][20]$_DFFE_PP_/D
+     8930 |       0 |    8961 |            0 |   +12.4% |  -0.022 | -20.799 | u_core.wmem[21][5]$_DFFE_PP_/D
+     8940 |       0 |    8971 |            0 |   +12.4% |  -0.022 | -20.577 | u_core.wmem[103][46]$_DFFE_PP_/D
+     8950 |       0 |    8981 |            0 |   +12.4% |  -0.022 | -20.354 | u_core.wmem[48][36]$_DFFE_PP_/D
+     8960 |       0 |    8991 |            0 |   +12.4% |  -0.022 | -20.132 | u_core.wmem[85][62]$_DFFE_PP_/D
+     8970 |       0 |    9001 |            0 |   +12.4% |  -0.022 | -19.910 | u_core.wmem[42][10]$_DFFE_PP_/D
+     8980 |       0 |    9011 |            0 |   +12.5% |  -0.022 | -19.689 | u_core.wmem[68][34]$_DFFE_PP_/D
+     8990 |       0 |    9021 |            0 |   +12.5% |  -0.022 | -19.468 | u_core.wmem[71][28]$_DFFE_PP_/D
+     9000 |       0 |    9031 |            0 |   +12.5% |  -0.022 | -19.247 | u_core.wmem[16][36]$_DFFE_PP_/D
+     9010 |       0 |    9041 |            0 |   +12.5% |  -0.022 | -19.027 | u_core.wmem[0][30]$_DFFE_PP_/D
+     9020 |       0 |    9051 |            0 |   +12.5% |  -0.022 | -18.808 | u_core.wmem[98][8]$_DFFE_PP_/D
+     9030 |       0 |    9061 |            0 |   +12.5% |  -0.022 | -18.588 | u_core.wmem[83][35]$_DFFE_PP_/D
+     9040 |       0 |    9071 |            0 |   +12.5% |  -0.022 | -18.369 | u_core.wmem[116][44]$_DFFE_PP_/D
+     9050 |       0 |    9080 |            0 |   +12.5% |  -0.022 | -18.173 | u_core.xmem[10][4]$_DFFE_PP_/D
+     9060 |       0 |    9090 |            0 |   +12.6% |  -0.022 | -17.955 | u_core.wmem[97][7]$_DFFE_PP_/D
+     9070 |       0 |    9100 |            0 |   +12.6% |  -0.022 | -17.737 | u_core.wmem[102][27]$_DFFE_PP_/D
+     9080 |       0 |    9110 |            0 |   +12.6% |  -0.022 | -17.520 | u_core.wmem[61][27]$_DFFE_PP_/D
+     9090 |       0 |    9120 |            0 |   +12.6% |  -0.022 | -17.304 | u_core.wmem[68][23]$_DFFE_PP_/D
+     9100 |       0 |    9130 |            0 |   +12.6% |  -0.022 | -17.088 | u_core.wmem[49][40]$_DFFE_PP_/D
+     9110 |       0 |    9140 |            0 |   +12.6% |  -0.022 | -16.872 | u_core.wmem[11][15]$_DFFE_PP_/D
+     9120 |       0 |    9150 |            0 |   +12.6% |  -0.021 | -16.657 | u_core.wmem[36][38]$_DFFE_PP_/D
+     9130 |       0 |    9160 |            0 |   +12.7% |  -0.021 | -16.442 | u_core.wmem[81][46]$_DFFE_PP_/D
+     9140 |       0 |    9170 |            0 |   +12.7% |  -0.021 | -16.228 | u_core.wmem[79][38]$_DFFE_PP_/D
+     9150 |       0 |    9180 |            0 |   +12.7% |  -0.021 | -16.014 | u_core.wmem[90][51]$_DFFE_PP_/D
+     9160 |       0 |    9190 |            0 |   +12.7% |  -0.021 | -15.800 | u_core.wmem[106][40]$_DFFE_PP_/D
+     9170 |       0 |    9200 |            0 |   +12.7% |  -0.021 | -15.587 | u_core.wmem[112][39]$_DFFE_PP_/D
+     9180 |       0 |    9210 |            0 |   +12.7% |  -0.021 | -15.374 | u_core.wmem[92][23]$_DFFE_PP_/D
+     9190 |       0 |    9220 |            0 |   +12.7% |  -0.021 | -15.168 | u_core.wmem[19][59]$_DFFE_PP_/D
+     9200 |       0 |    9230 |            0 |   +12.8% |  -0.021 | -14.956 | u_core.wmem[84][16]$_DFFE_PP_/D
+     9210 |       0 |    9240 |            0 |   +12.8% |  -0.021 | -14.744 | u_core.wmem[101][5]$_DFFE_PP_/D
+     9220 |       0 |    9250 |            0 |   +12.8% |  -0.021 | -14.533 | u_core.xmem[11][2]$_DFFE_PP_/D
+     9230 |       0 |    9260 |            0 |   +12.8% |  -0.021 | -14.322 | u_core.wmem[102][58]$_DFFE_PP_/D
+     9240 |       0 |    9270 |            0 |   +12.8% |  -0.021 | -14.111 | u_core.wmem[110][51]$_DFFE_PP_/D
+     9250 |       0 |    9280 |            0 |   +12.8% |  -0.021 | -13.901 | u_core.wmem[114][8]$_DFFE_PP_/D
+     9260 |       0 |    9289 |            0 |   +12.8% |  -0.021 | -13.712 | u_core.wmem[15][48]$_DFFE_PP_/D
+     9270 |       0 |    9299 |            0 |   +12.9% |  -0.021 | -13.502 | u_core.wmem[93][8]$_DFFE_PP_/D
+     9280 |       0 |    9309 |            0 |   +12.9% |  -0.021 | -13.293 | u_core.wmem[43][52]$_DFFE_PP_/D
+     9290 |       0 |    9319 |            0 |   +12.9% |  -0.021 | -13.084 | u_core.u_eng.idx[0]$_DFFE_PN0P_/D
+     9300 |       0 |    9330 |            0 |   +12.9% |  -0.021 | -12.876 | u_core.xmem[39][2]$_DFFE_PP_/D
+     9310 |       0 |    9340 |            0 |   +12.9% |  -0.021 | -12.668 | u_core.wmem[22][32]$_DFFE_PP_/D
+     9320 |       0 |    9350 |            0 |   +12.9% |  -0.021 | -12.461 | u_core.wmem[14][23]$_DFFE_PP_/D
+     9330 |       0 |    9360 |            0 |   +12.9% |  -0.021 | -12.254 | u_core.wmem[33][3]$_DFFE_PP_/D
+     9340 |       0 |    9370 |            0 |   +12.9% |  -0.021 | -12.050 | u_core.wmem[44][13]$_DFFE_PP_/D
+     9350 |       0 |    9380 |            0 |   +13.0% |  -0.021 | -11.845 | u_core.wmem[55][18]$_DFFE_PP_/D
+     9360 |       0 |    9390 |            0 |   +13.0% |  -0.020 | -11.640 | u_core.xmem[24][6]$_DFFE_PP_/D
+     9370 |       0 |    9400 |            0 |   +13.0% |  -0.020 | -11.436 | u_core.wmem[123][40]$_DFFE_PP_/D
+     9380 |       0 |    9410 |            0 |   +13.0% |  -0.020 | -11.232 | u_core.wmem[56][24]$_DFFE_PP_/D
+     9390 |       0 |    9420 |            0 |   +13.0% |  -0.020 | -11.030 | u_core.wmem[79][23]$_DFFE_PP_/D
+     9400 |       0 |    9430 |            0 |   +13.0% |  -0.020 | -10.827 | u_core.wmem[18][50]$_DFFE_PP_/D
+     9410 |       0 |    9440 |            0 |   +13.0% |  -0.020 | -10.626 | u_core.wmem[5][10]$_DFFE_PP_/D
+     9420 |       0 |    9450 |            0 |   +13.1% |  -0.020 | -10.425 | u_core.wmem[4][50]$_DFFE_PP_/D
+     9430 |       0 |    9460 |            0 |   +13.1% |  -0.020 | -10.225 | u_core.xmem[61][1]$_DFFE_PP_/D
+     9440 |       0 |    9470 |            0 |   +13.1% |  -0.020 | -10.030 | u_core.wmem[23][0]$_DFFE_PP_/D
+     9450 |       0 |    9480 |            0 |   +13.1% |  -0.020 |  -9.831 | u_core.wmem[93][54]$_DFFE_PP_/D
+     9460 |       0 |    9490 |            0 |   +13.1% |  -0.020 |  -9.633 | u_core.u_spi.bitcnt[0]$_DFFE_PN0P_/D
+     9470 |       0 |    9501 |            0 |   +13.1% |  -0.020 |  -9.436 | u_core.wmem[79][2]$_DFFE_PP_/D
+     9480 |       0 |    9511 |            0 |   +13.1% |  -0.020 |  -9.239 | u_core.wmem[50][8]$_DFFE_PP_/D
+     9490 |       0 |    9521 |            0 |   +13.2% |  -0.020 |  -9.042 | u_core.wmem[115][26]$_DFFE_PP_/D
+     9500 |       0 |    9531 |            0 |   +13.2% |  -0.020 |  -8.846 | u_core.wmem[59][12]$_DFFE_PP_/D
+     9510 |       0 |    9541 |            0 |   +13.2% |  -0.019 |  -8.651 | u_core.wmem[38][28]$_DFFE_PP_/D
+     9520 |       0 |    9551 |            0 |   +13.2% |  -0.019 |  -8.457 | u_core.wmem[9][52]$_DFFE_PP_/D
+     9530 |       0 |    9561 |            0 |   +13.2% |  -0.019 |  -8.263 | u_core.wmem[101][4]$_DFFE_PP_/D
+     9540 |       0 |    9571 |            0 |   +13.2% |  -0.019 |  -8.070 | u_core.wmem[112][20]$_DFFE_PP_/D
+     9550 |       0 |    9581 |            0 |   +13.2% |  -0.019 |  -7.878 | u_core.xmem[50][7]$_DFFE_PP_/D
+     9560 |       0 |    9591 |            0 |   +13.3% |  -0.019 |  -7.687 | u_core.wmem[20][7]$_DFFE_PP_/D
+     9570 |       0 |    9601 |            0 |   +13.3% |  -0.019 |  -7.497 | u_core.wmem[115][43]$_DFFE_PP_/D
+     9580 |       0 |    9611 |            0 |   +13.3% |  -0.019 |  -7.307 | u_core.wmem[73][44]$_DFFE_PP_/D
+     9590 |       0 |    9621 |            0 |   +13.3% |  -0.019 |  -7.118 | u_core.wmem[116][39]$_DFFE_PP_/D
+     9600 |       0 |    9631 |            0 |   +13.3% |  -0.019 |  -6.930 | u_core.wmem[88][54]$_DFFE_PP_/D
+     9610 |       0 |    9642 |            0 |   +13.3% |  -0.019 |  -6.749 | u_core.wmem[17][42]$_DFFE_PP_/D
+     9620 |       0 |    9652 |            0 |   +13.3% |  -0.019 |  -6.563 | u_core.xmem[43][3]$_DFFE_PP_/D
+     9630 |       0 |    9662 |            0 |   +13.4% |  -0.018 |  -6.378 | u_core.xmem[45][5]$_DFFE_PP_/D
+     9640 |       0 |    9672 |            0 |   +13.4% |  -0.018 |  -6.194 | u_core.wmem[103][40]$_DFFE_PP_/D
+     9650 |       0 |    9682 |            0 |   +13.4% |  -0.018 |  -6.011 | u_core.wmem[21][34]$_DFFE_PP_/D
+     9660 |       0 |    9692 |            0 |   +13.4% |  -0.018 |  -5.818 | u_core.wmem[31][37]$_DFFE_PP_/D
+     9670 |       0 |    9702 |            0 |   +13.4% |  -0.018 |  -5.637 | u_core.wmem[65][8]$_DFFE_PP_/D
+     9680 |       0 |    9712 |            0 |   +13.4% |  -0.018 |  -5.456 | u_core.wmem[61][14]$_DFFE_PP_/D
+     9690 |       0 |    9722 |            0 |   +13.4% |  -0.018 |  -5.276 | u_core.wmem[57][43]$_DFFE_PP_/D
+     9700 |       0 |    9732 |            0 |   +13.4% |  -0.018 |  -5.097 | u_core.tx_next[0]$_DFFE_PN0P_/D
+     9710 |       0 |    9742 |            0 |   +13.5% |  -0.018 |  -4.920 | u_core.wmem[95][51]$_DFFE_PP_/D
+     9720 |       0 |    9752 |            0 |   +13.5% |  -0.017 |  -4.745 | u_core.wmem[97][19]$_DFFE_PP_/D
+     9730 |       0 |    9762 |            0 |   +13.5% |  -0.017 |  -4.571 | u_core.wmem[22][18]$_DFFE_PP_/D
+     9740 |       0 |    9772 |            0 |   +13.5% |  -0.017 |  -4.399 | u_core.wmem[41][23]$_DFFE_PP_/D
+     9750 |       0 |    9782 |            0 |   +13.5% |  -0.017 |  -4.229 | u_core.wmem[0][18]$_DFFE_PP_/D
+     9760 |       0 |    9792 |            0 |   +13.5% |  -0.017 |  -4.060 | u_core.wmem[70][61]$_DFFE_PP_/D
+     9770 |       0 |    9801 |            0 |   +13.5% |  -0.017 |  -3.910 | u_core.wmem[45][31]$_DFFE_PP_/D
+     9780 |       0 |    9811 |            0 |   +13.6% |  -0.016 |  -3.744 | u_core.xmem[51][7]$_DFFE_PP_/D
+     9790 |       0 |    9821 |            0 |   +13.6% |  -0.016 |  -3.580 | u_core.wmem[87][51]$_DFFE_PP_/D
+     9800 |       0 |    9831 |            0 |   +13.6% |  -0.016 |  -3.418 | u_core.tx_next[4]$_DFFE_PN0P_/D
+     9810 |       0 |    9841 |            0 |   +13.6% |  -0.016 |  -3.257 | u_core.wmem[72][34]$_DFFE_PP_/D
+     9820 |       0 |    9851 |            0 |   +13.6% |  -0.016 |  -3.098 | u_core.wmem[4][30]$_DFFE_PP_/D
+     9830 |       0 |    9861 |            0 |   +13.6% |  -0.016 |  -2.941 | u_core.wmem[21][20]$_DFFE_PP_/D
+     9840 |       0 |    9871 |            0 |   +13.6% |  -0.015 |  -2.785 | u_core.wmem[109][29]$_DFFE_PP_/D
+     9850 |       0 |    9881 |            0 |   +13.7% |  -0.015 |  -2.631 | u_core.wmem[3][55]$_DFFE_PP_/D
+     9860 |       0 |    9891 |            0 |   +13.7% |  -0.015 |  -2.477 | u_core.wmem[69][58]$_DFFE_PP_/D
+     9870 |       0 |    9901 |            0 |   +13.7% |  -0.015 |  -2.325 | u_core.wmem[5][48]$_DFFE_PP_/D
+     9880 |       0 |    9911 |            0 |   +13.7% |  -0.015 |  -2.175 | u_core.wmem[79][7]$_DFFE_PP_/D
+     9890 |       0 |    9921 |            0 |   +13.7% |  -0.015 |  -2.027 | u_core.wmem[21][3]$_DFFE_PP_/D
+     9900 |       0 |    9931 |            0 |   +13.7% |  -0.015 |  -1.881 | u_core.wmem[62][26]$_DFFE_PP_/D
+     9910 |       0 |    9941 |            0 |   +13.7% |  -0.014 |  -1.736 | u_core.wmem[102][60]$_DFFE_PP_/D
+     9920 |       0 |    9951 |            0 |   +13.8% |  -0.014 |  -1.593 | u_core.u_eng.acc[27]$_DFFE_PN0P_/D
+     9930 |       0 |    9961 |            0 |   +13.8% |  -0.014 |  -1.453 | u_core.wmem[88][46]$_DFFE_PP_/D
+     9940 |       0 |    9971 |            0 |   +13.8% |  -0.013 |  -1.316 | u_core.xmem[19][2]$_DFFE_PP_/D
+     9950 |       0 |    9981 |            0 |   +13.8% |  -0.013 |  -1.185 | u_core.wmem[65][56]$_DFFE_PP_/D
+     9960 |       0 |    9990 |            0 |   +13.8% |  -0.012 |  -1.070 | u_core.wmem[51][15]$_DFFE_PP_/D
+     9970 |       0 |   10000 |            0 |   +13.8% |  -0.012 |  -0.946 | u_core.xmem[50][2]$_DFFE_PP_/D
+     9980 |       0 |   10010 |            0 |   +13.8% |  -0.012 |  -0.826 | u_core.wmem[80][60]$_DFFE_PP_/D
+     9990 |       0 |   10020 |            0 |   +13.8% |  -0.011 |  -0.710 | u_core.wmem[27][53]$_DFFE_PP_/D
+    10000 |       0 |   10030 |            0 |   +13.9% |  -0.011 |  -0.600 | u_core.wmem[26][60]$_DFFE_PP_/D
+    10010 |       0 |   10039 |            0 |   +13.9% |  -0.010 |  -0.505 | u_core.wmem[27][55]$_DFFE_PP_/D
+    10020 |       0 |   10049 |            0 |   +13.9% |  -0.010 |  -0.404 | u_core.xmem[51][6]$_DFFE_PP_/D
+    10030 |       0 |   10059 |            0 |   +13.9% |  -0.009 |  -0.308 | u_core.xmem[57][6]$_DFFE_PP_/D
+    10040 |       0 |   10069 |            0 |   +13.9% |  -0.008 |  -0.221 | u_core.c_rows[3]$_DFFE_PN0P_/D
+    10050 |       0 |   10079 |            0 |   +13.9% |  -0.007 |  -0.147 | u_core.wmem[127][15]$_DFFE_PP_/D
+    10060 |       0 |   10089 |            0 |   +13.9% |  -0.006 |  -0.082 | u_core.u_spi.bitcnt[2]$_DFFE_PN0P_/D
+    10070 |       0 |   10099 |            0 |   +14.0% |  -0.006 |  -0.031 | u_core.u_spi.bitcnt[2]$_DFFE_PN0P_/D
+    10080 |       0 |   10109 |            0 |   +14.0% |  -0.006 |  -0.007 | u_core.u_spi.bitcnt[2]$_DFFE_PN0P_/D
+    final |       0 |   10111 |            0 |   +14.0% |  -0.006 |  -0.006 | u_core.u_spi.bitcnt[2]$_DFFE_PN0P_/D
+--------------------------------------------------------------------------------------
+[WARNING RSZ-0066] Unable to repair all hold violations.
+[INFO RSZ-0032] Inserted 10111 hold buffers.
+[INFO RSZ-0506] Runtime: 39.92s
+Took 44 seconds: repair_timing -setup_margin 0 -hold_margin 0 -repair_tns 100 -match_cell_footprint -verbose
+Elapsed time: 0:00.46[h:]min:sec. CPU time: user 0.41 sys 0.03 (96%). Peak memory: 67680KB.
+Repair timing output passed lec test
+detailed_placement -quiet
+[INFO DPL-0009] Utilization: 80.1%
+[INFO DPL-0501] Legalized with 81160 moves: displacement total 94055.1 u, max 29.3 u; HPWL 2778829.6 -> 2854223.5 u (+2.7 %).
+[INFO DPL-0500] Runtime: 5.82s
+Took 6 seconds: detailed_placement -quiet
+check_placement -placeable -verbose
+estimate_parasitics
+Report metrics stage 4, cts final...
+
+==========================================================================
+cts final report_design_area
+--------------------------------------------------------------------------
+Design area 1346735 um^2 80% utilization.
+write_sdc -no_timestamp ./results/ihp-sg13g2/aurora_nano_u/base/4_1_cts.sdc
+write_db ./results/ihp-sg13g2/aurora_nano_u/base/4_1_cts.odb
+Elapsed time: 1:27.59[h:]min:sec. CPU time: user 114.89 sys 4.92 (136%). Peak memory: 814712KB.
+Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
+                                     s        s  Elapsed       MB [0:10)
+4_1_cts                .odb          0        0     0.96       66 9801bd98bc
+4_1_cts                .sdc                                       d9992aa4d5

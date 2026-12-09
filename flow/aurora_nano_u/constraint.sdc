@@ -14,7 +14,10 @@ set clk_io_name vclk_core
 create_clock -name $clk_io_name -period $clk_period
 set_clock_latency 0.480 [get_clocks clk_core]
 set_clock_latency 0.480 [get_clocks $clk_io_name]
-set_clock_uncertainty 0.25 [get_clocks clk_core]
+# setup margin 0.25 ns; hold margin 0.10 ns (launch and capture share the
+# same clock edge and most of the clock tree, and CRPR is applied)
+set_clock_uncertainty -setup 0.25 [get_clocks clk_core]
+set_clock_uncertainty -hold  0.10 [get_clocks clk_core]
 set_clock_transition 0.25 [get_clocks clk_core]
 
 set_driving_cell -lib_cell sg13g2_IOPadIn -pin pad [get_ports clk_PAD]

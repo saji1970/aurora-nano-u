@@ -1,0 +1,58 @@
+OpenROAD 26Q4-2853-g93e80ffb10 
+Features included (+) or not (-): -GPU +GUI
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 4 thread(s).
+source /OpenROAD-flow-scripts/flow/platforms/ihp-sg13g2/suppress_message.tcl
+read_liberty ./objects/binary_libs/ihp-sg13g2/sg13g2_stdcell_slow_1p08V_125C@1715979-1796494904-fcbeb325.blib
+read_liberty ./objects/binary_libs/ihp-sg13g2/sg13g2_io_slow_1p08V_3p0V_125C@194153-1796494904-fcbeb325.blib
+read_liberty ./objects/binary_libs/ihp-sg13g2/sg13g2_stdcell_fast_1p32V_m40C@1721355-1796494904-fcbeb325.blib
+read_liberty ./objects/binary_libs/ihp-sg13g2/sg13g2_io_fast_1p32V_3p6V_m40C@195462-1796494904-fcbeb325.blib
+define_scene slow -liberty "./objects/binary_libs/ihp-sg13g2/sg13g2_stdcell_slow_1p08V_125C@1715979-1796494904-fcbeb325.blib ./objects/binary_libs/ihp-sg13g2/sg13g2_io_slow_1p08V_3p0V_125C@194153-1796494904-fcbeb325.blib ./objects/binary_libs/ihp-sg13g2/sg13g2_io_slow_1p08V_3p0V_125C@194153-1796494904-fcbeb325.blib"
+define_scene fast -liberty "./objects/binary_libs/ihp-sg13g2/sg13g2_stdcell_fast_1p32V_m40C@1721355-1796494904-fcbeb325.blib ./objects/binary_libs/ihp-sg13g2/sg13g2_io_fast_1p32V_3p6V_m40C@195462-1796494904-fcbeb325.blib ./objects/binary_libs/ihp-sg13g2/sg13g2_io_fast_1p32V_3p6V_m40C@195462-1796494904-fcbeb325.blib"
+set_scene slow
+read_db ./results/ihp-sg13g2/aurora_nano_u/base/5_route.odb
+read_sdc ./results/ihp-sg13g2/aurora_nano_u/base/5_route.sdc
+source /OpenROAD-flow-scripts/flow/platforms/ihp-sg13g2/setRC.tcl
+[WARNING STA-0450] virtual clock vclk_core can not be propagated.
+[WARNING FIN-0010] Skipping layer OVERLAP.
+[WARNING FIN-0010] Skipping layer LOCKED.
+[WARNING FIN-0010] Skipping layer LOCKED1.
+[WARNING FIN-0010] Skipping layer LOCKED2.
+[WARNING FIN-0010] Skipping layer GatPoly.
+[WARNING FIN-0010] Skipping layer Cont.
+[INFO FIN-0003] Filling layer Metal1.
+[INFO FIN-0009] Filling 1487 areas with non-OPC fill.
+[INFO FIN-0004] Total fills: 0.
+[WARNING FIN-0010] Skipping layer Via1.
+[INFO FIN-0003] Filling layer Metal2.
+[INFO FIN-0009] Filling 29564 areas with non-OPC fill.
+[INFO FIN-0004] Total fills: 1117.
+[WARNING FIN-0010] Skipping layer Via2.
+[INFO FIN-0003] Filling layer Metal3.
+[INFO FIN-0009] Filling 11615 areas with non-OPC fill.
+[INFO FIN-0004] Total fills: 3685.
+[WARNING FIN-0010] Skipping layer Via3.
+[INFO FIN-0003] Filling layer Metal4.
+[INFO FIN-0009] Filling 3830 areas with non-OPC fill.
+[INFO FIN-0004] Total fills: 32963.
+[WARNING FIN-0010] Skipping layer Via4.
+[INFO FIN-0003] Filling layer Metal5.
+[INFO FIN-0009] Filling 560 areas with non-OPC fill.
+[INFO FIN-0004] Total fills: 75501.
+[WARNING FIN-0010] Skipping layer TopVia1.
+[INFO FIN-0003] Filling layer TopMetal1.
+[INFO FIN-0009] Filling 46 areas with non-OPC fill.
+[INFO FIN-0004] Total fills: 83761.
+[WARNING FIN-0010] Skipping layer TopVia2.
+[INFO FIN-0003] Filling layer TopMetal2.
+[INFO FIN-0009] Filling 44 areas with non-OPC fill.
+[INFO FIN-0004] Total fills: 92255.
+write_sdc -no_timestamp ./results/ihp-sg13g2/aurora_nano_u/base/6_1_fill.sdc
+write_db ./results/ihp-sg13g2/aurora_nano_u/base/6_1_fill.odb
+Elapsed time: 0:14.32[h:]min:sec. CPU time: user 13.65 sys 0.53 (99%). Peak memory: 791376KB.
+Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
+                                     s        s  Elapsed       MB [0:10)
+6_1_fill               .v           14       14     0.99      772 2afc7da071
+6_1_fill               .odb                                       bd1f72e34a
+6_1_fill               .sdc                                       d9992aa4d5

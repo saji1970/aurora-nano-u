@@ -18,7 +18,7 @@ layout cannot be made yet. Everything up to that point is here. Steps that need 
 | `constraints/aurora_nano_u_scl.sdc` | 40 MHz timing constraints | done; pad pin names to update **[needs SCL PDK]** |
 | `scripts/genus_synth.tcl` | Cadence Genus synthesis script for the ChipIN EDA grid | template; library paths **[needs SCL PDK]** |
 | `estimate/` | 180 nm size estimate using the open GF180MCU library as a stand-in | done |
-| `pinout.md` | die size, pad ring, QFN-16 package pinout and bonding table | done |
+| `pinout.md`, `bonding-table.xlsx`, `bonding-plan-qfn16.*` | die size, pad ring, QFN-16 package pinout, Excel bonding table, bonding drawing | done |
 | `application-guide.md` | how to get a Silicon Number and a shuttle slot through ChipIN or DLI | done |
 | `cover-letters.md` | emails to ChipIN, to a partner institute, and a DLI summary | drafts |
 | `../common/test-plan.md`, `../common/host_test_pico.py` | silicon test plan and host script, shared with the IHP route | done |

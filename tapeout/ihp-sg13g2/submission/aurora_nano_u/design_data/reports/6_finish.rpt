@@ -1,0 +1,875 @@
+
+==========================================================================
+finish report_tns
+--------------------------------------------------------------------------
+tns max 0.00
+
+==========================================================================
+finish report_wns
+--------------------------------------------------------------------------
+wns max 0.00
+
+==========================================================================
+finish report_worst_slack
+--------------------------------------------------------------------------
+worst slack max 6.91
+
+==========================================================================
+finish report_clock_min_period
+--------------------------------------------------------------------------
+clk_core period_min = 12.18 fmax = 82.09
+vclk_core period_min = 0.00 fmax = inf
+
+==========================================================================
+finish report_clock_skew
+--------------------------------------------------------------------------
+Clock clk_core
+   1.28 source latency u_core.u_spi.rx_byte[5]$_DFFE_PN0P_/CLK ^
+  -1.12 target latency u_core.wmem[90][21]$_DFFE_PP_/CLK ^
+   0.25 clock uncertainty
+  -0.01 CRPR
+--------------
+   0.41 setup skew
+
+Clock vclk_core
+No launch/capture paths found.
+
+
+==========================================================================
+finish report_checks -path_delay min
+--------------------------------------------------------------------------
+Startpoint: u_core.c_wbase[2]$_DFFE_PN0P_
+            (rising edge-triggered flip-flop clocked by clk_core)
+Endpoint: u_core.c_wbase[2]$_DFFE_PN0P_
+          (rising edge-triggered flip-flop clocked by clk_core)
+Path Group: clk_core
+Path Type: min
+Corner: fast
+
+Fanout     Cap    Slew   Delay    Time   Description
+-----------------------------------------------------------------------------
+                          0.00    0.00   clock clk_core (rise edge)
+                          0.00    0.00   clock source latency
+     1    0.16    0.18    0.00    0.00 ^ sg13g2_IOPad_clk/p2c (sg13g2_IOPadIn)
+                                         clk (net)
+                  0.28    0.11    0.11 ^ clkbuf_0_clk/A (sg13g2_buf_16)
+     4    0.22    0.05    0.12    0.23 ^ clkbuf_0_clk/X (sg13g2_buf_16)
+                                         clknet_0_clk (net)
+                  0.09    0.04    0.27 ^ clkbuf_2_3_0_clk/A (sg13g2_buf_16)
+    16    0.45    0.06    0.09    0.36 ^ clkbuf_2_3_0_clk/X (sg13g2_buf_16)
+                                         clknet_2_3_0_clk (net)
+                  0.12    0.05    0.41 ^ clkbuf_6_57_0_clk/A (sg13g2_buf_16)
+     4    0.10    0.03    0.09    0.49 ^ clkbuf_6_57_0_clk/X (sg13g2_buf_16)
+                                         clknet_6_57_0_clk (net)
+                  0.04    0.01    0.51 ^ clkbuf_8_231__f_clk/A (sg13g2_buf_16)
+     5    0.10    0.03    0.06    0.56 ^ clkbuf_8_231__f_clk/X (sg13g2_buf_16)
+                                         clknet_8_231__leaf_clk (net)
+                  0.03    0.01    0.57 ^ clkbuf_leaf_596_clk/A (sg13g2_buf_16)
+     8    0.03    0.02    0.05    0.62 ^ clkbuf_leaf_596_clk/X (sg13g2_buf_16)
+                                         clknet_leaf_596_clk (net)
+                  0.02    0.00    0.62 ^ u_core.c_wbase[2]$_DFFE_PN0P_/CLK (sg13g2_dfrbpq_1)
+     5    0.02    0.06    0.14    0.76 v u_core.c_wbase[2]$_DFFE_PN0P_/Q (sg13g2_dfrbpq_1)
+                                         u_core.c_wbase[2] (net)
+                  0.06    0.00    0.76 v _100016_/A1 (sg13g2_mux2_1)
+     1    0.00    0.02    0.08    0.84 v _100016_/X (sg13g2_mux2_1)
+                                         _054246_ (net)
+                  0.02    0.00    0.84 v u_core.c_wbase[2]$_DFFE_PN0P_/D (sg13g2_dfrbpq_1)
+                                  0.84   data arrival time
+
+                          0.00    0.00   clock clk_core (rise edge)
+                          0.00    0.00   clock source latency
+     1    0.16    0.18    0.00    0.00 ^ sg13g2_IOPad_clk/p2c (sg13g2_IOPadIn)
+                                         clk (net)
+                  0.29    0.11    0.11 ^ clkbuf_0_clk/A (sg13g2_buf_16)
+     4    0.23    0.05    0.12    0.24 ^ clkbuf_0_clk/X (sg13g2_buf_16)
+                                         clknet_0_clk (net)
+                  0.09    0.04    0.27 ^ clkbuf_2_3_0_clk/A (sg13g2_buf_16)
+    16    0.48    0.07    0.09    0.37 ^ clkbuf_2_3_0_clk/X (sg13g2_buf_16)
+                                         clknet_2_3_0_clk (net)
+                  0.13    0.05    0.42 ^ clkbuf_6_57_0_clk/A (sg13g2_buf_16)
+     4    0.11    0.03    0.09    0.51 ^ clkbuf_6_57_0_clk/X (sg13g2_buf_16)
+                                         clknet_6_57_0_clk (net)
+                  0.04    0.01    0.52 ^ clkbuf_8_231__f_clk/A (sg13g2_buf_16)
+     5    0.12    0.03    0.06    0.58 ^ clkbuf_8_231__f_clk/X (sg13g2_buf_16)
+                                         clknet_8_231__leaf_clk (net)
+                  0.03    0.01    0.59 ^ clkbuf_leaf_596_clk/A (sg13g2_buf_16)
+     8    0.03    0.02    0.05    0.64 ^ clkbuf_leaf_596_clk/X (sg13g2_buf_16)
+                                         clknet_leaf_596_clk (net)
+                  0.02    0.00    0.64 ^ u_core.c_wbase[2]$_DFFE_PN0P_/CLK (sg13g2_dfrbpq_1)
+                          0.25    0.89   clock uncertainty
+                         -0.02    0.87   clock reconvergence pessimism
+                         -0.02    0.84   library hold time
+                                  0.84   data required time
+-----------------------------------------------------------------------------
+                                  0.84   data required time
+                                 -0.84   data arrival time
+-----------------------------------------------------------------------------
+                                 -0.01   slack (VIOLATED)
+
+
+Startpoint: u_core.u_spi.tx_shift[7]$_DFFE_PN0P_
+            (rising edge-triggered flip-flop clocked by clk_core)
+Endpoint: spi_miso_PAD (output port clocked by vclk_core)
+Path Group: vclk_core
+Path Type: min
+Corner: fast
+
+Fanout     Cap    Slew   Delay    Time   Description
+-----------------------------------------------------------------------------
+                          0.00    0.00   clock clk_core (rise edge)
+                          0.00    0.00   clock source latency
+     1    0.16    0.18    0.00    0.00 ^ sg13g2_IOPad_clk/p2c (sg13g2_IOPadIn)
+                                         clk (net)
+                  0.28    0.11    0.11 ^ clkbuf_0_clk/A (sg13g2_buf_16)
+     4    0.22    0.05    0.12    0.23 ^ clkbuf_0_clk/X (sg13g2_buf_16)
+                                         clknet_0_clk (net)
+                  0.09    0.04    0.27 ^ clkbuf_2_3_0_clk/A (sg13g2_buf_16)
+    16    0.45    0.06    0.09    0.36 ^ clkbuf_2_3_0_clk/X (sg13g2_buf_16)
+                                         clknet_2_3_0_clk (net)
+                  0.14    0.06    0.42 ^ clkbuf_6_59_0_clk/A (sg13g2_buf_16)
+     4    0.09    0.03    0.09    0.51 ^ clkbuf_6_59_0_clk/X (sg13g2_buf_16)
+                                         clknet_6_59_0_clk (net)
+                  0.03    0.00    0.51 ^ clkbuf_8_237__f_clk/A (sg13g2_buf_16)
+     5    0.10    0.03    0.05    0.57 ^ clkbuf_8_237__f_clk/X (sg13g2_buf_16)
+                                         clknet_8_237__leaf_clk (net)
+                  0.03    0.01    0.58 ^ clkbuf_leaf_608_clk/A (sg13g2_buf_16)
+     8    0.03    0.02    0.05    0.63 ^ clkbuf_leaf_608_clk/X (sg13g2_buf_16)
+                                         clknet_leaf_608_clk (net)
+                  0.02    0.00    0.63 ^ u_core.u_spi.tx_shift[7]$_DFFE_PN0P_/CLK (sg13g2_dfrbpq_1)
+     2    0.10    0.21    0.24    0.86 v u_core.u_spi.tx_shift[7]$_DFFE_PN0P_/Q (sg13g2_dfrbpq_1)
+                                         spi_miso (net)
+                  0.28    0.03    0.89 v sg13g2_IOPad_spi_miso/c2p (sg13g2_IOPadOut4mA)
+     2    5.00    3.09    2.09    2.98 v sg13g2_IOPad_spi_miso/pad (sg13g2_IOPadOut4mA)
+                                         spi_miso_PAD (net)
+                  2.31    0.00    2.98 v spi_miso_PAD (inout)
+                                  2.98   data arrival time
+
+                  0.00    0.00    0.00   clock vclk_core (rise edge)
+                          0.48    0.48   clock network delay (ideal)
+                          0.00    0.48   clock reconvergence pessimism
+                         -5.00   -4.52   output external delay
+                                 -4.52   data required time
+-----------------------------------------------------------------------------
+                                 -4.52   data required time
+                                 -2.98   data arrival time
+-----------------------------------------------------------------------------
+                                  7.50   slack (MET)
+
+
+
+==========================================================================
+finish report_checks -path_delay max
+--------------------------------------------------------------------------
+Startpoint: u_core.addr[4]$_DFFE_PN0P_
+            (rising edge-triggered flip-flop clocked by clk_core)
+Endpoint: u_core.tx_next[7]$_DFFE_PN0P_
+          (rising edge-triggered flip-flop clocked by clk_core)
+Path Group: clk_core
+Path Type: max
+Corner: slow
+
+Fanout     Cap    Slew   Delay    Time   Description
+-----------------------------------------------------------------------------
+                          0.00    0.00   clock clk_core (rise edge)
+                          0.00    0.00   clock source latency
+     1    0.16    0.45    0.00    0.00 ^ sg13g2_IOPad_clk/p2c (sg13g2_IOPadIn)
+                                         clk (net)
+                  0.43    0.12    0.12 ^ clkbuf_0_clk/A (sg13g2_buf_16)
+     4    0.23    0.12    0.29    0.41 ^ clkbuf_0_clk/X (sg13g2_buf_16)
+                                         clknet_0_clk (net)
+                  0.15    0.04    0.45 ^ clkbuf_2_3_0_clk/A (sg13g2_buf_16)
+    16    0.48    0.20    0.25    0.69 ^ clkbuf_2_3_0_clk/X (sg13g2_buf_16)
+                                         clknet_2_3_0_clk (net)
+                  0.22    0.04    0.74 ^ clkbuf_6_48_0_clk/A (sg13g2_buf_16)
+     4    0.11    0.07    0.20    0.94 ^ clkbuf_6_48_0_clk/X (sg13g2_buf_16)
+                                         clknet_6_48_0_clk (net)
+                  0.07    0.01    0.94 ^ clkbuf_8_195__f_clk/A (sg13g2_buf_16)
+     6    0.14    0.07    0.15    1.09 ^ clkbuf_8_195__f_clk/X (sg13g2_buf_16)
+                                         clknet_8_195__leaf_clk (net)
+                  0.07    0.00    1.10 ^ clkbuf_leaf_542_clk/A (sg13g2_buf_16)
+     8    0.04    0.04    0.13    1.22 ^ clkbuf_leaf_542_clk/X (sg13g2_buf_16)
+                                         clknet_leaf_542_clk (net)
+                  0.04    0.00    1.22 ^ u_core.addr[4]$_DFFE_PN0P_/CLK (sg13g2_dfrbpq_1)
+     8    0.08    0.51    0.60    1.82 ^ u_core.addr[4]$_DFFE_PN0P_/Q (sg13g2_dfrbpq_1)
+                                         u_core.addr[4] (net)
+                  0.51    0.01    1.83 ^ _084277_/A (sg13g2_inv_1)
+     2    0.01    0.14    0.19    2.02 v _084277_/Y (sg13g2_inv_1)
+                                         _038531_ (net)
+                  0.14    0.00    2.02 v place27178/A (sg13g2_buf_1)
+     6    0.05    0.26    0.32    2.34 v place27178/X (sg13g2_buf_1)
+                                         net27177 (net)
+                  0.26    0.00    2.34 v place27177/A (sg13g2_buf_1)
+     8    0.13    0.69    0.64    2.98 v place27177/X (sg13g2_buf_1)
+                                         net27176 (net)
+                  0.69    0.01    2.99 v _084300_/B (sg13g2_nor3_1)
+     6    0.07    1.45    1.36    4.36 ^ _084300_/Y (sg13g2_nor3_1)
+                                         _038554_ (net)
+                  1.45    0.00    4.36 ^ place27017/A (sg13g2_buf_1)
+     6    0.11    0.72    0.84    5.20 ^ place27017/X (sg13g2_buf_1)
+                                         net27016 (net)
+                  0.72    0.00    5.20 ^ place26985/A (sg13g2_buf_1)
+     8    0.11    0.70    0.72    5.92 ^ place26985/X (sg13g2_buf_1)
+                                         net26984 (net)
+                  0.70    0.03    5.96 ^ place26970/A (sg13g2_buf_1)
+     8    0.08    0.49    0.59    6.55 ^ place26970/X (sg13g2_buf_1)
+                                         net26969 (net)
+                  0.49    0.02    6.57 ^ place26960/A (sg13g2_buf_1)
+     8    0.13    0.81    0.76    7.33 ^ place26960/X (sg13g2_buf_1)
+                                         net26959 (net)
+                  0.81    0.01    7.34 ^ place26957/A (sg13g2_buf_1)
+     4    0.04    0.25    0.45    7.78 ^ place26957/X (sg13g2_buf_1)
+                                         net26956 (net)
+                  0.25    0.00    7.79 ^ place26956/A (sg13g2_buf_1)
+     8    0.06    0.39    0.43    8.22 ^ place26956/X (sg13g2_buf_1)
+                                         net26955 (net)
+                  0.39    0.00    8.22 ^ _128559_/A2 (sg13g2_a22oi_1)
+     1    0.01    0.16    0.25    8.46 v _128559_/Y (sg13g2_a22oi_1)
+                                         _072759_ (net)
+                  0.16    0.00    8.46 v _128563_/C (sg13g2_and4_1)
+     1    0.02    0.12    0.26    8.73 v _128563_/X (sg13g2_and4_1)
+                                         _072763_ (net)
+                  0.12    0.00    8.73 v _128579_/A2 (sg13g2_o21ai_1)
+     1    0.03    0.59    0.42    9.15 ^ _128579_/Y (sg13g2_o21ai_1)
+                                         _072779_ (net)
+                  0.59    0.00    9.15 ^ _128706_/A2 (sg13g2_a221oi_1)
+     1    0.00    0.34    0.30    9.45 v _128706_/Y (sg13g2_a221oi_1)
+                                         _072906_ (net)
+                  0.34    0.00    9.45 v _128708_/B1 (sg13g2_o21ai_1)
+     1    0.03    0.50    0.33    9.78 ^ _128708_/Y (sg13g2_o21ai_1)
+                                         _072908_ (net)
+                  0.50    0.00    9.79 ^ _128911_/B (sg13g2_nand3_1)
+     1    0.10    1.37    1.27   11.06 v _128911_/Y (sg13g2_nand3_1)
+                                         _073111_ (net)
+                  1.37    0.02   11.08 v _128913_/C (sg13g2_nand3_1)
+     2    0.02    0.36    0.47   11.55 ^ _128913_/Y (sg13g2_nand3_1)
+                                         _073113_ (net)
+                  0.36    0.00   11.55 ^ _129113_/A (sg13g2_nor4_1)
+     1    0.01    0.32    0.20   11.75 v _129113_/Y (sg13g2_nor4_1)
+                                         _073313_ (net)
+                  0.32    0.00   11.75 v _129115_/B (sg13g2_or3_1)
+     1    0.03    0.19    0.46   12.21 v _129115_/X (sg13g2_or3_1)
+                                         _073315_ (net)
+                  0.19    0.01   12.21 v _129117_/B1 (sg13g2_o21ai_1)
+     1    0.05    0.76    0.36   12.58 ^ _129117_/Y (sg13g2_o21ai_1)
+                                         _073317_ (net)
+                  0.76    0.01   12.59 ^ _129119_/B1 (sg13g2_o21ai_1)
+     1    0.00    0.17    0.20   12.79 v _129119_/Y (sg13g2_o21ai_1)
+                                         _073319_ (net)
+                  0.17    0.00   12.80 v _129123_/A2 (sg13g2_a21oi_1)
+     1    0.00    0.08    0.15   12.95 ^ _129123_/Y (sg13g2_a21oi_1)
+                                         _010287_ (net)
+                  0.08    0.00   12.95 ^ u_core.tx_next[7]$_DFFE_PN0P_/D (sg13g2_dfrbpq_1)
+                                 12.95   data arrival time
+
+                         20.00   20.00   clock clk_core (rise edge)
+                          0.00   20.00   clock source latency
+     1    0.16    0.45    0.00   20.00 ^ sg13g2_IOPad_clk/p2c (sg13g2_IOPadIn)
+                                         clk (net)
+                  0.42    0.12   20.12 ^ clkbuf_0_clk/A (sg13g2_buf_16)
+     4    0.22    0.12    0.28   20.40 ^ clkbuf_0_clk/X (sg13g2_buf_16)
+                                         clknet_0_clk (net)
+                  0.14    0.04   20.44 ^ clkbuf_2_3_0_clk/A (sg13g2_buf_16)
+    16    0.45    0.19    0.24   20.68 ^ clkbuf_2_3_0_clk/X (sg13g2_buf_16)
+                                         clknet_2_3_0_clk (net)
+                  0.21    0.05   20.73 ^ clkbuf_6_57_0_clk/A (sg13g2_buf_16)
+     4    0.10    0.07    0.20   20.93 ^ clkbuf_6_57_0_clk/X (sg13g2_buf_16)
+                                         clknet_6_57_0_clk (net)
+                  0.07    0.01   20.94 ^ clkbuf_8_228__f_clk/A (sg13g2_buf_16)
+     5    0.11    0.06    0.14   21.08 ^ clkbuf_8_228__f_clk/X (sg13g2_buf_16)
+                                         clknet_8_228__leaf_clk (net)
+                  0.06    0.01   21.09 ^ clkbuf_leaf_600_clk/A (sg13g2_buf_16)
+     8    0.04    0.04    0.12   21.21 ^ clkbuf_leaf_600_clk/X (sg13g2_buf_16)
+                                         clknet_leaf_600_clk (net)
+                  0.04    0.00   21.21 ^ u_core.tx_next[7]$_DFFE_PN0P_/CLK (sg13g2_dfrbpq_1)
+                         -0.25   20.96   clock uncertainty
+                          0.02   20.98   clock reconvergence pessimism
+                         -0.21   20.76   library setup time
+                                 20.76   data required time
+-----------------------------------------------------------------------------
+                                 20.76   data required time
+                                -12.95   data arrival time
+-----------------------------------------------------------------------------
+                                  7.82   slack (MET)
+
+
+Startpoint: u_core.u_eng.done$_DFFE_PN0P_
+            (rising edge-triggered flip-flop clocked by clk_core)
+Endpoint: irq_done_PAD (output port clocked by vclk_core)
+Path Group: vclk_core
+Path Type: max
+Corner: slow
+
+Fanout     Cap    Slew   Delay    Time   Description
+-----------------------------------------------------------------------------
+                          0.00    0.00   clock clk_core (rise edge)
+                          0.00    0.00   clock source latency
+     1    0.16    0.45    0.00    0.00 ^ sg13g2_IOPad_clk/p2c (sg13g2_IOPadIn)
+                                         clk (net)
+                  0.43    0.12    0.12 ^ clkbuf_0_clk/A (sg13g2_buf_16)
+     4    0.23    0.12    0.29    0.41 ^ clkbuf_0_clk/X (sg13g2_buf_16)
+                                         clknet_0_clk (net)
+                  0.15    0.04    0.45 ^ clkbuf_2_3_0_clk/A (sg13g2_buf_16)
+    16    0.48    0.20    0.25    0.69 ^ clkbuf_2_3_0_clk/X (sg13g2_buf_16)
+                                         clknet_2_3_0_clk (net)
+                  0.23    0.06    0.75 ^ clkbuf_6_57_0_clk/A (sg13g2_buf_16)
+     4    0.11    0.07    0.21    0.96 ^ clkbuf_6_57_0_clk/X (sg13g2_buf_16)
+                                         clknet_6_57_0_clk (net)
+                  0.07    0.01    0.97 ^ clkbuf_8_230__f_clk/A (sg13g2_buf_16)
+     5    0.11    0.06    0.14    1.11 ^ clkbuf_8_230__f_clk/X (sg13g2_buf_16)
+                                         clknet_8_230__leaf_clk (net)
+                  0.06    0.01    1.12 ^ clkbuf_leaf_601_clk/A (sg13g2_buf_16)
+     8    0.04    0.04    0.12    1.24 ^ clkbuf_leaf_601_clk/X (sg13g2_buf_16)
+                                         clknet_leaf_601_clk (net)
+                  0.04    0.00    1.24 ^ u_core.u_eng.done$_DFFE_PN0P_/CLK (sg13g2_dfrbpq_1)
+     4    0.12    0.74    0.75    1.99 ^ u_core.u_eng.done$_DFFE_PN0P_/Q (sg13g2_dfrbpq_1)
+                                         irq_done (net)
+                  0.74    0.03    2.02 ^ place28992/A (sg13g2_buf_1)
+     1    0.11    0.72    0.75    2.76 ^ place28992/X (sg13g2_buf_1)
+                                         net28991 (net)
+                  0.96    0.04    2.80 ^ sg13g2_IOPad_irq_done/c2p (sg13g2_IOPadOut4mA)
+     2    5.00    7.29    5.77    8.57 ^ sg13g2_IOPad_irq_done/pad (sg13g2_IOPadOut4mA)
+                                         irq_done_PAD (net)
+                  5.47    0.00    8.57 ^ irq_done_PAD (inout)
+                                  8.57   data arrival time
+
+                  0.00   20.00   20.00   clock vclk_core (rise edge)
+                          0.48   20.48   clock network delay (ideal)
+                          0.00   20.48   clock reconvergence pessimism
+                         -5.00   15.48   output external delay
+                                 15.48   data required time
+-----------------------------------------------------------------------------
+                                 15.48   data required time
+                                 -8.57   data arrival time
+-----------------------------------------------------------------------------
+                                  6.91   slack (MET)
+
+
+
+==========================================================================
+finish report_checks -unconstrained
+--------------------------------------------------------------------------
+Startpoint: u_core.addr[4]$_DFFE_PN0P_
+            (rising edge-triggered flip-flop clocked by clk_core)
+Endpoint: u_core.tx_next[7]$_DFFE_PN0P_
+          (rising edge-triggered flip-flop clocked by clk_core)
+Path Group: clk_core
+Path Type: max
+Corner: slow
+
+Fanout     Cap    Slew   Delay    Time   Description
+-----------------------------------------------------------------------------
+                          0.00    0.00   clock clk_core (rise edge)
+                          0.00    0.00   clock source latency
+     1    0.16    0.45    0.00    0.00 ^ sg13g2_IOPad_clk/p2c (sg13g2_IOPadIn)
+                                         clk (net)
+                  0.43    0.12    0.12 ^ clkbuf_0_clk/A (sg13g2_buf_16)
+     4    0.23    0.12    0.29    0.41 ^ clkbuf_0_clk/X (sg13g2_buf_16)
+                                         clknet_0_clk (net)
+                  0.15    0.04    0.45 ^ clkbuf_2_3_0_clk/A (sg13g2_buf_16)
+    16    0.48    0.20    0.25    0.69 ^ clkbuf_2_3_0_clk/X (sg13g2_buf_16)
+                                         clknet_2_3_0_clk (net)
+                  0.22    0.04    0.74 ^ clkbuf_6_48_0_clk/A (sg13g2_buf_16)
+     4    0.11    0.07    0.20    0.94 ^ clkbuf_6_48_0_clk/X (sg13g2_buf_16)
+                                         clknet_6_48_0_clk (net)
+                  0.07    0.01    0.94 ^ clkbuf_8_195__f_clk/A (sg13g2_buf_16)
+     6    0.14    0.07    0.15    1.09 ^ clkbuf_8_195__f_clk/X (sg13g2_buf_16)
+                                         clknet_8_195__leaf_clk (net)
+                  0.07    0.00    1.10 ^ clkbuf_leaf_542_clk/A (sg13g2_buf_16)
+     8    0.04    0.04    0.13    1.22 ^ clkbuf_leaf_542_clk/X (sg13g2_buf_16)
+                                         clknet_leaf_542_clk (net)
+                  0.04    0.00    1.22 ^ u_core.addr[4]$_DFFE_PN0P_/CLK (sg13g2_dfrbpq_1)
+     8    0.08    0.51    0.60    1.82 ^ u_core.addr[4]$_DFFE_PN0P_/Q (sg13g2_dfrbpq_1)
+                                         u_core.addr[4] (net)
+                  0.51    0.01    1.83 ^ _084277_/A (sg13g2_inv_1)
+     2    0.01    0.14    0.19    2.02 v _084277_/Y (sg13g2_inv_1)
+                                         _038531_ (net)
+                  0.14    0.00    2.02 v place27178/A (sg13g2_buf_1)
+     6    0.05    0.26    0.32    2.34 v place27178/X (sg13g2_buf_1)
+                                         net27177 (net)
+                  0.26    0.00    2.34 v place27177/A (sg13g2_buf_1)
+     8    0.13    0.69    0.64    2.98 v place27177/X (sg13g2_buf_1)
+                                         net27176 (net)
+                  0.69    0.01    2.99 v _084300_/B (sg13g2_nor3_1)
+     6    0.07    1.45    1.36    4.36 ^ _084300_/Y (sg13g2_nor3_1)
+                                         _038554_ (net)
+                  1.45    0.00    4.36 ^ place27017/A (sg13g2_buf_1)
+     6    0.11    0.72    0.84    5.20 ^ place27017/X (sg13g2_buf_1)
+                                         net27016 (net)
+                  0.72    0.00    5.20 ^ place26985/A (sg13g2_buf_1)
+     8    0.11    0.70    0.72    5.92 ^ place26985/X (sg13g2_buf_1)
+                                         net26984 (net)
+                  0.70    0.03    5.96 ^ place26970/A (sg13g2_buf_1)
+     8    0.08    0.49    0.59    6.55 ^ place26970/X (sg13g2_buf_1)
+                                         net26969 (net)
+                  0.49    0.02    6.57 ^ place26960/A (sg13g2_buf_1)
+     8    0.13    0.81    0.76    7.33 ^ place26960/X (sg13g2_buf_1)
+                                         net26959 (net)
+                  0.81    0.01    7.34 ^ place26957/A (sg13g2_buf_1)
+     4    0.04    0.25    0.45    7.78 ^ place26957/X (sg13g2_buf_1)
+                                         net26956 (net)
+                  0.25    0.00    7.79 ^ place26956/A (sg13g2_buf_1)
+     8    0.06    0.39    0.43    8.22 ^ place26956/X (sg13g2_buf_1)
+                                         net26955 (net)
+                  0.39    0.00    8.22 ^ _128559_/A2 (sg13g2_a22oi_1)
+     1    0.01    0.16    0.25    8.46 v _128559_/Y (sg13g2_a22oi_1)
+                                         _072759_ (net)
+                  0.16    0.00    8.46 v _128563_/C (sg13g2_and4_1)
+     1    0.02    0.12    0.26    8.73 v _128563_/X (sg13g2_and4_1)
+                                         _072763_ (net)
+                  0.12    0.00    8.73 v _128579_/A2 (sg13g2_o21ai_1)
+     1    0.03    0.59    0.42    9.15 ^ _128579_/Y (sg13g2_o21ai_1)
+                                         _072779_ (net)
+                  0.59    0.00    9.15 ^ _128706_/A2 (sg13g2_a221oi_1)
+     1    0.00    0.34    0.30    9.45 v _128706_/Y (sg13g2_a221oi_1)
+                                         _072906_ (net)
+                  0.34    0.00    9.45 v _128708_/B1 (sg13g2_o21ai_1)
+     1    0.03    0.50    0.33    9.78 ^ _128708_/Y (sg13g2_o21ai_1)
+                                         _072908_ (net)
+                  0.50    0.00    9.79 ^ _128911_/B (sg13g2_nand3_1)
+     1    0.10    1.37    1.27   11.06 v _128911_/Y (sg13g2_nand3_1)
+                                         _073111_ (net)
+                  1.37    0.02   11.08 v _128913_/C (sg13g2_nand3_1)
+     2    0.02    0.36    0.47   11.55 ^ _128913_/Y (sg13g2_nand3_1)
+                                         _073113_ (net)
+                  0.36    0.00   11.55 ^ _129113_/A (sg13g2_nor4_1)
+     1    0.01    0.32    0.20   11.75 v _129113_/Y (sg13g2_nor4_1)
+                                         _073313_ (net)
+                  0.32    0.00   11.75 v _129115_/B (sg13g2_or3_1)
+     1    0.03    0.19    0.46   12.21 v _129115_/X (sg13g2_or3_1)
+                                         _073315_ (net)
+                  0.19    0.01   12.21 v _129117_/B1 (sg13g2_o21ai_1)
+     1    0.05    0.76    0.36   12.58 ^ _129117_/Y (sg13g2_o21ai_1)
+                                         _073317_ (net)
+                  0.76    0.01   12.59 ^ _129119_/B1 (sg13g2_o21ai_1)
+     1    0.00    0.17    0.20   12.79 v _129119_/Y (sg13g2_o21ai_1)
+                                         _073319_ (net)
+                  0.17    0.00   12.80 v _129123_/A2 (sg13g2_a21oi_1)
+     1    0.00    0.08    0.15   12.95 ^ _129123_/Y (sg13g2_a21oi_1)
+                                         _010287_ (net)
+                  0.08    0.00   12.95 ^ u_core.tx_next[7]$_DFFE_PN0P_/D (sg13g2_dfrbpq_1)
+                                 12.95   data arrival time
+
+                         20.00   20.00   clock clk_core (rise edge)
+                          0.00   20.00   clock source latency
+     1    0.16    0.45    0.00   20.00 ^ sg13g2_IOPad_clk/p2c (sg13g2_IOPadIn)
+                                         clk (net)
+                  0.42    0.12   20.12 ^ clkbuf_0_clk/A (sg13g2_buf_16)
+     4    0.22    0.12    0.28   20.40 ^ clkbuf_0_clk/X (sg13g2_buf_16)
+                                         clknet_0_clk (net)
+                  0.14    0.04   20.44 ^ clkbuf_2_3_0_clk/A (sg13g2_buf_16)
+    16    0.45    0.19    0.24   20.68 ^ clkbuf_2_3_0_clk/X (sg13g2_buf_16)
+                                         clknet_2_3_0_clk (net)
+                  0.21    0.05   20.73 ^ clkbuf_6_57_0_clk/A (sg13g2_buf_16)
+     4    0.10    0.07    0.20   20.93 ^ clkbuf_6_57_0_clk/X (sg13g2_buf_16)
+                                         clknet_6_57_0_clk (net)
+                  0.07    0.01   20.94 ^ clkbuf_8_228__f_clk/A (sg13g2_buf_16)
+     5    0.11    0.06    0.14   21.08 ^ clkbuf_8_228__f_clk/X (sg13g2_buf_16)
+                                         clknet_8_228__leaf_clk (net)
+                  0.06    0.01   21.09 ^ clkbuf_leaf_600_clk/A (sg13g2_buf_16)
+     8    0.04    0.04    0.12   21.21 ^ clkbuf_leaf_600_clk/X (sg13g2_buf_16)
+                                         clknet_leaf_600_clk (net)
+                  0.04    0.00   21.21 ^ u_core.tx_next[7]$_DFFE_PN0P_/CLK (sg13g2_dfrbpq_1)
+                         -0.25   20.96   clock uncertainty
+                          0.02   20.98   clock reconvergence pessimism
+                         -0.21   20.76   library setup time
+                                 20.76   data required time
+-----------------------------------------------------------------------------
+                                 20.76   data required time
+                                -12.95   data arrival time
+-----------------------------------------------------------------------------
+                                  7.82   slack (MET)
+
+
+Startpoint: u_core.u_eng.done$_DFFE_PN0P_
+            (rising edge-triggered flip-flop clocked by clk_core)
+Endpoint: irq_done_PAD (output port clocked by vclk_core)
+Path Group: vclk_core
+Path Type: max
+Corner: slow
+
+Fanout     Cap    Slew   Delay    Time   Description
+-----------------------------------------------------------------------------
+                          0.00    0.00   clock clk_core (rise edge)
+                          0.00    0.00   clock source latency
+     1    0.16    0.45    0.00    0.00 ^ sg13g2_IOPad_clk/p2c (sg13g2_IOPadIn)
+                                         clk (net)
+                  0.43    0.12    0.12 ^ clkbuf_0_clk/A (sg13g2_buf_16)
+     4    0.23    0.12    0.29    0.41 ^ clkbuf_0_clk/X (sg13g2_buf_16)
+                                         clknet_0_clk (net)
+                  0.15    0.04    0.45 ^ clkbuf_2_3_0_clk/A (sg13g2_buf_16)
+    16    0.48    0.20    0.25    0.69 ^ clkbuf_2_3_0_clk/X (sg13g2_buf_16)
+                                         clknet_2_3_0_clk (net)
+                  0.23    0.06    0.75 ^ clkbuf_6_57_0_clk/A (sg13g2_buf_16)
+     4    0.11    0.07    0.21    0.96 ^ clkbuf_6_57_0_clk/X (sg13g2_buf_16)
+                                         clknet_6_57_0_clk (net)
+                  0.07    0.01    0.97 ^ clkbuf_8_230__f_clk/A (sg13g2_buf_16)
+     5    0.11    0.06    0.14    1.11 ^ clkbuf_8_230__f_clk/X (sg13g2_buf_16)
+                                         clknet_8_230__leaf_clk (net)
+                  0.06    0.01    1.12 ^ clkbuf_leaf_601_clk/A (sg13g2_buf_16)
+     8    0.04    0.04    0.12    1.24 ^ clkbuf_leaf_601_clk/X (sg13g2_buf_16)
+                                         clknet_leaf_601_clk (net)
+                  0.04    0.00    1.24 ^ u_core.u_eng.done$_DFFE_PN0P_/CLK (sg13g2_dfrbpq_1)
+     4    0.12    0.74    0.75    1.99 ^ u_core.u_eng.done$_DFFE_PN0P_/Q (sg13g2_dfrbpq_1)
+                                         irq_done (net)
+                  0.74    0.03    2.02 ^ place28992/A (sg13g2_buf_1)
+     1    0.11    0.72    0.75    2.76 ^ place28992/X (sg13g2_buf_1)
+                                         net28991 (net)
+                  0.96    0.04    2.80 ^ sg13g2_IOPad_irq_done/c2p (sg13g2_IOPadOut4mA)
+     2    5.00    7.29    5.77    8.57 ^ sg13g2_IOPad_irq_done/pad (sg13g2_IOPadOut4mA)
+                                         irq_done_PAD (net)
+                  5.47    0.00    8.57 ^ irq_done_PAD (inout)
+                                  8.57   data arrival time
+
+                  0.00   20.00   20.00   clock vclk_core (rise edge)
+                          0.48   20.48   clock network delay (ideal)
+                          0.00   20.48   clock reconvergence pessimism
+                         -5.00   15.48   output external delay
+                                 15.48   data required time
+-----------------------------------------------------------------------------
+                                 15.48   data required time
+                                 -8.57   data arrival time
+-----------------------------------------------------------------------------
+                                  6.91   slack (MET)
+
+
+
+==========================================================================
+finish report_check_types -max_slew -max_cap -max_fanout -violators
+--------------------------------------------------------------------------
+max slew
+
+Pin                                    Limit    Slew   Slack
+------------------------------------------------------------
+sg13g2_IOPad_busy/pad                   3.00    7.29   -4.29 (VIOLATED)
+sg13g2_IOPad_irq_done/pad               3.00    7.29   -4.29 (VIOLATED)
+sg13g2_IOPad_spi_miso/pad               3.00    7.29   -4.29 (VIOLATED)
+busy_PAD                                3.00    7.29   -4.29 (VIOLATED)
+irq_done_PAD                            3.00    7.29   -4.29 (VIOLATED)
+spi_miso_PAD                            3.00    7.29   -4.29 (VIOLATED)
+IO_BOND_sg13g2_IOPad_busy/pad           3.00    5.47   -2.47 (VIOLATED)
+IO_BOND_sg13g2_IOPad_irq_done/pad       3.00    5.47   -2.47 (VIOLATED)
+IO_BOND_sg13g2_IOPad_spi_miso/pad       3.00    5.47   -2.47 (VIOLATED)
+
+max fanout
+
+Pin                                   Limit Fanout  Slack
+---------------------------------------------------------
+place25147/X                              8     38    -30 (VIOLATED)
+_118188_/Y                                8     17     -9 (VIOLATED)
+place24339/X                              8     17     -9 (VIOLATED)
+clkbuf_2_0_0_clk/X                        8     16     -8 (VIOLATED)
+clkbuf_2_1_0_clk/X                        8     16     -8 (VIOLATED)
+clkbuf_2_2_0_clk/X                        8     16     -8 (VIOLATED)
+clkbuf_2_3_0_clk/X                        8     16     -8 (VIOLATED)
+place23511/X                              8     16     -8 (VIOLATED)
+place28240/X                              8     16     -8 (VIOLATED)
+_121141_/Y                                8     15     -7 (VIOLATED)
+place25106/X                              8     15     -7 (VIOLATED)
+place26391/X                              8     15     -7 (VIOLATED)
+place25123/X                              8     14     -6 (VIOLATED)
+place26317/X                              8     14     -6 (VIOLATED)
+place26319/X                              8     14     -6 (VIOLATED)
+_106450_/Y                                8     13     -5 (VIOLATED)
+_122379_/Y                                8     13     -5 (VIOLATED)
+place25153/X                              8     12     -4 (VIOLATED)
+place26251/X                              8     12     -4 (VIOLATED)
+place27104/X                              8     12     -4 (VIOLATED)
+place29755/X                              8     12     -4 (VIOLATED)
+place25102/X                              8     11     -3 (VIOLATED)
+place25157/X                              8     11     -3 (VIOLATED)
+place26668/X                              8     11     -3 (VIOLATED)
+place29364/X                              8     11     -3 (VIOLATED)
+_122225_/Y                                8     10     -2 (VIOLATED)
+place25130/X                              8     10     -2 (VIOLATED)
+place26210/X                              8     10     -2 (VIOLATED)
+place26242/X                              8     10     -2 (VIOLATED)
+place26330/X                              8     10     -2 (VIOLATED)
+place27128/X                              8     10     -2 (VIOLATED)
+place27284/X                              8     10     -2 (VIOLATED)
+_104894_/Y                                8      9        (VIOLATED)
+place23534/X                              8      9        (VIOLATED)
+place25124/X                              8      9        (VIOLATED)
+place25146/X                              8      9        (VIOLATED)
+place25798/X                              8      9        (VIOLATED)
+place25829/X                              8      9        (VIOLATED)
+place25850/X                              8      9        (VIOLATED)
+place26907/X                              8      9        (VIOLATED)
+place27061/X                              8      9        (VIOLATED)
+place27064/X                              8      9        (VIOLATED)
+place29301/X                              8      9        (VIOLATED)
+place29428/X                              8      9        (VIOLATED)
+place29608/X                              8      9        (VIOLATED)
+
+max capacitance
+
+Pin                                    Limit     Cap   Slack
+------------------------------------------------------------
+clk_PAD                                 0.50    5.27   -4.77 (VIOLATED)
+
+rst_n_PAD                               0.50    5.27   -4.77 (VIOLATED)
+
+spi_cs_n_PAD                            0.50    5.27   -4.77 (VIOLATED)
+
+spi_mosi_PAD                            0.50    5.27   -4.77 (VIOLATED)
+
+spi_sck_PAD                             0.50    5.27   -4.77 (VIOLATED)
+
+busy_PAD                                0.50    5.00   -4.50 (VIOLATED)
+
+irq_done_PAD                            0.50    5.00   -4.50 (VIOLATED)
+
+spi_miso_PAD                            0.50    5.00   -4.50 (VIOLATED)
+
+sg13g2_IOPad_busy/pad                   0.50    5.00   -4.50 (VIOLATED)
+
+sg13g2_IOPad_irq_done/pad               0.50    5.00   -4.50 (VIOLATED)
+
+sg13g2_IOPad_spi_miso/pad               0.50    5.00   -4.50 (VIOLATED)
+
+_084936_/Y                              0.30    0.30   -0.00 (VIOLATED)
+
+
+==========================================================================
+finish max_slew_check_slack
+--------------------------------------------------------------------------
+-4.288440704345703
+
+==========================================================================
+finish max_slew_check_limit
+--------------------------------------------------------------------------
+3.0
+
+==========================================================================
+finish max_slew_check_slack_limit
+--------------------------------------------------------------------------
+-1.4295
+
+==========================================================================
+finish max_fanout_check_slack
+--------------------------------------------------------------------------
+-30.0
+
+==========================================================================
+finish max_fanout_check_limit
+--------------------------------------------------------------------------
+8.0
+
+==========================================================================
+finish max_fanout_check_slack_limit
+--------------------------------------------------------------------------
+-3.7500
+
+==========================================================================
+finish max_capacitance_check_slack
+--------------------------------------------------------------------------
+-4.767806053161621
+
+==========================================================================
+finish max_capacitance_check_limit
+--------------------------------------------------------------------------
+0.5
+
+==========================================================================
+finish max_capacitance_check_slack_limit
+--------------------------------------------------------------------------
+-9.5356
+
+==========================================================================
+finish max_slew_violation_count
+--------------------------------------------------------------------------
+max slew violation count 9
+
+==========================================================================
+finish max_fanout_violation_count
+--------------------------------------------------------------------------
+max fanout violation count 45
+
+==========================================================================
+finish max_cap_violation_count
+--------------------------------------------------------------------------
+max cap violation count 12
+
+==========================================================================
+finish setup_violation_count
+--------------------------------------------------------------------------
+setup violation count 0
+
+==========================================================================
+finish hold_violation_count
+--------------------------------------------------------------------------
+hold violation count 16
+
+==========================================================================
+finish report_checks -path_delay max reg to reg
+--------------------------------------------------------------------------
+Startpoint: u_core.addr[4]$_DFFE_PN0P_
+            (rising edge-triggered flip-flop clocked by clk_core)
+Endpoint: u_core.tx_next[7]$_DFFE_PN0P_
+          (rising edge-triggered flip-flop clocked by clk_core)
+Path Group: clk_core
+Path Type: max
+Corner: slow
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock clk_core (rise edge)
+   0.00    0.00   clock source latency
+   0.00    0.00 ^ sg13g2_IOPad_clk/p2c (sg13g2_IOPadIn)
+   0.41    0.41 ^ clkbuf_0_clk/X (sg13g2_buf_16)
+   0.29    0.69 ^ clkbuf_2_3_0_clk/X (sg13g2_buf_16)
+   0.25    0.94 ^ clkbuf_6_48_0_clk/X (sg13g2_buf_16)
+   0.15    1.09 ^ clkbuf_8_195__f_clk/X (sg13g2_buf_16)
+   0.13    1.22 ^ clkbuf_leaf_542_clk/X (sg13g2_buf_16)
+   0.00    1.22 ^ u_core.addr[4]$_DFFE_PN0P_/CLK (sg13g2_dfrbpq_1)
+   0.60    1.82 ^ u_core.addr[4]$_DFFE_PN0P_/Q (sg13g2_dfrbpq_1)
+   0.21    2.02 v _084277_/Y (sg13g2_inv_1)
+   0.32    2.34 v place27178/X (sg13g2_buf_1)
+   0.64    2.98 v place27177/X (sg13g2_buf_1)
+   1.37    4.36 ^ _084300_/Y (sg13g2_nor3_1)
+   0.84    5.20 ^ place27017/X (sg13g2_buf_1)
+   0.73    5.92 ^ place26985/X (sg13g2_buf_1)
+   0.62    6.55 ^ place26970/X (sg13g2_buf_1)
+   0.78    7.33 ^ place26960/X (sg13g2_buf_1)
+   0.45    7.78 ^ place26957/X (sg13g2_buf_1)
+   0.43    8.22 ^ place26956/X (sg13g2_buf_1)
+   0.25    8.46 v _128559_/Y (sg13g2_a22oi_1)
+   0.26    8.73 v _128563_/X (sg13g2_and4_1)
+   0.42    9.15 ^ _128579_/Y (sg13g2_o21ai_1)
+   0.30    9.45 v _128706_/Y (sg13g2_a221oi_1)
+   0.33    9.78 ^ _128708_/Y (sg13g2_o21ai_1)
+   1.27   11.06 v _128911_/Y (sg13g2_nand3_1)
+   0.49   11.55 ^ _128913_/Y (sg13g2_nand3_1)
+   0.21   11.75 v _129113_/Y (sg13g2_nor4_1)
+   0.46   12.21 v _129115_/X (sg13g2_or3_1)
+   0.37   12.58 ^ _129117_/Y (sg13g2_o21ai_1)
+   0.22   12.79 v _129119_/Y (sg13g2_o21ai_1)
+   0.15   12.95 ^ _129123_/Y (sg13g2_a21oi_1)
+   0.00   12.95 ^ u_core.tx_next[7]$_DFFE_PN0P_/D (sg13g2_dfrbpq_1)
+          12.95   data arrival time
+
+  20.00   20.00   clock clk_core (rise edge)
+   0.00   20.00   clock source latency
+   0.00   20.00 ^ sg13g2_IOPad_clk/p2c (sg13g2_IOPadIn)
+   0.40   20.40 ^ clkbuf_0_clk/X (sg13g2_buf_16)
+   0.28   20.68 ^ clkbuf_2_3_0_clk/X (sg13g2_buf_16)
+   0.25   20.93 ^ clkbuf_6_57_0_clk/X (sg13g2_buf_16)
+   0.15   21.08 ^ clkbuf_8_228__f_clk/X (sg13g2_buf_16)
+   0.13   21.21 ^ clkbuf_leaf_600_clk/X (sg13g2_buf_16)
+   0.00   21.21 ^ u_core.tx_next[7]$_DFFE_PN0P_/CLK (sg13g2_dfrbpq_1)
+  -0.25   20.96   clock uncertainty
+   0.02   20.98   clock reconvergence pessimism
+  -0.21   20.76   library setup time
+          20.76   data required time
+---------------------------------------------------------
+          20.76   data required time
+         -12.95   data arrival time
+---------------------------------------------------------
+           7.82   slack (MET)
+
+
+
+==========================================================================
+finish report_checks -path_delay min reg to reg
+--------------------------------------------------------------------------
+Startpoint: u_core.c_wbase[2]$_DFFE_PN0P_
+            (rising edge-triggered flip-flop clocked by clk_core)
+Endpoint: u_core.c_wbase[2]$_DFFE_PN0P_
+          (rising edge-triggered flip-flop clocked by clk_core)
+Path Group: clk_core
+Path Type: min
+Corner: fast
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock clk_core (rise edge)
+   0.00    0.00   clock source latency
+   0.00    0.00 ^ sg13g2_IOPad_clk/p2c (sg13g2_IOPadIn)
+   0.23    0.23 ^ clkbuf_0_clk/X (sg13g2_buf_16)
+   0.13    0.36 ^ clkbuf_2_3_0_clk/X (sg13g2_buf_16)
+   0.14    0.49 ^ clkbuf_6_57_0_clk/X (sg13g2_buf_16)
+   0.07    0.56 ^ clkbuf_8_231__f_clk/X (sg13g2_buf_16)
+   0.05    0.62 ^ clkbuf_leaf_596_clk/X (sg13g2_buf_16)
+   0.00    0.62 ^ u_core.c_wbase[2]$_DFFE_PN0P_/CLK (sg13g2_dfrbpq_1)
+   0.14    0.76 v u_core.c_wbase[2]$_DFFE_PN0P_/Q (sg13g2_dfrbpq_1)
+   0.08    0.84 v _100016_/X (sg13g2_mux2_1)
+   0.00    0.84 v u_core.c_wbase[2]$_DFFE_PN0P_/D (sg13g2_dfrbpq_1)
+           0.84   data arrival time
+
+   0.00    0.00   clock clk_core (rise edge)
+   0.00    0.00   clock source latency
+   0.00    0.00 ^ sg13g2_IOPad_clk/p2c (sg13g2_IOPadIn)
+   0.24    0.24 ^ clkbuf_0_clk/X (sg13g2_buf_16)
+   0.13    0.37 ^ clkbuf_2_3_0_clk/X (sg13g2_buf_16)
+   0.14    0.51 ^ clkbuf_6_57_0_clk/X (sg13g2_buf_16)
+   0.07    0.58 ^ clkbuf_8_231__f_clk/X (sg13g2_buf_16)
+   0.06    0.64 ^ clkbuf_leaf_596_clk/X (sg13g2_buf_16)
+   0.00    0.64 ^ u_core.c_wbase[2]$_DFFE_PN0P_/CLK (sg13g2_dfrbpq_1)
+   0.25    0.89   clock uncertainty
+  -0.02    0.87   clock reconvergence pessimism
+  -0.02    0.84   library hold time
+           0.84   data required time
+---------------------------------------------------------
+           0.84   data required time
+          -0.84   data arrival time
+---------------------------------------------------------
+          -0.01   slack (VIOLATED)
+
+
+
+==========================================================================
+finish critical path target clock latency max path
+--------------------------------------------------------------------------
+0
+
+==========================================================================
+finish critical path target clock latency min path
+--------------------------------------------------------------------------
+0
+
+==========================================================================
+finish critical path source clock latency min path
+--------------------------------------------------------------------------
+0
+
+==========================================================================
+finish critical path delay
+--------------------------------------------------------------------------
+8.5663
+
+==========================================================================
+finish critical path slack
+--------------------------------------------------------------------------
+6.9137
+
+==========================================================================
+finish slack div critical path delay
+--------------------------------------------------------------------------
+80.708124
+
+==========================================================================
+finish report_power
+--------------------------------------------------------------------------
+Corner: slow
+Group                  Internal  Switching    Leakage      Total
+                          Power      Power      Power      Power (Watts)
+----------------------------------------------------------------
+Sequential             1.11e-03   3.48e-07   2.28e-05   1.14e-03  58.4%
+Combinational          2.18e-06   9.06e-06   4.49e-05   5.61e-05   2.9%
+Clock                  4.71e-04   2.60e-04   1.49e-05   7.46e-04  38.4%
+Macro                  0.00e+00   0.00e+00   0.00e+00   0.00e+00   0.0%
+Pad                    5.47e-06   9.23e-07   7.13e-08   6.46e-06   0.3%
+----------------------------------------------------------------
+Total                  1.59e-03   2.70e-04   8.27e-05   1.95e-03 100.0%
+                          81.9%      13.9%       4.3%
+Corner: fast
+Group                  Internal  Switching    Leakage      Total
+                          Power      Power      Power      Power (Watts)
+----------------------------------------------------------------
+Sequential             1.67e-03   5.20e-07   1.10e-05   1.68e-03  58.0%
+Combinational          3.57e-06   1.36e-05   2.54e-05   4.25e-05   1.5%
+Clock                  7.70e-04   3.88e-04   8.03e-06   1.17e-03  40.2%
+Macro                  0.00e+00   0.00e+00   0.00e+00   0.00e+00   0.0%
+Pad                    8.18e-06   1.38e-06   2.21e-08   9.58e-06   0.3%
+----------------------------------------------------------------
+Total                  2.46e-03   4.04e-04   4.44e-05   2.90e-03 100.0%
+                          84.6%      13.9%       1.5%

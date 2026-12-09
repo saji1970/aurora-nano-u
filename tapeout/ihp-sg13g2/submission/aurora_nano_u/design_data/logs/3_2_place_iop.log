@@ -1,0 +1,12 @@
+OpenROAD 26Q4-2853-g93e80ffb10 
+Features included (+) or not (-): -GPU +GUI
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 4 thread(s).
+exec cp ./results/ihp-sg13g2/aurora_nano_u/base/3_1_place_gp_skip_io.sdc ./results/ihp-sg13g2/aurora_nano_u/base/3_2_place_iop.sdc
+exec cp ./results/ihp-sg13g2/aurora_nano_u/base/3_1_place_gp_skip_io.odb ./results/ihp-sg13g2/aurora_nano_u/base/3_2_place_iop.odb
+Elapsed time: 0:00.25[h:]min:sec. CPU time: user 0.18 sys 0.06 (97%). Peak memory: 81452KB.
+Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
+                                     s        s  Elapsed       MB [0:10)
+3_2_place_iop          .odb          0        0     0.96       79 b4aa93faad
+3_2_place_iop          .sdc                                       4f37cdebbd
