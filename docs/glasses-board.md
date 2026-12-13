@@ -109,4 +109,6 @@ Two 350 mAh cells hold about 2.7 Wh, so a full-load session lasts roughly 15–4
 - [ ] Stay on the QCM8550, or move to the XR2 Gen 2 or AR1+ Gen 1 after the proof of concept measures power and heat? (See [why the QCM8550](#why-the-qcm8550-and-what-it-changes).)
 - [ ] What target weight and battery life does the product need? Together they decide between all-in-the-frame and a separate compute puck.
 
+The first real PCB, a small I/O carrier for the route B proof of concept (buttons, fold sensor, privacy LED, touchpad connector, pogo charging pads, thermistors), is a KiCad 10 project in [hardware/io-carrier](../hardware/io-carrier/README.md), with Gerbers ready to order.
+
 Everything needed to start building from this design (parts with part numbers, pin-level connections, sizes, the OS and app build, and a phased build plan) is in the [build package](glasses-build-package.md).

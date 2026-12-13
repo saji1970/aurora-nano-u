@@ -10,3 +10,12 @@ scripts/glasses_render/frames/
 scripts/glasses_render/*.obj
 bust-*.bin
 scripts/glasses_render/stills/
+
+# KiCad generated / local files
+hardware/io-carrier/kicad/*.dsn
+hardware/io-carrier/kicad/*.ses
+hardware/io-carrier/kicad/*-backups/
+hardware/io-carrier/kicad/*.kicad_prl
+hardware/io-carrier/kicad/fp-info-cache
+hardware/io-carrier/__pycache__/
+hardware/io-carrier/**/*.log
