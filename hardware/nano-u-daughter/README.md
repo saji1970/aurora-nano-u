@@ -17,7 +17,7 @@ A small two-layer board, 36 × 13 × 0.8 mm, that carries the Aurora-Nano-U NPU 
 | Power | U3 TLV75533 (VBAT → 3.3 V), U4 TLV75512 (3.3 V → 1.2 V core) | U3 is switched by the host's `NANO_EN`, so the whole board draws nothing when the helper is off. U4 is fed and enabled by 3.3 V, so the pads (IOVDD) always come up before the core (VDD), as the silicon test plan asks |
 | Current measurement | R3, R4: 0 Ω links in IOVDD and VDD | Lift one and solder an ammeter across it for the power figures (test plan step 8) |
 
-All 21 parts are on the top side, so the board house assembles one side only. The bottom is a solid ground pour.
+All 24 parts are on the top side (23 assembled by the board house, plus the chip), so the board house assembles one side only. The bottom is a solid ground pour.
 
 ### FPC pin map (J1)
 
