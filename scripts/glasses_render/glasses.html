@@ -34,8 +34,9 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const params = new URLSearchParams(location.search);
-const MODE = params.get('mode') || 'assembled';   // assembled | exploded | front | anim | worn
-const EXPLODED = MODE === 'exploded' || MODE === 'anim';   // build arms as separate shells
+const MODE = params.get('mode') || 'assembled';   // assembled | exploded | front | anim | worn | side | top | elev
+const DIMS = ['side', 'top', 'elev'].includes(MODE);   // orthographic drawings with dimension lines
+const EXPLODED = MODE === 'exploded' || MODE === 'anim' || MODE === 'side';   // build arms as separate shells
 const W = +params.get('w') || 2400, H = +params.get('h') || 1500;
 const CLEAN = params.has('clean') || MODE === 'anim' || MODE === 'worn';   // no titles or labels
 const COLOR = params.get('color') || 'obsidian';
@@ -47,7 +48,7 @@ document.body.style.width = W + 'px'; document.body.style.height = H + 'px';
 document.getElementById('wrap').style.cssText = `width:${W}px;height:${H}px`;
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true });
-renderer.setPixelRatio(1);
+renderer.setPixelRatio(+params.get('dpr') || 1);   // dpr=2 for print-resolution stills (shot2.js matches it)
 renderer.setSize(W, H);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
@@ -229,6 +230,10 @@ if (PAL.clear) {
 }
 M.frameInner.color.set(PAL.inner); M.antennaWin.color.set(PAL.inner);
 if (PAL.touch) M.touch.color.set(PAL.touch);
+if (MODE === 'side') {   // see-through arm shells, so the board, battery and speaker show inside the right arm
+  const ghost = m => Object.assign(m.clone(), { transparent: true, opacity: 0.16, depthWrite: false, clearcoat: 0, transmission: 0 });
+  M.arm = ghost(M.frame); M.frameInner = ghost(M.frameInner); M.touch = ghost(M.touch);
+}
 // lens tints, as the colour of the glass (transmission multiplies by it)
 const METALS = { gold: 0xe6c27a, silver: 0xd9dce1, gunmetal: 0x5b5e64 };
 M.rim = new THREE.MeshPhysicalMaterial({ color: METALS[params.get('metal')] || METALS.gold, metalness: 1, roughness: 0.16 });
@@ -238,6 +243,7 @@ M.lens.color.set(LENSES[LENS] || LENSES.clear);
 
 // ---------- helpers ----------
 const labels = [];  // {obj, local, title, sub}
+const REF = {};     // parts the dimension drawings measure
 function addLabel(obj, title, sub, local = new THREE.Vector3(), pref) { if (labelOn) labels.push({ obj, local, title, sub, pref }); }
 function shadowy(o) { o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); return o; }
 function rbox(w, h, d, r, mat) { return shadowy(new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 4, Math.min(r, w / 2, h / 2, d / 2) * 0.999), mat)); }
@@ -411,20 +417,34 @@ function buildLens(cx) {
 }
 
 // ---------- arm ----------
-function armShape() {
+// The right arm holds the QCM8550 main board (65 x 17 mm), so its front half drops RIGHT_DROP mm lower
+// than the left arm and tapers back to the normal profile behind the board (about 19-20 mm tall outside).
+const RIGHT_DROP = 2.6;
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+function armBottom(u, s) {   // underside of the arm profile (before bevel) at length u
+  const t = Math.min(1, Math.max(0, (u - 16) / 134));
+  const base = (1 - t) * (1 - t) * 6.2 + 2 * (1 - t) * t * 6.4 + t * t * 7.2;
+  return s < 0 ? base - RIGHT_DROP * (1 - smooth(86, 122, u)) : base;
+}
+function armShape(side = 1) {
   const s = new THREE.Shape();
-  s.moveTo(16, 6.2);
-  s.quadraticCurveTo(80, 6.4, 150, 7.2);
+  if (side < 0) {
+    s.moveTo(16, armBottom(16, side));
+    for (let u = 18; u <= 150; u += 2) s.lineTo(u, armBottom(u, side));
+  } else {
+    s.moveTo(16, 6.2);
+    s.quadraticCurveTo(80, 6.4, 150, 7.2);
+  }
   s.quadraticCurveTo(164, 6.6, 171, -12);
   s.quadraticCurveTo(174.5, -19, 179.5, -15.5);
   s.quadraticCurveTo(181.5, -12, 178, -4);
   s.quadraticCurveTo(170, 17, 152, 19.2);
   s.quadraticCurveTo(80, 21.6, 16, 21.8);
-  s.quadraticCurveTo(14.6, 14, 16, 6.2);
+  s.quadraticCurveTo(14.6, 14, 16, armBottom(16, side));
   return s;
 }
-function armGeo(depth) {
-  const geo = new THREE.ExtrudeGeometry(armShape(), { depth, bevelEnabled: true, bevelThickness: 0.8, bevelSize: 0.8, bevelSegments: 5, curveSegments: 80 });
+function armGeo(depth, side = 1) {
+  const geo = new THREE.ExtrudeGeometry(armShape(side), { depth, bevelEnabled: true, bevelThickness: 0.8, bevelSize: 0.8, bevelSegments: 5, curveSegments: 80 });
   return geo;
 }
 // place geometry built in (u=length back, v=y, w=thickness) into world
@@ -433,10 +453,9 @@ function placeArm(obj, side, xInner) {
   obj.rotation.y = Math.PI / 2;
   obj.position.x = xInner;
 }
-function armCenterY(u) { // centre height of arm at length u
+function armCenterY(u, s = 1) { // centre height of arm at length u
   const top = 21.8 + (19.2 - 21.8) * Math.min(1, (u - 16) / 136);
-  const bot = 6.2 + (7.2 - 6.2) * Math.min(1, (u - 16) / 134);
-  return (top + bot) / 2;
+  return (top + armBottom(u, s)) / 2;
 }
 
 // sub-assembly builders (local coords: x along arm (back = +), y up, z out of board, +z = outer side when outerSign=+1)
@@ -461,30 +480,37 @@ function passives(group, z, count, xmin, xmax, ymin, ymax, side) {
 function buildBoard(kind, out) {
   // out = +1 if outer side is local +z
   const g = new THREE.Group();
-  const L = 60, Hh = 13, T = 0.8;
+  const main = kind === 'main';
+  const L = main ? 65 : 60, Hh = main ? 17 : 13, T = 0.8;
+  const hx = L / 2 - 2.5, hy = Hh / 2 - 1;   // keep-in for parts
   const geo = new RoundedBoxGeometry(L, Hh, T, 2, 0.39);
   const pcb = shadowy(new THREE.Mesh(geo, M.pcb));
   g.add(pcb);
   const oz = out * (T / 2), iz = -out * (T / 2);
   const parts = {};
   if (kind === 'main') {
-    // outer side: SoC + stacked 16GB (PoP), shield can, flex connector
+    // outer side: QCM8550 (15.6 x 14.0 mm) with 16 GB LPDDR5X stacked on top (PoP), shield can, flex connector
     const soc = new THREE.Group();
-    const sub = chip(12, 12, 0.7, null, new THREE.MeshPhysicalMaterial({ color: 0x2a3a2a, roughness: 0.5 })); soc.add(sub);
-    const mem = chip(11.4, 11.4, 0.7, chipTex(['16GB', 'LPDDR5X'])); mem.position.z = out * 0.7; soc.add(mem);
+    const sub = chip(15.6, 14.0, 0.7, null, new THREE.MeshPhysicalMaterial({ color: 0x2a3a2a, roughness: 0.5 })); soc.add(sub);
+    const mem = chip(15.0, 13.4, 0.7, chipTex(['QCM8550', '16GB LPDDR5X'])); mem.position.z = out * 0.7; soc.add(mem);
     if (out < 0) mem.rotation.y = Math.PI;
-    soc.position.set(-14, 0, oz + out * 0.35);
+    soc.position.set(-15.5, 0, oz + out * 0.35);
     g.add(soc); parts.soc = soc;
-    const can = rbox(22, 11, 1.2, 0.3, M.metal); can.position.set(9, 0, oz + out * 0.6); g.add(can); parts.can = can;
-    const conn = rbox(3.5, 7, 1.0, 0.2, M.black); conn.position.set(-27.2, 0, oz + out * 0.5); g.add(conn); parts.conn = conn;
-    // inner side: UFS + PMIC + passives
-    const ufs = chip(11.5, 10, 0.9, chipTex(['UFS 4.0', '256GB'])); ufs.position.set(-12, 0, iz - out * 0.45); if (out > 0) ufs.rotation.y = Math.PI; g.add(ufs); parts.ufs = ufs;
-    const pmic = chip(7, 7, 0.8, chipTex(['PMIC'])); pmic.position.set(4, 1.5, iz - out * 0.4); if (out > 0) pmic.rotation.y = Math.PI; g.add(pmic); parts.pmic = pmic;
-    passives(g, iz, 90, 10, 28, -5.5, 5.5, -out);
-    passives(g, iz, 40, -28, -19, -5.5, 5.5, -out);
-    passives(g, oz, 40, -27, -21, -5.5, 5.5, out);
+    const can = rbox(26, 14.5, 1.2, 0.3, M.metal); can.position.set(13, 0, oz + out * 0.6); g.add(can); parts.can = can;
+    const conn = rbox(3.5, 9, 1.0, 0.2, M.black); conn.position.set(-29.7, 0, oz + out * 0.5); g.add(conn); parts.conn = conn;
+    // inner side: UFS, PM8550 PMIC set, 5G RF transceiver, passives
+    const flip = o => { if (out > 0) o.rotation.y = Math.PI; g.add(o); return o; };
+    const ufs = flip(chip(11.5, 13, 0.9, chipTex(['UFS 4.0', '256GB']))); ufs.position.set(-15, 0, iz - out * 0.45); parts.ufs = ufs;
+    const pmic = flip(chip(7, 7, 0.8, chipTex(['PM8550']))); pmic.position.set(1.5, 3.5, iz - out * 0.4); parts.pmic = pmic;
+    const pmk = flip(chip(4, 4, 0.6, chipTex(['PMK']))); pmk.position.set(1.5, -4.5, iz - out * 0.3);
+    const pmv = flip(chip(5, 5, 0.6, chipTex(['PM8550', 'VS']))); pmv.position.set(9, -3.5, iz - out * 0.3);
+    const rf = flip(chip(7, 7, 0.8, chipTex(['5G RF', 'XCVR']))); rf.position.set(18, 2, iz - out * 0.4); parts.rf = rf;
+    passives(g, iz, 70, 22, hx, -hy, hy, -out);
+    passives(g, iz, 30, 5, 13, 1, hy, -out);
+    passives(g, iz, 40, -hx, -22, -hy, hy, -out);
+    passives(g, oz, 40, -hx + 1.5, -24.5, -hy, hy, out);
   } else {
-    const modem = rbox(16, 11, 1.3, 0.3, M.metal); modem.position.set(-15, 0, oz + out * 0.65); g.add(modem); parts.modem = modem;
+    const modem = rbox(16, 11, 1.3, 0.3, M.metal);   // 5G RF front-end modules under a shield modem.position.set(-15, 0, oz + out * 0.65); g.add(modem); parts.modem = modem;
     const rf = rbox(12, 11, 1.1, 0.3, M.metal); rf.position.set(2, 0, oz + out * 0.55); g.add(rf); parts.rf = rf;
     const conn = rbox(3.5, 7, 1.0, 0.2, M.black); conn.position.set(-27.2, 0, oz + out * 0.5); g.add(conn);
     const wifi = chip(7, 7, 0.8, chipTex(['WiFi 7', 'BT'])); wifi.position.set(-14, 0, iz - out * 0.4); if (out > 0) wifi.rotation.y = Math.PI; g.add(wifi); parts.wifi = wifi;
@@ -636,62 +662,62 @@ SIDES.forEach(({ s, name, board }) => {
 
   {
     const solid = new THREE.Group(); armGroup.add(solid);
-    const geo = armGeo(ARM_T - 1.6);
+    const geo = armGeo(ARM_T - 1.6, s);
     const arm = shadowy(new THREE.Mesh(geo, M.arm));
     placeArm(arm, s, s < 0 ? -(ARM_X + ARM_T / 2 - 0.8) : (ARM_X - ARM_T / 2 + 0.8));
     solid.add(arm);
     // touchpad inset on right arm outer face
     if (s < 0) {
-      const tp = rbox(55, 10.5, 0.5, 0.25, M.touch);
-      tp.rotation.y = Math.PI / 2; tp.position.set(xOuter - 0.75, armCenterY(50), -50.5);
+      const tp = rbox(55, 12, 0.5, 0.25, M.touch);
+      tp.rotation.y = Math.PI / 2; tp.position.set(xOuter - 0.75, armCenterY(50, s), -50.5);
       solid.add(tp);
     }
     // antenna window band
-    const aw = rbox(10, 13.6, ARM_T + 0.9, 0.9, M.antennaWin);
-    aw.rotation.y = Math.PI / 2; aw.position.set(s * ARM_X, armCenterY(88), -88);
+    const aw = rbox(10, 21.8 - 0.3 - armBottom(88, s) + 0.8, ARM_T + 0.9, 0.9, M.antennaWin);
+    aw.rotation.y = Math.PI / 2; aw.position.set(s * ARM_X, armCenterY(88, s) + 0.1, -88);
     solid.add(aw);
     // pogo pins under arm
     for (let i = 0; i < 3; i++) {
-      const p = cyl(0.55, 0.6, M.gold, 16); p.position.set(s * ARM_X, 6.25 + 0.0, -58 - i * 2.4); solid.add(p);
+      const p = cyl(0.55, 0.6, M.gold, 16); p.position.set(s * ARM_X, armBottom(58 + i * 2.4, s) + 0.05, -58 - i * 2.4); solid.add(p);
     }
     // speaker grille under arm near ear
     const sg = new THREE.Mesh(new THREE.PlaneGeometry(10, 3.2), M.speaker); sg.rotation.x = Math.PI / 2; sg.rotation.z = Math.PI / 2;
-    sg.position.set(s * ARM_X, 6.62 - 0.01 - 0.85, -100); solid.add(sg);
+    sg.position.set(s * ARM_X, armBottom(100, s) - 0.8 - 0.06, -100); solid.add(sg);
     if (!EXPLODED) return;
     fade.push(solid);
   }
 
   // ---- exploded arm ----
   const SH = 1.6; // shell plate thickness (before bevel)
-  const outerShell = shadowy(new THREE.Mesh(armGeo(SH), M.arm));
+  const outerShell = shadowy(new THREE.Mesh(armGeo(SH, s), M.arm));
   placeArm(outerShell, s, 0);
   outerShell.position.x = (s < 0 ? -(ARM_X + ARM_T / 2 - 0.8) : (ARM_X + ARM_T / 2 - 0.8 - SH)) + s * ex(78);
   armGroup.add(outerShell);
-  addLabel(outerShell, s < 0 ? 'Right arm, outer shell' : 'Left arm, outer shell', 'with plastic antenna window', new THREE.Vector3(120, armCenterY(120) + 2, SH / 2));
+  addLabel(outerShell, s < 0 ? 'Right arm, outer shell' : 'Left arm, outer shell', s < 0 ? 'about 20 mm tall at the board, antenna window' : 'with plastic antenna window', new THREE.Vector3(120, armCenterY(120) + 2, SH / 2));
 
-  const innerShell = shadowy(new THREE.Mesh(armGeo(SH), M.frameInner));
+  const innerShell = shadowy(new THREE.Mesh(armGeo(SH, s), M.frameInner));
   placeArm(innerShell, s, 0);
   innerShell.position.x = (s < 0 ? -(ARM_X - ARM_T / 2 + 0.8 + SH) : (ARM_X - ARM_T / 2 + 0.8)) - s * ex(30);
   armGroup.add(innerShell);
   if (s > 0) addLabel(innerShell, 'Inner shell', 'skin side, insulated by an air gap', new THREE.Vector3(140, armCenterY(140) - 1, SH), 'L');
   // pogo pins on inner shell
   for (let i = 0; i < 3; i++) {
-    const p = cyl(0.6, 1.2, M.gold, 16); p.position.set(innerShell.position.x + SH / 2, 5.0, -58 - i * 2.4);
+    const p = cyl(0.6, 1.2, M.gold, 16); p.position.set(innerShell.position.x + SH / 2, armBottom(58 + i * 2.4, s) - 1.2, -58 - i * 2.4);
     armGroup.add(p);
     if (i === 1 && s < 0) addLabel(p, 'Pogo charging pins', 'mate with the charging case', new THREE.Vector3(), 'L');
   }
 
   if (s < 0) {
-    const tp = rbox(55, 10.5, 0.6, 0.3, M.touch);
-    tp.rotation.y = Math.PI / 2; tp.position.set(xOuter + s * ex(104), armCenterY(50), -50.5);
+    const tp = rbox(55, 12, 0.6, 0.3, M.touch);
+    tp.rotation.y = Math.PI / 2; tp.position.set(xOuter + s * ex(104), armCenterY(50, s), -50.5);
     armGroup.add(tp);
     addLabel(tp, 'Touchpad', '55 × 12 mm capacitive strip', new THREE.Vector3(-14, 4, 0.3));
   }
 
   // graphite heat spreader (main side only) / thermal pad
   if (board === 'main') {
-    const gr = rbox(52, 12, 0.25, 0.1, M.graphite);
-    gr.rotation.y = Math.PI / 2; gr.position.set(xOuter - s * 1.5 + s * ex(55.5), armCenterY(48), -48);
+    const gr = rbox(58, 15, 0.25, 0.1, M.graphite);
+    gr.rotation.y = Math.PI / 2; gr.position.set(xOuter - s * 1.5 + s * ex(55.5), armCenterY(50, s), -50);
     armGroup.add(gr);
     addLabel(gr, 'Graphite heat spreader', 'moves SoC heat to the outer shell', new THREE.Vector3(18, -3, 0.2));
   }
@@ -700,14 +726,15 @@ SIDES.forEach(({ s, name, board }) => {
   const out = s < 0 ? -1 : 1; // local +z maps to world +x
   const { g: bg, parts } = buildBoard(board, out);
   bg.rotation.y = Math.PI / 2;
-  bg.position.set(s * 71.3 + s * ex(32), armCenterY(50), -50);
+  bg.position.set(s * 71.3 + s * ex(32), armCenterY(50, s), -50);
   armGroup.add(bg);
+  if (E === 0) { REF[board] = bg; REF['arm' + s] = armGroup; if (board === 'main') REF.soc = parts.soc; }
   if (board === 'main') {
-    addLabel(bg, 'Main board', '60 × 13 mm, 10–12 layer HDI, both sides', new THREE.Vector3(24, -5.5, out * 0.4));
-    addLabel(parts.soc, 'XR2-class SoC + 16 GB', 'LPDDR5X stacked on top (PoP)', new THREE.Vector3(0, 3, out * 1.1));
+    addLabel(bg, 'Main board', '65 × 17 mm, 10–12 layer HDI, both sides', new THREE.Vector3(27, -7.5, out * 0.4));
+    addLabel(parts.soc, 'Qualcomm QCM8550 + 16 GB', '15.6 × 14.0 mm, 5G on die, 16 GB on top', new THREE.Vector3(0, 4, out * 1.1));
     addLabel(parts.can, 'Shield can', 'over power stages and PMIC', new THREE.Vector3(5, 3, out * 0.6));
   } else {
-    addLabel(bg, 'Radio board', '5G modem, RF, Wi-Fi/BT, charger, audio', new THREE.Vector3(-4, -5.8, -out * 0.4));
+    addLabel(bg, 'Radio board', '60 × 13 mm: RF front end, Wi-Fi, charger', new THREE.Vector3(-4, -5.8, -out * 0.4));
     addLabel(parts.wifi, 'Wi-Fi 7 / Bluetooth', 'inner side, with charger and audio', new THREE.Vector3(0, 0, -out * 0.4));
   }
 
@@ -722,14 +749,14 @@ SIDES.forEach(({ s, name, board }) => {
 
   // antenna
   const ant = buildAntenna(); ant.rotation.y = Math.PI / 2;
-  ant.position.set(s * 71.3 + s * ex(8), armCenterY(87) + ex(20), -87);
+  ant.position.set(s * 71.3 + s * ex(8), armCenterY(87, s) + ex(20), -87);
   armGroup.add(ant);
   if (s < 0) addLabel(ant, 'Antenna', 'LDS trace behind the plastic window', new THREE.Vector3(0, 4, 0));
 
   // speaker
   const sp = buildSpeaker(); sp.rotation.y = Math.PI / 2;
   if (s > 0) sp.rotation.y = -Math.PI / 2;
-  sp.position.set(s * 71.3 + s * ex(6), armCenterY(100) - ex(22), -100);
+  sp.position.set(s * 71.3 + s * ex(6), armCenterY(100, s) - ex(22), -100);
   armGroup.add(sp);
   if (s < 0) addLabel(sp, 'Open-ear speaker', 'aims down at the ear canal', new THREE.Vector3(0, -3.5, 0));
 
@@ -737,8 +764,9 @@ SIDES.forEach(({ s, name, board }) => {
   const bat = buildBattery(); bat.rotation.y = Math.PI / 2;
   if (s < 0) { bat.rotation.y = -Math.PI / 2; }
   bat.userData.label.position.z = 2.82;
-  bat.position.set(s * 71.3 + s * ex(18), armCenterY(124), -124);
+  bat.position.set(s * 71.3 + s * ex(18), armCenterY(124, s), -124);
   armGroup.add(bat);
+  if (E === 0 && s < 0) REF.battery = bat;
   if (s < 0) addLabel(bat, 'Battery cell', '46 × 10 × 6 mm, ~1.3 Wh, one per arm', new THREE.Vector3(10, 4, 2.8));
 });
 return { root, fade, armGroups };
@@ -748,12 +776,16 @@ return { root, fade, armGroups };
 const pivot = new THREE.Group(); pivot.position.z = -80; scene.add(pivot);
 const built = buildAll(MODE === 'exploded' ? 1 : 0);
 const root = built.root; root.position.z = 80; pivot.add(root);
+REF.front = root.children[0];
+if (MODE === 'side') { built.fade.forEach(g => g.visible = false); built.armGroups[1].visible = false; }
 
 // ---------- ground / shadow ----------
 const groundY = MODE === 'exploded' ? -60 : MODE === 'anim' ? -40 : -17.5;
+if (DIMS) { scene.background = new THREE.Color(0xf7f8fa); }
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.ShadowMaterial({ opacity: MODE === 'exploded' ? 0.0 : 0.22 }));
 ground.rotation.x = -Math.PI / 2; ground.position.y = groundY; ground.receiveShadow = true;
 scene.add(ground);
+if (DIMS) ground.visible = false;
 
 // ---------- worn on a mannequin bust ----------
 async function loadMesh(url, mat) {
@@ -791,7 +823,15 @@ function aim(cam, target, dir, dist) {
   const d = new THREE.Vector3(...dir).normalize().multiplyScalar(dist);
   cam.position.copy(new THREE.Vector3(...target).add(d)); cam.lookAt(...target);
 }
-if (MODE === 'exploded') {
+const ortho = (cx, cy, width) => { const h = width * H / W; const c = new THREE.OrthographicCamera(-width / 2, width / 2, h / 2, -h / 2, 1, 3000);
+  c.userData.c = [cx, cy]; return c; };
+if (MODE === 'side') {          // right arm from the wearer's right, front of the glasses to the right
+  camera = ortho(-80, 6, 250); camera.position.set(-900, 6, -82); camera.up.set(0, 1, 0); camera.lookAt(0, 6, -82);
+} else if (MODE === 'top') {    // from above, front at the bottom
+  camera = ortho(0, -90, 440); camera.position.set(0, 900, -98); camera.up.set(0, 0, -1); camera.lookAt(0, 0, -96);
+} else if (MODE === 'elev') {   // straight on from the front
+  camera = ortho(0, 2, 215); camera.position.set(0, 2, 900); camera.lookAt(0, 2, 0);
+} else if (MODE === 'exploded') {
   camera = new THREE.PerspectiveCamera(24, W / H, 1, 3000);
   camera.position.set(-14 - 526 * 1.1, 12 + 398 * 1.1, -70 + 540 * 1.1);
   camera.lookAt(-14, 12, -70);
@@ -860,9 +900,13 @@ renderer.render(scene, camera);
 const title = document.getElementById('title');
 const titles = {
   exploded: ['Aurora smart glasses: exploded view', 'Each part pulled out along the direction it is assembled'],
-  assembled: ['Aurora smart glasses', 'Assembled: about 65–85 g, both arms carry electronics'],
+  assembled: ['Aurora smart glasses', 'Assembled: QCM8550 main board in the right arm, about 65–85 g'],
   front: ['Aurora smart glasses', 'Front view: 12 MP camera and privacy LED on the wearer\'s right, tracking camera on the left'],
+  side: ['Right arm, side view (mm)', 'Shell drawn see-through: QCM8550 main board, speaker and battery inside'],
+  top: ['Top view (mm)', 'Overall width and depth, arms open'],
+  elev: ['Front view (mm)', 'Frame, lens and arm sizes; the right arm drops lower to hold the 17 mm main board'],
 };
+if (DIMS && !CLEAN) drawDims();
 if (!CLEAN) {
 title.innerHTML = `<h1>${titles[MODE][0]}</h1><p>${titles[MODE][1]}</p>`;
 document.getElementById('foot').textContent = 'Concept render from the packaging plan in docs/glasses-packaging.md. Sizes are planning estimates.';
@@ -939,6 +983,102 @@ if (labels.length) {
     svg.appendChild(g);
     n++;
   });
+}
+// ---------- dimension drawings ----------
+function drawDims() {
+  scene.updateMatrixWorld(true);
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(svgNS, 'svg'); svg.setAttribute('width', W); svg.setAttribute('height', H);
+  document.getElementById('wrap').appendChild(svg);
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const scr = p => { const v = p.clone().project(camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
+  const el = (tag, attrs, parent = svg) => { const e = document.createElementNS(svgNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+  const defs = el('defs', {});
+  const mk = el('marker', { id: 'ar', viewBox: '0 0 10 10', refX: 10, refY: 5, markerWidth: 11, markerHeight: 11, orient: 'auto-start-reverse', markerUnits: 'userSpaceOnUse' }, defs);
+  el('path', { d: 'M0,1 L10,5 L0,9 z', fill: '#c2410c' }, mk);
+  const COL = '#c2410c', BOXCOL = '#2d6cdf';
+  const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, '');
+  // world points a, b; off = world offset of the dimension line; text = label (defaults to the measured length)
+  function dim(a, b, off, text, opts = {}) {
+    const A = scr(a), B = scr(b), A2 = scr(a.clone().add(off)), B2 = scr(b.clone().add(off));
+    const ext = (P, Q) => { const dx = Q[0] - P[0], dy = Q[1] - P[1], l = Math.hypot(dx, dy) || 1;
+      el('line', { x1: P[0] + dx / l * 6, y1: P[1] + dy / l * 6, x2: Q[0] + dx / l * 10, y2: Q[1] + dy / l * 10, stroke: COL, 'stroke-width': 1.4 }); };
+    if (off.lengthSq() > 0) { ext(A, A2); ext(B, B2); }
+    el('line', { x1: A2[0], y1: A2[1], x2: B2[0], y2: B2[1], stroke: COL, 'stroke-width': 2.2, 'marker-start': 'url(#ar)', 'marker-end': 'url(#ar)' });
+    const mx = (A2[0] + B2[0]) / 2, my = (A2[1] + B2[1]) / 2;
+    let ang = Math.atan2(B2[1] - A2[1], B2[0] - A2[0]) * 180 / Math.PI; if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
+    const label = text ?? f1(a.distanceTo(b));
+    const t = el('text', { x: mx, y: my - 10, 'text-anchor': 'middle', 'font-size': opts.size || 26, 'font-weight': 600, fill: COL,
+      transform: `rotate(${ang} ${mx} ${my})`, 'paint-order': 'stroke', stroke: '#f7f8fa', 'stroke-width': 7 });
+    t.textContent = label;
+  }
+  function outline(obj, plane, text, sub) {   // dashed box round an object, in the drawing plane
+    const b = new THREE.Box3().setFromObject(obj);
+    const c = [b.min, b.max]; const pts = [];
+    if (plane === 'zy') pts.push(V(b.max.x, b.min.y, b.min.z), V(b.max.x, b.min.y, b.max.z), V(b.max.x, b.max.y, b.max.z), V(b.max.x, b.max.y, b.min.z));
+    const s2 = pts.map(scr);
+    el('polygon', { points: s2.map(p => p.join(',')).join(' '), fill: 'none', stroke: BOXCOL, 'stroke-width': 2, 'stroke-dasharray': '9 6' });
+    return b;
+  }
+  const note = (x, y, t1, t2, anchor = 'start') => {
+    const a = el('text', { x, y, 'text-anchor': anchor, 'font-size': 24, 'font-weight': 600, fill: '#15191e' }); a.textContent = t1;
+    if (t2) { const b = el('text', { x, y: y + 28, 'text-anchor': anchor, 'font-size': 20, fill: '#5b6470' }); b.textContent = t2; }
+  };
+  const lead = (p, x, y) => { const P = scr(p); el('polyline', { points: `${P[0]},${P[1]} ${x},${y}`, fill: 'none', stroke: BOXCOL, 'stroke-width': 1.6 });
+    el('circle', { cx: P[0], cy: P[1], r: 5, fill: '#fff', stroke: BOXCOL, 'stroke-width': 2.5 }); };
+  const all = new THREE.Box3().setFromObject(root);
+  const frontB = new THREE.Box3().setFromObject(REF.front);
+  const top = u => 21.8 + (19.2 - 21.8) * Math.min(1, (u - 16) / 136) + 0.8;   // outside of the shell (bevel 0.8)
+  const bot = (u, s) => armBottom(u, s) - 0.8;
+  const zU = u => 80 - 80 - u;   // arm length u -> world z (root sits at z = 80 inside a pivot at z = -80)
+  const ARMX = { r: -(ARM_X + ARM_T / 2), l: ARM_X + ARM_T / 2 };
+  const U0 = 20;   // where the arm heights are measured, just behind the hinge
+
+  if (MODE === 'side') {
+    const x = ARMX.r - 1;
+    const armB = new THREE.Box3().setFromObject(REF['arm-1']);
+    // arm length, hinge end to tip
+    dim(V(x, top(16), armB.max.z), V(x, top(16), armB.min.z), V(0, 30, 0), `arm ${f1(armB.max.z - armB.min.z)}`);
+    // overall depth, front of the frame to the arm tip
+    dim(V(x, all.min.y, all.max.z), V(x, all.min.y, all.min.z), V(0, -14, 0), `overall depth ${f1(all.max.z - all.min.z)}`);
+    // arm height over the board and behind it
+    const hFront = top(U0) - bot(U0, -1), hBack = top(153) - bot(153, -1);
+    dim(V(x, bot(U0, -1), zU(U0)), V(x, top(U0), zU(U0)), V(0, 0, 4), f1(hFront), { size: 24 });
+    dim(V(x, bot(153, -1), zU(153)), V(x, top(153), zU(153)), V(0, 0, 0), f1(hBack), { size: 24 });
+    // main board outline and size
+    const mb = outline(REF.main, 'zy');
+    dim(V(mb.max.x, mb.min.y, mb.max.z), V(mb.max.x, mb.min.y, mb.min.z), V(0, -9, 0), f1(mb.max.z - mb.min.z), { size: 22 });
+    dim(V(mb.max.x, mb.min.y, mb.min.z + 5), V(mb.max.x, mb.max.y, mb.min.z + 5), V(0, 0, 0), f1(mb.max.y - mb.min.y), { size: 22 });
+    const bb = outline(REF.battery, 'zy');
+    dim(V(bb.max.x, bb.min.y, bb.max.z), V(bb.max.x, bb.min.y, bb.min.z), V(0, -7, 0), f1(bb.max.z - bb.min.z), { size: 22 });
+    const socB = new THREE.Box3().setFromObject(REF.soc);
+    const sc0 = socB.getCenter(new THREE.Vector3()); sc0.x = socB.min.x;
+    const P = scr(sc0); lead(sc0, P[0] + 60, H - 250); note(P[0] + 70, H - 250, `Main board ${f1(mb.max.z - mb.min.z)} × ${f1(mb.max.y - mb.min.y)}`, 'QCM8550 (15.6 × 14.0) with 16 GB on top, outer side');
+    const bc = bb.getCenter(new THREE.Vector3()); const Q = scr(bc); lead(bc, Q[0] - 40, H - 250);
+    note(Q[0] - 50, H - 250, `Battery 46 × 10 × 6 cell, ${f1(bb.max.z - bb.min.z)} with its protection board`, '~1.3 Wh, one per arm', 'end');
+    note(scr(V(x, 0, zU(70)))[0], 380, 'Right arm', `${f1(hFront)} tall over the main board, ${f1(hBack)} behind it; the left arm is ${f1(top(U0) - bot(U0, 1))}`);
+  } else if (MODE === 'top') {
+    const zf = all.max.z;
+    dim(V(all.min.x, 0, zf), V(all.max.x, 0, zf), V(0, 0, 16), `overall width ${f1(all.max.x - all.min.x)}`);
+    dim(V(all.max.x, 0, all.max.z), V(all.max.x, 0, all.min.z), V(18, 0, 0), `overall depth ${f1(all.max.z - all.min.z)}`);
+    const iw = 2 * (ARM_X - ARM_T / 2 - 0.8);
+    dim(V(-iw / 2, 30, zU(150)), V(iw / 2, 30, zU(150)), V(0, 0, 0), `between arms ${f1(iw)}`);
+    note(scr(V(-(ARM_X), 0, zU(60)))[0] + 30, scr(V(0, 0, zU(60)))[1] + 8, `arm ${f1(ARM_T)} thick`, 'shell plus bevel');
+    note(scr(V(-(ARM_X + 3), 0, zU(30)))[0] - 20, scr(V(0, 0, zU(36)))[1], 'Right arm', 'main board', 'end');
+    note(scr(V(ARM_X + 3, 0, zU(30)))[0] + 20, scr(V(0, 0, zU(36)))[1], 'Left arm', 'radio board', 'start');
+  } else if (MODE === 'elev') {
+    const zf = all.max.z + 5;
+    dim(V(frontB.min.x, frontB.max.y, zf), V(frontB.max.x, frontB.max.y, zf), V(0, 14, 0), `frame front ${f1(frontB.max.x - frontB.min.x)}`);
+    dim(V(frontB.max.x, frontB.min.y, zf), V(frontB.max.x, frontB.max.y, zf), V(12, 0, 0), `frame ${f1(frontB.max.y - frontB.min.y)}`);
+    dim(V(LX - LA, -LB * 0.55, zf), V(LX + LA, -LB * 0.55, zf), V(0, 0, 0), `lens ${f1(2 * LA)}`, { size: 24 });
+    dim(V(LX + LA * 0.45, -LB, zf), V(LX + LA * 0.45, LB, zf), V(0, 0, 0), `lens ${f1(2 * LB)}`, { size: 24 });
+    dim(V(-LX + LA, -LB * 0.2, zf), V(LX - LA, -LB * 0.2, zf), V(0, 0, 0), `bridge ${f1(2 * (LX - LA))}`, { size: 22 });
+    const rb = bot(U0, -1), lb = bot(U0, 1);
+    dim(V(ARMX.r - 1, rb, zf), V(ARMX.r - 1, top(U0), zf), V(-8, 0, 0), `right arm ${f1(top(U0) - rb)}`, { size: 22 });
+    dim(V(ARMX.l + 1, lb, zf), V(ARMX.l + 1, top(U0), zf), V(22, 0, 0), `left arm ${f1(top(U0) - lb)}`, { size: 22 });
+  }
+  console.log('dims', MODE, JSON.stringify({ width: f1(all.max.x - all.min.x), depth: f1(all.max.z - all.min.z), height: f1(all.max.y - all.min.y),
+    rightArmFront: f1(top(U0) - bot(U0, -1)), leftArmFront: f1(top(U0) - bot(U0, 1)), rightArmBack: f1(top(153) - bot(153, -1)) }));
 }
 window.RENDER_DONE = true;
 </script>
