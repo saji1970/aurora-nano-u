@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Aurora Store · Review</title><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><h1>Aurora Store</h1><nav><a href="/">Apps</a><a href="/developer.html">Developers</a><a class="on" href="/review.html">Review</a></nav></header>
+<main>
+  <label>Reviewer token</label><input id="tok" placeholder="printed by the server at start, or STORE_ADMIN_TOKEN">
+  <h2>Waiting for review</h2>
+  <div id="queue" class="muted">Enter the reviewer token.</div>
+</main>
+<script>
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tok = document.getElementById('tok');
+tok.value = sessionStorage.getItem('auroraReviewTok') ?? '';
+tok.oninput = () => { sessionStorage.setItem('auroraReviewTok', tok.value.trim()); load(); };
+const auth = () => ({ Authorization: 'Bearer ' + tok.value.trim(), 'Content-Type': 'application/json' });
+async function load() {
+  const r = await fetch('/v1/review/queue', { headers: auth() });
+  const q = document.getElementById('queue');
+  if (!r.ok) { q.textContent = 'Token not accepted.'; return; }
+  const list = await r.json();
+  q.innerHTML = list.length ? list.map(s => `<div class="card" style="margin-bottom:14px">
+    <h3>${esc(s.name)} <span class="muted" style="font-weight:400">${esc(s.app_id)} · v${esc(s.version_name)} (${s.version_code}) · ${(s.size/1024).toFixed(0)} KB</span></h3>
+    <div class="by">by ${esc(s.developer)} · ${esc(s.category)} · ${esc(s.summary)}</div>
+    <ul class="f">${s.findings.map(f => `<li><span class="tag ${f.level}">${f.level}</span>${esc(f.text)}</li>`).join('')}</ul>
+    <details><summary class="muted">Capabilities the assistant will be able to call</summary><pre>${esc(JSON.stringify(s.manifest.capabilities, null, 2))}</pre>
+      <p class="muted">Disclosures: ${esc((s.manifest.disclosures ?? []).join(' ') || 'none')}</p></details>
+    <label>Note to the developer (required to reject)</label><input id="note${s.id}">
+    <button class="good" onclick="decide(${s.id}, 'approve')">Approve and publish</button> <button class="bad" onclick="decide(${s.id}, 'reject')">Reject</button>
+  </div>`).join('') : 'Nothing waiting.';
+}
+async function decide(id, decision) {
+  const r = await fetch(`/v1/review/submissions/${id}`, { method: 'POST', headers: auth(), body: JSON.stringify({ decision, note: document.getElementById('note' + id).value }) });
+  if (!r.ok) alert((await r.json()).error);
+  load();
+}
+load();
+</script>
+</body></html>

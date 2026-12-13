@@ -1,0 +1,14 @@
+{
+  "appId": "com.aurora.clock",
+  "appName": "Clock",
+  "versionName": "0.1.0",
+  "capabilities": [
+    { "id": "com.aurora.clock.timer", "title": "Start a timer",
+      "description": "Starts a countdown timer shown as a glance card.",
+      "params": [{ "name": "minutes", "type": "number", "description": "minutes" }], "risk": "act",
+      "examples": ["set a timer for {minutes} minutes", "timer {minutes} minutes", "set a {minutes} minute timer", "start a {minutes} minute timer"] },
+    { "id": "com.aurora.clock.timer_status", "title": "Time left on timer",
+      "description": "Says how long is left on the running timer.",
+      "examples": ["how long is left", "how much time is left on the timer", "timer status"] }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "appId": "aurora.system",
+  "appName": "Aurora",
+  "versionName": "0.1.0",
+  "capabilities": [
+    {
+      "id": "aurora.system.time",
+      "title": "Tell the time and date",
+      "description": "Gives the current local time and date.",
+      "examples": ["what time is it", "what's the time", "what's the date", "what day is it", "time"],
+      "returns": "the local time and date"
+    },
+    {
+      "id": "aurora.system.battery",
+      "title": "Check the battery",
+      "description": "Reports the glasses' battery level, whether they are charging, and the arm temperature.",
+      "examples": ["how much battery is left", "battery", "battery level", "am i charging"],
+      "returns": "battery percent, charging, thermal state"
+    },
+    {
+      "id": "aurora.system.brightness",
+      "title": "Set display brightness",
+      "description": "Sets the brightness of the lens display, 0 to 100 percent.",
+      "params": [{ "name": "level", "type": "integer", "description": "brightness percent, 0-100" }],
+      "risk": "act",
+      "examples": ["set brightness to {level}", "brightness {level}", "set brightness to {level} percent"]
+    },
+    {
+      "id": "aurora.system.remember",
+      "title": "Remember something",
+      "description": "Saves a fact the user asks to keep, on the glasses only, e.g. where they parked or a name.",
+      "params": [{ "name": "fact", "type": "string", "description": "the fact, in the user's words" }],
+      "risk": "act",
+      "examples": ["remember that {fact}", "remember {fact}", "note to self {fact}"]
+    },
+    {
+      "id": "aurora.system.recall",
+      "title": "Recall something remembered",
+      "description": "Looks up facts the user asked Aurora to remember earlier. Use for questions like 'where did I park'.",
+      "params": [{ "name": "topic", "type": "string", "description": "what to look for", "required": false }],
+      "examples": ["where did i {topic}", "what do you remember about {topic}", "what did i tell you about {topic}", "what do you remember"]
+    },
+    {
+      "id": "aurora.system.apps",
+      "title": "List installed apps",
+      "description": "Lists the apps installed on the glasses and what each can do.",
+      "examples": ["what apps do i have", "list my apps", "which apps are installed"]
+    },
+    {
+      "id": "aurora.system.store_search",
+      "title": "Find an app in the Aurora Store",
+      "description": "Searches the Aurora Store for apps that can do something no installed app can. Describe the need, not an app name.",
+      "params": [{ "name": "need", "type": "string", "description": "what the user wants to do" }],
+      "examples": ["find an app to {need}", "find an app that can {need}", "is there an app to {need}", "search the store for {need}"],
+      "returns": "matching apps with what they can do"
+    },
+    {
+      "id": "aurora.system.store_install",
+      "title": "Install an app",
+      "description": "Downloads and installs an app from the Aurora Store, by its name or id.",
+      "params": [{ "name": "app", "type": "string", "description": "app name or id from a store search" }],
+      "risk": "sensitive",
+      "confirm": "Install {app} from the Aurora Store",
+      "examples": ["install {app}", "get {app}", "download {app}"]
+    },
+    {
+      "id": "aurora.system.forget",
+      "title": "Forget everything remembered",
+      "description": "Deletes every fact Aurora has remembered and the conversation so far.",
+      "risk": "sensitive",
+      "confirm": "Delete everything Aurora remembers",
+      "examples": ["forget everything", "delete my memories"]
+    }
+  ]
+}

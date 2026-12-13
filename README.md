@@ -11,7 +11,9 @@ chip this package scales down). The [glasses main board](docs/glasses-board.md) 
 Android SoC, memory, displays, 5G and power around it, and the
 [packaging plan](docs/glasses-packaging.md) shows how it fits in the frame. The [camera system](docs/glasses-camera.md)
 adds a 12 MP camera with a hardware privacy LED, and the [Android OS and apps plan](docs/glasses-software-platform.md)
-covers the software, app store and launch apps. The [cost and sourcing estimate](docs/glasses-cost-and-sourcing.md)
+covers the software, app store and launch apps, and [Aurora OS](docs/aurora-os-architecture.md)
+([code in `os/`](os/README.md)) builds it as an LLM-native Android: an on-device agent as the interface,
+apps that publish capabilities, and a working app store. The [cost and sourcing estimate](docs/glasses-cost-and-sourcing.md)
 covers development cost, unit cost, suppliers and manufacturers. The [funding requirement](docs/glasses-funding-requirement.md)
 turns it into a staged investment ask. The [build package](docs/glasses-build-package.md) is the place to start building: a proof-of-concept parts list with costs and suppliers, pin-level connections, sizes, OS bring-up and a phased plan, with a [starter launcher app](apps/aurora-launcher/README.md).
 

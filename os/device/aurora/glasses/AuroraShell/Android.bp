@@ -1,0 +1,9 @@
+// The agent-first home screen (os/android/shell), imported as a prebuilt.
+android_app_import {
+    name: "AuroraShell",
+    apk: "AuroraShell.apk",
+    certificate: "platform",
+    privileged: true,
+    system_ext_specific: true,
+    overrides: ["Launcher3", "Launcher3QuickStep"],
+}

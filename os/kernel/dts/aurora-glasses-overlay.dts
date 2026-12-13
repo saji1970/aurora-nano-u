@@ -1,0 +1,64 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * Aurora glasses peripherals, as a device-tree overlay on the kalama
+ * (SM8550/QCS8550/QCM8550) base tree from the BSP. Bus, GPIO and ADC names
+ * follow the BSP's kalama.dtsi; the numbers marked TODO(EVT) come from the
+ * main-board schematic.
+ */
+/dts-v1/;
+/plugin/;
+
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/interrupt-controller/irq.h>
+
+/ {
+	compatible = "aurora,glasses", "qcom,kalama";
+};
+
+/* Temple touchpad on the right arm, over the hinge flex. */
+&qupv3_se4_i2c {
+	status = "okay";
+	temple_touch: touch@44 {
+		compatible = "aurora,temple-touch";
+		reg = <0x44>;
+		interrupt-parent = <&tlmm>;
+		interrupts = <25 IRQ_TYPE_EDGE_FALLING>;       /* TODO(EVT) */
+		reset-gpios = <&tlmm 26 GPIO_ACTIVE_LOW>;      /* TODO(EVT) */
+		aurora,pad-length-um = <42000>;
+	};
+};
+
+/*
+ * Camera privacy LED: powered from the camera sensor rail in hardware, so
+ * software cannot turn it off. Software only reads it back, to show the
+ * wearer and to log camera use.
+ */
+&soc {
+	privacy_led_sense: privacy-led-sense {
+		compatible = "gpio-keys";
+		label = "aurora-privacy-led";
+		pinctrl-names = "default";
+		switch-privacy-led {
+			label = "privacy LED lit";
+			gpios = <&tlmm 61 GPIO_ACTIVE_HIGH>;         /* TODO(EVT) */
+			linux,input-type = <0x05>;                  /* EV_SW */
+			linux,code = <0x0e>;                         /* SW_CAMERA_LENS_COVER reused as "camera live" */
+		};
+	};
+
+	/* Arm thermistors: the thermal HAL caps the model, brightness and video when the arms warm up. */
+	arm_thermal {
+		compatible = "generic-adc-thermal";
+		#thermal-sensor-cells = <0>;
+		io-channels = <&pmk8550_vadc 0x44>;           /* TODO(EVT): right-arm NTC */
+		io-channel-names = "sensor-channel";
+	};
+};
+
+/*
+ * Lens displays: one MIPI DSI link per eye (microLED projector drivers).
+ * The panel drivers come from the microLED vendor; the compositor mirrors
+ * one 640 x 480 layer stack to both.
+ */
+&mdss_dsi0 { status = "okay"; };   /* right eye, TODO(EVT): panel node from the microLED vendor */
+&mdss_dsi1 { status = "okay"; };   /* left eye */

@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aurora.example/schemas/aurora-capabilities.schema.json",
+  "title": "Aurora app capability manifest",
+  "description": "Shipped by every Aurora app at assets/aurora-capabilities.json. Tells the on-device assistant what the app can do. Checked by the store (os/store/src/manifest.js) and by the OS when the app is installed (CapabilityManifest.validate in os/agent-core).",
+  "type": "object",
+  "required": ["appId", "appName", "capabilities"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "appId": { "type": "string", "description": "The Android package name.", "pattern": "^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$" },
+    "appName": { "type": "string" },
+    "versionName": { "type": "string" },
+    "disclosures": {
+      "type": "array", "items": { "type": "string" },
+      "description": "Plain promises shown in the store, e.g. what happens to camera frames. Required in practice for camera, microphone and location."
+    },
+    "capabilities": {
+      "type": "array", "minItems": 1, "maxItems": 40,
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "description"],
+        "properties": {
+          "id": { "type": "string", "description": "<appId>.<verb>, unique." },
+          "title": { "type": "string", "description": "Short, shown to the user: 'Translate a sign or menu'." },
+          "description": { "type": "string", "minLength": 10, "maxLength": 400, "description": "For the model: what it does and when to use it." },
+          "params": {
+            "type": "array",
+            "items": {
+              "type": "object", "required": ["name"],
+              "properties": {
+                "name": { "type": "string" },
+                "type": { "enum": ["string", "number", "integer", "boolean"], "default": "string" },
+                "description": { "type": "string" },
+                "required": { "type": "boolean", "default": true },
+                "enum": { "type": "array", "items": { "type": "string" } }
+              }
+            }
+          },
+          "permissions": { "type": "array", "items": { "type": "string" }, "description": "Android permissions the capability needs; the OS refuses the call if they aren't granted." },
+          "risk": {
+            "enum": ["read", "act", "sensitive"], "default": "read",
+            "description": "read: looks things up. act: changes something on the glasses, can be undone. sensitive: leaves the glasses or costs money (send, post, share, pay); the assistant asks the wearer first."
+          },
+          "confirm": { "type": "string", "description": "Question shown before an act/sensitive call, with {param} slots: 'Send “{text}” to {to}'." },
+          "examples": { "type": "array", "items": { "type": "string" }, "description": "Phrases a wearer might say, with {param} slots. Exact matches run instantly without the LLM." },
+          "returns": { "type": "string", "description": "What the result contains, for the model." }
+        }
+      }
+    }
+  }
+}

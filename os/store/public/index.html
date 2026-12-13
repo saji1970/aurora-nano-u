@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Aurora Store</title><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><h1>Aurora Store</h1><nav><a class="on" href="/">Apps</a><a href="/developer.html">Developers</a><a href="/review.html">Review</a></nav></header>
+<main>
+  <p class="muted">Apps for Aurora glasses. On the glasses you don't open the store: ask Aurora for something no installed app can do and it finds the app here by what it can do. This page is the same catalogue, as the companion phone app shows it.</p>
+  <form class="search" id="f"><input id="q" placeholder="Search by what you want to do, e.g. “translate a menu”"><button style="margin:0">Search</button></form>
+  <h2 id="heading">All apps</h2>
+  <div class="grid" id="apps"></div>
+</main>
+<script>
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function card(a) {
+  return `<div class="card"><h3>${esc(a.name)}</h3><div class="by">${esc(a.developer)} · ${esc(a.category)} · v${esc(a.versionName)}${a.rating ? ` · ★ ${a.rating}` : ''} · ${a.installs} installs</div>
+    <div>${esc(a.summary)}</div>
+    <div style="margin-top:10px">${a.capabilities.map(c => `<span class="tag">${esc(c)}</span>`).join('')}</div>
+    <div>${a.permissions.map(p => `<span class="tag perm">${esc(p.split('.').pop().replace(/_/g,' ').toLowerCase())}</span>`).join('')}</div>
+    ${a.disclosures.length ? `<p class="muted" style="font-size:13px;margin-bottom:0">${a.disclosures.map(esc).join(' ')}</p>` : ''}
+    <a href="${esc(a.downloadUrl)}"><button>Download APK</button></a></div>`;
+}
+async function load(q) {
+  const list = await (await fetch(q ? `/v1/search?q=${encodeURIComponent(q)}` : '/v1/catalog')).json();
+  document.getElementById('heading').textContent = q ? `Apps that can “${q}”` : 'All apps';
+  document.getElementById('apps').innerHTML = list.map(card).join('') || '<p class="muted">Nothing found.</p>';
+}
+document.getElementById('f').onsubmit = (e) => { e.preventDefault(); load(document.getElementById('q').value.trim()); };
+load('');
+</script>
+</body></html>

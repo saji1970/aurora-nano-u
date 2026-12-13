@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "appId": "com.lingua.translate",
+  "appName": "Lingua Translate",
+  "versionName": "2.1.0",
+  "capabilities": [
+    { "id": "com.lingua.translate.sign", "title": "Translate a sign or menu",
+      "description": "Reads the text in front of the wearer through the camera and translates it into the user's language.",
+      "permissions": ["android.permission.CAMERA"],
+      "examples": ["translate this sign", "translate this", "translate the menu", "what does this sign say in english"] },
+    { "id": "com.lingua.translate.text", "title": "Translate a phrase",
+      "description": "Translates a phrase into another language and shows it and speaks it.",
+      "params": [
+        { "name": "text", "type": "string", "description": "the phrase" },
+        { "name": "to", "type": "string", "description": "target language", "required": false }],
+      "examples": ["how do you say {text} in {to}", "translate {text} into {to}"] },
+    { "id": "com.lingua.translate.conversation", "title": "Translate a conversation",
+      "description": "Shows live translated subtitles of what people around the wearer say.",
+      "permissions": ["android.permission.RECORD_AUDIO"], "risk": "act",
+      "examples": ["translate this conversation", "start live translation"] }
+  ],
+  "disclosures": ["Camera frames and audio are translated on the glasses and are not uploaded or stored."]
+}

@@ -1,0 +1,18 @@
+{
+  "appId": "com.aurora.messages",
+  "appName": "Messages",
+  "versionName": "0.1.0",
+  "capabilities": [
+    { "id": "com.aurora.messages.send", "title": "Send a message",
+      "description": "Sends a text message to a contact through the paired phone.",
+      "params": [
+        { "name": "to", "type": "string", "description": "contact name" },
+        { "name": "text", "type": "string", "description": "message text" }],
+      "permissions": ["android.permission.SEND_SMS"], "risk": "sensitive",
+      "confirm": "Send “{text}” to {to}",
+      "examples": ["text {to} {text}", "send {to} a message saying {text}", "message {to} saying {text}", "tell {to} {text}"] },
+    { "id": "com.aurora.messages.unread", "title": "Read unread messages",
+      "description": "Reads out unread messages from the paired phone.",
+      "examples": ["read my messages", "any new messages", "do i have messages"] }
+  ]
+}

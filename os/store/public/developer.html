@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Aurora Store · Developers</title><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><h1>Aurora Store</h1><nav><a href="/">Apps</a><a class="on" href="/developer.html">Developers</a><a href="/review.html">Review</a></nav></header>
+<main>
+  <p>Aurora apps are ordinary Android apps that also tell the assistant what they can do. Add <code>assets/aurora-capabilities.json</code> (see the SDK in <code>os/android/sdk</code> and the schema in <code>os/sdk-spec</code>), build your APK, and upload it here. Automated checks run at once; a person then reviews camera, microphone and anything that sends or pays.</p>
+  <div class="two">
+    <div class="card">
+      <h3>1. Get an API key</h3>
+      <form id="reg"><label>Developer or company name</label><input name="name" required><label>Email</label><input name="email" type="email" required><button>Create key</button></form>
+      <p id="regOut" class="muted"></p>
+      <label>Or paste your API key</label><input id="key" placeholder="aur_…">
+    </div>
+    <div class="card">
+      <h3>2. Submit an APK</h3>
+      <form id="sub">
+        <label>APK file</label><input type="file" id="apk" accept=".apk" required>
+        <label>Version code (must go up with each release)</label><input id="vc" type="number" min="1" value="1" required>
+        <label>One-line summary for the store</label><input id="summary" required maxlength="140">
+        <label>Category</label><select id="cat"><option>Utilities</option><option>Travel</option><option>Productivity</option><option>Health</option><option>Food</option><option>Weather</option><option>Accessibility</option><option>Business</option><option>Games</option></select>
+        <button>Upload and check</button>
+      </form>
+    </div>
+  </div>
+  <h2>Your submissions</h2>
+  <div id="mine" class="muted">Enter your API key to see them.</div>
+</main>
+<script>
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const key = document.getElementById('key');
+key.value = localStorage.getItem('auroraDevKey') ?? '';
+key.oninput = () => { localStorage.setItem('auroraDevKey', key.value.trim()); refresh(); };
+document.getElementById('reg').onsubmit = async (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const r = await fetch('/v1/dev/register', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(Object.fromEntries(f)) });
+  const j = await r.json();
+  if (!r.ok) { document.getElementById('regOut').textContent = j.error; return; }
+  key.value = j.apiKey; localStorage.setItem('auroraDevKey', j.apiKey);
+  document.getElementById('regOut').innerHTML = `Your key (shown once, keep it safe): <code>${esc(j.apiKey)}</code>`;
+  refresh();
+};
+document.getElementById('sub').onsubmit = async (e) => {
+  e.preventDefault();
+  const file = document.getElementById('apk').files[0];
+  const qs = new URLSearchParams({ versionCode: document.getElementById('vc').value, summary: document.getElementById('summary').value, category: document.getElementById('cat').value });
+  const r = await fetch('/v1/dev/submissions?' + qs, { method: 'POST', headers: { Authorization: 'Bearer ' + key.value.trim() }, body: file });
+  const j = await r.json();
+  if (j.error) alert(j.error);
+  refresh();
+};
+async function refresh() {
+  if (!key.value.trim()) return;
+  const r = await fetch('/v1/dev/me', { headers: { Authorization: 'Bearer ' + key.value.trim() } });
+  if (!r.ok) { document.getElementById('mine').textContent = 'Unknown API key.'; return; }
+  const j = await r.json();
+  document.getElementById('mine').innerHTML = j.submissions.length ? `<table><tr><th>App</th><th>Version</th><th>Status</th><th>Checks and review notes</th></tr>${
+    j.submissions.map(s => `<tr><td>${esc(s.name)}<br><span class="muted">${esc(s.app_id)}</span></td><td>${esc(s.version_name)} (${s.version_code})</td>
+      <td><span class="tag ${esc(s.status)}">${esc(s.status.replace('_',' '))}</span></td>
+      <td><ul class="f">${s.findings.filter(f => f.level !== 'info').map(f => `<li><span class="tag ${f.level}">${f.level}</span>${esc(f.text)}</li>`).join('')}</ul>${s.review_note ? `<div class="muted">Reviewer: ${esc(s.review_note)}</div>` : ''}</td></tr>`).join('')}</table>` : 'No submissions yet.';
+}
+refresh();
+</script>
+</body></html>

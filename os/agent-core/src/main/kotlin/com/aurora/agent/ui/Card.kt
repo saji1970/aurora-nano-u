@@ -1,0 +1,50 @@
+package com.aurora.agent.ui
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+/**
+ * The agent's UI vocabulary. Instead of each app drawing its own screens, the
+ * agent answers with a short stack of cards and the shell renders them in the
+ * glasses style (bright on black, because black is see-through, large type,
+ * touchpad-focusable). Apps can still open a full Activity when they truly need
+ * one (camera viewfinder, navigation), via [Card.Action] with `opens`.
+ *
+ * The same JSON is rendered by the Android shell (Compose) and the web simulator.
+ */
+@Serializable
+sealed class Card {
+    /** App that produced it, for the small attribution line on the card. */
+    abstract val source: String?
+
+    @Serializable @SerialName("text")
+    data class Text(val title: String? = null, val body: String, override val source: String? = null) : Card()
+
+    @Serializable @SerialName("list")
+    data class ListCard(val title: String, val items: List<String>, override val source: String? = null) : Card()
+
+    /** A big glanceable number or word: time left on a timer, next turn, temperature. */
+    @Serializable @SerialName("glance")
+    data class Glance(val value: String, val label: String, override val source: String? = null) : Card()
+
+    @Serializable @SerialName("image")
+    data class Image(val uri: String, val caption: String? = null, override val source: String? = null) : Card()
+
+    /**
+     * The agent needs a yes/no before a sensitive action. The shell shows it with
+     * the two choices focusable; voice "yes"/"no" also answers it.
+     */
+    @Serializable @SerialName("confirm")
+    data class Confirm(val prompt: String, val detail: String, val token: String, override val source: String? = null) : Card()
+
+    /** A suggestion the user can select: install an app, open an app's own screen, retry. */
+    @Serializable @SerialName("action")
+    data class Action(
+        val label: String,
+        /** What the agent does when selected, as an utterance fed back in (e.g. "install com.x.translate"). */
+        val utterance: String? = null,
+        /** Or an Android component to open, e.g. "com.aurora.camera/.ViewfinderActivity". */
+        val opens: String? = null,
+        override val source: String? = null,
+    ) : Card()
+}

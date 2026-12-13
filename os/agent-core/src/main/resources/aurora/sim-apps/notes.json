@@ -1,0 +1,18 @@
+{
+  "appId": "com.aurora.notes",
+  "appName": "Notes",
+  "versionName": "0.1.0",
+  "capabilities": [
+    { "id": "com.aurora.notes.create", "title": "Create a note",
+      "description": "Saves a short text note or list item.",
+      "params": [{ "name": "text", "type": "string", "description": "the note text" }], "risk": "act",
+      "examples": ["take a note {text}", "note {text}", "add {text} to my notes", "write down {text}"] },
+    { "id": "com.aurora.notes.list", "title": "Show my notes",
+      "description": "Shows the user's most recent notes.",
+      "examples": ["show my notes", "read my notes", "what are my notes"] },
+    { "id": "com.aurora.notes.search", "title": "Search notes",
+      "description": "Finds notes containing some words.",
+      "params": [{ "name": "query", "type": "string", "description": "words to look for" }],
+      "examples": ["find my note about {query}", "search notes for {query}"] }
+  ]
+}

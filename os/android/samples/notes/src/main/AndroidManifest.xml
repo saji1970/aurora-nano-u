@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A complete third-party Aurora app: no activity at all. Everything it does, it does
+     through the assistant. Build it, then upload app-release.apk in the store's developer console. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:label="Quick Notes" android:allowBackup="true">
+        <service android:name=".NotesCapabilities" android:exported="true"
+            android:permission="com.aurora.permission.BIND_CAPABILITY_PROVIDER">
+            <intent-filter><action android:name="com.aurora.intent.action.CAPABILITY_PROVIDER" /></intent-filter>
+        </service>
+    </application>
+</manifest>

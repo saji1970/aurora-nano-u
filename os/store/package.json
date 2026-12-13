@@ -1,0 +1,13 @@
+{
+  "name": "aurora-store",
+  "version": "0.1.0",
+  "description": "Aurora Store: catalogue, developer console, review queue and device API for Aurora OS apps",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --no-warnings src/server.js",
+    "seed": "node --no-warnings scripts/seed.js",
+    "test": "node --no-warnings --test test/*.test.js"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "appId": "com.aurora.navigate",
+  "appName": "Navigate",
+  "versionName": "0.1.0",
+  "capabilities": [
+    { "id": "com.aurora.navigate.route", "title": "Start walking directions",
+      "description": "Starts turn-by-turn walking or cycling directions with arrows in view.",
+      "params": [
+        { "name": "destination", "type": "string", "description": "place or address" },
+        { "name": "mode", "type": "string", "description": "how to travel", "required": false, "enum": ["walk", "cycle"] }],
+      "permissions": ["android.permission.ACCESS_FINE_LOCATION"], "risk": "act",
+      "examples": ["navigate to {destination}", "directions to {destination}", "take me to {destination}", "how do i get to {destination}"] },
+    { "id": "com.aurora.navigate.nearby", "title": "Find places nearby",
+      "description": "Finds nearby places of a kind, such as coffee, pharmacy or train station.",
+      "params": [{ "name": "kind", "type": "string", "description": "kind of place" }],
+      "permissions": ["android.permission.ACCESS_FINE_LOCATION"],
+      "examples": ["find {kind} nearby", "where is the nearest {kind}", "{kind} near me"] }
+  ]
+}
