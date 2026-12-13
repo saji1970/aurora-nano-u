@@ -42,7 +42,7 @@ out.append(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" vi
 out.append('<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
            f'orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="{LINE}"/></marker></defs>')
 out.append(f'<rect width="{W}" height="{H}" fill="#fff"/>')
-text(40, 52, "Aurora glasses main board: one Android SoC drives the displays, 5G modem and 16 GB of memory",
+text(40, 52, "Aurora glasses main board: one QCM8550 SoC with built-in 5G drives the displays and 16 GB",
      24, 700, INK, "start")
 text(40, 84, "System block diagram; arrows are the buses between chips. Example part classes, not a layout.",
      16, 400, MUTED, "start")
@@ -54,24 +54,25 @@ box(810, 120, 1220, 220, "Right lens display", ["microLED projector + waveguide"
 box(1280, 120, 1560, 220, "Cameras", ["RGB camera", "eye + hand tracking"])
 
 # Row B: SoC, memory, storage, NPU
-box(40, 300, 320, 480, "16 GB LPDDR5X", ["4 × 16-bit channels", "8533 MT/s, 68 GB/s", "package-on-package"])
+box(40, 300, 320, 480, "16 GB LPDDR5X", ["4 × 16-bit channels", "8400 MT/s, 67 GB/s", "package-on-package"])
 out.append(f'<rect x="380" y="300" width="840" height="180" rx="10" fill="{BLUE_FILL}" '
            f'stroke="{BLUE_LINE}" stroke-width="2"/>')
-text(800, 330, "Application processor (SoC)", 19, 700)
-text(800, 352, "runs Android; Snapdragon XR2 Gen 2-class", 14, 400, MUTED)
-for i, (t, a, b) in enumerate([("CPU", "8 cores, Arm v9", "Android OS + apps"),
-                               ("GPU", "Adreno, Vulkan 1.3", "renders both eyes"),
-                               ("NPU / DSP", "Hexagon", "vision, voice"),
-                               ("ISP + display", "camera pipeline", "dual-display engine")]):
-    x = 400 + i * 205
-    box(x, 368, x + 185, 466, t, [a, b], sw=1.2, title_y=395)
+text(800, 330, "Application processor with 5G modem (SoC)", 19, 700)
+text(800, 352, "Qualcomm QCM8550, 4 nm; alternatives: XR2 Gen 2, AR1+ Gen 1", 14, 400, MUTED)
+for i, (t, a, b) in enumerate([("CPU", "8 Kryo cores", "up to 3.2 GHz"),
+                               ("GPU", "Adreno 740", "renders both eyes"),
+                               ("NPU / DSP", "Hexagon, 48 TOPS", "vision, voice"),
+                               ("ISP + display", "Spectra ISP", "2 × MIPI DSI"),
+                               ("5G modem", "X70-class, Rel 16", "sub-6 + mmWave")]):
+    x = 396 + i * 165
+    box(x, 368, x + 152, 466, t, [a, b], sw=1.2, title_y=395)
 box(1280, 300, 1560, 380, "Storage", ["UFS 4.0, 256 GB"])
 box(1280, 400, 1560, 480, "Aurora-Nano NPU", ["optional LLM co-processor"])
 
 # Row C: radios, audio
 box(40, 560, 320, 660, "RF front end", ["PA, LNA, filters, tuners", "antennas in the frame"])
-box(380, 560, 820, 660, "5G modem-RF", ["Snapdragon X75-class", "sub-6 GHz + mmWave, eSIM"])
-box(880, 560, 1220, 660, "Wi-Fi 7 + Bluetooth 5.4", ["phone tether, accessories"])
+box(380, 560, 820, 660, "5G RF transceiver + RF PMIC", ["SDR735 + PMR735D class", "eSIM, from the reference design"])
+box(880, 560, 1220, 660, "Wi-Fi 7 + Bluetooth 5.3", ["FastConnect 7800 companion", "phone tether, accessories"])
 box(1280, 560, 1560, 660, "Audio + sensors", ["mics, speakers, IMU, compass,", "barometer, light, GPS, buttons"])
 
 # Row D: power
@@ -81,7 +82,7 @@ text(60, 748, "Power and battery", 15, 700, "#3d6b2a", "start")
 box(60, 765, 260, 885, "USB-C", ["or pogo pins", "5–9 V input"])
 box(290, 765, 540, 885, "Charger IC", ["up to 2 A, 50% in 15 min", "JEITA temp. limits"])
 box(570, 765, 780, 885, "Battery", ["Li-ion, 2 cells", "in the temples", "fuel gauge + protection"])
-box(810, 765, 1150, 885, "PMIC + companion PMIC", ["~20 buck / LDO rails", "for every block above"])
+box(810, 765, 1150, 885, "PM8550 PMIC set", ["PMK8550, PM8550, PM8550VS/VE,", "PM8010 camera; ~25 rails"])
 box(1180, 765, 1540, 885, "Thermal guard", ["skin-temperature sensors", "SoC throttles at the limit"])
 
 # Buses
@@ -92,7 +93,7 @@ arrow([(1420, 220), (1420, 260), (1160, 260), (1160, 300)], False, "MIPI CSI-2",
 arrow([(320, 390), (380, 390)])
 arrow([(1220, 340), (1280, 340)], label="UFS", lx=1250, ly=332, anchor="middle")
 arrow([(1220, 440), (1280, 440)], label="USB/SPI", lx=1250, ly=432, anchor="middle")
-arrow([(600, 480), (600, 560)], label="PCIe Gen 3", lx=608, ly=525)
+arrow([(600, 480), (600, 560)], label="modem I/Q + RFFE control", lx=608, ly=525)
 arrow([(1050, 480), (1050, 560)], label="PCIe + UART", lx=1058, ly=525)
 arrow([(1420, 560), (1420, 520), (1180, 520), (1180, 480)], label="SoundWire, I3C", lx=1430, ly=545)
 arrow([(320, 610), (380, 610)])
@@ -102,7 +103,7 @@ arrow([(780, 825), (810, 825)], False)
 arrow([(850, 765), (850, 480)], False, "supply rails + SPMI", 858, 700)
 arrow([(1180, 825), (1150, 825)], False)
 
-text(40, 950, "Shaded: inside the one SoC package. Dashed: the power section, which feeds every block "
+text(40, 950, "Shaded: inside the one SoC package (the 5G modem is on the SoC die, so no PCIe modem link). Dashed: the power section, which feeds every block "
      "through the PMIC rails.", 14, 400, MUTED, "start")
 text(40, 972, "Part names are examples of the class needed; confirm against vendor datasheets "
      "before a schematic.", 14, 400, MUTED, "start")

@@ -317,7 +317,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 24px; flex-wr
     </div>
     <div class="stats">
       <div><b>2 × microLED</b><span>full-colour waveguide displays</span></div>
-      <div><b>16 GB</b><span>memory on an XR2 Gen 2-class SoC</span></div>
+      <div><b>16 GB</b><span>memory on a Qualcomm QCM8550</span></div>
       <div><b>65–85 g</b><span>target weight, electronics in both arms</span></div>
       <div><b>$17.7M</b><span>to ship the first 5,000 units</span></div>
     </div>
@@ -339,12 +339,12 @@ footer .wrap { display: flex; justify-content: space-between; gap: 24px; flex-wr
       <div class="pillar">
         <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></div>
         <h3>Run it</h3>
-        <p>An XR2 Gen 2-class processor with 16 GB of memory and 256 GB of storage runs Android apps on the glasses themselves.</p>
+        <p>A Qualcomm QCM8550 processor with built-in 5G, 16 GB of memory and 256 GB of storage runs Android apps on the glasses themselves.</p>
       </div>
       <div class="pillar">
         <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1.2" fill="currentColor"/></svg></div>
         <h3>Connect it</h3>
-        <p>5G sub-6 GHz, Wi-Fi 7 and Bluetooth 5.4, with antennas hidden behind plastic windows in the arms.</p>
+        <p>5G sub-6 GHz from the processor's own modem, Wi-Fi 7 and Bluetooth 5.3, with antennas hidden behind plastic windows in the arms.</p>
       </div>
       <div class="pillar">
         <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l2.2 5.3L20 9l-4.4 3.8L17 19l-5-3-5 3 1.4-6.2L4 9l5.8-.7z"/></svg></div>
@@ -460,10 +460,10 @@ footer .wrap { display: flex; justify-content: space-between; gap: 24px; flex-wr
     </div>
 
     <dl class="specs">
-      <div><dt>Processor</dt><dd>Snapdragon XR2 Gen 2-class</dd></div>
+      <div><dt>Processor</dt><dd>Qualcomm QCM8550 (5G on chip)</dd></div>
       <div><dt>Memory · storage</dt><dd>16 GB LPDDR5X · 256 GB UFS 4.0</dd></div>
       <div><dt>Display</dt><dd>2 × full-colour microLED, waveguide lenses</dd></div>
-      <div><dt>Connectivity</dt><dd>5G sub-6 GHz · Wi-Fi 7 · Bluetooth 5.4</dd></div>
+      <div><dt>Connectivity</dt><dd>5G sub-6 GHz (on the SoC) · Wi-Fi 7 · Bluetooth 5.3</dd></div>
       <div><dt>Input</dt><dd>Capacitive touchpad on the right arm</dd></div>
       <div><dt>Cameras</dt><dd>12 MP RGB + privacy LED · tracking camera</dd></div>
       <div><dt>Software</dt><dd>Android (AOSP) · Aurora Store · 10 launch apps</dd></div>
@@ -583,8 +583,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 24px; flex-wr
     <h2>The display is half the bill.</h2>
     <p class="lede">Planning estimates from typical industry rates and teardowns of similar glasses. Every number is to be replaced by a supplier quote before it is relied on.</p>
     <div class="tiles">
-      <div class="tile"><div class="label">One-time development</div><div class="value">$4–11.2M</div><div class="sub">engineering, software, prototypes, tooling, certification</div></div>
-      <div class="tile"><div class="label">Unit cost at volume</div><div class="value">$505–855</div><div class="sub">10k–100k units a year</div></div>
+      <div class="tile"><div class="label">One-time development</div><div class="value">$4.4–12.4M</div><div class="sub">engineering, software, prototypes, tooling, certification</div></div>
+      <div class="tile"><div class="label">Unit cost at volume</div><div class="value">$500–840</div><div class="sub">10k–100k units a year</div></div>
       <div class="tile"><div class="label">Unit cost, prototypes</div><div class="value">$2.0–4.5k</div><div class="sub">10–100 unit builds</div></div>
       <div class="tile"><div class="label">Gross margin, direct</div><div class="value">49%</div><div class="sub">at $1,499 retail, volume cost</div></div>
     </div>
@@ -784,8 +784,8 @@ function hbars(elId, rows, fmt) {
   });
 }
 const BOM = [
-  ['SoC and power management', 120, 180], ['Two microLED projectors', 80, 160, 1], ['Two waveguides', 60, 150, 1],
-  ['5G modem, RF, antennas', 60, 90], ['16 GB LPDDR5X', 45, 70], ['Boards and flexes', 25, 45], ['256 GB UFS 4.0', 20, 30],
+  ['QCM8550 (with 5G modem) and PMICs', 140, 200], ['Two microLED projectors', 80, 160, 1], ['Two waveguides', 60, 150, 1],
+  ['16 GB LPDDR5X', 45, 70], ['5G RF front end, antennas', 35, 55], ['Boards and flexes', 25, 45], ['256 GB UFS 4.0', 20, 30],
   ['Frame, hinges, lenses', 15, 30], ['Assembly, alignment, test', 15, 30], ['Cameras and privacy LED', 14, 22], ['Audio, sensors, touchpad', 10, 15],
   ['Charging case and cable', 8, 15], ['Wi-Fi 7 and Bluetooth', 8, 12], ['Battery cells', 6, 10],
 ].map(([k, a, b, hi]) => ({ k, v: (a + b) / 2, hi: !!hi, label: `$${a}–${b}`, tip: `$${a}–${b} per unit, midpoint $${(a + b) / 2}` }));

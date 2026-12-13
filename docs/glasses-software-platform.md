@@ -6,7 +6,7 @@ All costs are planning estimates. They are already added to the [cost estimate](
 
 ## The short version
 
-- **Run Android (AOSP) on Qualcomm's board support package**, with our own glasses launcher and system UI. This needs nobody's permission and works on any Qualcomm glasses chip.
+- **Run Android (AOSP) on Qualcomm's board support package**, with our own glasses launcher and system UI. This needs nobody's permission and works on any Qualcomm glasses chip. With the chosen **QCM8550** it is Qualcomm's IoT Android BSP (Android, Linux and Ubuntu are supported); that BSP has no XR stack, so the two-display compositor, IMU reprojection and tracking in this plan are our own work ([why](glasses-board.md#why-the-qcm8550-and-what-it-changes)). Android XR certification is uncertain on a non-XR chip.
 - **Apply to Google's Android XR program in parallel.** If accepted, the same hardware gets Google Play, Gemini and Google Maps with much less of our own app work. If not, the glasses still ship.
 - **Three kinds of apps:** glasses-native apps built with our SDK, ordinary Android phone apps in a floating window, and apps that run on the phone and show cards on the glasses.
 - **Our own curated store at launch**, plus a companion phone app that installs and manages apps. Google Play only arrives with Android XR or a Google services licence.

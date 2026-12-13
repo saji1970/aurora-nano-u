@@ -83,27 +83,27 @@ The ODM board already carries the GNSS, magnetometer, barometer, IMU, light and 
 
 | # | Part | Example | Price | Where |
 | --- | --- | --- | --- | --- |
-| C1 | Snapdragon AR1+ Gen 1 or XR2 Gen 2 reference hardware with BSP | Qualcomm reference design through a design house | $5k–30k hardware, plus NRE and NDA | Qualcomm, Thundercomm, Goertek, Lantronix |
+| C1 | QCS8550 module dev kit (same die as the QCM8550, without the modem) plus a 5G M.2 or USB module for cellular tests; AR1+ Gen 1 or XR2 Gen 2 reference hardware as the alternative | Thundercomm TurboX C8550 dev kit or Lantronix Open-Q 8550 EVK; Quectel or Fibocom 5G M.2 module | $2k–8k hardware for the 8550 kit, $5k–30k for XR reference hardware, plus NDA | Thundercomm, Lantronix, Quectel; Qualcomm, Goertek for XR |
 | C2 | Full-color microLED projector evaluation kit | JBD Hummingbird-series projector dev kit | $5k–20k | JBD (Shanghai) |
 | C3 | Waveguide evaluation kit | Lumus, DigiLens, Vuzix, Dispelix | $5k–30k | the waveguide maker |
 | C4 | Design-house engineering (board adaptation, Android bring-up) | | $20k–60k | Thundercomm or similar |
 | C5 | Frame, batteries, cameras, tools as route B | | $5k–10k | as route B |
 | | **Route C total** | | **about $50k–150k** | |
 
-Qualcomm does not sell these chips or kits through retail distributors; access starts with a sales contact and NDA, usually through a design house.
+The 8550 dev kits are sold by the module makers after a sales contact; the XR chips and kits need a Qualcomm NDA, usually through a design house. No public QCM8550 module with 5G was found, so the POC proves the processor, display and software on the QCS8550 and tests 5G on a separate module.
 
 ## 3. Production parts list (the custom board)
 
-The parts the EVT board would use, filling in the [board design](glasses-board.md). The SoC, PMIC, memory, storage and modem come from the chosen Qualcomm reference design's validated list; their exact part numbers are under NDA.
+The parts the EVT board would use, filling in the [board design](glasses-board.md). The SoC, PMIC, memory, storage and RF parts come from the QCM8550 reference design's validated list; their exact part numbers are under NDA.
 
 | Block | Part | Interface | Rail | Notes |
 | --- | --- | --- | --- | --- |
-| SoC | Snapdragon XR2 Gen 2 or AR1+ Gen 1 | — | PMIC rails | decided at the end of the POC |
-| PMIC | Qualcomm PM-series set matched to the SoC | SPMI | VBAT | from the reference design |
-| Memory | LPDDR5X PoP, 8 or 16 GB | on package | PMIC | Qualcomm-validated Micron, Samsung or SK hynix part |
+| SoC | **Qualcomm QCM8550** (5G modem on the die), 15.6 × 14.0 mm | — | PMIC rails | XR2 Gen 2 or AR1+ Gen 1 stay as alternatives if POC heat measurements fail |
+| PMIC set | **PMK8550** (clocks, RTC, power key), **PM8550** (main), **PM8550VS** ×2–4 and **PM8550VE** (CPU, GPU, memory bucks), **PMR735D** (5G RF), **PM8010** (camera LDOs) | SPMI | VBAT | count and placement from the reference design |
+| Memory | LPDDR5X-8400 PoP, 8 or 16 GB (16 GB is the maximum) | on package | PMIC | Qualcomm-validated Micron, Samsung or SK hynix part |
 | Storage | UFS 4.0, 128–256 GB | UFS 2-lane | 2.5 V / 1.2 V | validated list |
-| Modem (5G version) | Snapdragon X75-class + matched RF front end | PCIe Gen 3 | PMIC | skip for the phone-paired version |
-| Wi-Fi 7 + BT 5.4 | Qualcomm FastConnect 7800 | PCIe + UART | PMIC | |
+| 5G RF (5G version) | SDR735-class transceiver + Qualcomm RF front-end modules, sub-6 GHz only | modem I/Q + RFFE from the SoC | PMR735D | no separate modem chip; for the phone-paired version use the QCS8550 and leave these off |
+| Wi-Fi 7 + BT 5.3 | Qualcomm FastConnect 7800 | PCIe + UART | PMIC | |
 | GNSS | SoC's own GNSS engine + Infineon **BGA524N6** LNA, L1/L5 antenna | RF | 1.8 V | u-blox MIA-M10Q over UART if the SoC lacks GNSS |
 | IMU | ST **LSM6DSV16X** or Bosch **BMI270** | I3C/I2C + 2 interrupts | 1.8 V | on the main board, near the hinge |
 | Magnetometer | Memsic **MMC5603NJ** or Bosch **BMM350** | I2C | 1.8 V | keep 10 mm or more from speaker magnets and the battery |
@@ -166,7 +166,7 @@ The parts the EVT board would use, filling in the [board design](glasses-board.m
 | VBUS 5–9 V | pogo pins | charger only |
 | VBAT 3.0–4.4 V | two cells in parallel, each with its protection IC | charger output, PMIC, speaker amps, display boost |
 | 1.8 V IO | PMIC | sensors, touch, buttons, IO |
-| SoC, memory and modem rails | PMIC set | as the reference design |
+| SoC (with modem), memory and 5G RF rails | PM8550 set, PMR735D for RF | as the reference design |
 | Camera rails 2.8 / 1.8 / 1.1 V | PMIC LDOs through TPS22916 | IMX681 and the privacy LED |
 | Display rails | PMIC or a small boost per panel | per panel datasheet |
 

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b9b9ae"/></marker></defs>
 <rect width="1600" height="1000" fill="#fff"/>
-<text x="40" y="52" font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#111" text-anchor="start">Aurora glasses main board: one Android SoC drives the displays, 5G modem and 16 GB of memory</text>
+<text x="40" y="52" font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#111" text-anchor="start">Aurora glasses main board: one QCM8550 SoC with built-in 5G drives the displays and 16 GB</text>
 <text x="40" y="84" font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#555" text-anchor="start">System block diagram; arrows are the buses between chips. Example part classes, not a layout.</text>
 <rect x="40" y="120" width="280" height="100" rx="10" fill="#fff" stroke="#b9b9ae" stroke-width="1.5"/>
 <text x="180.0" y="153.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#111" text-anchor="middle">Touch controller</text>
@@ -22,27 +22,31 @@
 <rect x="40" y="300" width="280" height="180" rx="10" fill="#fff" stroke="#b9b9ae" stroke-width="1.5"/>
 <text x="180.0" y="362.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#111" text-anchor="middle">16 GB LPDDR5X</text>
 <text x="180.0" y="386.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">4 × 16-bit channels</text>
-<text x="180.0" y="407.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">8533 MT/s, 68 GB/s</text>
+<text x="180.0" y="407.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">8400 MT/s, 67 GB/s</text>
 <text x="180.0" y="428.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">package-on-package</text>
 <rect x="380" y="300" width="840" height="180" rx="10" fill="#e6eef8" stroke="#2f6fd1" stroke-width="2"/>
-<text x="800" y="330" font-family="Inter, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#111" text-anchor="middle">Application processor (SoC)</text>
-<text x="800" y="352" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">runs Android; Snapdragon XR2 Gen 2-class</text>
-<rect x="400" y="368" width="185" height="98" rx="10" fill="#fff" stroke="#b9b9ae" stroke-width="1.2"/>
-<text x="492.5" y="395" font-family="Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#111" text-anchor="middle">CPU</text>
-<text x="492.5" y="419" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">8 cores, Arm v9</text>
-<text x="492.5" y="440" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">Android OS + apps</text>
-<rect x="605" y="368" width="185" height="98" rx="10" fill="#fff" stroke="#b9b9ae" stroke-width="1.2"/>
-<text x="697.5" y="395" font-family="Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#111" text-anchor="middle">GPU</text>
-<text x="697.5" y="419" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">Adreno, Vulkan 1.3</text>
-<text x="697.5" y="440" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">renders both eyes</text>
-<rect x="810" y="368" width="185" height="98" rx="10" fill="#fff" stroke="#b9b9ae" stroke-width="1.2"/>
-<text x="902.5" y="395" font-family="Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#111" text-anchor="middle">NPU / DSP</text>
-<text x="902.5" y="419" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">Hexagon</text>
-<text x="902.5" y="440" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">vision, voice</text>
-<rect x="1015" y="368" width="185" height="98" rx="10" fill="#fff" stroke="#b9b9ae" stroke-width="1.2"/>
-<text x="1107.5" y="395" font-family="Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#111" text-anchor="middle">ISP + display</text>
-<text x="1107.5" y="419" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">camera pipeline</text>
-<text x="1107.5" y="440" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">dual-display engine</text>
+<text x="800" y="330" font-family="Inter, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#111" text-anchor="middle">Application processor with 5G modem (SoC)</text>
+<text x="800" y="352" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">Qualcomm QCM8550, 4 nm; alternatives: XR2 Gen 2, AR1+ Gen 1</text>
+<rect x="396" y="368" width="152" height="98" rx="10" fill="#fff" stroke="#b9b9ae" stroke-width="1.2"/>
+<text x="472.0" y="395" font-family="Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#111" text-anchor="middle">CPU</text>
+<text x="472.0" y="419" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">8 Kryo cores</text>
+<text x="472.0" y="440" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">up to 3.2 GHz</text>
+<rect x="561" y="368" width="152" height="98" rx="10" fill="#fff" stroke="#b9b9ae" stroke-width="1.2"/>
+<text x="637.0" y="395" font-family="Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#111" text-anchor="middle">GPU</text>
+<text x="637.0" y="419" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">Adreno 740</text>
+<text x="637.0" y="440" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">renders both eyes</text>
+<rect x="726" y="368" width="152" height="98" rx="10" fill="#fff" stroke="#b9b9ae" stroke-width="1.2"/>
+<text x="802.0" y="395" font-family="Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#111" text-anchor="middle">NPU / DSP</text>
+<text x="802.0" y="419" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">Hexagon, 48 TOPS</text>
+<text x="802.0" y="440" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">vision, voice</text>
+<rect x="891" y="368" width="152" height="98" rx="10" fill="#fff" stroke="#b9b9ae" stroke-width="1.2"/>
+<text x="967.0" y="395" font-family="Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#111" text-anchor="middle">ISP + display</text>
+<text x="967.0" y="419" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">Spectra ISP</text>
+<text x="967.0" y="440" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">2 × MIPI DSI</text>
+<rect x="1056" y="368" width="152" height="98" rx="10" fill="#fff" stroke="#b9b9ae" stroke-width="1.2"/>
+<text x="1132.0" y="395" font-family="Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#111" text-anchor="middle">5G modem</text>
+<text x="1132.0" y="419" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">X70-class, Rel 16</text>
+<text x="1132.0" y="440" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">sub-6 + mmWave</text>
 <rect x="1280" y="300" width="280" height="80" rx="10" fill="#fff" stroke="#b9b9ae" stroke-width="1.5"/>
 <text x="1420.0" y="334.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#111" text-anchor="middle">Storage</text>
 <text x="1420.0" y="358.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">UFS 4.0, 256 GB</text>
@@ -54,12 +58,13 @@
 <text x="180.0" y="617.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">PA, LNA, filters, tuners</text>
 <text x="180.0" y="638.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">antennas in the frame</text>
 <rect x="380" y="560" width="440" height="100" rx="10" fill="#fff" stroke="#b9b9ae" stroke-width="1.5"/>
-<text x="600.0" y="593.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#111" text-anchor="middle">5G modem-RF</text>
-<text x="600.0" y="617.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">Snapdragon X75-class</text>
-<text x="600.0" y="638.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">sub-6 GHz + mmWave, eSIM</text>
+<text x="600.0" y="593.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#111" text-anchor="middle">5G RF transceiver + RF PMIC</text>
+<text x="600.0" y="617.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">SDR735 + PMR735D class</text>
+<text x="600.0" y="638.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">eSIM, from the reference design</text>
 <rect x="880" y="560" width="340" height="100" rx="10" fill="#fff" stroke="#b9b9ae" stroke-width="1.5"/>
-<text x="1050.0" y="604.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#111" text-anchor="middle">Wi-Fi 7 + Bluetooth 5.4</text>
-<text x="1050.0" y="628.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">phone tether, accessories</text>
+<text x="1050.0" y="593.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#111" text-anchor="middle">Wi-Fi 7 + Bluetooth 5.3</text>
+<text x="1050.0" y="617.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">FastConnect 7800 companion</text>
+<text x="1050.0" y="638.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">phone tether, accessories</text>
 <rect x="1280" y="560" width="280" height="100" rx="10" fill="#fff" stroke="#b9b9ae" stroke-width="1.5"/>
 <text x="1420.0" y="593.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#111" text-anchor="middle">Audio + sensors</text>
 <text x="1420.0" y="617.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">mics, speakers, IMU, compass,</text>
@@ -80,9 +85,9 @@
 <text x="675.0" y="842.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">in the temples</text>
 <text x="675.0" y="863.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">fuel gauge + protection</text>
 <rect x="810" y="765" width="340" height="120" rx="10" fill="#fff" stroke="#b9b9ae" stroke-width="1.5"/>
-<text x="980.0" y="808.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#111" text-anchor="middle">PMIC + companion PMIC</text>
-<text x="980.0" y="832.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">~20 buck / LDO rails</text>
-<text x="980.0" y="853.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">for every block above</text>
+<text x="980.0" y="808.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#111" text-anchor="middle">PM8550 PMIC set</text>
+<text x="980.0" y="832.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">PMK8550, PM8550, PM8550VS/VE,</text>
+<text x="980.0" y="853.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">PM8010 camera; ~25 rails</text>
 <rect x="1180" y="765" width="360" height="120" rx="10" fill="#fff" stroke="#b9b9ae" stroke-width="1.5"/>
 <text x="1360.0" y="808.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#111" text-anchor="middle">Thermal guard</text>
 <text x="1360.0" y="832.0" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">skin-temperature sensors</text>
@@ -101,7 +106,7 @@
 <polyline points="1220,440 1280,440" fill="none" stroke="#b9b9ae" stroke-width="1.6" marker-start="url(#a)" marker-end="url(#a)"/>
 <text x="1250" y="432" font-family="Inter, Helvetica, Arial, sans-serif" font-size="13" font-weight="500" fill="#555" text-anchor="middle">USB/SPI</text>
 <polyline points="600,480 600,560" fill="none" stroke="#b9b9ae" stroke-width="1.6" marker-start="url(#a)" marker-end="url(#a)"/>
-<text x="608" y="525" font-family="Inter, Helvetica, Arial, sans-serif" font-size="13" font-weight="500" fill="#555" text-anchor="start">PCIe Gen 3</text>
+<text x="608" y="525" font-family="Inter, Helvetica, Arial, sans-serif" font-size="13" font-weight="500" fill="#555" text-anchor="start">modem I/Q + RFFE control</text>
 <polyline points="1050,480 1050,560" fill="none" stroke="#b9b9ae" stroke-width="1.6" marker-start="url(#a)" marker-end="url(#a)"/>
 <text x="1058" y="525" font-family="Inter, Helvetica, Arial, sans-serif" font-size="13" font-weight="500" fill="#555" text-anchor="start">PCIe + UART</text>
 <polyline points="1420,560 1420,520 1180,520 1180,480" fill="none" stroke="#b9b9ae" stroke-width="1.6" marker-start="url(#a)" marker-end="url(#a)"/>
@@ -113,6 +118,6 @@
 <polyline points="850,765 850,480" fill="none" stroke="#b9b9ae" stroke-width="1.6" marker-end="url(#a)"/>
 <text x="858" y="700" font-family="Inter, Helvetica, Arial, sans-serif" font-size="13" font-weight="500" fill="#555" text-anchor="start">supply rails + SPMI</text>
 <polyline points="1180,825 1150,825" fill="none" stroke="#b9b9ae" stroke-width="1.6" marker-end="url(#a)"/>
-<text x="40" y="950" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="start">Shaded: inside the one SoC package. Dashed: the power section, which feeds every block through the PMIC rails.</text>
+<text x="40" y="950" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="start">Shaded: inside the one SoC package (the 5G modem is on the SoC die, so no PCIe modem link). Dashed: the power section, which feeds every block through the PMIC rails.</text>
 <text x="40" y="972" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="start">Part names are examples of the class needed; confirm against vendor datasheets before a schematic.</text>
 </svg>
