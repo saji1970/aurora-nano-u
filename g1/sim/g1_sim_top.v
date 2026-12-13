@@ -1,0 +1,42 @@
+// Simulation top for Verilator: the G1 SoC with the C++ DRAM model on its memory port.
+`default_nettype none
+
+module g1_sim_top (
+    input  wire        clk,
+    input  wire        rst_n,
+    output wire        uart_tx_valid,
+    output wire [7:0]  uart_tx_data,
+    input  wire        uart_rx_valid,
+    input  wire [7:0]  uart_rx_data,
+    output wire        poweroff,
+    output wire        reboot,
+    output wire [15:0] sys_code,
+    output wire        dbg_retire,
+    output wire [31:0] dbg_pc
+);
+    wire        mem_req, mem_we, mem_ack;
+    wire [31:0] mem_addr, mem_wdata, mem_rdata;
+    wire [3:0]  mem_be;
+    wire [15:0] uart_divisor;
+    wire [31:0] gpio_out;
+
+    aurora_g1_soc #(.BOOTROM_FILE("bootrom.hex"), .TICK_DIV(50)) u_soc (
+        .clk(clk), .rst_n(rst_n),
+        .mem_req(mem_req), .mem_addr(mem_addr), .mem_we(mem_we), .mem_be(mem_be),
+        .mem_wdata(mem_wdata), .mem_ack(mem_ack), .mem_rdata(mem_rdata),
+        .uart_tx_valid(uart_tx_valid), .uart_tx_data(uart_tx_data), .uart_tx_ready(1'b1),
+        .uart_rx_valid(uart_rx_valid), .uart_rx_data(uart_rx_data), .uart_divisor(uart_divisor),
+        .poweroff(poweroff), .reboot(reboot), .sys_code(sys_code),
+        .gpio_out(gpio_out), .gpio_in(32'h0000_0000),
+        .dbg_retire(dbg_retire), .dbg_pc(dbg_pc)
+    );
+
+    g1_dram_dpi #(.LATENCY(1)) u_dram (
+        .clk(clk), .rst_n(rst_n), .req(mem_req), .addr(mem_addr), .we(mem_we), .be(mem_be),
+        .wdata(mem_wdata), .ack(mem_ack), .rdata(mem_rdata)
+    );
+
+    wire unused = |uart_divisor | |gpio_out;
+endmodule
+
+`default_nettype wire

@@ -1,0 +1,34 @@
+# Aurora G1 SoC
+
+The Aurora glasses SoC, designed from the ground up with no Qualcomm design.
+
+* **Specification**: [docs/aurora-g1-soc-spec.md](docs/aurora-g1-soc-spec.md) covers the 6 nm target, every block
+  (own RTL, open RTL or licensed IP), the GPU plan, the NPU, costs and the path to silicon.
+* **Revision 0 (runs today)**: our own RV32IMA core (R1), bus, CLINT timer, 16550 UART,
+  system controller, the Aurora-Nano NPU on the bus, a GPU slot and a DRAM port. It boots
+  **Linux 6.8** in Verilator simulation, and Linux user space drives the NPU
+  ([boot log](docs/linux-boot-log.txt)).
+
+```
+make test      # bare-metal self test (ISA, atomics, traps, interrupts, NPU, GPU slot)
+make linux     # build Linux 6.8 (RV32, no MMU), /init and the device tree from source
+make boot      # boot Linux on the simulated SoC, run the NPU demo, power off
+make synth     # map the FPGA build to Xilinx 7-series with Yosys
+make lint      # Verilator lint
+```
+
+Tools: `verilator` (5.x), `gcc-riscv64-unknown-elf`, `device-tree-compiler`, the usual kernel
+build tools (`flex bison bc libssl-dev libelf-dev cpio`), and `yosys` for `make synth`.
+
+| Directory | Contents |
+| --- | --- |
+| `rtl/core` | R1 core, RV32IMA with machine and user mode |
+| `rtl/bus` | bus decoder |
+| `rtl/periph` | boot ROM, CLINT, UART 16550 + serial line, syscon/GPIO |
+| `rtl/npu` | Aurora-Nano NPU as a bus slave (engine shared with the test chip in `../rtl`) |
+| `rtl/gpu` | GPU slot (stub in rev 0; Vortex for FPGA, licensed GPU for silicon) |
+| `rtl/mem` | block RAM, simulation DRAM model |
+| `rtl/aurora_g1_soc.v` | SoC top |
+| `sim` | Verilator harness |
+| `sw/bootrom`, `sw/baremetal`, `sw/linux` | boot ROM, self test, Linux config, device tree, `/init` |
+| `fpga/arty-a7` | Arty A7-100T top, pins, Vivado script (not yet run on a board) |

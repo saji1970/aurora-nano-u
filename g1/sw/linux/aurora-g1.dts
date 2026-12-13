@@ -1,0 +1,93 @@
+// Aurora G1 SoC, revision 0: device tree for Linux (no-MMU, machine mode).
+/dts-v1/;
+
+/ {
+	#address-cells = <1>;
+	#size-cells = <1>;
+	compatible = "aurora,g1-rev0";
+	model = "Aurora G1 SoC rev 0 (R1 RV32IMA system core)";
+
+	chosen {
+		bootargs = "earlycon=uart8250,mmio,0x10000000 console=ttyS0 rdinit=/init";
+		stdout-path = &uart0;
+	};
+
+	memory@80000000 {
+		device_type = "memory";
+		reg = <0x80000000 0x03f00000>;   /* 63 MB; the last 1 MB holds this tree */
+	};
+
+	cpus {
+		#address-cells = <1>;
+		#size-cells = <0>;
+		timebase-frequency = <1000000>;  /* CLINT mtime: 50 MHz / 50 */
+
+		cpu0: cpu@0 {
+			device_type = "cpu";
+			reg = <0>;
+			status = "okay";
+			compatible = "aurora,r1", "riscv";
+			riscv,isa = "rv32ima_zicsr_zifencei";
+			riscv,isa-base = "rv32i";
+			riscv,isa-extensions = "i", "m", "a", "zicsr", "zifencei";
+			mmu-type = "riscv,none";
+
+			cpu0_intc: interrupt-controller {
+				#interrupt-cells = <1>;
+				interrupt-controller;
+				compatible = "riscv,cpu-intc";
+			};
+		};
+	};
+
+	poweroff {
+		compatible = "syscon-poweroff";
+		regmap = <&syscon>;
+		offset = <0x0>;
+		value = <0x5555>;
+	};
+
+	reboot {
+		compatible = "syscon-reboot";
+		regmap = <&syscon>;
+		offset = <0x0>;
+		value = <0x7777>;
+	};
+
+	soc {
+		#address-cells = <1>;
+		#size-cells = <1>;
+		compatible = "simple-bus";
+		ranges;
+
+		clint@2000000 {
+			compatible = "sifive,clint0", "riscv,clint0";
+			reg = <0x02000000 0x10000>;
+			interrupts-extended = <&cpu0_intc 3>, <&cpu0_intc 7>;
+		};
+
+		uart0: serial@10000000 {
+			compatible = "ns16550a";
+			reg = <0x10000000 0x100>;
+			clock-frequency = <50000000>;
+			current-speed = <115200>;
+			/* no interrupts yet (PLIC is the next block): the 8250 driver polls */
+		};
+
+		syscon: syscon@10100000 {
+			compatible = "syscon";
+			reg = <0x10100000 0x1000>;
+		};
+
+		npu@40000000 {
+			compatible = "aurora,nano-npu";
+			reg = <0x40000000 0x1000>;
+		};
+
+		gpu@41000000 {
+			compatible = "aurora,g1-gpu-slot";
+			reg = <0x41000000 0x1000>;
+			status = "disabled";      /* no GPU core in revision 0 */
+		};
+	};
+};

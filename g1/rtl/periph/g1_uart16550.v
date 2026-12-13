@@ -1,0 +1,91 @@
+// Aurora G1 console UART: the register set of a 16550 (Linux "ns16550a",
+// byte registers, reg-shift 0), with 16-byte receive FIFO and no modem lines.
+//   0 RBR/THR (DLL when LCR.DLAB)   1 IER (DLM when DLAB)   2 IIR/FCR
+//   3 LCR   4 MCR   5 LSR   6 MSR   7 SCR
+// The byte side (tx_valid/tx_data, rx_valid/rx_data) connects either to the
+// simulation console or to g1_uart_phy (start/stop-bit serialiser) on FPGA.
+`default_nettype none
+
+module g1_uart16550 (
+    input  wire        clk,
+    input  wire        rst_n,
+    input  wire        req,
+    input  wire [31:0] addr,
+    input  wire        we,
+    input  wire [3:0]  be,
+    input  wire [31:0] wdata,
+    output reg         ack,
+    output reg  [31:0] rdata,
+    // byte side
+    output reg         tx_valid,
+    output reg  [7:0]  tx_data,
+    input  wire        tx_ready,
+    input  wire        rx_valid,
+    input  wire [7:0]  rx_data,
+    output wire        irq,
+    output wire [15:0] divisor
+);
+    reg [7:0] ier, lcr, mcr, scr, dll, dlm;
+    reg [7:0] rxf [0:15];
+    reg [3:0] rx_wp, rx_rp;
+    reg [4:0] rx_cnt;
+    assign divisor = {dlm, dll};
+
+    wire dlab     = lcr[7];
+    wire rx_avail = (rx_cnt != 5'd0);
+    wire thr_empty = !tx_valid;
+    assign irq = (ier[0] && rx_avail) || (ier[1] && thr_empty);
+
+    // which byte lane is addressed (the bus is 32-bit, registers are bytes)
+    wire [2:0] reg_a = addr[2:0];
+    wire [7:0] wbyte = wdata[8*addr[1:0] +: 8];
+
+    reg [7:0] rv;
+    always @(*) begin
+        case (reg_a)
+            3'd0: rv = dlab ? dll : rxf[rx_rp];
+            3'd1: rv = dlab ? dlm : ier;
+            3'd2: rv = 8'hC0 | ((rx_avail && ier[0]) ? 8'h04 : (thr_empty && ier[1]) ? 8'h02 : 8'h01);
+            3'd3: rv = lcr;
+            3'd4: rv = mcr;
+            3'd5: rv = {1'b0, thr_empty, thr_empty, 4'b0000, rx_avail};
+            3'd6: rv = 8'hB0;   // CTS, DSR, DCD asserted
+            default: rv = scr;
+        endcase
+    end
+
+    wire acc     = req && !ack;
+    wire rd_pop  = acc && !we && reg_a == 3'd0 && !dlab && rx_avail;
+    wire push    = rx_valid && rx_cnt != 5'd16;
+
+    always @(posedge clk) begin
+        if (!rst_n) begin
+            ack <= 1'b0; rdata <= 32'd0; ier <= 8'd0; lcr <= 8'd3; mcr <= 8'd0; scr <= 8'd0;
+            dll <= 8'd1; dlm <= 8'd0; tx_valid <= 1'b0; tx_data <= 8'd0;
+            rx_wp <= 4'd0; rx_rp <= 4'd0; rx_cnt <= 5'd0;
+        end else begin
+            ack <= acc;
+            if (tx_valid && tx_ready) tx_valid <= 1'b0;
+            if (acc) begin
+                rdata <= {4{rv}};
+                if (we) begin
+                    case (reg_a)
+                        3'd0: if (dlab) dll <= wbyte; else if (!tx_valid) begin tx_valid <= 1'b1; tx_data <= wbyte; end
+                        3'd1: if (dlab) dlm <= wbyte; else ier <= wbyte & 8'h0F;
+                        3'd2: if (wbyte[1]) begin rx_wp <= 4'd0; rx_rp <= 4'd0; end   // FCR: clear RX FIFO
+                        3'd3: lcr <= wbyte;
+                        3'd4: mcr <= wbyte;
+                        3'd7: scr <= wbyte;
+                        default: ;
+                    endcase
+                end
+            end
+            if (push) begin rxf[rx_wp] <= rx_data; rx_wp <= rx_wp + 4'd1; end
+            if (rd_pop) rx_rp <= rx_rp + 4'd1;
+            if (acc && we && reg_a == 3'd2 && wbyte[1]) rx_cnt <= 5'd0;
+            else rx_cnt <= rx_cnt + {4'd0, push} - {4'd0, rd_pop};
+        end
+    end
+endmodule
+
+`default_nettype wire

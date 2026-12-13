@@ -15,6 +15,12 @@ covers the software, app store and launch apps. The [cost and sourcing estimate]
 covers development cost, unit cost, suppliers and manufacturers. The [funding requirement](docs/glasses-funding-requirement.md)
 turns it into a staged investment ask. The [build package](docs/glasses-build-package.md) is the place to start building: a proof-of-concept parts list with costs and suppliers, pin-level connections, sizes, OS bring-up and a phased plan, with a [starter launcher app](apps/aurora-launcher/README.md).
 
+## Aurora G1 SoC (the full glasses chip)
+
+[`g1/`](g1/README.md) is the ground-up Aurora G1 SoC that is meant to replace the Qualcomm QCM8550: the
+[6 nm architecture spec](g1/docs/aurora-g1-soc-spec.md) (own vs open vs licensed blocks, GPU plan, costs) and
+revision 0, our own RISC-V core plus bus, peripherals and this NPU, which boots Linux 6.8 in simulation.
+
 ## What the chip does
 
 A host (microcontroller or FPGA) loads weights and an activation vector over
