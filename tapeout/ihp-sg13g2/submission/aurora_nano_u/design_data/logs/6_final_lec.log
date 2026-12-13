@@ -1,0 +1,36 @@
+[2026-12-09 06:18:38.525] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2244] KEPLER FORMAL: Run.
+[2026-12-09 06:18:38.525] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2277] Input format: VERILOG
+[2026-12-09 06:18:38.525] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:733] Netlist 1: ./results/ihp-sg13g2/aurora_nano_u/base/1_synth_lec.v
+[2026-12-09 06:18:38.525] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:733] Netlist 2: ./results/ihp-sg13g2/aurora_nano_u/base/6_final_lec.v
+[2026-12-09 06:18:38.525] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2486] Solver: KISSAT
+[2026-12-09 06:18:38.525] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2487] Verification: lec
+[2026-12-09 06:18:38.525] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2506] Compact mode: disabled
+[2026-12-09 06:18:38.525] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2507] Skipped PO reports: disabled
+[2026-12-09 06:18:38.525] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2508] SEC latch abstraction: enabled
+[2026-12-09 06:18:38.525] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2509] SEC data-enabled latch model: enabled
+[2026-12-09 06:18:38.525] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2511] Library: /OpenROAD-flow-scripts/flow/platforms/ihp-sg13g2/lib/sg13g2_stdcell_typ_1p20V_25C.lib
+[2026-12-09 06:18:38.525] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2511] Library: /OpenROAD-flow-scripts/flow/platforms/ihp-sg13g2/lib/sg13g2_io_typ_1p2V_3p3V_25C.lib
+[2026-12-09 06:18:38.525] [kepler_formal_main_logger] [info] [KeplerFormal.cpp:2735] Loading library file: /OpenROAD-flow-scripts/flow/platforms/ihp-sg13g2/lib/sg13g2_stdcell_typ_1p20V_25C.lib
+2026-12-09 06:18:38,545 [naja] [warning] In SNLLibertyConstructor, cell sg13g2_lgcp_1 from /OpenROAD-flow-scripts/flow/platforms/ihp-sg13g2/lib/sg13g2_stdcell_typ_1p20V_25C.lib uses unsupported Liberty statetable/state_function behavioral modeling; leaving its truth table uninitialized while preserving independently supported timing/modeling.
+2026-12-09 06:18:38,546 [naja] [warning] In SNLLibertyConstructor, cell sg13g2_sighold defines a `function` for 0 of 1 non-input terms; leaving all truth tables uninitialized.
+2026-12-09 06:18:38,546 [naja] [warning] In SNLLibertyConstructor, cell sg13g2_slgcp_1 from /OpenROAD-flow-scripts/flow/platforms/ihp-sg13g2/lib/sg13g2_stdcell_typ_1p20V_25C.lib uses unsupported Liberty statetable/state_function behavioral modeling; leaving its truth table uninitialized while preserving independently supported timing/modeling.
+2026-12-09 06:18:38,546 [naja] [info] Loading library file: /OpenROAD-flow-scripts/flow/platforms/ihp-sg13g2/lib/sg13g2_io_typ_1p2V_3p3V_25C.lib
+2026-12-09 06:18:38,549 [naja] [warning] In SNLLibertyConstructor, cell sg13g2_IOPadAnalog defines a `function` for 0 of 2 non-input terms; leaving all truth tables uninitialized.
+2026-12-09 06:18:38,549 [naja] [warning] In SNLLibertyConstructor, cell sg13g2_IOPadInOut16mA defines a `function` for 1 of 2 non-input terms; leaving all truth tables uninitialized.
+2026-12-09 06:18:38,549 [naja] [warning] In SNLLibertyConstructor, cell sg13g2_IOPadInOut30mA defines a `function` for 1 of 2 non-input terms; leaving all truth tables uninitialized.
+2026-12-09 06:18:38,549 [naja] [warning] In SNLLibertyConstructor, cell sg13g2_IOPadInOut4mA defines a `function` for 1 of 2 non-input terms; leaving all truth tables uninitialized.
+2026-12-09 06:18:38,549 [naja] [info] Parsing verilog file(s) for design 1
+2026-12-09 06:18:38,782 [naja] [info] Found top design: aurora_nano_u_chip
+2026-12-09 06:18:38,782 [naja] [info] Loading library file: /OpenROAD-flow-scripts/flow/platforms/ihp-sg13g2/lib/sg13g2_stdcell_typ_1p20V_25C.lib
+2026-12-09 06:18:38,802 [naja] [warning] In SNLLibertyConstructor, cell sg13g2_lgcp_1 from /OpenROAD-flow-scripts/flow/platforms/ihp-sg13g2/lib/sg13g2_stdcell_typ_1p20V_25C.lib uses unsupported Liberty statetable/state_function behavioral modeling; leaving its truth table uninitialized while preserving independently supported timing/modeling.
+2026-12-09 06:18:38,802 [naja] [warning] In SNLLibertyConstructor, cell sg13g2_sighold defines a `function` for 0 of 1 non-input terms; leaving all truth tables uninitialized.
+2026-12-09 06:18:38,802 [naja] [warning] In SNLLibertyConstructor, cell sg13g2_slgcp_1 from /OpenROAD-flow-scripts/flow/platforms/ihp-sg13g2/lib/sg13g2_stdcell_typ_1p20V_25C.lib uses unsupported Liberty statetable/state_function behavioral modeling; leaving its truth table uninitialized while preserving independently supported timing/modeling.
+2026-12-09 06:18:38,803 [naja] [info] Loading library file: /OpenROAD-flow-scripts/flow/platforms/ihp-sg13g2/lib/sg13g2_io_typ_1p2V_3p3V_25C.lib
+2026-12-09 06:18:38,805 [naja] [warning] In SNLLibertyConstructor, cell sg13g2_IOPadAnalog defines a `function` for 0 of 2 non-input terms; leaving all truth tables uninitialized.
+2026-12-09 06:18:38,805 [naja] [warning] In SNLLibertyConstructor, cell sg13g2_IOPadInOut16mA defines a `function` for 1 of 2 non-input terms; leaving all truth tables uninitialized.
+2026-12-09 06:18:38,805 [naja] [warning] In SNLLibertyConstructor, cell sg13g2_IOPadInOut30mA defines a `function` for 1 of 2 non-input terms; leaving all truth tables uninitialized.
+2026-12-09 06:18:38,805 [naja] [warning] In SNLLibertyConstructor, cell sg13g2_IOPadInOut4mA defines a `function` for 1 of 2 non-input terms; leaving all truth tables uninitialized.
+2026-12-09 06:18:38,805 [naja] [info] Parsing verilog file(s) for design 2
+2026-12-09 06:18:38,971 [naja] [info] Found top design: aurora_nano_u_chip
+2026-12-09 06:18:38,972 [naja] [info] No difference was found.
+Elapsed time: 0:00.50[h:]min:sec. CPU time: user 0.46 sys 0.03 (98%). Peak memory: 76268KB.

@@ -1,0 +1,39 @@
+                 Density Report                 #
+##################################################
+
+Layer areas and percentages (units: um^2)
+--------------------------------------------------
+
+Total Area     = 3998400.16 um^2
+
+Activ      Area      = 1583844.48 µm²
+Activ      Density % = 39.61%  [Min = 35.00%,  Max = 55.00%]
+
+GatPoly    Area      = 615547.21 µm²
+GatPoly    Density % = 15.39%  [Min = 15.00%]
+
+Metal1     Area      = 1950383.24 µm²
+Metal1     Density % = 48.78%  [Min = 35.00%,  Max = 60.00%]
+
+Metal2     Area      = 1578085.58 µm²
+Metal2     Density % = 39.47%  [Min = 35.00%,  Max = 60.00%]
+
+Metal3     Area      = 1912149.72 µm²
+Metal3     Density % = 47.82%  [Min = 35.00%,  Max = 60.00%]
+
+Metal4     Area      = 1915242.23 µm²
+Metal4     Density % = 47.90%  [Min = 35.00%,  Max = 60.00%]
+
+Metal5     Area      = 2026156.94 µm²
+Metal5     Density % = 50.67%  [Min = 35.00%,  Max = 60.00%]
+
+TopMetal1  Area      = 1975494.07 µm²
+TopMetal1  Density % = 49.41%  [Min = 25.00%,  Max = 70.00%]
+
+TopMetal2  Area      = 1784746.83 µm²
+TopMetal2  Density % = 44.64%  [Min = 25.00%,  Max = 70.00%]
+
+LBE        Area      =  0.00 µm²
+LBE        Density % =  0.00%  [Max = 20.00%]
+
+KLayout DRC run for density table completed in 337.83 seconds

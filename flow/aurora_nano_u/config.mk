@@ -45,4 +45,9 @@ export PDN_TCL            = $(DESIGN_HOME)/$(PLATFORM)/$(DESIGN_NICKNAME)/pdn.tc
 
 # IHP requires a seal ring around the die: generate a 2000 x 2000 um one with
 # the SG13G2 sealring PCell in KLayout and point SEAL_GDS at it.
-# export SEAL_GDS = $(DESIGN_HOME)/$(PLATFORM)/$(DESIGN_NICKNAME)/sealring.gds.gz
+export SEAL_GDS = $(DESIGN_HOME)/$(PLATFORM)/$(DESIGN_NICKNAME)/sealring.gds.gz
+
+# The 1 KB weight memory and 32 x 32-bit result buffer are built from
+# flip-flops (no SRAM macro), which keeps LVS and integration simple.
+export SYNTH_MEMORY_MAX_BITS = 16384
+export POST_PDN_TCL       = $(DESIGN_HOME)/$(PLATFORM)/$(DESIGN_NICKNAME)/post_pdn.tcl

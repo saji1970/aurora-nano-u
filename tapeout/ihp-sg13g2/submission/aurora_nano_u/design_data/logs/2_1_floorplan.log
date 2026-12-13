@@ -1,0 +1,112 @@
+OpenROAD 26Q4-2853-g93e80ffb10 
+Features included (+) or not (-): -GPU +GUI
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 4 thread(s).
+source /OpenROAD-flow-scripts/flow/platforms/ihp-sg13g2/suppress_message.tcl
+read_liberty ./objects/binary_libs/ihp-sg13g2/sg13g2_stdcell_slow_1p08V_125C@1715979-1796494904-fcbeb325.blib
+read_liberty ./objects/binary_libs/ihp-sg13g2/sg13g2_io_slow_1p08V_3p0V_125C@194153-1796494904-fcbeb325.blib
+read_liberty ./objects/binary_libs/ihp-sg13g2/sg13g2_stdcell_fast_1p32V_m40C@1721355-1796494904-fcbeb325.blib
+read_liberty ./objects/binary_libs/ihp-sg13g2/sg13g2_io_fast_1p32V_3p6V_m40C@195462-1796494904-fcbeb325.blib
+define_scene slow -liberty "./objects/binary_libs/ihp-sg13g2/sg13g2_stdcell_slow_1p08V_125C@1715979-1796494904-fcbeb325.blib ./objects/binary_libs/ihp-sg13g2/sg13g2_io_slow_1p08V_3p0V_125C@194153-1796494904-fcbeb325.blib ./objects/binary_libs/ihp-sg13g2/sg13g2_io_slow_1p08V_3p0V_125C@194153-1796494904-fcbeb325.blib"
+define_scene fast -liberty "./objects/binary_libs/ihp-sg13g2/sg13g2_stdcell_fast_1p32V_m40C@1721355-1796494904-fcbeb325.blib ./objects/binary_libs/ihp-sg13g2/sg13g2_io_fast_1p32V_3p6V_m40C@195462-1796494904-fcbeb325.blib ./objects/binary_libs/ihp-sg13g2/sg13g2_io_fast_1p32V_3p6V_m40C@195462-1796494904-fcbeb325.blib"
+set_scene slow
+read_db ./results/ihp-sg13g2/aurora_nano_u/base/1_synth.odb
+read_sdc ./results/ihp-sg13g2/aurora_nano_u/base/1_synth.sdc
+source /OpenROAD-flow-scripts/flow/platforms/ihp-sg13g2/setRC.tcl
+source /OpenROAD-flow-scripts/flow/designs/ihp-sg13g2/aurora_nano_u/global_connect.tcl
+global_connect
+
+==========================================================================
+Floorplan check_setup
+--------------------------------------------------------------------------
+Warning: There are 4 input ports missing set_input_delay.
+Warning: There are 5 output ports missing set_output_delay.
+Warning: There are 8 unconstrained endpoints.
+number instances in verilog is 83713
+[INFO IFP-0001] Added 343 rows of 2702 site CoreSite.
+[INFO IFP-0100] Die BBox:  (  0.000  0.000 ) ( 1999.680 1999.620 ) um
+[INFO IFP-0101] Core BBox: ( 351.360 351.540 ) ( 1648.320 1648.080 ) um
+[INFO IFP-0102] Core area:                      1681560.518 um^2
+[INFO IFP-0103] Total instances area:           1568766.758 um^2
+[INFO IFP-0104] Effective utilization:                0.933
+[INFO IFP-0105] Number of instances:                  83713
+source /OpenROAD-flow-scripts/flow/platforms/ihp-sg13g2/make_tracks.tcl
+source /OpenROAD-flow-scripts/flow/platforms/ihp-sg13g2/fastroute.tcl
+source /OpenROAD-flow-scripts/flow/platforms/ihp-sg13g2/pad.tcl
+[INFO PAD-0041] Placed 4 pads in IO_NORTH.
+[INFO PAD-0041] Placed 4 pads in IO_EAST.
+[INFO PAD-0041] Placed 4 pads in IO_SOUTH.
+[INFO PAD-0041] Placed 4 pads in IO_WEST.
+[WARNING PAD-0033] Could not find a block terminal associated with net: "IOVDD", creating now.
+[INFO PAD-0116] Creating terminal for IOVDD on TopMetal2 at (1859.000um, 819.000um) - (1929.000um, 889.000um)
+[INFO PAD-0116] Creating terminal for IOVDD on TopMetal2 at (70.000um, 819.000um) - (140.000um, 889.000um)
+[WARNING PAD-0033] Could not find a block terminal associated with net: "IOVSS", creating now.
+[INFO PAD-0116] Creating terminal for IOVSS on TopMetal2 at (1859.000um, 1106.000um) - (1929.000um, 1176.000um)
+[INFO PAD-0116] Creating terminal for IOVSS on TopMetal2 at (70.000um, 1106.000um) - (140.000um, 1176.000um)
+[WARNING PAD-0033] Could not find a block terminal associated with net: "VDD", creating now.
+[INFO PAD-0116] Creating terminal for VDD on TopMetal2 at (819.000um, 1859.000um) - (889.000um, 1929.000um)
+[INFO PAD-0116] Creating terminal for VDD on TopMetal2 at (819.000um, 70.000um) - (889.000um, 140.000um)
+[WARNING PAD-0033] Could not find a block terminal associated with net: "VSS", creating now.
+[INFO PAD-0116] Creating terminal for VSS on TopMetal2 at (1106.000um, 1859.000um) - (1176.000um, 1929.000um)
+[INFO PAD-0116] Creating terminal for VSS on TopMetal2 at (1106.000um, 70.000um) - (1176.000um, 140.000um)
+[INFO PAD-0116] Creating terminal for busy_PAD on TopMetal2 at (70.000um, 1393.000um) - (140.000um, 1463.000um)
+[INFO PAD-0116] Creating terminal for clk_PAD on TopMetal2 at (532.000um, 70.000um) - (602.000um, 140.000um)
+[INFO PAD-0116] Creating terminal for irq_done_PAD on TopMetal2 at (70.000um, 532.000um) - (140.000um, 602.000um)
+[INFO PAD-0116] Creating terminal for rst_n_PAD on TopMetal2 at (1393.000um, 70.000um) - (1463.000um, 140.000um)
+[INFO PAD-0116] Creating terminal for spi_cs_n_PAD on TopMetal2 at (1393.000um, 1859.000um) - (1463.000um, 1929.000um)
+[INFO PAD-0116] Creating terminal for spi_miso_PAD on TopMetal2 at (1859.000um, 1393.000um) - (1929.000um, 1463.000um)
+[INFO PAD-0116] Creating terminal for spi_mosi_PAD on TopMetal2 at (1859.000um, 532.000um) - (1929.000um, 602.000um)
+[INFO PAD-0116] Creating terminal for spi_sck_PAD on TopMetal2 at (532.000um, 1859.000um) - (602.000um, 1929.000um)
+set_dont_use "sg13g2_lgcp_1 sg13g2_sighold sg13g2_slgcp_1 sg13g2_dfrbp_2"
+repair_tie_fanout -separation 0 sg13g2_stdcell_slow_1p08V_125C/sg13g2_tielo/L_LO
+repair_tie_fanout -separation 0 sg13g2_stdcell_slow_1p08V_125C/sg13g2_tiehi/L_HI
+[INFO RSZ-0042] Inserted 9984 tie sg13g2_tiehi instances.
+repair_timing -setup_margin 0 -hold_margin 0 -repair_tns 100 -match_cell_footprint -setup -skip_last_gasp -sequence unbuffer,sizeup,swap,vt_swap -verbose
+[WARNING EST-0027] no estimated parasitics. Using wire load models.
+[INFO RSZ-0100] Repair move sequence: UnbufferMove SizeUpMove SwapPinsMove 
+[INFO RSZ-0098] No setup violations found
+[INFO RSZ-0505] Runtime: 2.84s
+Default units for flow
+ time 1ns
+ capacitance 1pF
+ resistance 1kohm
+ voltage 1v
+ current 1uA
+ power 1pW
+ distance 1um
+   Layer   | Unit Resistance | Unit Capacitance 
+           |       (kohm/um) |          (pF/um)
+------------------------------------------------
+    Metal1 |        8.55e-03 |         1.00e-10
+    Metal2 |        4.40e-04 |         1.69e-04
+    Metal3 |        4.40e-04 |         1.83e-04
+    Metal4 |        4.40e-04 |         1.66e-04
+    Metal5 |        4.40e-04 |         8.57e-05
+ TopMetal1 |        1.28e-05 |         1.11e-04
+ TopMetal2 |        7.25e-06 |         9.01e-05
+------------------------------------------------
+
+   Layer   | Via Resistance 
+           |         (kohm) 
+----------------------------
+      Via1 |       2.00e-03 
+      Via2 |       2.00e-03 
+      Via3 |       2.00e-03 
+      Via4 |       2.00e-03 
+   TopVia1 |       4.00e-04 
+   TopVia2 |       2.20e-04 
+----------------------------
+Report metrics stage 2, floorplan final...
+
+==========================================================================
+floorplan final report_design_area
+--------------------------------------------------------------------------
+Design area 1410819 um^2 84% utilization.
+write_sdc -no_timestamp ./results/ihp-sg13g2/aurora_nano_u/base/2_1_floorplan.sdc
+write_db ./results/ihp-sg13g2/aurora_nano_u/base/2_1_floorplan.odb
+Elapsed time: 0:22.11[h:]min:sec. CPU time: user 27.68 sys 1.18 (130%). Peak memory: 486880KB.
+Log                    Ext     Elapsed      CPU     CPU/ Peak Mem sha1sum
+                                     s        s  Elapsed       MB [0:10)
+2_1_floorplan          .odb         22       29     1.31      475 2ea62278b5
+2_1_floorplan          .sdc                                       b3d7533696

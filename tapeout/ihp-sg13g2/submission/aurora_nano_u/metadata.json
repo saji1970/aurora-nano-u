@@ -1,0 +1,14 @@
+{
+  "ProjectName": "Aurora-Nano-U",
+  "Shuttle": "SG13G2 open-source MPW, March 2027",
+  "Technology": "SG13G2",
+  "Design": {
+    "DesignName": "aurora_nano_u_chip",
+    "FinalGdsName": "aurora_nano_u_chip.gds",
+    "TopCellName": "aurora_nano_u_chip",
+    "Width": "2.000mm",
+    "Height": "2.000mm",
+    "NumberOfSamples": "10"
+  },
+  "FinalWaferThickness": "200um"
+}
