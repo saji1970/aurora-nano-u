@@ -17,8 +17,8 @@ way in [`../ihp-open-silicon/IHP__TPU4572`](../ihp-open-silicon/IHP__TPU4572/REA
 1. **Free route, by 19 February 2027:** publish `IHP__TPU4572` as a public GitHub repo and enter it in the
    [SMACD 2027 Open-Source Design Challenge](https://smacd-conference.org/downloads/SMACD2027-Open-Source-Design-Challenge-Call-with-silicon.pdf)
    with a 4-page paper. Designs up to 5 mm² on IHP's padframe qualify; the winner is made on IHP's next
-   open run at no cost.
-2. **Paid route:** register the area on IHP's design-kit portal, sign IHP's Open Silicon MPW participation
+   open run at no cost. Paper draft: [`../smacd2027/`](../smacd2027/README.md).
+2. **Paid route (future option, not planned now):** register the area on IHP's design-kit portal, sign IHP's Open Silicon MPW participation
    agreement (or register through EUROPRACTICE, open-source SG13G2 deadline 26 March 2027), then open a
    "Request for submission <run> IHP__TPU4572" issue on `IHP-GmbH/Open-Silicon-MPW` with the repo URL and a
    `.gitmodules` entry under `<run>/Digital`. The letter in [`cover-letters.md`](cover-letters.md) still

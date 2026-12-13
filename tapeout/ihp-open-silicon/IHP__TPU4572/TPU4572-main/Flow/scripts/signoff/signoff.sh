@@ -6,7 +6,7 @@
 # Needs: docker image openroad/orfs:latest, klayout >= 0.30 on PATH, python3
 # with klayout (the IHP run scripts use argparse only).
 set -euo pipefail
-OUT=${OUT:?}; PDK=${PDK:?}; SRC=${SRC:?}
+OUT=${OUT:?}; PDK=${PDK:?}; SRC=${SRC:?}; ORFS_IMAGE=${ORFS_IMAGE:-openroad/orfs:latest}
 HERE=$(cd "$(dirname "$0")" && pwd)
 SIG=${SIG:-$PWD/signoff}; mkdir -p "$SIG"
 GDS=$SIG/aurora_nano_u_chip.gds
@@ -23,12 +23,12 @@ klayout -b -r "$HERE/tight_gatpoly_fill.drc" -rd in_gds="$SIG/aurora_nano_u_chip
   -rd out_gds="$GDS" -rd top=aurora_nano_u_chip > "$SIG/fill_gatpoly.log"
 
 # 1. static timing, three corners, routed parasitics
-docker run --rm -v "$OUT":/out -v "$SRC":/d -v "$HERE/sta_signoff.tcl":/sta.tcl openroad/orfs:latest \
+docker run --rm -v "$OUT":/out -v "$SRC":/d -v "$HERE/sta_signoff.tcl":/sta.tcl "$ORFS_IMAGE" \
   bash -c 'source /OpenROAD-flow-scripts/env.sh >/dev/null; openroad -no_init -exit /sta.tcl' > "$SIG/sta_signoff.rpt"
 
 # 2. CDL netlist of the routed design, then append IHP's cell netlists
 cp "$HERE/bondpad.cdl" "$SIG/"
-docker run --rm -v "$OUT":/out -v "$SIG":/sig -v "$HERE/write_cdl.tcl":/cdl.tcl openroad/orfs:latest \
+docker run --rm -v "$OUT":/out -v "$SIG":/sig -v "$HERE/write_cdl.tcl":/cdl.tcl "$ORFS_IMAGE" \
   bash -c 'source /OpenROAD-flow-scripts/env.sh >/dev/null; openroad -no_init -exit /cdl.tcl'
 cat "$SIG/aurora_nano_u_chip.cdl" "$PDK/libs.ref/sg13g2_stdcell/cdl/sg13g2_stdcell.cdl" \
     "$PDK/libs.ref/sg13g2_io/cdl/sg13g2_io.cdl" "$SIG/bondpad.cdl" > "$SIG/aurora_nano_u_chip_lvs.cdl"

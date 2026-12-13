@@ -34,4 +34,24 @@ The flow builds the chip as `aurora_nano_u_chip` (the RTL top module); the relea
 subcircuit and module of the netlists to `TPU4572`, the IP name, so every release view uses the same
 top cell. LVS was re-run on the renamed release files.
 
-License: Apache-2.0 (see `LICENSE`).
+## Tools and versions
+
+| Item | Version |
+| --- | --- |
+| PDK | [IHP-Open-PDK](https://github.com/IHP-GmbH/IHP-Open-PDK) commit `e73adb4045731ddec21634146d536380057f6a26` (2026-11-10), SG13G2 |
+| Synthesis, place and route, STA | OpenROAD-flow-scripts, Docker image `openroad/orfs@sha256:f9aecc32b6c4557b4744998ac249704057c9962327a0437b569736573cb001a3` (OpenROAD 26Q4-2853-g93e80ffb10, Yosys) |
+| DRC, LVS, fill | KLayout 0.30.14 with the IHP-Open-PDK decks and filler macros |
+| Simulation | Icarus Verilog 13.0 |
+
+All tools are open source; no proprietary tool was used at any step.
+
+## Reproduce
+
+`./reproduce.sh` clones the PDK at the pinned commit, rebuilds the chip from RTL in the pinned
+OpenROAD-flow-scripts image, adds fill, runs STA, DRC and both LVS passes, and writes the release GDS
+(`WORK=... ./reproduce.sh` to choose the work folder). It needs docker, git, python3 and KLayout 0.30
+with its Python module; about 4 hours on 4 cores.
+
+## Licence
+
+Sources and design data: Apache-2.0 (`LICENSE`). Documentation: CC-BY-4.0 (`LICENSE-docs.md`).

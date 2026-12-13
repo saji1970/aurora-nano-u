@@ -22,8 +22,8 @@ There are two routes. Both use the same verified core, the same 16-pad pinout an
 
 **Recommendation:** run both. For route 1, publish `ihp-open-silicon/IHP__TPU4572/` as its own public
 GitHub repo and enter it in the SMACD 2027 Open-Source Design Challenge (4-page paper, by 19 February
-2027): the winner is made free on IHP's next open run. If budget allows, also register it for IHP's paid
-Open-Silicon MPW. IHP's free FMD-QNC shuttles (the ones with the "under 2 mm²" guideline) ended in
+2027; paper draft in `smacd2027/`): the winner is made free on IHP's next open run. IHP's paid
+Open-Silicon MPW stays a future option only. IHP's free FMD-QNC shuttles (the ones with the "under 2 mm²" guideline) ended in
 September 2025. Start route 2 in parallel by finding a C2S partner institute with the letter in
 `scl-180/cover-letters.md`; it costs nothing but needs a partner and the SCL kit for the layout.
 

@@ -1,0 +1,133 @@
+\documentclass[conference,a4paper]{IEEEtran}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\begin{document}
+
+\title{Aurora-Nano-U: An Open-Source INT8/INT4 Matrix-Vector Accelerator Test Chip in IHP SG13G2, Signed Off End to End with Open Tools}
+
+\author{\IEEEauthorblockN{Saji Pillai}
+\IEEEauthorblockA{Independent\\
+Repository: \url{https://github.com/saji1970/IHP__TPU4572}}}
+
+\maketitle
+
+\begin{abstract}
+We present Aurora-Nano-U, a 2.0\,$\times$\,2.0\,mm padded test chip in the IHP SG13G2 130\,nm open PDK that computes the core operation of language-model inference, a matrix-vector product with INT8 or INT4 weights, behind a 16-pad SPI interface. The chip was taken from 516 lines of Verilog to a seal-ringed, filled GDSII with open tools only (OpenROAD-flow-scripts, KLayout and the IHP-Open-PDK sign-off decks). It meets 50\,MHz at the slow, typical and fast corners with propagated clocks and routed parasitics (fmax about 77\,MHz). It is clean on every required rule of IHP's full DRC deck, including the global and 800\,\textmu m-window density rules, and matches its netlist in LVS. The routed netlist passes bit-exact simulation against a Python golden model. We describe the three changes that took the default flow from a density-failing layout to a clean one, and we list the remaining gaps openly. Everything is Apache-2.0, with a pinned PDK commit and a one-command reproduction script.
+\end{abstract}
+
+\section{Introduction}
+Open PDKs now allow anyone to produce a fab-ready layout, but a design is only reusable as \emph{open silicon} if a stranger can rebuild it, and its sign-off is visible. Aurora-Nano-U is a deliberately small slice of a larger neural processor for smart glasses: the matrix-vector engine that dominates transformer decode, with the two weight formats (INT8 and INT4) and the post-processing (rounding shift, ReLU, saturation) of the full design. The goals were (i) a complete padded chip that fits an open multi-project wafer, (ii) sign-off on IHP's own decks with no proprietary tool in the loop, and (iii) a repository a reviewer can re-run. Fig.~\ref{fig:block} shows the architecture and Fig.~\ref{fig:layout} the final layout.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig/block_diagram.pdf}
+\caption{Aurora-Nano-U architecture. A host loads weights and activations over SPI, writes START, and reads INT8 or raw INT32 results.}
+\label{fig:block}
+\end{figure}
+
+\section{Architecture}
+\textbf{Engine.} The engine computes $y_r=\sum_c W_{rc}x_c$ for up to 32 rows and 64 columns. Each clock it reads one 64-bit weight word and one 64-bit activation chunk, multiplies eight signed INT8 pairs, and adds them into a 32-bit accumulator in a 3-stage pipeline (read, multiply, accumulate). In INT4 mode each 64-bit word holds two 8-column chunks of signed nibbles, so 1\,KB holds 2,048 weights. At the end of a row the accumulator is shifted right by SHIFT with round-half-up, optionally clamped at zero (ReLU), and saturated to INT8. Both the INT8 result and the raw accumulator are stored.
+
+\textbf{Memories.} The 1\,KB weight store, the 64-byte activation vector and the result arrays are flip-flops. This costs area (10,335 flip-flops), but it keeps the design free of hard macros and lets LVS and gate-level simulation cover every bit.
+
+\textbf{Interface.} An SPI mode-0 slave, oversampled in the system clock domain (system clock $\geq 8\times$ SPI clock), implements write (0x02) and read (0x0B) with auto-increment over a 4\,KB map: weights, activations, INT8 and INT32 results, control registers and a read-only ID (0xA5). \texttt{busy} and \texttt{irq\_done} are pads, so a tester needs no polling. The pad ring uses 16 IHP \texttt{sg13g2\_io} cells (5 inputs, 3 outputs with 4\,mA drivers, 4 core and 4 I/O supply pads) with 70\,\textmu m bond pads.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.82\columnwidth]{fig/layout.jpg}
+\caption{Final layout, 2.0\,$\times$\,2.0\,mm with IHP seal ring. The 1.30\,$\times$\,1.30\,mm core holds 58,424 standard cells at 70\,\% utilisation.}
+\label{fig:layout}
+\end{figure}
+
+\section{Open Implementation Flow}
+RTL was verified in Icarus Verilog against a Python golden model (20 randomised configurations, 690 checked results, two seeds; a deliberately planted ReLU bug was caught with 48 errors). Synthesis, floorplan, placement, clock-tree synthesis, routing and reporting ran in OpenROAD-flow-scripts (Docker image \texttt{openroad/orfs}, OpenROAD 26Q4) on the IHP platform. The PDK is IHP-Open-PDK commit \texttt{e73adb4} (2026-11-10), with its submodules, which supply the seal-ring PCell and the sign-off decks. Sign-off used KLayout 0.30.14 with IHP's \texttt{run\_drc.py} (all rule tables, \texttt{sg13g2\_maximal}, density and off-grid enabled) and \texttt{run\_lvs.py}. Static timing was rerun outside the flow on the routed database with extracted SPEF, propagated clocks and three liberty corners (slow 1.08\,V/125\,\textdegree C, typical, fast 1.32\,V/$-40$\,\textdegree C), with 0.25\,ns setup and 0.10\,ns hold uncertainty.
+
+\section{From a Failing to a Clean Layout}
+The default flow routes this design cleanly, but its first layout failed IHP's density rules. Three changes fixed this, and each is a script in the repository.
+
+\textbf{1) Power straps that double as density.} After IHP's filler macros, Metal2 reached only 32.9\,\% globally (35\,\% required), and core windows reached 17--24\,\% on Metal2--Metal4 (25\,\% required). The core routing leaves too few gaps for IHP's grid-aligned 1\,\textmu m fill squares. We added 4\,\textmu m Metal2 and 2\,\textmu m Metal3 straps to the power grid, at a 60\,\textmu m and 37.8\,\textmu m pitch.
+
+\textbf{2) Keeping pins out from under the straps.} With those straps in place, detailed routing converged to 64 conflicts that never cleared: every one was a cell pin directly under a Metal2 strap, with no Metal2 access left. Fig.~\ref{fig:drc} shows the effect. A first fix that placed blockages at the nominal strap pitch missed half of them, because the generator draws a VDD and a VSS strap in each pitch. The working fix is a post-PDN hook that reads the straps the generator actually drew from the database and puts a hard placement blockage 0.6\,\textmu m wider on each side under each one (43 blockages). The result was 0 routing conflicts and 0 antenna violations.
+
+\textbf{3) Gap-filling metal and polysilicon fill.} A KLayout pass fills the remaining core gaps with 4\,\textmu m and then 1\,\textmu m squares, using multi-origin placement and keeping IHP's 0.42\,\textmu m fill spacing. GatPoly was then 13.4\,\% globally (15\,\% required). A second pass deletes IHP's Activ fill in the left and right pad-ring bands, puts GatPoly fill there with the GFil spacing rules, and snaps every fill instance to the 5\,nm grid. Before this snapping step, the off-grid table flagged 16,348 edges.
+
+\begin{table}[t]
+\caption{Sign-off results of the release GDS}
+\label{tab:signoff}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Check & Result \\
+\midrule
+DRC, required rules & clean (all tables, density, off-grid) \\
+DRC, recommended rules & 814 at IHP bond pads (Pad.fR/kR/d1R) \\
+LVS & match (I/O cells as black boxes) \\
+Setup slack, slow corner & 7.06\,ns at 50\,MHz (fmax 77\,MHz) \\
+Hold slack, fast corner & 0.03\,ns beyond a 0.10\,ns margin \\
+Routed gate-level simulation & pass, 3 configs, 98 results \\
+Logic equivalence (route vs CTS) & identical \\
+IR drop (VDD, slow) & 0.36\,mV \\
+Power (default activity) & 2.9\,mW at 50\,MHz, 1.2\,V \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Global density after fill}
+\label{tab:density}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Layer & Density (\%) & IHP limit (\%) \\
+\midrule
+Activ & 39.6 & 35--55 \\
+GatPoly & 15.4 & $\geq$15 \\
+Metal1 / Metal2 / Metal3 & 48.8 / 39.5 / 47.8 & 35--60 \\
+Metal4 / Metal5 & 47.9 / 50.7 & 35--60 \\
+TopMetal1 / TopMetal2 & 49.4 / 44.6 & 25--70 \\
+\bottomrule
+\end{tabular}
+\\[2pt]No 800\,\textmu m window is below the 25\,\% minimum on any layer.
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig/drc_iterations.pdf}
+\caption{Detailed-routing conflicts per iteration. With Metal2 straps but no blockages, 64 pins under the straps never become reachable (run stopped); with blockages taken from the drawn straps, routing and antenna repair converge to 0.}
+\label{fig:drc}
+\end{figure}
+
+\section{Results}
+Table~\ref{tab:signoff} summarises sign-off and Table~\ref{tab:density} the densities. At 50\,MHz the engine performs $8\times50$\,M $=400$\,MMAC/s (0.8\,GOPS) on INT8 or INT4 weights. A full 32$\times$64 product takes 256 engine cycles plus SPI transfer, so SPI bandwidth, not compute, bounds throughput, as expected for a test chip. The worst setup path (slow corner) runs from the SPI address register through the read-back multiplexer of the memory map into the SPI transmit register, which is wide because every flip-flop memory is readable. The 2.9\,mW figure is OpenROAD's vectorless estimate and should be read as an order of magnitude.
+
+\section{Open Defence: Gaps and Manual Steps}
+\textbf{I/O cell LVS.} With IHP's deck as shipped, LVS fails \emph{inside} IHP's \texttt{sg13g2\_io} cells: their GDS labels split supply rails and leave the substrate unnamed, and the clamps extract differently from the library CDL. We compare these qualified foundry cells as black boxes, with a 16-line patch to the deck and a script that orders the schematic pins to match. Every standard cell, core net and core-to-pad connection is still compared, and swapping two pins of one gate makes LVS fail as it should.
+
+\textbf{Recommended pad rules.} 814 markers of IHP's recommended-only rules remain, all at IHP's own bond-pad cells. We have not modified IHP's pads.
+
+\textbf{Thin hold margin.} At the fast corner the worst hold path has 0.03\,ns of slack beyond the 0.10\,ns uncertainty. That is positive but small.
+
+\textbf{Area.} Flip-flop memories make the core 70\,\% utilised. An SRAM macro would shrink it, but it would bring in a black-box macro that our LVS and simulation would not cover.
+
+\textbf{Manual steps.} The top cell is renamed from the RTL name to the release name by a script, and LVS was re-run on the renamed files. The three density fixes above were found by iteration, and they are now scripted, not manual. Runtime on a 4-core, 16\,GB machine is about 1.5\,h for place-and-route, 80\,min for full DRC and 30\,min for LVS.
+
+\section{Reproducibility and Availability}
+The repository contains the RTL, testbenches and golden model, the OpenROAD-flow-scripts configuration, the sign-off scripts (fill, STA, DRC, LVS with the black-box patch), the release GDS and netlists, all reports, and a Raspberry Pi Pico script for silicon bring-up. \texttt{reproduce.sh} rebuilds the GDS from RTL in the pinned Docker image and repeats every sign-off step. Sources are Apache-2.0 and documentation CC-BY-4.0. The chip is packaged for IHP's Open-Silicon MPW as \texttt{IHP\_\_TPU4572}.
+
+\section{Conclusion}
+A complete padded neural-network accelerator test chip was built in IHP SG13G2 with open tools only. It meets timing at all corners and passes IHP's full DRC and LVS. The main lesson for other open-flow users is that density, not routing or timing, was the hard sign-off step on this PDK. Power straps sized for density, placement blockages read from the drawn grid, and a gap-filling fill pass resolved it. All three are released as reusable scripts.
+
+\begin{thebibliography}{1}
+\bibitem{pdk} IHP, ``IHP-Open-PDK: SG13G2 130\,nm BiCMOS open source PDK,'' \url{https://github.com/IHP-GmbH/IHP-Open-PDK}.
+\bibitem{orfs} T. Ajayi \emph{et al.}, ``Toward an open-source digital flow: first learnings from the OpenROAD project,'' in \emph{Proc. DAC}, 2019.
+\bibitem{klayout} M. K\"offerlein, ``KLayout,'' \url{https://www.klayout.de}.
+\end{thebibliography}
+
+\end{document}
