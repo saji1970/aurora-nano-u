@@ -604,31 +604,31 @@ footer .wrap { display: flex; justify-content: space-between; gap: 24px; flex-wr
 <section id="build" style="background:var(--bg-2)">
   <div class="wrap reveal">
     <div class="eyebrow">10 · Build the first pair</div>
-    <h2>A wearable proof of concept<br>for $8k–25k.</h2>
-    <p class="lede">Before any custom board, a ready-made Android AR-glasses board from a Shenzhen maker goes into a 3D-printed frame with two micro-OLED displays, cameras and batteries. It proves the apps, battery life and heat on a real head in about four months.</p>
+    <h2>The production chip on your head<br>for $6k–15k.</h2>
+    <p class="lede">The proof of concept runs on the Qualcomm QCS8550, the same die as the QCM8550 in the final glasses, without the modem. A ready-made QCS8550 developer kit rides in a belt pack with a power bank and a 5G module, and drives two micro-OLED displays, cameras and sensors in a 3D-printed glasses front. It proves the apps, the AI, 5G and real chip power on a real head in about three months.</p>
     <div class="tiles">
       <div class="tile"><div class="label">A · Tethered app POC</div><div class="value">$1.5–4k</div><div class="sub">display glasses on a cable to a phone; app work starts in weeks</div></div>
-      <div class="tile"><div class="label">B · ODM-board POC</div><div class="value">$8–25k</div><div class="sub">standalone pair on the head in 2–4 months (recommended)</div></div>
-      <div class="tile"><div class="label">C · Qualcomm reference</div><div class="value">$50–150k</div><div class="sub">production chip, microLED and waveguide kits, needs an NDA</div></div>
-      <div class="tile"><div class="label">Parts for one pair (B)</div><div class="value">$1.2–3.5k</div><div class="sub">the rest is source code access, tools and frame design</div></div>
+      <div class="tile"><div class="label">B · QCS8550 kit POC</div><div class="value">$6–15k</div><div class="sub">production processor, cameras and 5G worn on the head in 6–12 weeks (recommended)</div></div>
+      <div class="tile"><div class="label">C · B + production optics</div><div class="value">$25–100k</div><div class="sub">adds microLED projector and waveguide kits, needs NDAs</div></div>
+      <div class="tile"><div class="label">Custom QCM8550 board</div><div class="value">$125–495k</div><div class="sub">first 10 boards through a Qualcomm design house</div></div>
     </div>
     <div class="card">
       <h3>Route B parts list, one pair</h3>
-      <p class="cap">Example parts and late-2026 prices for buying one to three. Check each against its datasheet and the board maker's list before ordering.</p>
+      <p class="cap">Prices checked online in December 2026 where marked ✓, otherwise estimates. The full priced list for every stage, with links and lead times, is in the build spreadsheet.</p>
       <div class="scroll-x">
       <table class="plain">
         <tr><th>Part</th><th>Example</th><th class="num">Price</th><th>Where</th></tr>
-        <tr><td>Android AR-glasses main board (4G, Wi-Fi, BT, GPS, sensors, charger)</td><td>MediaTek MT8781 / MT8768 class, 55 × 16 mm</td><td class="num">$200–600</td><td>Shenzhen ODMs via Alibaba, Global Sources</td></tr>
-        <tr><td>Two micro-OLED displays, 1920 × 1080</td><td>Sony ECX343EN</td><td class="num">$500–1,000</td><td>Framos, Macnica, the ODM</td></tr>
-        <tr><td>Birdbath optics, one per eye</td><td>matched to the 0.39 in panel</td><td class="num">$100–400</td><td>AR optics makers</td></tr>
-        <tr><td>12–13 MP camera and tracking camera</td><td>Sony IMX681 class, OmniVision OV9281</td><td class="num">$35–90</td><td>the ODM, Arducam</td></tr>
-        <tr><td>Speakers, microphones, touchpad, buttons</td><td>Azoteq IQS7211E, C&amp;K KMR2</td><td class="num">$30–110</td><td>Digi-Key, Mouser, LCSC</td></tr>
-        <tr><td>Two battery cells, pogo charging, thermistors</td><td>601045-class Li-polymer</td><td class="num">$30–80</td><td>Grepow, Digi-Key</td></tr>
-        <tr><td>3D-printed frame (three iterations), flex cables, hinges</td><td>SLA or MJF</td><td class="num">$310–1,230</td><td>JLCPCB, PCBWay, Xometry</td></tr>
-        <tr class="total"><td>Parts for one pair</td><td></td><td class="num">about $1.2–3.5k</td><td></td></tr>
+        <tr><td>QCS8550 developer kit with 12 MP and tracking cameras</td><td>Thundercomm TurboX C8550</td><td class="num">$1,599 ✓</td><td>Thundercomm store</td></tr>
+        <tr><td>5G module, adapter and antennas</td><td>Quectel RM520N-GL</td><td class="num">$370–470</td><td>Sixfab, Waveshare</td></tr>
+        <tr><td>Two micro-OLED displays, 1920 × 1080, with birdbath optics</td><td>0.49 in dual module with driver board</td><td class="num">$558–700 ✓</td><td>Tindie</td></tr>
+        <tr><td>Head IMU, microphones, touchpad kit and flex</td><td>BNO085, ReSpeaker, Azoteq IQS7211</td><td class="num">$140–355</td><td>Adafruit, Seeed, Arrow</td></tr>
+        <tr><td>Aurora I/O carrier board (buttons, privacy LED, pogo)</td><td>our rev A board, 5 assembled</td><td class="num">$60–180</td><td>JLCPCB</td></tr>
+        <tr><td>Power bank, cables, small cells</td><td>100 W USB-C PD</td><td class="num">$180–350</td><td>Amazon, Adafruit</td></tr>
+        <tr><td>3D-printed frame (three iterations), belt pack, hinges</td><td>SLA or MJF</td><td class="num">$260–900</td><td>JLC3DP, PCBWay</td></tr>
+        <tr class="total"><td>Parts for one pair</td><td></td><td class="num">about $3.1–4.6k</td><td></td></tr>
       </table>
       </div>
-      <p class="small muted" style="margin-top:14px">The Android apps written on routes A and B carry straight over to the production glasses. A starter launcher app, the full parts list, wiring, sizes and an 18-week build plan are in the repository's <a href="https://github.com/saji1970/aurora-nano-u/blob/main/docs/glasses-build-package.md">build package</a>.</p>
+      <p class="small muted" style="margin-top:14px">Apps and drivers written on the kit carry straight over to the custom QCM8550 board, because the die is the same. The staged plan, what to send to which fab and supplier, and the full bill of materials are in the repository's <a href="https://github.com/saji1970/aurora-nano-u/blob/main/docs/build-plan.md">build plan</a> and <a href="https://github.com/saji1970/aurora-nano-u/blob/main/docs/glasses-build-package.md">build package</a>.</p>
     </div>
   </div>
 </section>
