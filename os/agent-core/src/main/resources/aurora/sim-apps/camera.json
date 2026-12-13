@@ -1,0 +1,22 @@
+{
+  "appId": "com.aurora.camera",
+  "appName": "Camera",
+  "versionName": "0.1.0",
+  "capabilities": [
+    { "id": "com.aurora.camera.photo", "title": "Take a photo",
+      "description": "Takes a photo of what the wearer is looking at. The privacy LED lights while the camera is on.",
+      "permissions": ["android.permission.CAMERA"], "risk": "act",
+      "examples": ["take a photo", "take a picture", "snap a photo", "photo"], "returns": "the photo's file name" },
+    { "id": "com.aurora.camera.video", "title": "Record a video",
+      "description": "Records a point-of-view video clip, up to 180 seconds because of heat.",
+      "params": [{ "name": "seconds", "type": "integer", "description": "length in seconds, 5-180", "required": false }],
+      "permissions": ["android.permission.CAMERA", "android.permission.RECORD_AUDIO"], "risk": "act",
+      "examples": ["record a video", "record a {seconds} second video", "start recording"] },
+    { "id": "com.aurora.camera.describe", "title": "Describe what I'm looking at",
+      "description": "Looks through the camera and describes the scene or reads the text in view, using the on-device vision model.",
+      "params": [{ "name": "question", "type": "string", "description": "what to look for, e.g. 'read the sign'", "required": false }],
+      "permissions": ["android.permission.CAMERA"],
+      "examples": ["what am i looking at", "what is this", "read this", "describe the scene", "read the sign"] }
+  ],
+  "disclosures": ["Camera frames for 'describe' are processed on the glasses and are not stored."]
+}

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "appId": "com.trailweather.app",
+  "appName": "Trail Weather",
+  "versionName": "1.4.2",
+  "capabilities": [
+    { "id": "com.trailweather.app.forecast", "title": "Weather forecast",
+      "description": "Gives the current weather and the forecast for the next hours, for here or a named place.",
+      "params": [{ "name": "place", "type": "string", "description": "town or place; omit for current location", "required": false }],
+      "permissions": ["android.permission.ACCESS_COARSE_LOCATION"],
+      "examples": ["what's the weather", "weather in {place}", "will it rain", "what's the weather in {place}"] }
+  ],
+  "disclosures": ["Approximate location is sent to the forecast service and not stored."]
+}

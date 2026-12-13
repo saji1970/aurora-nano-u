@@ -1,0 +1,13 @@
+# Aurora OS init additions (vendor).
+
+on boot
+    # Temple touchpad: gesture tuning is exposed through sysfs by the aurora_temple_touch driver.
+    chown system system /sys/bus/i2c/drivers/aurora-temple-touch/0-0044/step_mm
+    chmod 0664 /sys/bus/i2c/drivers/aurora-temple-touch/0-0044/step_mm
+
+on property:sys.boot_completed=1
+    # Keep the agent's model threads on the performance cores (Cortex-X3 + A715) but out of the
+    # foreground UI cpuset, so the shell stays smooth while the model is answering.
+    mkdir /dev/cpuset/aurora-llm 0755 system system
+    write /dev/cpuset/aurora-llm/cpus 3-7
+    write /dev/cpuset/aurora-llm/mems 0

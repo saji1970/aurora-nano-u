@@ -1,0 +1,14 @@
+{
+  "appId": "com.aurora.music",
+  "appName": "Music",
+  "versionName": "0.1.0",
+  "capabilities": [
+    { "id": "com.aurora.music.play", "title": "Play music",
+      "description": "Plays a song, artist, album or playlist through the open-ear speakers.",
+      "params": [{ "name": "query", "type": "string", "description": "what to play", "required": false }], "risk": "act",
+      "examples": ["play {query}", "play some {query}", "play music"] },
+    { "id": "com.aurora.music.pause", "title": "Pause music",
+      "description": "Pauses whatever is playing.", "risk": "act",
+      "examples": ["pause", "stop the music", "pause music"] }
+  ]
+}

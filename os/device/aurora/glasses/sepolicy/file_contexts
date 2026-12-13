@@ -1,0 +1,2 @@
+# On-device LLM weights: readable by the Aurora agent (priv_app), nothing else.
+/product/aurora/models(/.*)?    u:object_r:aurora_model_file:s0

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Installed as a privileged system app (/system_ext/priv-app/AuroraAgent), signed with the platform key.
+     See os/device/aurora/glasses/device.mk and privapp-permissions-aurora.xml. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Only the OS may bind to apps' capability services. -->
+    <permission android:name="com.aurora.permission.BIND_CAPABILITY_PROVIDER"
+        android:protectionLevel="signature|privileged" />
+    <!-- Only the shell and system components may talk to the agent. -->
+    <permission android:name="com.aurora.permission.USE_AGENT"
+        android:protectionLevel="signature|privileged" />
+
+    <uses-permission android:name="com.aurora.permission.BIND_CAPABILITY_PROVIDER" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <uses-permission android:name="android.permission.INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <application android:label="Aurora" android:persistent="true" android:directBootAware="false"
+        android:allowBackup="false" android:extractNativeLibs="false">
+
+        <service android:name=".AgentService" android:exported="true"
+            android:permission="com.aurora.permission.USE_AGENT"
+            android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="system assistant" />
+            <intent-filter><action android:name="com.aurora.intent.action.AGENT" /></intent-filter>
+        </service>
+
+        <receiver android:name=".InstallResultReceiver" android:exported="false" />
+    </application>
+</manifest>

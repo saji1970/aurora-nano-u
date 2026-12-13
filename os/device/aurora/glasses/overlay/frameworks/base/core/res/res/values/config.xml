@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The shell is the assistant: KEYCODE_ASSIST and the touchpad's long-press open it. -->
+    <string name="config_defaultAssistant" translatable="false">com.aurora.os.shell</string>
+    <!-- No navigation bar on the lenses; the touchpad's swipe-down is Back. -->
+    <bool name="config_showNavigationBar">false</bool>
+    <!-- The display is off most of the time; wake on touchpad or voice, sleep fast. -->
+    <integer name="config_minimumScreenOffTimeout">8000</integer>
+    <bool name="config_automatic_brightness_available">true</bool>
+    <bool name="config_dozeAlwaysOnDisplayAvailable">false</bool>
+</resources>

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "appId": "com.recipelens.app",
+  "appName": "RecipeLens",
+  "versionName": "0.9.0",
+  "capabilities": [
+    {
+      "id": "com.recipelens.app.identify",
+      "title": "Identify food",
+      "description": "Identifies the food or ingredient the wearer is looking at and suggests what to cook with it.",
+      "permissions": [
+        "android.permission.CAMERA"
+      ],
+      "examples": [
+        "what food is this",
+        "what can i cook with this"
+      ]
+    },
+    {
+      "id": "com.recipelens.app.recipe",
+      "title": "Hands-free recipe",
+      "description": "Shows a recipe step by step in view, advancing by voice, for cooking hands-free.",
+      "params": [
+        {
+          "name": "dish",
+          "type": "string",
+          "description": "dish name"
+        }
+      ],
+      "examples": [
+        "recipe for {dish}",
+        "how do i make {dish}",
+        "show me a recipe for {dish}"
+      ]
+    }
+  ],
+  "disclosures": [
+    "Camera frames are used on the glasses to recognise food and are not stored."
+  ]
+}

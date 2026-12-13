@@ -1,0 +1,49 @@
+# Aurora OS
+
+The operating system for the Aurora glasses: Android underneath, an on-device LLM agent as the interface, apps that publish capabilities instead of screens, and a store searched by what you need. The design, and what is real versus still to build, is in [docs/aurora-os-architecture.md](../docs/aurora-os-architecture.md).
+
+| Folder | What it is | Runs where |
+| --- | --- | --- |
+| [`agent-core/`](agent-core) | The agent runtime (Kotlin): capabilities, ranking, fast path, model router, tool loop, policy, memory, store client; plus the simulator | any computer with Java 17+; the same code goes into the Android system app |
+| [`store/`](store) | Aurora Store: device API, developer console, automated and human review | Node 22.13+ |
+| [`android/`](android) | Android modules: `agent-service` (system app + llama.cpp JNI), `sdk`, `shell` (home screen), `samples/notes` | Android Studio, then the dev kit or glasses |
+| [`device/aurora/glasses/`](device/aurora/glasses) | AOSP product and board config, sepolicy, overlays, init, key layout | inside the dev kit's BSP tree |
+| [`kernel/`](kernel) | Temple touchpad driver and gesture recogniser, device-tree overlay | the BSP kernel; gesture tests run anywhere |
+| [`sdk-spec/`](sdk-spec) | JSON schema for `aurora-capabilities.json` | – |
+| [`scripts/fetch-models.sh`](scripts/fetch-models.sh) | downloads the default GGUF models | – |
+
+## Try it on a computer
+
+```sh
+# 1. The store, with three demo apps from "outside developers"
+cd os/store
+npm run seed
+STORE_ADMIN_TOKEN=review npm start          # http://localhost:8787 (catalogue, /developer.html, /review.html)
+
+# 2. The glasses simulator (another terminal)
+cd os
+gradle :agent-core:run                       # http://localhost:8080
+#   or type commands in the terminal:  gradle :agent-core:run --args="--cli"
+```
+
+Without a model the simulator answers exact commands ("take a photo", "set a timer for 5 minutes", "remember that I parked on level 3", "text Sam running late") and finds store apps for anything else ("translate this sign" → install Lingua Translate → use it). To give it the real LLM loop, run llama.cpp's server with a small instruct model and point the simulator at it:
+
+```sh
+llama-server -m qwen2.5-3b-instruct-q4_k_m.gguf --port 8081 -c 4096
+AURORA_LLM_URL=http://localhost:8081 gradle :agent-core:run
+```
+
+## Tests
+
+```sh
+cd os && gradle :agent-core:test            # agent runtime, 13 tests
+cd os/store && npm test                      # store, 6 tests
+make -C os/kernel/test                       # touchpad gestures, 6 tests
+```
+
+## Build for a dev kit
+
+1. Get the QCS8550 dev kit's Android BSP building (`device/qcom/kalama`).
+2. Add [`device/aurora/glasses/manifests/aurora.xml`](device/aurora/glasses/manifests/aurora.xml) to `.repo/local_manifests/` and `repo sync`.
+3. Build the apps: open `os/android` in Android Studio, build `agent-service` and `shell` release APKs, sign with the platform key, copy them to `device/aurora/glasses/AuroraAgent/AuroraAgent.apk` and `AuroraShell/AuroraShell.apk`.
+4. `os/scripts/fetch-models.sh`, then `lunch aurora_devkit-trunk_staging-userdebug && m`.

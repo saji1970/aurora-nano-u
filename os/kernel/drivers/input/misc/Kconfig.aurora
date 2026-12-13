@@ -1,0 +1,7 @@
+config INPUT_AURORA_TEMPLE_TOUCH
+	tristate "Aurora glasses temple touchpad"
+	depends on I2C
+	help
+	  Capacitive slider on the Aurora glasses' temple, reported as
+	  navigation keys (next, previous, select, back, assistant).
+	  To compile as a module, choose M: aurora_temple_touch.

@@ -4,6 +4,8 @@ This is the plan for the software on the Aurora glasses: which Android to run, w
 
 All costs are planning estimates. They are already added to the [cost estimate](glasses-cost-and-sourcing.md) and the [funding requirement](glasses-funding-requirement.md).
 
+> **Update (Dec 2026):** the OS is now being built as an LLM-native Android, where the on-device assistant is the interface and apps publish capabilities to it. See [Aurora OS architecture](aurora-os-architecture.md) and the code in [`os/`](../os/README.md).
+
 ## The short version
 
 - **Run Android (AOSP) on Qualcomm's board support package**, with our own glasses launcher and system UI. This needs nobody's permission and works on any Qualcomm glasses chip. With the chosen **QCM8550** it is Qualcomm's IoT Android BSP (Android, Linux and Ubuntu are supported); that BSP has no XR stack, so the two-display compositor, IMU reprojection and tracking in this plan are our own work ([why](glasses-board.md#why-the-qcm8550-and-what-it-changes)). Android XR certification is uncertain on a non-XR chip.

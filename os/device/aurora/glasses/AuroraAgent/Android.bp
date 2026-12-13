@@ -1,0 +1,13 @@
+// The agent system app, built with Gradle (os/android/agent-service) and imported here.
+// Build:  cd os/android && ./gradlew :agent-service:assembleRelease
+// then copy agent-service/build/outputs/apk/release/agent-service-release-unsigned.apk to AuroraAgent.apk.
+android_app_import {
+    name: "AuroraAgent",
+    apk: "AuroraAgent.apk",
+    certificate: "platform",
+    privileged: true,
+    system_ext_specific: true,
+    dex_preopt: { enabled: true },
+    preprocessed: false,
+    required: ["privapp-permissions-aurora.xml"],
+}

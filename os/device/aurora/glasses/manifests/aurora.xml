@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- repo local manifest: drop into .repo/local_manifests/ on top of the dev kit's BSP manifest.
+     The BSP manifest itself comes from the kit maker (Thundercomm/Lantronix) and pulls AOSP plus
+     the Qualcomm LA open-source projects from git.codelinaro.org. -->
+<manifest>
+  <remote name="aurora" fetch="https://github.com/saji1970" />
+  <!-- Device tree, sepolicy, overlays, prebuilt apps: os/device/aurora/glasses in this repo. -->
+  <project name="aurora-nano-u" path="vendor/aurora/src" remote="aurora" revision="main">
+    <linkfile src="os/device/aurora/glasses" dest="device/aurora/glasses" />
+    <linkfile src="os/kernel/drivers/input/misc" dest="vendor/aurora/kernel/input" />
+  </project>
+</manifest>

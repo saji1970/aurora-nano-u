@@ -1,0 +1,9 @@
+# Temple touchpad gestures (driver: os/kernel/drivers/input/misc/aurora_temple_touch.c)
+key 106   DPAD_RIGHT      # swipe forward  -> next item
+key 105   DPAD_LEFT       # swipe back     -> previous item
+key 103   DPAD_UP
+key 108   DPAD_DOWN
+key 28    DPAD_CENTER     # tap            -> select
+key 158   BACK            # swipe down / two-finger tap
+key 583   ASSIST          # long press     -> talk to Aurora
+key 102   HOME            # double tap and hold

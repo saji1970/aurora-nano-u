@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "appId": "com.example.notes",
+  "appName": "Quick Notes",
+  "versionName": "1.0.0",
+  "capabilities": [
+    {
+      "id": "com.example.notes.add",
+      "title": "Add a quick note",
+      "description": "Saves a short note or list item on the glasses.",
+      "params": [{ "name": "text", "type": "string", "description": "the note" }],
+      "risk": "act",
+      "examples": ["quick note {text}", "jot down {text}"]
+    },
+    {
+      "id": "com.example.notes.recent",
+      "title": "Show recent quick notes",
+      "description": "Shows the five most recent quick notes.",
+      "examples": ["show quick notes", "what did i jot down"]
+    }
+  ],
+  "disclosures": ["Notes are stored only on the glasses."]
+}
