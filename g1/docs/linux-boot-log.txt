@@ -1,0 +1,81 @@
+g1sim: loaded linux/Image (1802088 bytes) at 0x80000000
+g1sim: loaded linux/aurora-g1.dtb (1781 bytes) at 0x83f00000
+[    0.000000] Linux version 6.8.0-aurora-g1 (root@vm) (riscv64-unknown-elf-gcc (13.2.0-11ubuntu1+12) 13.2.0, GNU ld (2.42-1ubuntu1+6) 2.42) #3 Sun Dec 13 20:59:44 UTC 2026
+[    0.000000] Machine model: Aurora G1 SoC rev 0 (R1 RV32IMA system core)
+[    0.000000] earlycon: uart8250 at MMIO 0x10000000 (options '')
+[    0.000000] printk: legacy bootconsole [uart8250] enabled
+[    0.000000] Zone ranges:
+[    0.000000]   Normal   [mem 0x0000000080000000-0x0000000083efffff]
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000000080000000-0x0000000083efffff]
+[    0.000000] Initmem setup node 0 [mem 0x0000000080000000-0x0000000083efffff]
+[    0.000000] riscv: base ISA extensions aim
+[    0.000000] riscv: ELF capabilities aim
+[    0.000000] Kernel command line: earlycon=uart8250,mmio,0x10000000 console=ttyS0 rdinit=/init
+[    0.000000] Dentry cache hash table entries: 8192 (order: 3, 32768 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 4096 (order: 2, 16384 bytes, linear)
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 16002
+[    0.000000] mem auto-init: stack:off, heap alloc:off, heap free:off
+[    0.000000] Memory: 62052K/64512K available (1221K kernel code, 276K rwdata, 134K rodata, 122K init, 92K bss, 2460K reserved, 0K cma-reserved)
+[    0.000000] SLUB: HWalign=64, Order=0-1, MinObjects=0, CPUs=1, Nodes=1
+[    0.000000] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+[    0.000000] riscv-intc: 32 local interrupts mapped
+[    0.000000] clint: clint@2000000: timer running at 1000000 Hz
+[    0.000000] clocksource: clint_clocksource: mask: 0xffffffffffffffff max_cycles: 0x1d854df40, max_idle_ns: 3526361616960 ns
+[    0.000030] sched_clock: 64 bits at 1000kHz, resolution 1000ns, wraps every 2199023255500ns
+[    0.006564] Console: colour dummy device 80x25
+[    0.007856] Calibrating delay loop (skipped), value calculated using timer frequency.. 2.00 BogoMIPS (lpj=10000)
+[    0.009351] pid_max: default: 4096 minimum: 301
+[    0.011938] Mount-cache hash table entries: 1024 (order: 0, 4096 bytes, linear)
+[    0.013296] Mountpoint-cache hash table entries: 1024 (order: 0, 4096 bytes, linear)
+[    0.053447] devtmpfs: initialized
+[    0.088510] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns
+[    0.090022] futex hash table entries: 16 (order: -5, 192 bytes, linear)
+[    0.151557] clocksource: Switched to clocksource clint_clocksource
+[    0.408178] workingset: timestamp_bits=30 max_order=14 bucket_order=0
+[    0.935361] Serial: 8250/16550 driver, 1 ports, IRQ sharing disabled
+[    0.960695] printk: legacy console [ttyS0] disabled
+[    0.971011] 10000000.serial: ttyS0 at MMIO 0x10000000 (irq = 0, base_baud = 3125000) is a 16550A
+[    0.973050] printk: legacy console [ttyS0] enabled
+[    0.973050] printk: legacy console [ttyS0] enabled
+[    0.974728] printk: legacy bootconsole [uart8250] disabled
+[    0.974728] printk: legacy bootconsole [uart8250] disabled
+[    1.060871] clk: Disabling unused clocks
+[    1.069100] Freeing unused kernel image (initmem) memory: 120K
+[    1.069849] This architecture does not have kernel memory protection.
+[    1.070683] Run /init as init process
+
+Aurora G1 rev 0: Linux user space is up (R1 core, RV32IMA, no MMU)
+commands: npu, info, poweroff, reboot
+g1> npu
+  NPU: y = W x, 32x32 INT8, from Linux user space
+  y[0..3] = -178 564 -174 161 
+  NPU 171 cycles, CPU 26345 cycles, 0 mismatches
+g1> info
+--- /proc/cpuinfo
+processor	: 0
+hart		: 0
+isa		: rv32ima_zicsr_zifencei
+mmu		: none
+uarch		: aurora,r1
+mvendorid	: 0x0
+marchid		: 0x0
+mimpid		: 0x47310001
+hart isa	: rv32ima_zicsr_zifencei
+
+--- /proc/meminfo
+MemTotal:          62172 kB
+MemFree:           61636 kB
+MemAvailable:      60144 kB
+--- /proc/uptime
+1.43 0.39
+--- /proc/version
+Linux version 6.8.0-aurora-g1 (root@vm) (riscv64-unknown-elf-gcc (13.2.0-11ubuntu1+12) 13.2.0, GNU ld (2.42-1ubuntu1+6) 2.42) #3 Sun Dec 13 20:59:44 UTC 2026
+g1> poweroff
+powering off
+[    2.432950] reboot: Power down
+
+g1sim: syscon code 0x5555 -> PASS / power off
+g1sim: 133632768 cycles, 19275476 instructions (CPI 6.93), 25.2 s, 5.31 M cycles/s
+done
