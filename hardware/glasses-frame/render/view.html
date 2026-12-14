@@ -1,0 +1,76 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Aurora POC frame</title>
+<style>html,body{margin:0;background:#fff;font-family:Helvetica,Arial,sans-serif}
+#t{position:absolute;left:40px;top:28px;color:#1b1f24}#t h1{margin:0;font-size:30px;font-weight:600}#t p{margin:6px 0 0;font-size:18px;color:#5b6470}
+.lab{position:absolute;font-size:15px;color:#1b1f24;background:rgba(255,255,255,.85);padding:2px 6px;border-radius:4px;border:1px solid #c9ced6;white-space:nowrap}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body><div id="t"></div>
+<script type="module">
+import * as THREE from 'three';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const q = new URLSearchParams(location.search);
+const VIEW = q.get('view') || 'front34', W = +q.get('w') || 1800, H = +q.get('h') || 1100, DIR = q.get('dir') || 'out';
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+r.setPixelRatio(+q.get('dpr') || 1); r.setSize(W, H); r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace;
+document.body.prepend(r.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xf1f3f6);
+scene.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture;
+const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(80, 200, 160); scene.add(sun);
+const root = new THREE.Group(); root.rotation.x = -Math.PI / 2; scene.add(root);
+const xray = VIEW === 'xray' || VIEW === 'side' || VIEW === 'xrayback';
+const HIDE = (q.get('hide') || '').split(',');
+const exploded = VIEW === 'exploded';
+const shellMat = (c) => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.55, metalness: 0, clearcoat: 0.2,
+  transparent: xray, opacity: xray ? 0.28 : 1, depthWrite: !xray, side: THREE.DoubleSide });
+const parts = [
+  ['assembled/front', 0x2a2b2f, [0, -10, 0]], ['assembled/back_cover', 0x3a3c42, [0, 22, 0]],
+  ['assembled/temple_right', 0x2a2b2f, [-26, 40, 0]], ['assembled/lid_right_arm', 0x4a4d55, [-6, 40, 0]], ['assembled/lid_right_ear', 0x4a4d55, [-6, 40, 0]],
+  ['assembled/temple_left', 0x2a2b2f, [26, 40, 0]], ['assembled/lid_left_arm', 0x4a4d55, [6, 40, 0]], ['assembled/lid_left_ear', 0x4a4d55, [6, 40, 0]],
+];
+const refs = [['assembled/ref_optics', 0x5d8fd6, [0, 6, 0], 'Birdbath optics (2 eyes)'], ['assembled/ref_cameras', 0xd08a2e, [0, -4, 0], 'Cameras'],
+  ['assembled/ref_board_r', 0x2e9a5a, [-16, 40, 0], 'I/O carrier 55 x 16'], ['assembled/ref_board_l', 0x2e9a5a, [16, 40, 0], 'Aurora-Nano-U board 36 x 13'],
+  ['assembled/ref_cell_r', 0xc9b53a, [-16, 40, 0], '501045 cell'], ['assembled/ref_cell_l', 0xc9b53a, [16, 40, 0], '501045 cell'],
+  ['assembled/ref_touchpad', 0xb04ab0, [-36, 40, 0], 'Touchpad flex 55 x 12']];
+const loader = new STLLoader();
+const load = (n) => new Promise(res => loader.load(`${DIR}/${n}.stl`, g => { g.computeVertexNormals(); res(g); }));
+const meshes = {};
+const showRefs = VIEW !== 'print' && VIEW !== 'front' && VIEW !== 'rear34' ;
+for (const [n, c, e] of parts) {
+  if (VIEW === 'print' || HIDE.some(h => h && n.includes(h))) continue;
+  const m = new THREE.Mesh(await load(n), shellMat(c)); if (exploded) m.position.set(...e); root.add(m); meshes[n] = m;
+  if (xray) { const ed = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 30), new THREE.LineBasicMaterial({ color: 0x303338, transparent: true, opacity: 0.35 })); ed.position.copy(m.position); root.add(ed); }
+}
+if (showRefs) for (const [n, c, e] of refs) {
+  const m = new THREE.Mesh(await load(n), new THREE.MeshStandardMaterial({ color: c, roughness: 0.5 })); if (exploded) m.position.set(...e); root.add(m); meshes[n] = m;
+}
+if (VIEW === 'print') {   // every part as it lies on the build plate, in a row
+  const names = ['front', 'back_cover', 'temple_right', 'temple_left', 'lid_right_arm', 'lid_left_arm', 'lid_right_ear', 'lid_left_ear'];
+  let x = 0;
+  for (const n of names) { const g = await load(n); g.computeBoundingBox(); const bb = g.boundingBox;
+    const m = new THREE.Mesh(g, shellMat(n.startsWith('lid') || n === 'back_cover' ? 0x4a4d55 : 0x2a2b2f));
+    const big = n === 'front' || n === 'back_cover';
+    if (!big) { m.rotation.z = Math.PI / 2; m.position.set(x + (bb.max.y - bb.min.y), 60, 0); x += (bb.max.y - bb.min.y) + 14; }
+    else { m.position.set(n === 'front' ? -175 : -175, n === 'front' ? 0 : 70, 0); }
+    root.add(m); meshes[n] = m; }
+}
+// camera
+const box = new THREE.Box3().setFromObject(root); const c = box.getCenter(new THREE.Vector3()); const s = box.getSize(new THREE.Vector3()).length();
+const cams = { front34: [0.75, 0.35, 1.0], rear34: [-0.8, 0.45, -0.9], exploded: [0.9, 0.55, 1.0], xray: [0.95, 0.45, 0.75], xrayback: [-0.9, 0.5, -0.7],
+  front: [0, 0, 1], top: [0, 1, 0.0001], side: [-1, 0.05, 0], print: [0.25, 1, 0.75] };
+const d = cams[VIEW] || cams.front34; const ortho = ['front', 'top', 'side'].includes(VIEW);
+let cam;
+if (ortho) { const k = s * 0.5; const a = W / H; cam = new THREE.OrthographicCamera(-k * a, k * a, k, -k, -1000, 1000); }
+else cam = new THREE.PerspectiveCamera(28, W / H, 1, 5000);
+const dir = new THREE.Vector3(...d).normalize(); cam.position.copy(c).addScaledVector(dir, ortho ? 300 : s * 1.75); cam.lookAt(c);
+if (VIEW === 'hinge') { const p = new THREE.Vector3(72, 37, -30); cam = new THREE.PerspectiveCamera(30, W / H, 1, 5000); cam.position.set(150, 120, -150); cam.lookAt(p); }
+if (VIEW === 'side') { const k = s * 0.36; const a = W / H; Object.assign(cam, { left: -k * a, right: k * a, top: k, bottom: -k }); cam.updateProjectionMatrix(); cam.position.x = c.x - 300; cam.lookAt(c); }
+if (VIEW === 'front') { const k = s * 0.28; const a = W / H; Object.assign(cam, { left: -k * a, right: k * a, top: k, bottom: -k }); cam.updateProjectionMatrix(); }
+r.render(scene, cam);
+// labels
+const labs = JSON.parse(q.get('labels') || '[]');
+for (const [n, text] of labs) { const m = meshes[n]; if (!m) continue; const b = new THREE.Box3().setFromObject(m); const p = b.getCenter(new THREE.Vector3()).project(cam);
+  const el = document.createElement('div'); el.className = 'lab'; el.textContent = text; el.style.left = ((p.x + 1) / 2 * W) + 'px'; el.style.top = ((1 - p.y) / 2 * H) + 'px'; document.body.appendChild(el); }
+document.getElementById('t').innerHTML = `<h1>${q.get('title') || ''}</h1><p>${q.get('sub') || ''}</p>`;
+window.DONE = true;
+</script></body></html>

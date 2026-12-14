@@ -73,5 +73,5 @@ Bought once and used in every stage: Nordic PPK2 power profiler ($107.30), Rigol
 ## What is not covered yet
 
 - **6 nm Aurora G1 silicon.** Making the full G1 as a chip is a $55–100M programme through a TSMC design-services partner (GUC, Alchip, Faraday, VeriSilicon); see [`g1/docs/aurora-g1-soc-spec.md`](../g1/docs/aurora-g1-soc-spec.md). It is not in this BOM.
-- **Files still to make:** the Aurora-Nano-U test board, the touchpad flex, the J1 re-map of the I/O carrier for the C8550 kit, and printable STLs of the POC frame.
+- **Files still to make:** the Aurora-Nano-U test board, the touchpad flex and the J1 re-map of the I/O carrier for the C8550 kit. The printable POC frame is in [hardware/glasses-frame](../hardware/glasses-frame/README.md).
 - **Certification** (FCC, CE, carrier approval) comes after stage 3 and is in the [funding plan](glasses-funding-requirement.md).

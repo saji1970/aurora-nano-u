@@ -1,0 +1,9 @@
+part,volume_cm3,size_x_mm,size_y_mm,size_z_mm,solids
+front,29.34,152.0,31.7,46.0,1
+back_cover,6.78,135.4,8.4,46.0,1
+temple_right,5.55,8.0,161.0,33.5,1
+lid_right_arm,1.95,1.2,99.4,18.5,1
+lid_right_ear,0.75,1.2,52.2,30.3,1
+temple_left,5.87,8.0,161.0,33.5,1
+lid_left_arm,1.95,1.2,99.4,18.5,1
+lid_left_ear,0.75,1.2,52.2,30.3,1
