@@ -7,7 +7,7 @@
   "trl": 5,
   "sealring_x": 1999.6,
   "sealring_y": 1999.6,
-  "repository": "",
+  "repository": "https://github.com/saji1970/IHP__TPU4572",
   "pdk_version": "IHP-Open-PDK e73adb4045731ddec21634146d536380057f6a26 (2026-11-10)",
   "process": "SG13G2",
   "dependencies": {},
