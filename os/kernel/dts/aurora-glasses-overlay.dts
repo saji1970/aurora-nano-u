@@ -15,16 +15,22 @@
 	compatible = "aurora,glasses", "qcom,kalama";
 };
 
-/* Temple touchpad on the right arm, over the hinge flex. */
+/*
+ * Temple touchpad on the right arm: Azoteq IQS7211E on the touchpad flex
+ * (hardware/temple-touchpad). RDY is also the chip's reset input, so it is an
+ * open-drain GPIO that the driver both reads (interrupt) and pulls low (reset).
+ * On the QCS8550 dev kit, use any free 1.8 V I2C bus and GPIO on the
+ * expansion header and change the bus label and GPIO number to match.
+ */
 &qupv3_se4_i2c {
 	status = "okay";
-	temple_touch: touch@44 {
+	temple_touch: touch@56 {
 		compatible = "aurora,temple-touch";
-		reg = <0x44>;
-		interrupt-parent = <&tlmm>;
-		interrupts = <25 IRQ_TYPE_EDGE_FALLING>;       /* TODO(EVT) */
-		reset-gpios = <&tlmm 26 GPIO_ACTIVE_LOW>;      /* TODO(EVT) */
-		aurora,pad-length-um = <42000>;
+		reg = <0x56>;
+		rdy-gpios = <&tlmm 25 (GPIO_ACTIVE_LOW | GPIO_OPEN_DRAIN)>;	/* TODO(EVT) */
+		aurora,pad-length-um = <55000>;
+		/* aurora,dpad-mode;	start in swipe/tap key mode instead of mouse */
+		/* aurora,swap-xy; aurora,invert-x; aurora,invert-y;	if the cursor moves the wrong way */
 	};
 };
 

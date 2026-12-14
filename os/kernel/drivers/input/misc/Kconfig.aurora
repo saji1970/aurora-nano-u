@@ -1,7 +1,9 @@
 config INPUT_AURORA_TEMPLE_TOUCH
-	tristate "Aurora glasses temple touchpad"
+	tristate "Aurora glasses temple touchpad (Azoteq IQS7211E)"
 	depends on I2C
 	help
-	  Capacitive slider on the Aurora glasses' temple, reported as
-	  navigation keys (next, previous, select, back, assistant).
-	  To compile as a module, choose M: aurora_temple_touch.
+	  Trackpad on the Aurora glasses' right temple, driven by an Azoteq
+	  IQS7211E. Reported as a mouse (cursor, tap to click, two-finger
+	  scroll) or, in dpad mode, as navigation keys (next, previous,
+	  select, back, assistant).
+	  To compile as a module, choose M: aurora_temple_touch_mod.

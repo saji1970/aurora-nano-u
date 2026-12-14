@@ -8,7 +8,7 @@ The operating system for the Aurora glasses: Android underneath, an on-device LL
 | [`store/`](store) | Aurora Store: device API, developer console, automated and human review | Node 22.13+ |
 | [`android/`](android) | Android modules: `agent-service` (system app + llama.cpp JNI), `sdk`, `shell` (home screen), `samples/notes` | Android Studio, then the dev kit or glasses |
 | [`device/aurora/glasses/`](device/aurora/glasses) | AOSP product and board config, sepolicy, overlays, init, key layout | inside the dev kit's BSP tree |
-| [`kernel/`](kernel) | Temple touchpad driver and gesture recogniser, device-tree overlay | the BSP kernel; gesture tests run anywhere |
+| [`kernel/`](kernel) | Temple touchpad driver (Azoteq IQS7211E; mouse and swipe modes), gesture recognisers, device-tree overlay | the BSP kernel; gesture tests run anywhere |
 | [`sdk-spec/`](sdk-spec) | JSON schema for `aurora-capabilities.json` | – |
 | [`scripts/fetch-models.sh`](scripts/fetch-models.sh) | downloads the default GGUF models | – |
 
@@ -38,7 +38,7 @@ AURORA_LLM_URL=http://localhost:8081 gradle :agent-core:run
 ```sh
 cd os && gradle :agent-core:test            # agent runtime, 13 tests
 cd os/store && npm test                      # store, 6 tests
-make -C os/kernel/test                       # touchpad gestures, 6 tests
+make -C os/kernel/test                       # touchpad: swipe gestures (6), mouse mode + chip set-up (12)
 ```
 
 ## Build for a dev kit
