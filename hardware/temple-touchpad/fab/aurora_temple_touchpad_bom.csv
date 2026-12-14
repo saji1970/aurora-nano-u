@@ -1,0 +1,8 @@
+"Refs","Value","Footprint","MPN","DNP","Qty"
+"C1","4.7u","Capacitor_SMD:C_0402_1005Metric","Samsung CL05A475MP5NRNC","","1"
+"C2","100p","Capacitor_SMD:C_0402_1005Metric","Samsung CL05C101JB5NNNC","","1"
+"C3,C4","2.2u","Capacitor_SMD:C_0402_1005Metric","Samsung CL05A225MQ5NSNC","","2"
+"J1","SM06B-SRSS-TB","Connector_JST:JST_SH_SM06B-SRSS-TB_1x06-1MP_P1.00mm_Horizontal","JST SM06B-SRSS-TB(LF)(SN)","","1"
+"R1-R3","4.7k","Resistor_SMD:R_0402_1005Metric","UNI-ROYAL 0402WGF4701TCE","","3"
+"R4-R6","470","Resistor_SMD:R_0402_1005Metric","UNI-ROYAL 0402WGF4700TCE","","3"
+"U1","IQS7211E","Package_DFN_QFN:VQFN-20-1EP_3x3mm_P0.4mm_EP1.7x1.7mm","Azoteq IQS7211E001QNR","","1"

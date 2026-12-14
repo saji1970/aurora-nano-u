@@ -50,9 +50,11 @@ private val Dim = Color(0xFF8AA0B4)
 
 /**
  * The whole visible OS on the lenses. There is no app grid: there is the
- * assistant, and the cards it shows. Input is the temple touchpad (mapped to
- * D-pad keys by the touchpad driver: swipe = left/right, tap = center,
- * long-press or two-finger tap = assistant, swipe down = back) and voice.
+ * assistant, and the cards it shows. Input is the temple touchpad and voice.
+ * The touchpad driver reports a mouse by default (cursor, tap = click,
+ * two-finger tap = back, two-finger slide = scroll, long press = assistant);
+ * in its dpad mode it sends D-pad keys instead (swipe = left/right,
+ * tap = center, two-finger tap = back, long press = assistant).
  */
 class ShellActivity : ComponentActivity() {
     private val json = Json { ignoreUnknownKeys = true }

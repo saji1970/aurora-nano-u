@@ -1,9 +1,15 @@
 # Aurora OS init additions (vendor).
 
 on boot
-    # Temple touchpad: gesture tuning is exposed through sysfs by the aurora_temple_touch driver.
-    chown system system /sys/bus/i2c/drivers/aurora-temple-touch/0-0044/step_mm
-    chmod 0664 /sys/bus/i2c/drivers/aurora-temple-touch/0-0044/step_mm
+    # Temple touchpad (IQS7211E at 0x56): mode (mouse|dpad), cursor speed and swipe step are
+    # sysfs files of the aurora_temple_touch driver, so Settings can change them. The "0-" is the
+    # I2C bus number, which depends on the board's device tree.
+    chown system system /sys/bus/i2c/drivers/aurora-temple-touch/0-0056/mode
+    chmod 0664 /sys/bus/i2c/drivers/aurora-temple-touch/0-0056/mode
+    chown system system /sys/bus/i2c/drivers/aurora-temple-touch/0-0056/speed
+    chmod 0664 /sys/bus/i2c/drivers/aurora-temple-touch/0-0056/speed
+    chown system system /sys/bus/i2c/drivers/aurora-temple-touch/0-0056/step_mm
+    chmod 0664 /sys/bus/i2c/drivers/aurora-temple-touch/0-0056/step_mm
 
 on property:sys.boot_completed=1
     # Keep the agent's model threads on the performance cores (Cortex-X3 + A715) but out of the
