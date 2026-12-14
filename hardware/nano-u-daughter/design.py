@@ -88,8 +88,8 @@ def cap(ref, value, mpn, n1, x, y, rot=0, n2="GND", group="Decoupling", note=Non
     return d
 
 
-C100N = "Murata GRM155R71C104KA88D"
-C1U = "Murata GRM155R61A105KE15D"
+C100N = "Samsung CL05B104KO5NNNC"   # LCSC C1525 (JLCPCB Basic)
+C1U = "Samsung CL05A105KA5NQNC"     # LCSC C52923 (JLCPCB Basic)
 
 PARTS = [
     # ---- link to the main board ----
@@ -97,7 +97,7 @@ PARTS = [
          footprint="Connector_FFC-FPC:Hirose_FH12-12S-0.5SH_1x12-1MP_P0.50mm_Horizontal",
          mpn="Hirose FH12-12S-0.5SH(55)", pins=J1_PINS, at=(4.0, 6.5, 270, "top"), group="Link",
          note="To the QCM8550 main board: SPI, IRQ, BUSY, enable, VBAT, 1.8 V VIO"),
-    dict(ref="R5", value="100k", symbol="Device:R", footprint=R0402, mpn="Yageo RC0402FR-07100KL",
+    dict(ref="R5", value="100k", symbol="Device:R", footprint=R0402, mpn="UNI-ROYAL 0402WGF1003TCE",
          pins={1: "NANO_EN", 2: "GND"}, at=(10.0, 11.9, 0, "top"), group="Link",
          note="Keeps the board off while the host pin floats"),
 
@@ -116,7 +116,7 @@ PARTS = [
     # ---- clock ----
     dict(ref="Y1", value="40MHz", symbol="Oscillator:SiT8008xx-2x-xxE",
          footprint="Oscillator:Oscillator_SMD_SiT_PQFN-4Pin_2.5x2.0mm",
-         mpn="SiTime SiT8008BI-22-33E-40.000000", pins={1: "3V3", 2: "GND", 3: "CLK_OSC", 4: "3V3"},
+         mpn="Seiko Epson X1G0041710150 (SG-210STF 40 MHz)", pins={1: "3V3", 2: "GND", 3: "CLK_OSC", 4: "3V3"},
          at=(27.5, 10.9, 0, "top"), group="Clock",
          note="40 MHz 3.3 V CMOS: the SCL target, 80 % of the IHP 50 MHz target"),
     dict(ref="R1", value="33", symbol="Device:R", footprint=R0402, mpn="Yageo RC0402FR-0733RL",
@@ -131,7 +131,7 @@ PARTS = [
     cap("C10", "100n", C100N, "VIO", 10.0, 2.2, group="Level shift"),
     cap("C11", "100n", C100N, "3V3", 12.8, 2.2, group="Level shift"),
     # OE is held low until ~10 ms after NANO_EN rises, so both supplies are up first.
-    dict(ref="R2", value="100k", symbol="Device:R", footprint=R0402, mpn="Yageo RC0402FR-07100KL",
+    dict(ref="R2", value="100k", symbol="Device:R", footprint=R0402, mpn="UNI-ROYAL 0402WGF1003TCE",
          pins={1: "NANO_EN", 2: "TXS_OE"}, at=(10.0, 10.6, 0, "top"), group="Level shift"),
     cap("C13", "100n", C100N, "TXS_OE", 12.4, 10.6, group="Level shift"),
 
@@ -149,14 +149,23 @@ PARTS = [
     cap("C4", "1u", C1U, "3V3", 33.0, 7.3, group="Power"),
     cap("C3", "1u", C1U, "VCORE", 33.0, 12.0, group="Power"),
     # 0 ohm links: lift one to put an ammeter in series with the chip's supply.
-    dict(ref="R3", value="0", symbol="Device:R", footprint=R0402, mpn="Yageo RC0402JR-070RL",
+    dict(ref="R3", value="0", symbol="Device:R", footprint=R0402, mpn="UNI-ROYAL 0402WGF0000TCE",
          pins={1: "3V3", 2: "IOVDD"}, at=(29.8, 5.0, 90, "top"), group="Power",
          note="IOVDD current-measure link"),
-    dict(ref="R4", value="0", symbol="Device:R", footprint=R0402, mpn="Yageo RC0402JR-070RL",
+    dict(ref="R4", value="0", symbol="Device:R", footprint=R0402, mpn="UNI-ROYAL 0402WGF0000TCE",
          pins={1: "VCORE", 2: "VDD"}, at=(29.8, 7.6, 90, "top"), group="Power",
          note="VDD current-measure link"),
 
 ]
+
+# JLCPCB / LCSC part numbers, checked in stock on jlcpcb.com on 2026-12-14.
+LCSC = {
+    "J1": "C88360", "U2": "C90706", "U3": "C404027", "U4": "C2877864",
+    "Y1": "C256001", "R1": "C138002",
+    "R2": "C25741", "R5": "C25741", "R3": "C17168", "R4": "C17168",
+    **{f"C{i}": "C1525" for i in (5, 6, 7, 8, 10, 11, 12, 13)},
+    **{f"C{i}": "C52923" for i in (1, 2, 3, 4, 9)},
+}
 
 # Flags tell ERC these nets are fed from off the board or through the 0 ohm links.
 POWER_NETS = ["GND", "VBAT", "VIO", "VDD", "IOVDD"]

@@ -25,15 +25,15 @@ def ref_key(r):
 
 groups = OrderedDict()
 for p in assembled:
-    key = (p["value"], p["footprint"].split(":")[1], p["mpn"])
+    key = (p["value"], p["footprint"].split(":")[1], p["mpn"], D.LCSC.get(p["ref"], ""))
     groups.setdefault(key, []).append(p["ref"])
 
 with open(os.path.join(FAB, D.PROJECT + "_BOM_JLCPCB.csv"), "w", newline="") as fh:
     w = csv.writer(fh)
-    w.writerow(["Comment", "Designator", "Footprint", "Manufacturer Part", "Quantity"])
-    for (value, fp, mpn), refs in groups.items():
+    w.writerow(["Comment", "Designator", "Footprint", "Manufacturer Part", "LCSC Part #", "Quantity"])
+    for (value, fp, mpn, lcsc), refs in groups.items():
         refs.sort(key=ref_key)
-        w.writerow([value, ",".join(refs), fp, mpn, len(refs)])
+        w.writerow([value, ",".join(refs), fp, mpn, lcsc, len(refs)])
 
 keep = {p["ref"] for p in assembled}
 with open(os.path.join(FAB, D.PROJECT + "_pos.csv")) as fh, \

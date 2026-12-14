@@ -13,7 +13,7 @@ A small two-layer board, 36 × 13 × 0.8 mm, that carries the Aurora-Nano-U NPU 
 | Link to the main board | J1, Hirose FH12-12S-0.5SH, 12-pin 0.5 mm FPC, cable enters from the short end | SPI (SCK, MOSI, MISO, CS), interrupt, busy, reset, enable, VBAT and the host's 1.8 V I/O rail on one small flex |
 | Level shifter | U2, TI TXS0108ERGYR (VQFN-20, 3.5 × 4.5 mm) | The QCM8550's GPIO is 1.8 V and the chip's pads are 3.3 V. Seven of the eight channels are used. OE is held low by R2/C13 for about 10 ms after enable, so both supplies are up before the shifter turns on |
 | The chip | U1, Aurora-Nano-U, QFN-24 4 × 4 mm (IHP SG13G2 bonding plan in `tapeout/ihp-sg13g2/pinout.md`) | 100 nF on each VDD and IOVDD pin, 1 µF bulk on VDD. **Not assembled by the board house**; soldered by hand when the chip arrives |
-| Clock | Y1, SiTime SiT8008BI 40 MHz, 3.3 V, 2.5 × 2.0 mm, with a 33 Ω series resistor | 40 MHz is the SCL design target and 80 % of the IHP target (50 MHz), so the first silicon is not run at its limit. SPI must run at 1/8 of this clock or slower (5 MHz) |
+| Clock | Y1, Seiko Epson SG-210STF 40 MHz (X1G0041710150, LCSC C256001), 3.3 V CMOS, 2.5 × 2.0 mm, with a 33 Ω series resistor | 40 MHz is the SCL design target and 80 % of the IHP target (50 MHz), so the first silicon is not run at its limit. SPI must run at 1/8 of this clock or slower (5 MHz) |
 | Power | U3 TLV75533 (VBAT → 3.3 V), U4 TLV75512 (3.3 V → 1.2 V core) | U3 is switched by the host's `NANO_EN`, so the whole board draws nothing when the helper is off. U4 is fed and enabled by 3.3 V, so the pads (IOVDD) always come up before the core (VDD), as the silicon test plan asks |
 | Current measurement | R3, R4: 0 Ω links in IOVDD and VDD | Lift one and solder an ammeter across it for the power figures (test plan step 8) |
 
@@ -76,7 +76,7 @@ The populated renders show the chip and use a stand-in 3D model for the oscillat
 
 ## Ordering (cheapest route)
 
-Upload `fab/aurora_nano_u_daughter_gerbers.zip` to JLCPCB: 2 layers, 0.8 mm, any colour, HASL lead-free (ENIG is nicer for the 0.5 mm QFN pads if the price difference is small). For assembled boards, add `fab/aurora_nano_u_daughter_BOM_JLCPCB.csv` and `fab/aurora_nano_u_daughter_CPL_JLCPCB.csv`; let JLCPCB match the manufacturer part numbers to its own stock and check rotations in its preview, especially U2 and Y1. If the SiT8008 isn't stocked, any 2.5 × 2.0 mm 3.3 V CMOS oscillator with the standard pinout (1 OE, 2 GND, 3 OUT, 4 VDD) fits.
+Upload `fab/aurora_nano_u_daughter_gerbers.zip` to JLCPCB: 2 layers, 0.8 mm, any colour, HASL lead-free (ENIG is nicer for the 0.5 mm QFN pads if the price difference is small). For assembled boards, add `fab/aurora_nano_u_daughter_BOM_JLCPCB.csv` and `fab/aurora_nano_u_daughter_CPL_JLCPCB.csv`; the BOM carries explicit LCSC part numbers (all checked in stock on 2026-12-14; passives are JLCPCB Basic 0402 parts), so JLCPCB's auto-match is not needed. Check rotations in its preview, especially U2, Y1 and J1. If the oscillator runs out, HELE S2H040000F3CHC-T (C253928) is a 3.3 V 40 MHz 2520 alternative with the same standard pinout (1 OE, 2 GND, 3 OUT, 4 VDD).
 
 Rough cost for 5 boards: about $2 to $5 for the bare boards, plus about $8 assembly setup, a few dollars for stencil and parts, and $3 for each "extended" part JLCPCB doesn't keep loaded (probably the shifter, the LDOs, the oscillator and the connector). Expect roughly $35 to $50 for 5 assembled boards plus shipping. Check JLCPCB's live quote before ordering.
 
