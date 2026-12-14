@@ -1,0 +1,16 @@
+--- lvs/sg13g2.lvs	2026-12-08 23:25:26.963227266 +0000
++++ lvs_bb/sg13g2.lvs	2026-12-09 01:07:27.048832167 +0000
+@@ -483,6 +483,13 @@
+     logger.info('SG13G2 LVS flow: extraction -> alignment -> option preparation -> comparison.')
+   end
+   # === Aligns the extracted netlist vs. the schematic ===
++  # Aurora-Nano-U: IHP's I/O pad, corner and pad-filler cells are foundry IP and are
++  # compared as black boxes (pins and connections only), as for any hard IP.
++  ['sg13g2_IOPad*', 'sg13g2_Corner', 'sg13g2_Filler*', 'sg13g2_Clamp*', 'sg13g2_DC?Diode', 'sg13g2_RCClamp*', 'sg13g2_io_*', 'sg13g2_Level*', 'sg13g2_GateDecode', 'sg13g2_GateLevelUpInv', 'sg13g2_SecondaryProtection'].each do |pat|
++    logger.info("blank_circuit #{pat}")
++    blank_circuit(pat)
++    blank_circuit(pat.upcase)
++  end
+   logger.info('Starting SG13G2 LVS Alignment')
+   align
+ 

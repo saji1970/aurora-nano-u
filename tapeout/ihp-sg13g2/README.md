@@ -8,17 +8,24 @@ here.
 
 ## What to do
 
-1. **Now:** send the area request in [`cover-letters.md`](cover-letters.md) to IHP (ihp@ihp-microelectronics.com),
-   or to a university partner if the area should come through a university or Europractice. Ask for the
-   registration form, the price and the GDS deadline for the March 2027 SG13G2 run.
-2. **When IHP opens the run repository** (named `TO_Mar2027` or similar on github.com/IHP-GmbH): fork it,
-   copy [`submission/aurora_nano_u/`](submission/aurora_nano_u) into it, add the GDS
-   (`design_data/gds/aurora_nano_u_chip.gds.gz`, unzip if they want plain GDS), sign the commit
-   (`git commit -s`) and open a pull request. IHP's [submission guide](https://ihp-open-ip.readthedocs.io/en/latest/submission.html)
-   describes these steps.
+IHP's free FMD-QNC shuttles, which used `TO_` repositories and preferred designs under 2 mm², ended with
+the September 2025 run. IHP now runs **Open-Silicon MPWs**: each design lives in its own public repository
+in a fixed layout and is requested through an issue on
+[`IHP-GmbH/Open-Silicon-MPW`](https://github.com/IHP-GmbH/Open-Silicon-MPW). This chip is packaged that
+way in [`../ihp-open-silicon/IHP__TPU4572`](../ihp-open-silicon/IHP__TPU4572/README.md).
+
+1. **Free route, by 19 February 2027:** publish `IHP__TPU4572` as a public GitHub repo and enter it in the
+   [SMACD 2027 Open-Source Design Challenge](https://smacd-conference.org/downloads/SMACD2027-Open-Source-Design-Challenge-Call-with-silicon.pdf)
+   with a 4-page paper. Designs up to 5 mm² on IHP's padframe qualify; the winner is made on IHP's next
+   open run at no cost. Paper draft: [`../smacd2027/`](../smacd2027/README.md).
+2. **Paid route (future option, not planned now):** register the area on IHP's design-kit portal, sign IHP's Open Silicon MPW participation
+   agreement (or register through EUROPRACTICE, open-source SG13G2 deadline 26 March 2027), then open a
+   "Request for submission <run> IHP__TPU4572" issue on `IHP-GmbH/Open-Silicon-MPW` with the repo URL and a
+   `.gitmodules` entry under `<run>/Digital`. The letter in [`cover-letters.md`](cover-letters.md) still
+   works as the first email to IHP.
 3. **Before the deadline:** pull the latest IHP-Open-PDK, re-run DRC with the deck IHP names for that run,
    and fix anything new (see "Reproduce" below).
-4. **When dies arrive** (about 8 months after tape-in, so late 2027): sign IHP's sample agreement, choose
+4. **When dies arrive** (about 6 months after tape-in): sign IHP's sample agreement, choose
    bare dies or QFN with the bonding plan in [`pinout.md`](pinout.md), and test them with
    [`../common/test-plan.md`](../common/test-plan.md).
 

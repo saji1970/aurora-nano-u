@@ -1,0 +1,26 @@
+{
+  "name": "TPU4572",
+  "design_type": "D",
+  "technology": "IHP",
+  "unique_id": "4572",
+  "license": "Apache-2.0",
+  "trl": 5,
+  "sealring_x": 1999.6,
+  "sealring_y": 1999.6,
+  "repository": "https://github.com/saji1970/IHP__TPU4572",
+  "pdk_version": "IHP-Open-PDK e73adb4045731ddec21634146d536380057f6a26 (2026-11-10)",
+  "process": "SG13G2",
+  "dependencies": {},
+  "tools": {
+    "OpenROAD-flow-scripts": "Docker image openroad/orfs:latest, OpenROAD 26Q4-2853-g93e80ffb10 (synthesis with Yosys, place and route, STA)",
+    "KLayout": "0.30.14 (IHP-Open-PDK DRC, LVS, filler generation)",
+    "Icarus Verilog": "13.0 (RTL and routed gate-level simulation)"
+  },
+  "top_cell_name": "TPU4572",
+  "release": {
+    "version": "v.1.0.0",
+    "gds": "release/v.1.0.0/gds/TPU4572.gds.gz",
+    "netlist": "release/v.1.0.0/netlist/TPU4572.cdl",
+    "doc": "release/v.1.0.0/doc"
+  }
+}
