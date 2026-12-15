@@ -14,6 +14,7 @@ import * as THREE from 'three';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const q = new URLSearchParams(location.search);
+const STANDALONE = q.get('variant') === 'standalone';
 const VIEW = q.get('view') || 'xray', W = +q.get('w') || 1800, H = +q.get('h') || 1100, DIR = q.get('dir') || 'out';
 const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 r.setPixelRatio(+q.get('dpr') || 1); r.setSize(W, H); r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace;
@@ -64,11 +65,17 @@ plain.position.set(31.5, 3.6, 21); root.add(plain); M.plain = plain;
 // clip-on pod outside the right arm, ahead of the ear bend: display HDMI/AV board, Pico, USB hub (printed box, size to suit the HDMI board)
 const cb = new THREE.Box3().setFromObject(M.ref_board_r); // world coords
 const rb = bb(M.ref_board_r.geometry.clone().translate(M.ref_board_r.position.x, M.ref_board_r.position.y, M.ref_board_r.position.z));
-const pod = new THREE.Mesh(new THREE.BoxGeometry(14, 44, 30), solid(0x6a6f78, { transparent: true, opacity: 0.55, depthWrite: false }));
-pod.position.set(-76 - 8, rb.max.y + 26, 30); root.add(pod); M.pod = pod;
+if (!STANDALONE) {
+  const pod = new THREE.Mesh(new THREE.BoxGeometry(14, 44, 30), solid(0x6a6f78, { transparent: true, opacity: 0.55, depthWrite: false }));
+  pod.position.set(-76 - 8, rb.max.y + 26, 30); root.add(pod); M.pod = pod;
+} else {
+  // self-contained build: our compute carrier + Qualcomm QCS6490 SoM + cell in the left arm, display HDMI board in the right arm
+  for (const [n, c] of [['ref_compute', 0x2e7d4f], ['ref_som', 0x3a3f47], ['ref_arm_cell', 0xc9b53a], ['ref_hdmi_board', 0x2c5aa0]]) {
+    const m = new THREE.Mesh(await load('assembled/' + n), solid(c, n === 'ref_som' ? { metalness: 0.6, roughness: 0.35 } : {})); root.add(m); M[n] = m; }
+}
 // camera
 const box = new THREE.Box3().setFromObject(root); const c = box.getCenter(new THREE.Vector3()); const s = box.getSize(new THREE.Vector3()).length();
-const cams = { xray: [0.95, 0.45, 0.75], right: [-0.95, 0.45, 0.75], front34: [0.75, 0.35, 1.0] };
+const cams = { xray: [0.95, 0.45, 0.75], right: [-0.95, 0.45, 0.75], left: [1.0, 0.4, 0.6], front34: [0.75, 0.35, 1.0] };
 const cam = new THREE.PerspectiveCamera(28, W / H, 1, 5000);
 cam.position.copy(c).addScaledVector(new THREE.Vector3(...(cams[VIEW] || cams.xray)).normalize(), s * 1.75); cam.lookAt(c);
 r.render(scene, cam);

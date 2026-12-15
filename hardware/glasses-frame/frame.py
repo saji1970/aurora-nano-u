@@ -61,6 +61,18 @@ P = dict(
     cable_slot=(16.0, 3.6),   # exit to the belt pack in the bottom of each arm: length along the arm, width
 )
 
+# Self-contained POC (no belt pack): `FRAME_VARIANT=standalone python3 frame.py out_standalone`.
+# Left arm: our compute carrier with the Qualcomm QCS6490 SoM (Lantronix Open-Q 6490CS, 47 x 35 x 2.72 mm) and one
+# 3.8 V cell; right arm: I/O carrier + touchpad, Aurora-Nano-U board under the carrier, the display's HDMI board behind.
+# Arm sizes are set by the SoM (35 mm) and the carrier around it; the HDMI board size is an estimate (no drawing yet).
+STANDALONE = os.environ.get("FRAME_VARIANT") == "standalone"
+if STANDALONE:
+    P.update(t_left=13.0, h_left=40.0, t_right=12.0, h_right=34.0,
+             compute=(56.0, 37.0, 1.0),     # our compute carrier: length, height, thickness
+             som=(47.0, 35.0, 2.72),        # Open-Q 6490CS SoM (LGA)
+             arm_cell=(28.0, 26.0, 6.0),    # 602628-class LiPo behind the carrier (estimate, ~450 mAh)
+             hdmi_board=(30.0, 24.0))       # waveguide's HDMI/AV driver board (estimate)
+
 
 def rbox(x0, x1, y0, y1, z0, z1, r=0.0, edges="|Y"):
     b = cq.Workplane("XY").box(x1 - x0, y1 - y0, z1 - z0).translate(((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2))
@@ -235,7 +247,8 @@ def arm_layout(side):
     H0 = P["h_right"] if right else P["h_left"]
     return dict(T=T, H0=H0, outer_wall=P["touch_wall"] if right else P["temple_wall"],
                 board=P["carrier"] if right else P["daughter"],
-                board_u=9.5, cav_u0=5.0, slot_u=(66.0, 66.0 + P["cable_slot"][0]), tall_end=84.0, ramp_end=92.0,
+                board_u=9.5, cav_u0=5.0, slot_u=(66.0, 66.0 + P["cable_slot"][0]),
+                tall_end=97.0 if STANDALONE else 84.0, ramp_end=104.0 if STANDALONE else 92.0,
                 L=P["straight_len"], h_end=P["h_end"])
 
 
@@ -313,7 +326,22 @@ def dummies():
         A = arm_layout(side)
         bl, bh = A["board"]
         lt = P["lid_t"]
-        parts["board_" + k] = place(rbox(lt + 2.4, lt + 3.2, A["board_u"], A["board_u"] + bl, zt - w - bh - 0.3, zt - w - 0.3), side)
+        if STANDALONE and side > 0:     # left arm: compute carrier + SoM + cell
+            cl_, ch_, ct_ = P["compute"]
+            u0, z1 = 9.0, zt - w - 0.3
+            parts["compute"] = place(rbox(lt + 0.5, lt + 0.5 + ct_, u0, u0 + cl_, z1 - ch_, z1), side)
+            sl, sh, st_ = P["som"]
+            parts["som"] = place(rbox(lt + 0.5 + ct_, lt + 0.5 + ct_ + st_, u0 + 4.5, u0 + 4.5 + sl, z1 - 1.0 - sh, z1 - 1.0), side)
+            al, ah, at = P["arm_cell"]
+            parts["arm_cell"] = place(rbox(lt + 0.6, lt + 0.6 + at, u0 + cl_ + 2.0, u0 + cl_ + 2.0 + al, z1 - 6.5 - ah, z1 - 6.5, 0.8, "|Y"), side)
+        else:
+            parts["board_" + k] = place(rbox(lt + 2.4, lt + 3.2, A["board_u"], A["board_u"] + bl, zt - w - bh - 0.3, zt - w - 0.3), side)
+        if STANDALONE and side < 0:     # right arm: Nano-U under the I/O carrier, HDMI board behind
+            dl, dh = P["daughter"]
+            ztop = zt - w - P["carrier"][1] - 1.5
+            parts["board_l"] = place(rbox(lt + 2.4, lt + 3.2, A["board_u"] + 2.0, A["board_u"] + 2.0 + dl, ztop - dh, ztop), side)
+            hl, hh = P["hdmi_board"]
+            parts["hdmi_board"] = place(rbox(lt + 1.0, lt + 2.6, 66.0, 66.0 + hl, zt - w - 6.5 - hh, zt - w - 6.5), side)
         cl, chh, ct = P["cell"]
         cell = rbox(lt + 0.3, lt + 0.3 + ct, 10.3, 10.3 + cl, -w - chh - 0.6, -w - 0.6, 0.8, "|Y")
         cell = cell.rotate((0, 0, 0), (1, 0, 0), -P["ear_drop_deg"]).translate((0, A["L"] - 1.0, zt))

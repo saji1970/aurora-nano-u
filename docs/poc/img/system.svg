@@ -1,86 +1,80 @@
-<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 790' width='1600' height='790'>
-<rect width='1600' height='790' fill='white'/>
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 800' width='1600' height='800'>
+<rect width='1600' height='800' fill='white'/>
 <defs><marker id='a' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'><path d='M0 0L10 5L0 10z' fill='#5b6470'/></marker></defs>
-<text x='40' y='46' font-size='24' text-anchor='start' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>Two cables join the belt-pack computer to the glasses</text>
-<text x='40' y='74' font-size='15' text-anchor='start' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>Bold boxes are our own designs. Everything in the glasses is the same on route A (Raspberry Pi 5) and route B (QCS8550 kit).</text>
-<rect x='30' y='110' width='360' height='640' rx='8' fill='#f4f6f8' stroke='#7a828e' stroke-width='1.25'/>
-<text x='50' y='140' font-size='18' text-anchor='start' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>Belt pack</text>
-<rect x='60' y='170' width='300' height='110' rx='8' fill='#eaf2fe' stroke='#1f6feb' stroke-width='1.3'/>
-<text x='210.0' y='196' font-size='16' text-anchor='middle' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>Main computer</text>
-<text x='210.0' y='218' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>A: Raspberry Pi 5, 4 GB</text>
-<text x='210.0' y='236' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>B: Thundercomm C8550 kit (QCS8550)</text>
-<text x='210.0' y='254' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>runs Aurora OS, apps and the AI</text>
-<rect x='60' y='470' width='300' height='90' rx='8' fill='white' stroke='#1b1f24' stroke-width='1.3'/>
-<text x='210.0' y='496' font-size='16' text-anchor='middle' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>Battery: power bank</text>
-<text x='210.0' y='518' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>A: 5 V USB-C PD, 20,000 mAh</text>
-<text x='210.0' y='536' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>B: 100 W PD + 20 to 24 V boost</text>
-<rect x='60' y='590' width='300' height='90' rx='8' fill='white' stroke='#1b1f24' stroke-width='1.3'/>
-<text x='210.0' y='616' font-size='16' text-anchor='middle' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>Optional, route B</text>
-<text x='210.0' y='638' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>Quectel RM520N-GL 5G module</text>
-<text x='210.0' y='656' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>in the kit's M.2 socket</text>
-<path d='M210 470 V284' fill='none' stroke='#5b6470' stroke-width='2' marker-end='url(#a)'/>
-<text x='245' y='380' font-size='12.5' text-anchor='middle' font-weight='400' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>power</text>
-<rect x='470' y='110' width='1100' height='640' rx='8' fill='#f4f6f8' stroke='#7a828e' stroke-width='1.25'/>
-<text x='490' y='140' font-size='18' text-anchor='start' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>Glasses (printed frame, our PR 21 design)</text>
-<rect x='490' y='160' width='330' height='530' rx='10' fill='none' stroke='#7a828e' stroke-width='1.25'/>
-<text x='505' y='184' font-size='14' text-anchor='start' font-weight='600' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>Clip-on pod, right arm</text>
-<rect x='510' y='200' width='290' height='90' rx='8' fill='white' stroke='#1b1f24' stroke-width='1.3'/>
-<text x='655.0' y='226' font-size='16' text-anchor='middle' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>Display HDMI/AV board</text>
-<text x='655.0' y='248' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>comes with the waveguide module</text>
-<text x='655.0' y='266' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>5 V from the hub (confirm)</text>
-<rect x='510' y='360' width='290' height='80' rx='8' fill='white' stroke='#1b1f24' stroke-width='1.3'/>
-<text x='655.0' y='386' font-size='16' text-anchor='middle' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>Mini USB 2.0 hub</text>
-<text x='655.0' y='408' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>4 ports</text>
-<rect x='510' y='520' width='290' height='100' rx='8' fill='white' stroke='#1b1f24' stroke-width='1.3'/>
-<text x='655.0' y='546' font-size='16' text-anchor='middle' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>Raspberry Pi Pico</text>
-<text x='655.0' y='568' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>USB mouse + keys + serial</text>
-<text x='655.0' y='586' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>bridge to our boards</text>
-<text x='655.0' y='604' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>(pin map on the next page)</text>
-<rect x='900' y='180' width='300' height='90' rx='8' fill='#eaf2fe' stroke='#1f6feb' stroke-width='1.3'/>
-<text x='1050.0' y='206' font-size='16' text-anchor='middle' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>Waveguide display</text>
-<text x='1050.0' y='228' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>right eye, full colour 800 x 480</text>
-<text x='1050.0' y='246' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>Style F (AliExpress)</text>
-<rect x='1240' y='180' width='300' height='90' rx='8' fill='white' stroke='#1b1f24' stroke-width='1.3'/>
-<text x='1390.0' y='206' font-size='16' text-anchor='middle' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>Left eye</text>
-<text x='1390.0' y='228' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>plain clear lens</text>
-<rect x='900' y='330' width='300' height='90' rx='8' fill='white' stroke='#1b1f24' stroke-width='1.3'/>
-<text x='1050.0' y='356' font-size='16' text-anchor='middle' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>USB camera + mic</text>
-<text x='1050.0' y='378' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>front, right camera bay</text>
-<text x='1050.0' y='396' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>power via the I/O carrier</text>
-<rect x='900' y='470' width='300' height='100' rx='8' fill='white' stroke='#1b1f24' stroke-width='3'/>
-<text x='1050.0' y='496' font-size='16' text-anchor='middle' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>I/O carrier (our PCB)</text>
-<text x='1050.0' y='518' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>4 buttons, fold sensor,</text>
-<text x='1050.0' y='536' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>privacy LED, 2 thermistors</text>
-<rect x='1240' y='470' width='300' height='100' rx='8' fill='white' stroke='#1b1f24' stroke-width='3'/>
-<text x='1390.0' y='496' font-size='16' text-anchor='middle' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>Temple touchpad (our flex)</text>
-<text x='1390.0' y='518' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>Azoteq IQS7211E,</text>
-<text x='1390.0' y='536' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>plugs into carrier J2</text>
-<rect x='900' y='600' width='300' height='90' rx='8' fill='white' stroke='#1b1f24' stroke-width='3'/>
-<text x='1050.0' y='626' font-size='16' text-anchor='middle' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>Aurora-Nano-U board</text>
-<text x='1050.0' y='648' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>our PCB + our IHP__TPU4572 chip</text>
-<text x='1050.0' y='666' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>SPI, left arm</text>
-<rect x='1240' y='600' width='300' height='90' rx='8' fill='white' stroke='#1b1f24' stroke-width='1.3'/>
-<text x='1390.0' y='626' font-size='16' text-anchor='middle' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>BNO085 motion sensor</text>
-<text x='1390.0' y='648' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>I2C, shares the touchpad bus</text>
-<path d='M360 215 H510' fill='none' stroke='#5b6470' stroke-width='2' marker-end='url(#a)'/>
-<text x='435' y='206' font-size='12.5' text-anchor='middle' font-weight='400' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>HDMI cable, 1 m</text>
-<path d='M360 255 H440 V400 H510' fill='none' stroke='#5b6470' stroke-width='2' marker-end='url(#a)'/>
-<text x='440' y='420' font-size='12.5' text-anchor='middle' font-weight='400' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>USB cable, 1 m</text>
-<path d='M800 245 H900' fill='none' stroke='#5b6470' stroke-width='2' marker-end='url(#a)'/>
-<text x='850' y='236' font-size='12.5' text-anchor='middle' font-weight='400' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>display flex</text>
-<path d='M655 360 V290' fill='none' stroke='#5b6470' stroke-width='2' marker-end='url(#a)'/>
-<text x='680' y='330' font-size='12.5' text-anchor='middle' font-weight='400' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>5 V</text>
-<path d='M800 390 H850 V375 H900' fill='none' stroke='#5b6470' stroke-width='2' marker-end='url(#a)'/>
-<text x='850' y='366' font-size='12.5' text-anchor='middle' font-weight='400' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>USB</text>
-<path d='M655 440 V520' fill='none' stroke='#5b6470' stroke-width='2' marker-end='url(#a)'/>
-<text x='680' y='485' font-size='12.5' text-anchor='middle' font-weight='400' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>USB</text>
-<path d='M800 545 H900' fill='none' stroke='#5b6470' stroke-width='2' marker-end='url(#a)'/>
-<text x='850' y='536' font-size='12.5' text-anchor='middle' font-weight='400' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>24-pin FPC</text>
-<path d='M800 600 H850 V645 H900' fill='none' stroke='#5b6470' stroke-width='2' marker-end='url(#a)'/>
-<text x='850' y='666' font-size='12.5' text-anchor='middle' font-weight='400' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>12-pin FPC</text>
-<path d='M1200 520 H1240' fill='none' stroke='#5b6470' stroke-width='2' marker-end='url(#a)'/>
-<path d='M655 620 V725 H1390 V690' fill='none' stroke='#5b6470' stroke-width='2' marker-end='url(#a)'/>
-<text x='1020' y='717' font-size='12.5' text-anchor='middle' font-weight='400' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>I2C to the Pico</text>
-<path d='M1050 470 V420' fill='none' stroke='#c0392b' stroke-width='2' marker-end='url(#a)'/>
-<text x='1100' y='448' font-size='12.5' text-anchor='middle' font-weight='400' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>camera 5 V</text>
+<text x='40' y='46' font-size='24' text-anchor='start' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>Everything is inside the glasses: no phone, no belt pack</text>
+<text x='40' y='74' font-size='15' text-anchor='start' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>Bold boxes are our own designs. The left arm holds the computer and battery, the right arm the controls, our chip and the display driver.</text>
+<rect x='30' y='100' width='520' height='680' rx='8' fill='#f4f6f8' stroke='#7a828e' stroke-width='1.25'/>
+<text x='48' y='128' font-size='17' text-anchor='start' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>Left arm</text>
+<rect x='570' y='100' width='460' height='680' rx='8' fill='#f4f6f8' stroke='#7a828e' stroke-width='1.25'/>
+<text x='588' y='128' font-size='17' text-anchor='start' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>Front</text>
+<rect x='1050' y='100' width='520' height='680' rx='8' fill='#f4f6f8' stroke='#7a828e' stroke-width='1.25'/>
+<text x='1068' y='128' font-size='17' text-anchor='start' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>Right arm</text>
+<rect x='60' y='170' width='460' height='170' rx='8' fill='#eaf2fe' stroke='#1f6feb' stroke-width='3'/>
+<text x='290.0' y='196' font-size='16' text-anchor='middle' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>Aurora compute carrier (our new PCB)</text>
+<text x='290.0' y='218' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>Qualcomm QCS6490 SoM: 8 cores, Adreno 643,</text>
+<text x='290.0' y='236' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>12.5 TOPS AI, 8 GB, Android 13</text>
+<text x='290.0' y='254' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>Wi-Fi 6 + BT module, IMU, mics, speaker amp,</text>
+<text x='290.0' y='272' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>DSI-to-HDMI bridge, charger + fuel gauge</text>
+<rect x='60' y='410' width='220' height='110' rx='8' fill='white' stroke='#1b1f24' stroke-width='1.3'/>
+<text x='170.0' y='436' font-size='16' text-anchor='middle' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>Battery</text>
+<text x='170.0' y='458' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>1 cell in the arm +</text>
+<text x='170.0' y='476' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>2 in the ear pieces,</text>
+<text x='170.0' y='494' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>3.8 V, about 4 Wh</text>
+<rect x='300' y='410' width='220' height='110' rx='8' fill='white' stroke='#1b1f24' stroke-width='1.3'/>
+<text x='410.0' y='436' font-size='16' text-anchor='middle' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>Speaker + 2 mics</text>
+<text x='410.0' y='458' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>on the carrier;</text>
+<text x='410.0' y='476' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>Bluetooth earbuds</text>
+<text x='410.0' y='494' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>also work</text>
+<rect x='60' y='580' width='460' height='90' rx='8' fill='white' stroke='#1b1f24' stroke-width='1.3'/>
+<text x='290.0' y='606' font-size='16' text-anchor='middle' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>USB-C (in the cable slot)</text>
+<text x='290.0' y='628' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>flashing, adb, bench power</text>
+<rect x='600' y='170' width='400' height='90' rx='8' fill='#eaf2fe' stroke='#1f6feb' stroke-width='1.3'/>
+<text x='800.0' y='196' font-size='16' text-anchor='middle' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>Waveguide display</text>
+<text x='800.0' y='218' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>right eye, full colour 800 x 480</text>
+<rect x='600' y='320' width='400' height='100' rx='8' fill='white' stroke='#1b1f24' stroke-width='1.3'/>
+<text x='800.0' y='346' font-size='16' text-anchor='middle' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>IMX577 12 MP camera</text>
+<text x='800.0' y='368' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>right corner, 4-lane CSI flex</text>
+<rect x='600' y='470' width='400' height='90' rx='8' fill='white' stroke='#1b1f24' stroke-width='1.3'/>
+<text x='800.0' y='496' font-size='16' text-anchor='middle' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>Left eye</text>
+<text x='800.0' y='518' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>plain clear lens</text>
+<rect x='600' y='610' width='400' height='110' rx='8' fill='white' stroke='#1b1f24' stroke-width='1.3'/>
+<text x='800.0' y='636' font-size='16' text-anchor='middle' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>FPC channel over the optics</text>
+<text x='800.0' y='658' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>24-pin, 12-pin, HDMI and camera</text>
+<text x='800.0' y='676' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>flexes cross here</text>
+<rect x='1080' y='170' width='460' height='90' rx='8' fill='white' stroke='#1b1f24' stroke-width='1.3'/>
+<text x='1310.0' y='196' font-size='16' text-anchor='middle' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>Display HDMI/AV board</text>
+<text x='1310.0' y='218' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>comes with the waveguide module</text>
+<rect x='1080' y='310' width='460' height='110' rx='8' fill='white' stroke='#1b1f24' stroke-width='3'/>
+<text x='1310.0' y='336' font-size='16' text-anchor='middle' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>I/O carrier (our PCB)</text>
+<text x='1310.0' y='358' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>4 buttons, fold sensor, privacy LED,</text>
+<text x='1310.0' y='376' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>thermistors, magnetic charging pads</text>
+<rect x='1080' y='470' width='220' height='110' rx='8' fill='white' stroke='#1b1f24' stroke-width='3'/>
+<text x='1190.0' y='496' font-size='16' text-anchor='middle' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>Temple touchpad</text>
+<text x='1190.0' y='518' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>our flex, IQS7211E,</text>
+<text x='1190.0' y='536' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>on I/O carrier J2</text>
+<rect x='1320' y='470' width='220' height='110' rx='8' fill='white' stroke='#1b1f24' stroke-width='3'/>
+<text x='1430.0' y='496' font-size='16' text-anchor='middle' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>Aurora-Nano-U</text>
+<text x='1430.0' y='518' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>our PCB + our chip,</text>
+<text x='1430.0' y='536' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>SPI, AI helper</text>
+<rect x='1080' y='630' width='460' height='90' rx='8' fill='white' stroke='#1b1f24' stroke-width='1.3'/>
+<text x='1310.0' y='656' font-size='16' text-anchor='middle' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>501045 cell, ear piece</text>
+<text x='1310.0' y='678' font-size='13' text-anchor='middle' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>wired back to the left arm</text>
+<path d='M520 200 H540 V140 H1310 V170' fill='none' stroke='#5b6470' stroke-width='2' marker-end='url(#a)'/>
+<text x='800' y='133' font-size='12.5' text-anchor='middle' font-weight='400' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>HDMI from the carrier's DSI-to-HDMI bridge</text>
+<path d='M1080 215 H1000' fill='none' stroke='#5b6470' stroke-width='2' marker-end='url(#a)'/>
+<text x='1040' y='207' font-size='12.5' text-anchor='middle' font-weight='400' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>flex</text>
+<path d='M520 260 H560 V370 H600' fill='none' stroke='#5b6470' stroke-width='2' marker-end='url(#a)'/>
+<text x='578' y='316' font-size='12.5' text-anchor='middle' font-weight='400' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>CSI</text>
+<path d='M520 290 H1040 V365 H1080' fill='none' stroke='#5b6470' stroke-width='2' marker-end='url(#a)'/>
+<text x='800' y='284' font-size='12.5' text-anchor='middle' font-weight='400' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>24-pin FPC</text>
+<path d='M520 305 H1060 V600 H1430 V580' fill='none' stroke='#5b6470' stroke-width='2' marker-end='url(#a)'/>
+<text x='1250' y='594' font-size='12.5' text-anchor='middle' font-weight='400' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>12-pin FPC (SPI)</text>
+<path d='M1190 420 V470' fill='none' stroke='#5b6470' stroke-width='2' marker-end='url(#a)'/>
+<text x='1206' y='450' font-size='12.5' text-anchor='middle' font-weight='400' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>J2</text>
+<path d='M170 410 V340' fill='none' stroke='#5b6470' stroke-width='2' marker-end='url(#a)'/>
+<text x='195' y='380' font-size='12.5' text-anchor='middle' font-weight='400' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>3.8 V</text>
+<path d='M410 410 V340' fill='none' stroke='#5b6470' stroke-width='2' marker-end='url(#a)'/>
+<path d='M290 580 V340' fill='none' stroke='#5b6470' stroke-width='2' marker-end='url(#a)'/>
+<path d='M1310 720 V750 H45 V465 H60' fill='none' stroke='#5b6470' stroke-width='2' marker-end='url(#a)'/>
+<text x='740' y='743' font-size='12.5' text-anchor='middle' font-weight='400' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>battery leads</text>
 </svg>

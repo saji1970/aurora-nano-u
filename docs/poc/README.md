@@ -1,23 +1,23 @@
-# Aurora glasses POC: design and cost
+# Aurora glasses POC: self-contained design and cost
 
-[`aurora-poc-design-and-cost.pdf`](aurora-poc-design-and-cost.pdf) is the complete proof-of-concept design: what each part does,
-the system diagram, the pin-by-pin hookup of our boards, a render of the glasses with every part in place, our board renders and
-chip layout, priced BOMs for route A (Raspberry Pi 5, about $620–1,030) and route B (Thundercomm QCS8550 kit, about $2,160–2,640),
-the build order, and the KiCad schematics of the I/O carrier, the Aurora-Nano-U daughter board and the temple touchpad.
-
-The POC uses our own boards unchanged: a Raspberry Pi Pico in a clip-on pod bridges the I/O carrier (24-pin J1), the
-Aurora-Nano-U board (12-pin J1, SPI) and a BNO085 to USB, and the computer in the belt pack drives the waveguide display over HDMI.
+[`aurora-poc-design-and-cost.pdf`](aurora-poc-design-and-cost.pdf) is the proof-of-concept design: a pair of glasses that works on its own,
+with no phone and no belt pack. A Qualcomm QCS6490 module (Lantronix Open-Q 6490CS) on our new Aurora compute carrier sits in the
+left arm with the battery; the right arm holds our I/O carrier, temple touchpad and Aurora-Nano-U board (with our IHP__TPU4572 chip)
+and the waveguide display's HDMI board. The PDF has the system diagram, the connector map, renders of both sides, our boards and chip,
+an honest speed/battery/heat comparison, the priced BOM (about $3,500–4,700 with the dev kit), the build plan, and the KiCad
+schematics of our three existing boards.
 
 ## Rebuilding
 
-From the repository root (needs Python with Pillow and pypdf, Node with Playwright, and `npm i three` in `hardware/glasses-frame/render`):
+From the repository root (needs CadQuery, Pillow, pypdf, Node with Playwright, and `npm i three` in `hardware/glasses-frame/render`):
 
 ```bash
-python3 docs/poc/make_drawings.py        # img/system.svg, img/hookup.svg
-hardware/glasses-frame/render/render_poc.sh   # renders/poc-assembly.png (crop it into docs/poc/img/poc-assembly.png)
-python3 docs/poc/make_pdf.py             # aurora-poc-design-and-cost.pdf
+cd hardware/glasses-frame && FRAME_VARIANT=standalone python3 frame.py out_standalone && cd -   # taller arms, fit-checked
+hardware/glasses-frame/render/render_standalone.sh   # renders/poc-standalone-right.png and -left.png
+python3 docs/poc/make_drawings.py                    # img/system.svg, img/hookup.svg
+python3 docs/poc/make_pdf.py                         # aurora-poc-design-and-cost.pdf
 ```
 
-The frame STLs in `hardware/glasses-frame/out` come from `make` there.
-
-Prices: Raspberry Pi 5 (Engadget, 5 Dec 2026) and the C8550 kit (thundercomm.com) checked on 15 Dec 2026; the rest are estimates.
+`img/poc-standalone-*.png` are the renders cropped to the glasses. Prices checked 15 Dec 2026 on Lantronix's store (dev kit $2,050,
+SoM $362.93 for 4 GB); the rest are estimates. The module's pin map comes from Lantronix's Tech Portal, so the compute carrier's
+SoM pin numbers are not drawn yet; the connector map names the SoM function for each signal.
