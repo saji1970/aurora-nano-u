@@ -108,9 +108,9 @@ def hookup():
     oy = ty + len(TOUCH) * RH + 50
     o.append(rect(tx0, oy, tx1 - tx0, 330, stroke=INK, sw=1.5))
     o.append(text(tx0 + 14, oy + 24, "Other carrier connectors", 16, weight=600))
-    for k, (a, b) in enumerate([("J3  camera, 4-lane CSI", "IMX577 module (from the dev kit)"), ("J4  HDMI out (LT9611UXC)", "thin HDMI FPC to the display board"),
+    for k, (a, b) in enumerate([("J3  camera, 4-lane CSI", "IMX577 module (from the dev kit)"), ("J4  display, 4-lane MIPI DSI", "40-pin flex to the micro-OLED, left eye"),
                                 ("J5  battery", "3.8 V cells in parallel, each protected"), ("J6  USB-C", "flashing, adb, bench power"),
-                                ("J7  5 V out (TPS61023)", "display HDMI board power")]):
+                                ("Panel power (TPS65132 class)", "+5.6 V and -5 V, powered up in order")]):
         o.append(text(tx0 + 14, oy + 54 + 52 * k, a, 13, weight=600)); o.append(text(tx0 + 14, oy + 72 + 52 * k, b, 12.5, fill=QUIET))
     o.append(text(40, H - 24, "Choose same-side or opposite-side FPC cables so pin 1 meets pin 1. The I/O carrier's pin map was drawn for a Qualcomm board, so it is used unchanged.", 13, fill=QUIET))
     o.append("</svg>")
@@ -122,7 +122,7 @@ def system():
     o = [f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {W} {H}' width='{W}' height='{H}'>", f"<rect width='{W}' height='{H}' fill='white'/>",
          "<defs><marker id='a' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-reverse'><path d='M0 0L10 5L0 10z' fill='#5b6470'/></marker></defs>",
          text(40, 46, "Everything is inside the glasses: no phone, no belt pack", 24, weight=600),
-         text(40, 74, "Bold boxes are our own designs. The left arm holds the computer and battery, the right arm the controls, our chip and the display driver.", 15, fill=QUIET)]
+         text(40, 74, "Bold boxes are our own designs. The left arm holds the computer and battery, the right arm the controls and our chip.", 15, fill=QUIET)]
 
     def box(x, y, w, h, title, lines, ours=False, accent=False):
         o.append(rect(x, y, w, h, stroke=ACC if accent else INK, sw=3 if ours else 1.3, fill="#eaf2fe" if accent else "white"))
@@ -141,21 +141,19 @@ def system():
     zone(30, 100, 520, 680, "Left arm")
     zone(570, 100, 460, 680, "Front")
     zone(1050, 100, 520, 680, "Right arm")
-    box(60, 170, 460, 170, "Aurora compute carrier (our new PCB)", ["Qualcomm QCS6490 SoM: 8 cores, Adreno 643,", "12.5 TOPS AI, 8 GB, Android 13", "Wi-Fi 6 + BT module, IMU, mics, speaker amp,", "DSI-to-HDMI bridge, charger + fuel gauge"], ours=True, accent=True)
+    box(60, 170, 460, 170, "Aurora compute carrier (our new PCB)", ["Qualcomm QCS6490 SoM: 8 cores, Adreno 643,", "12.5 TOPS AI, 8 GB, Android 13", "Wi-Fi 6 + BT module, IMU, mics, speaker amp,", "display power, charger + fuel gauge"], ours=True, accent=True)
     box(60, 410, 220, 110, "Battery", ["1 cell in the arm +", "2 in the ear pieces,", "3.8 V, about 4 Wh"])
     box(300, 410, 220, 110, "Speaker + 2 mics", ["on the carrier;", "Bluetooth earbuds", "also work"])
     box(60, 580, 460, 90, "USB-C (in the cable slot)", ["flashing, adb, bench power"])
-    box(600, 170, 400, 90, "Waveguide display", ["right eye, full colour 800 x 480"], accent=True)
+    box(600, 170, 400, 90, "Micro-OLED display, left eye", ["0.49 in, 1920 x 1080 colour, birdbath optic"], accent=True)
     box(600, 320, 400, 100, "IMX577 12 MP camera", ["right corner, 4-lane CSI flex"])
-    box(600, 470, 400, 90, "Left eye", ["plain clear lens"])
-    box(600, 610, 400, 110, "FPC channel over the optics", ["24-pin, 12-pin, HDMI and camera", "flexes cross here"])
-    box(1080, 170, 460, 90, "Display HDMI/AV board", ["comes with the waveguide module"])
+    box(600, 470, 400, 90, "Right eye", ["plain clear lens (second display later)"])
+    box(600, 610, 400, 110, "FPC channel over the optics", ["24-pin, 12-pin and camera", "flexes cross here"])
     box(1080, 310, 460, 110, "I/O carrier (our PCB)", ["4 buttons, fold sensor, privacy LED,", "thermistors, magnetic charging pads"], ours=True)
     box(1080, 470, 220, 110, "Temple touchpad", ["our flex, IQS7211E,", "on I/O carrier J2"], ours=True)
     box(1320, 470, 220, 110, "Aurora-Nano-U", ["our PCB + our chip,", "SPI, AI helper"], ours=True)
     box(1080, 630, 460, 90, "501045 cell, ear piece", ["wired back to the left arm"])
-    arrow("M520 200 H540 V140 H1310 V170", "HDMI from the carrier's DSI-to-HDMI bridge", 800, 133)
-    arrow("M1080 215 H1000", "flex", 1040, 207)
+    arrow("M520 215 H600", "DSI", 560, 207)
     arrow("M520 260 H560 V370 H600", "CSI", 578, 316)
     arrow("M520 290 H1040 V365 H1080", "24-pin FPC", 800, 284)
     arrow("M520 305 H1060 V600 H1430 V580", "12-pin FPC (SPI)", 1250, 594)

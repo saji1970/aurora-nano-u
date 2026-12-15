@@ -63,15 +63,16 @@ P = dict(
 
 # Self-contained POC (no belt pack): `FRAME_VARIANT=standalone python3 frame.py out_standalone`.
 # Left arm: our compute carrier with the Qualcomm QCS6490 SoM (Lantronix Open-Q 6490CS, 47 x 35 x 2.72 mm) and one
-# 3.8 V cell; right arm: I/O carrier + touchpad, Aurora-Nano-U board under the carrier, the display's HDMI board behind.
-# Arm sizes are set by the SoM (35 mm) and the carrier around it; the HDMI board size is an estimate (no drawing yet).
+# 3.8 V cell; right arm: I/O carrier + touchpad, Aurora-Nano-U board under the carrier.
+# Display: one 0.49 in 1920 x 1080 micro-OLED in a birdbath optic in the LEFT bay, driven straight from the SoM's
+# MIPI DSI over a short flex (no HDMI bridge, no HDMI board). The right bay is left for a second eye later.
+# Arm sizes are set by the SoM (35 mm) and the carrier around it.
 STANDALONE = os.environ.get("FRAME_VARIANT") == "standalone"
 if STANDALONE:
     P.update(t_left=13.0, h_left=40.0, t_right=12.0, h_right=34.0,
              compute=(56.0, 37.0, 1.0),     # our compute carrier: length, height, thickness
              som=(47.0, 35.0, 2.72),        # Open-Q 6490CS SoM (LGA)
-             arm_cell=(28.0, 26.0, 6.0),    # 602628-class LiPo behind the carrier (estimate, ~450 mAh)
-             hdmi_board=(30.0, 24.0))       # waveguide's HDMI/AV driver board (estimate)
+             arm_cell=(28.0, 26.0, 6.0))    # 602628-class LiPo behind the carrier (estimate, ~450 mAh)
 
 
 def rbox(x0, x1, y0, y1, z0, z1, r=0.0, edges="|Y"):
@@ -319,7 +320,7 @@ def dummies():
     for sx in (-1, 1):
         cx = sx * P["optic_cx"]
         o.append(xz_rect(cx, P["optic_z0"] + P["optic_clear"] + P["optic_h"] / 2, P["optic_w"], P["optic_h"], 2.5, P["wall"] + 0.5, P["wall"] + 0.5 + P["optic_d"]))
-    parts["optics"] = o[0].union(o[1])
+    parts["optics"] = o[1] if STANDALONE else o[0].union(o[1])   # standalone: one birdbath, left eye
     parts["cameras"] = xz_rect(-P["cam_cx"], P["cam_cz"], 8.5, 8.5, 0.5, 1.4, 7.5).union(xz_rect(P["cam_cx"], P["cam_cz"], 8.5, 8.5, 0.5, 1.4, 7.5))
     zt, w = P["temple_top"], P["temple_wall"]
     for side, k in ((-1, "r"), (1, "l")):
@@ -336,12 +337,10 @@ def dummies():
             parts["arm_cell"] = place(rbox(lt + 0.6, lt + 0.6 + at, u0 + cl_ + 2.0, u0 + cl_ + 2.0 + al, z1 - 6.5 - ah, z1 - 6.5, 0.8, "|Y"), side)
         else:
             parts["board_" + k] = place(rbox(lt + 2.4, lt + 3.2, A["board_u"], A["board_u"] + bl, zt - w - bh - 0.3, zt - w - 0.3), side)
-        if STANDALONE and side < 0:     # right arm: Nano-U under the I/O carrier, HDMI board behind
+        if STANDALONE and side < 0:     # right arm: Nano-U under the I/O carrier
             dl, dh = P["daughter"]
             ztop = zt - w - P["carrier"][1] - 1.5
             parts["board_l"] = place(rbox(lt + 2.4, lt + 3.2, A["board_u"] + 2.0, A["board_u"] + 2.0 + dl, ztop - dh, ztop), side)
-            hl, hh = P["hdmi_board"]
-            parts["hdmi_board"] = place(rbox(lt + 1.0, lt + 2.6, 66.0, 66.0 + hl, zt - w - 6.5 - hh, zt - w - 6.5), side)
         cl, chh, ct = P["cell"]
         cell = rbox(lt + 0.3, lt + 0.3 + ct, 10.3, 10.3 + cl, -w - chh - 0.6, -w - 0.6, 0.8, "|Y")
         cell = cell.rotate((0, 0, 0), (1, 0, 0), -P["ear_drop_deg"]).translate((0, A["L"] - 1.0, zt))

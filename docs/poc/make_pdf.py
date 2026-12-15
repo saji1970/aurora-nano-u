@@ -38,9 +38,9 @@ BOM = [
     ("1", "Development kit", "Lantronix Open-Q 6490 dev kit, LOQ-6490-EVK-BI (SoM 4 GB, IMX577 + OV9282 cameras, power supply). Aurora OS runs on it from week 1; its carrier is the reference for ours; its IMX577 goes into the glasses", "2,050"),
     ("2", "Computer", "Lantronix Open-Q 6490CS SoM for the glasses, 8 GB / 64 GB (4 GB is listed at $362.93), 47 × 35 × 2.72 mm LGA", "363–450"),
     ("3", "Aurora compute carrier " + NEW, "8-layer, 0.8 mm, 5 boards, assembled with the SoM's LGA (X-ray checked), JLCPCB or PCBWay", "400–1,000"),
-    ("4", "Carrier parts, 2 boards", "Lontium LT9611UXC DSI-to-HDMI bridge, Wi-Fi 6 + BT module (Quectel FC6xE class), TI BQ25620 charger, BQ27427 fuel gauge, TPS61023 5 V boost, ST LSM6DSV16X IMU, 2 PDM mics, MAX98357A amp + 8 × 15 mm speaker, FPC and USB-C connectors", "60–120"),
-    ("5", "Display", "array waveguide module, full colour 800 × 480, Style F with HDMI/AV board (AliExpress, Lucky Electronic)", "208–230"),
-    ("6", "Display cable", "thin HDMI FPC ribbon, 20 cm", "8–15"),
+    ("4", "Carrier parts, 2 boards", "TI TPS65132-class +5.6 V / −5 V display supply, Hirose BM23 40-pin display connector, Wi-Fi 6 + BT module (Quectel FC6xE class), TI BQ25620 charger, BQ27427 fuel gauge, ST LSM6DSV16X IMU, 2 PDM mics, MAX98357A amp + 8 × 15 mm speaker, FPC and USB-C connectors", "55–110"),
+    ("5", "Display", "0.49 in 1920 × 1080 full-colour micro-OLED (SeeYA SY049LDM03 class, 3,000 nits, MIPI DSI) in a birdbath optic, bought as a module with its HDMI adapter board so it can be tested on a laptop first (Tindie / DisplayModule; price is an estimate)", "250–450"),
+    ("6", "Display flex " + NEW, "2-layer flex with 100 Ω pairs, panel to carrier J4 (about 6 cm), 5 pieces", "30–60"),
     ("7", "Camera", "IMX577 from the dev kit + a 20 cm CSI flex extension", "10–25"),
     ("8", "I/O carrier " + OURS, "hardware/io-carrier, 5 assembled at JLCPCB (files ready)", "60–180"),
     ("9", "Temple touchpad " + OURS, "hardware/temple-touchpad, 5 assembled at JLCPCB", "30–60"),
@@ -86,16 +86,16 @@ def html():
 <div class='sub'>15 December 2026 · no phone, no belt pack: computer, battery, display, camera, touchpad, our boards and our chip all sit in the frame · US dollars before tax</div>
 <div class='cols'><div>
 <p>The POC is a pair of glasses that works on its own. A <b>Qualcomm QCS6490</b> computer-on-module sits on our new <b>Aurora compute carrier</b> in the left arm with the battery.
-The right arm holds our <b>I/O carrier</b>, <b>temple touchpad</b> and <b>Aurora-Nano-U board</b> with our <b>IHP__TPU4572 chip</b>, and the display's driver board.
-The waveguide display is on the right eye and a 12 MP camera in the right corner. It runs Aurora OS on Android 13 and reaches the internet over its own Wi-Fi.</p>
-{table(["", "USD"], [["Parts, with the $2,050 development kit (recommended)", "about 3,500–4,700"], ["Parts without the kit (riskier bring-up)", "about 1,500–2,800"], ["Time to a wearable demo", "about 12–14 weeks"]])}
+The right arm holds our <b>I/O carrier</b>, <b>temple touchpad</b> and <b>Aurora-Nano-U board</b> with our <b>IHP__TPU4572 chip</b>.
+A 1080p full-colour micro-OLED in a birdbath optic is on the left eye, driven straight from the Qualcomm module, and a 12 MP camera is in the right corner. It runs Aurora OS on Android 13 and reaches the internet over its own Wi-Fi.</p>
+{table(["", "USD"], [["Parts, with the $2,050 development kit (recommended)", "about 3,600–5,000"], ["Parts without the kit (riskier bring-up)", "about 1,600–3,000"], ["Time to a wearable demo", "about 12–14 weeks"]])}
 <h3>Which part does what</h3><ul>
 <li><b>QCS6490 module</b>: the brain. Android 13, Aurora OS, apps, the AI assistant, camera, Wi-Fi.</li>
 <li><b>Aurora compute carrier</b> (new, ours): holds the module and connects everything: display, camera, battery charging, Wi-Fi, sound and our boards.</li>
 <li><b>Aurora-Nano-U chip</b> (ours): a small, very low-power AI helper (wake word, gestures). It does not replace the Qualcomm chip.</li>
 <li><b>I/O carrier and touchpad</b> (ours): buttons, touch control, fold sensor, privacy light, magnetic charging pads.</li></ul>
 </div><div>
-<div class='box'><b>Buy first, about $2,260</b>: the Lantronix Open-Q 6490 development kit ($2,050) and the waveguide display (about $208).
+<div class='box'><b>Buy first, about $2,300–2,500</b>: the Lantronix Open-Q 6490 development kit ($2,050) and the 0.49 in micro-OLED birdbath module (about $250–450).
 The kit lets Aurora OS run on the real chip from week 1, gives you the module's pin map and reference carrier through Lantronix's Tech Portal, and its camera goes into the glasses.
 Then about $500–1,100 for our carrier boards and the module, and about $350–700 for the rest.</div>
 <img class='full' style='margin-top:6pt;max-height:70mm;object-fit:contain' src='{A("docs/poc/img/poc-standalone-right.png")}'>
@@ -103,14 +103,15 @@ Then about $500–1,100 for our carrier boards and the module, and about $350–
 </div></div></div>""")
     p.append(f"""<div class='page'><h2>How everything connects</h2>
 <img class='full' style='max-height:150mm;object-fit:contain' src='{A("docs/poc/img/system.svg")}'>
-<p class='note'>The display's own HDMI/AV board is kept, so the carrier converts the module's MIPI DSI output to HDMI with a Lontium LT9611UXC (the bridge Qualcomm's own RB-series boards use; Linux has a driver).
+<p class='note'>The micro-OLED takes MIPI DSI directly (4 lanes, 1 Gbps each), so the module drives it with no HDMI bridge: 1920 × 1080 at 60 Hz fits without compression, and the panel can also scale 960 × 540 up 2× to save graphics power.
+The carrier makes the panel's +5.6 V and −5 V and switches 1.8 V, +5.6 V and −5 V on in the order the datasheet asks. The panel uses about 0.5 W at full brightness. Its datasheet is under the maker's NDA, so its pin map is kept out of this public document.
 Charging is through the I/O carrier's magnetic pogo pads, which already carry USB and VBUS on its 24-pin connector.</p></div>""")
     p.append(f"""<div class='page'><img class='full' style='height:170mm;object-fit:contain' src='{A("docs/poc/img/hookup.svg")}'></div>""")
-    p.append(f"""<div class='page'><h2>Right side: display, controls, our chip</h2>
+    p.append(f"""<div class='page'><h2>Right side: controls, our chip, camera</h2>
 <img class='full' style='max-height:150mm;object-fit:contain' src='{A("docs/poc/img/poc-standalone-right.png")}'>
-<p class='note'>Right arm, 12 × 34 mm: the touchpad under a 1 mm outer wall, the I/O carrier behind it, the Aurora-Nano-U board below the carrier, the display's HDMI board further back.
-Boards are shown with their own KiCad renders. The display and its HDMI board are drawn at estimated size until the seller's drawing arrives, and the front is still the earlier optics shape; both get refitted then.</p></div>""")
-    p.append(f"""<div class='page'><h2>Left side: the Qualcomm computer and battery</h2>
+<p class='note'>Right arm, 12 × 34 mm: the touchpad under a 1 mm outer wall, the I/O carrier behind it, the Aurora-Nano-U board below the carrier.
+Boards are shown with their own KiCad renders. The birdbath optic is drawn at an estimated size (42 × 36 × 22 mm); the front gets refitted to the real module once it arrives.</p></div>""")
+    p.append(f"""<div class='page'><h2>Left side: the Qualcomm computer, battery and display</h2>
 <img class='full' style='max-height:150mm;object-fit:contain' src='{A("docs/poc/img/poc-standalone-left.png")}'>
 <p class='note'>Left arm, 13 × 40 mm: our compute carrier (56 × 37 mm) with the QCS6490 module (47 × 35 mm, drawn to Lantronix's size), a 3.8 V cell behind it, and a second cell in each ear piece.
 The arms are taller and thicker than a normal pair of glasses: this is a working prototype, not the final shape. CAD: <i>FRAME_VARIANT=standalone python3 frame.py</i>; every part was checked for collisions.</p></div>""")
@@ -133,23 +134,23 @@ plan demos of 10–15 minutes at a time.</p></div><div><h3>What it shows investo
 </div><div style='flex:0.8'>
 <img style='height:95mm' src='{A("tapeout/ihp-open-silicon/IHP__TPU4572/doc/layout.png")}'><div class='cap'><b>IHP__TPU4572 (Aurora-Nano-U)</b>, 2 × 2 mm on IHP SG13G2: DRC clean, LVS matched, timing met.
 Entered in the free SMACD 2027 challenge; if it wins, chips arrive with IHP's next open run, likely late 2027. Until then the Nano-U board is fitted and tested without the chip.</div>
-<div class='box' style='margin-top:6pt'><b>Aurora compute carrier (new)</b>: about 56 × 37 mm, 8 layers. Carries the QCS6490 module, Wi-Fi 6/BT, LT9611UXC, charger, fuel gauge, 5 V boost, IMU, mics, speaker amp,
-and connectors J1 (I/O carrier), J2 (Nano-U), J3 (camera), J4 (HDMI), J5 (battery), J6 (USB-C). Drawn in KiCad with the same flow as our other boards once the module's pin map is in hand.</div>
+<div class='box' style='margin-top:6pt'><b>Aurora compute carrier (new)</b>: about 56 × 37 mm, 8 layers. Carries the QCS6490 module, Wi-Fi 6/BT, display power, charger, fuel gauge, IMU, mics, speaker amp,
+and connectors J1 (I/O carrier), J2 (Nano-U), J3 (camera), J4 (display, MIPI DSI), J5 (battery), J6 (USB-C). Drawn in KiCad with the same flow as our other boards once the module's pin map is in hand.</div>
 </div></div></div>""")
-    p.append(f"""<div class='page'><h2>Parts and cost: about $3,500–4,700</h2>
-{table(["#", "Part", "Exactly what", "USD"], BOM, ["", "Total", "", "about 3,500–4,700"], ["3%", "20%", "65%", "12%"])}
-<p class='note'>Checked 15 Dec 2026 on Lantronix's store: dev kit $2,050, SoM $362.93 (4 GB). Everything else is an estimate. Without the dev kit the total is about $1,500–2,800,
+    p.append(f"""<div class='page'><h2>Parts and cost: about $3,600–5,000</h2>
+{table(["#", "Part", "Exactly what", "USD"], BOM, ["", "Total", "", "about 3,600–5,000"], ["3%", "20%", "65%", "12%"])}
+<p class='note'>Checked 15 Dec 2026 on Lantronix's store: dev kit $2,050, SoM $362.93 (4 GB). Everything else is an estimate. Without the dev kit the total is about $1,600–3,000,
 but then the module's pin map and software have to come from Lantronix support and the camera must be bought separately. Basic tools (fine soldering iron, hot air, microscope) add about $80–150 if you have none.</p></div>""")
     p.append("""<div class='page'><h2>Build plan, about 12–14 weeks</h2><div class='cols'><div><ol>
-<li><b>Week 0–1:</b> order the dev kit and the display; register on Lantronix's Tech Portal for the module's hardware guide; ask the display seller for its drawing, power and HDMI modes.</li>
+<li><b>Week 0–1:</b> order the dev kit and the micro-OLED birdbath module; register on Lantronix's Tech Portal for the module's hardware guide; ask the display seller for the optic's drawing.</li>
 <li><b>Weeks 1–4:</b> Aurora OS on the dev kit; our touchpad driver and the Nano-U board on the kit's I2C and SPI. This is already a bench demo.</li>
 <li><b>Weeks 2–6:</b> design the Aurora compute carrier in KiCad from the kit's reference; order the I/O carrier and touchpad boards.</li>
 <li><b>Weeks 6–9:</b> carrier made and assembled (8 layers, LGA with X-ray); refit the frame to the display drawing and print it.</li>
 <li><b>Weeks 9–12:</b> bring-up on our carrier (power, display bridge, camera, Wi-Fi), then assemble the glasses.</li>
-<li><b>Weeks 12–14:</b> demo polish: Aurora shell sized for 800 × 480, assistant, camera, touch.</li></ol></div><div>
+<li><b>Weeks 12–14:</b> demo polish: Aurora shell sized for 1920 × 1080, assistant, camera, touch.</li></ol></div><div>
 <h3>Open risks</h3><ul>
 <li>The module's pin map and reference carrier are on Lantronix's Tech Portal, not public: the carrier design waits for that.</li>
-<li>The display's size, weight, power and HDMI modes are unknown until the seller's drawing arrives.</li>
+<li>The birdbath optic's exact size is unknown until it arrives; birdbath optics pass only part of the panel's 3,000 nits, so the image suits indoor demos best.</li>
 <li>8-layer boards with an LGA module are a step up from our 2-layer boards; one re-spin is possible.</li>
 <li>Battery life (about 45–60 min) and heat limit demo length.</li>
 <li>The Nano-U chip exists only if the SMACD 2027 entry wins.</li></ul>

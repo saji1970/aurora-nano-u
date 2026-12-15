@@ -1,7 +1,7 @@
 <!doctype html>
 <html><head><meta charset="utf-8"><title>Aurora POC assembly</title>
 <!-- POC assembly render: the printed frame (see-through), our three real boards textured with their KiCad renders,
-     the chosen waveguide display (size estimated until the seller's drawing arrives), camera and battery bays.
+     the display optics (sizes estimated until drawings arrive), camera and battery bays.
      Run: ./render_poc.sh -->
 <style>html,body{margin:0;background:#fff;font-family:Helvetica,Arial,sans-serif}
 #t{position:absolute;left:40px;top:28px;color:#1b1f24}#t h1{margin:0;font-size:30px;font-weight:600}#t p{margin:6px 0 0;font-size:18px;color:#5b6470}
@@ -56,12 +56,18 @@ async function board(ref, t, flip) {
 await board('ref_board_r', 'io_carrier', 1);
 await board('ref_board_l', 'nano_u', 0);
 await board('ref_touchpad', 'touchpad', 1);
-// chosen display: array waveguide module, right eye. SIZE ESTIMATED (no seller drawing yet): 46 x 30 x 1.8 mm glass, 12 x 20 x 22 mm projector
 const glass = new THREE.MeshPhysicalMaterial({ color: 0x9ec9f0, roughness: 0.05, transmission: 0.0, transparent: true, opacity: 0.55, side: THREE.DoubleSide });
-const wg = new THREE.Mesh(new THREE.BoxGeometry(46, 1.8, 30), glass); wg.position.set(-31.5, 3.6, 21); root.add(wg); M.wg = wg;
-const eng = new THREE.Mesh(new THREE.BoxGeometry(12, 20, 22), solid(0x4b6fa8)); eng.position.set(-55.5, 12.5, 21); root.add(eng); M.eng = eng;
-const plain = new THREE.Mesh(new THREE.BoxGeometry(46, 1.8, 30), new THREE.MeshPhysicalMaterial({ color: 0xe8eef4, transparent: true, opacity: 0.35, roughness: 0.05, side: THREE.DoubleSide }));
-plain.position.set(31.5, 3.6, 21); root.add(plain); M.plain = plain;
+const clear = new THREE.MeshPhysicalMaterial({ color: 0xe8eef4, transparent: true, opacity: 0.35, roughness: 0.05, side: THREE.DoubleSide });
+if (!STANDALONE) {
+  // belt-pack build: array waveguide module, right eye. SIZE ESTIMATED (no seller drawing yet): 46 x 30 x 1.8 mm glass, 12 x 20 x 22 mm projector
+  const wg = new THREE.Mesh(new THREE.BoxGeometry(46, 1.8, 30), glass); wg.position.set(-31.5, 3.6, 21); root.add(wg); M.wg = wg;
+  const eng = new THREE.Mesh(new THREE.BoxGeometry(12, 20, 22), solid(0x4b6fa8)); eng.position.set(-55.5, 12.5, 21); root.add(eng); M.eng = eng;
+  const plain = new THREE.Mesh(new THREE.BoxGeometry(46, 1.8, 30), clear); plain.position.set(31.5, 3.6, 21); root.add(plain); M.plain = plain;
+} else {
+  // self-contained build: 0.49 in 1080p micro-OLED in a birdbath optic, LEFT eye (optic size estimated), plain lens on the right
+  const bbm = new THREE.Mesh(await load('assembled/ref_optics'), solid(0x4b6fa8, { transparent: true, opacity: 0.8 })); root.add(bbm); M.birdbath = bbm;
+  const plain = new THREE.Mesh(new THREE.BoxGeometry(46, 1.8, 30), clear); plain.position.set(-31.5, 3.6, 21); root.add(plain); M.plain = plain;
+}
 // clip-on pod outside the right arm, ahead of the ear bend: display HDMI/AV board, Pico, USB hub (printed box, size to suit the HDMI board)
 const cb = new THREE.Box3().setFromObject(M.ref_board_r); // world coords
 const rb = bb(M.ref_board_r.geometry.clone().translate(M.ref_board_r.position.x, M.ref_board_r.position.y, M.ref_board_r.position.z));
@@ -69,8 +75,8 @@ if (!STANDALONE) {
   const pod = new THREE.Mesh(new THREE.BoxGeometry(14, 44, 30), solid(0x6a6f78, { transparent: true, opacity: 0.55, depthWrite: false }));
   pod.position.set(-76 - 8, rb.max.y + 26, 30); root.add(pod); M.pod = pod;
 } else {
-  // self-contained build: our compute carrier + Qualcomm QCS6490 SoM + cell in the left arm, display HDMI board in the right arm
-  for (const [n, c] of [['ref_compute', 0x2e7d4f], ['ref_som', 0x3a3f47], ['ref_arm_cell', 0xc9b53a], ['ref_hdmi_board', 0x2c5aa0]]) {
+  // self-contained build: our compute carrier + Qualcomm QCS6490 SoM + cell in the left arm
+  for (const [n, c] of [['ref_compute', 0x2e7d4f], ['ref_som', 0x3a3f47], ['ref_arm_cell', 0xc9b53a]]) {
     const m = new THREE.Mesh(await load('assembled/' + n), solid(c, n === 'ref_som' ? { metalness: 0.6, roughness: 0.35 } : {})); root.add(m); M[n] = m; }
 }
 // camera

@@ -166,13 +166,13 @@
 <text x='1304' y='474' font-size='16' text-anchor='start' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>Other carrier connectors</text>
 <text x='1304' y='504' font-size='13' text-anchor='start' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>J3  camera, 4-lane CSI</text>
 <text x='1304' y='522' font-size='12.5' text-anchor='start' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>IMX577 module (from the dev kit)</text>
-<text x='1304' y='556' font-size='13' text-anchor='start' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>J4  HDMI out (LT9611UXC)</text>
-<text x='1304' y='574' font-size='12.5' text-anchor='start' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>thin HDMI FPC to the display board</text>
+<text x='1304' y='556' font-size='13' text-anchor='start' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>J4  display, 4-lane MIPI DSI</text>
+<text x='1304' y='574' font-size='12.5' text-anchor='start' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>40-pin flex to the micro-OLED, left eye</text>
 <text x='1304' y='608' font-size='13' text-anchor='start' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>J5  battery</text>
 <text x='1304' y='626' font-size='12.5' text-anchor='start' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>3.8 V cells in parallel, each protected</text>
 <text x='1304' y='660' font-size='13' text-anchor='start' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>J6  USB-C</text>
 <text x='1304' y='678' font-size='12.5' text-anchor='start' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>flashing, adb, bench power</text>
-<text x='1304' y='712' font-size='13' text-anchor='start' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>J7  5 V out (TPS61023)</text>
-<text x='1304' y='730' font-size='12.5' text-anchor='start' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>display HDMI board power</text>
+<text x='1304' y='712' font-size='13' text-anchor='start' font-weight='600' fill='#1b1f24' font-family='Helvetica,Arial,sans-serif'>Panel power (TPS65132 class)</text>
+<text x='1304' y='730' font-size='12.5' text-anchor='start' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>+5.6 V and -5 V, powered up in order</text>
 <text x='40' y='1056' font-size='13' text-anchor='start' font-weight='400' fill='#5b6470' font-family='Helvetica,Arial,sans-serif'>Choose same-side or opposite-side FPC cables so pin 1 meets pin 1. The I/O carrier's pin map was drawn for a Qualcomm board, so it is used unchanged.</text>
 </svg>
