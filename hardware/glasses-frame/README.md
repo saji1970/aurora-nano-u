@@ -98,3 +98,11 @@ cd render && npm i three && ./render_all.sh    # PNGs in renders/ (needs node an
 Axes: X runs across the face with +X at the wearer's left, Y runs from the front face (0) back towards the wearer, and Z points up. The model was checked with CadQuery boolean intersections: the boards, cells, touchpad, optics and cameras clear every printed part, the lids clear the arms, and each arm clears the front and the cover from 0° to 90° of fold.
 
 Not done yet: the shapes are functional rather than styled, and no part has been printed. Expect one or two print iterations once the real optics are measured.
+
+## Self-contained variant (Qualcomm in the arm)
+
+`FRAME_VARIANT=standalone python3 frame.py out_standalone` builds the frame for the self-contained POC
+([docs/poc](../../docs/poc/README.md)): the left arm grows to 13 × 40 mm for our Aurora compute carrier with the Qualcomm QCS6490
+module (47 × 35 mm) and a 3.8 V cell; the right arm grows to 12 × 34 mm for the I/O carrier, touchpad and Aurora-Nano-U board. One birdbath
+optic with a 0.49 in 1080p micro-OLED sits in the left bay; the right bay is left for a second eye later. All parts clear the printed parts (CadQuery intersections, 0.00 mm³). Each arm folds
+to 80° on its own; at 90° the taller arms touch the back cover. `render/render_standalone.sh` renders both sides.
