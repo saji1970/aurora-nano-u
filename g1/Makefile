@@ -14,6 +14,7 @@ B         = build
 
 RTL = rtl/core/g1_rv32ima_core.v rtl/bus/g1_bus_decoder.v rtl/periph/g1_bootrom.v \
       rtl/periph/g1_clint.v rtl/periph/g1_uart16550.v rtl/periph/g1_syscon.v \
+      rtl/periph/g1_plic.v rtl/periph/g1_audio.v \
       rtl/npu/g1_npu.v ../rtl/an_mv_engine.v rtl/gpu/g1_gpu_slot.v rtl/mem/g1_sram.v \
       rtl/mem/g1_dram_dpi.v rtl/aurora_g1_soc.v sim/g1_sim_top.v
 
@@ -51,7 +52,8 @@ linux:
 
 boot: sim
 	cd $(B) && ./g1sim --load 0x80000000 linux/Image --load 0x83F00000 linux/aurora-g1.dtb --max-cycles 1000000000 \
-	  --send-after "g1> " "npu" --send-after "g1> " "info" --send-after "g1> " "poweroff"
+	  --send-after "g1> " "npu" --send-after "g1> " "mic" \
+	  --send-after "g1> " "irqs" --send-after "g1> " "info" --send-after "g1> " "poweroff"
 
 clean:
 	rm -rf $(B)

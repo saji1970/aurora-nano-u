@@ -1,7 +1,7 @@
 # Aurora G1 rev 0 on the Arty A7-100T
 
 Status: **written, not yet run on a board.** The design maps to Xilinx 7-series in
-Yosys (`make synth`: about 5,600 LUTs, 3,000 flip-flops, 12 DSPs, 65 block RAMs out of the
+Yosys (`make synth`: about 6,000 LUTs, 3,600 flip-flops, 12 DSPs, 65 block RAMs out of the
 XC7A100T's 63,400 LUTs). A Vivado run and a board test are the next steps.
 
 ## Block-RAM build (bare-metal self test)

@@ -82,6 +82,23 @@ static void npu_demo(void) {
     out(" cycles, "); outdec(bad); out(" mismatches\n");
 }
 
+#define AUD 0x10200000u
+static void mic_demo(void) {
+    if (R32(AUD + 0x18) != 0x30445541u) { out("  audio block not found\n"); return; }
+    R32(AUD + 0x14) = 1;                      // PDM clock divider
+    R32(AUD + 0x00) = 2;                      // RX on
+    while (((R32(AUD + 0x04) >> 16) & 0x3F) < 24) ;
+    int32_t sum = 0;
+    for (int i = 0; i < 24; i++) { int32_t v = (int32_t)R32(AUD + 0x0C); if (i >= 16) sum += v; }
+    R32(AUD + 0x00) = 0;
+    out("  PDM microphone, 4th-order CIC / 64, level = "); outdec(sum / 8); out(" (of 32767)\n");
+    // play one stereo frame to the codec over I2S
+    R32(AUD + 0x10) = 2; R32(AUD + 0x08) = 0x40004000u; R32(AUD + 0x00) = 1;
+    while (R32(AUD + 0x04) & 0x3F) ;
+    out("  I2S: frame sent to the speaker codec\n");
+    R32(AUD + 0x00) = 0;
+}
+
 static void info(void) {
     out("--- /proc/cpuinfo\n"); cat("/proc/cpuinfo", 12);
     out("--- /proc/meminfo\n"); cat("/proc/meminfo", 3);
@@ -111,13 +128,15 @@ int main(void) {
     sys(SYS_mkdirat, AT_FDCWD, (sl)"/proc", 0555, 0, 0);
     sys(SYS_mount, (sl)"proc", (sl)"/proc", (sl)"proc", 0, 0);
     out("\nAurora G1 rev 0: Linux user space is up (R1 core, RV32IMA, no MMU)\n");
-    out("commands: npu, info, poweroff, reboot\n");
+    out("commands: npu, mic, info, irqs, poweroff, reboot\n");
     char line[64];
     for (;;) {
         out("g1> ");
         readline(line, sizeof line);
         if (streq(line, "npu")) npu_demo();
         else if (streq(line, "info")) info();
+        else if (streq(line, "mic")) mic_demo();
+        else if (streq(line, "irqs")) cat("/proc/interrupts", 10);
         else if (streq(line, "poweroff")) { out("powering off\n"); sleep_ms(300); sys(SYS_reboot, 0xfee1dead, 672274793, 0x4321fedc, 0, 0); }
         else if (streq(line, "reboot"))   { sys(SYS_reboot, 0xfee1dead, 672274793, 0x01234567, 0, 0); }
         else if (line[0]) { out("unknown command: "); out(line); out("\n"); }

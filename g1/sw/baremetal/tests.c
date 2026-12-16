@@ -28,6 +28,7 @@ static void section(const char *s) { puts_("[test] "); puts_(s); puts_("\n"); }
 // ---------------------------------------------------------------- traps
 static volatile uint32_t last_cause, last_tval, timer_hits, trap_count;
 static volatile uint32_t u_resume;
+static volatile uint32_t ext_irqs, ext_last;
 
 #define csr_read(r)  ({ uint32_t _v; __asm__ volatile("csrr %0, " #r : "=r"(_v)); _v; })
 #define csr_write(r, v) __asm__ volatile("csrw " #r ", %0" :: "r"(v))
@@ -41,6 +42,11 @@ uint32_t trap_handler(uint32_t cause, uint32_t epc, uint32_t tval, uint32_t *fra
         if ((cause & 0xff) == 7) {           // machine timer
             timer_hits++;
             CLINT_MTIMECMPH = 0xFFFFFFFFu; CLINT_MTIMECMP = 0xFFFFFFFFu;
+        } else if ((cause & 0xff) == 11) {   // machine external, through the PLIC
+            uint32_t id = PLIC_CLAIM;
+            ext_irqs++; ext_last = id;
+            if (id == IRQ_NPU) NPU_IRQEN = 0;          // quiet the source
+            PLIC_CLAIM = id;                            // complete
         } else if ((cause & 0xff) == 3) {    // machine software
             CLINT_MSIP = 0;
             timer_hits += 100;
@@ -196,6 +202,55 @@ static void test_gpu_slot(void) {
     puts_("  GPU slot answers; no GPU core in revision 0 (Vortex is next)\n");
 }
 
+static void test_plic(void) {
+    section("PLIC: NPU done interrupt");
+    PLIC_PRIO(IRQ_NPU) = 3; PLIC_THRESHOLD = 0; PLIC_ENABLE = 1u << IRQ_NPU;
+    ext_irqs = 0; ext_last = 0;
+    csr_set(mie, 0x800);
+    csr_set(mstatus, 0x8);
+    NPU_IRQEN = 1;                                   // DONE is still set from the NPU test
+    for (volatile int i = 0; i < 50 && ext_irqs == 0; i++) ;
+    check("external interrupts", ext_irqs, 1);
+    check("claimed id", ext_last, IRQ_NPU);
+    check("pending clear", PLIC_PENDING & (1u << IRQ_NPU), 0);
+    PLIC_THRESHOLD = 3;                              // masked by threshold
+    NPU_IRQEN = 1;
+    for (volatile int i = 0; i < 50; i++) ;
+    check("threshold masks", ext_irqs, 1);
+    check("still pending", (PLIC_PENDING >> IRQ_NPU) & 1, 1);
+    PLIC_THRESHOLD = 0;
+    for (volatile int i = 0; i < 50 && ext_irqs == 1; i++) ;
+    check("taken after threshold drop", ext_irqs, 2);
+    csr_clear(mstatus, 0x8);
+    csr_clear(mie, 0x800);
+}
+
+static void test_audio(void) {
+    section("audio: I2S out and PDM microphone in");
+    check("audio id", AUD_ID, 0x30445541u);
+    // I2S: send three stereo frames; the codec model on GPIO_IN returns the last one
+    AUD_BCLKDIV = 2;
+    AUD_TXDATA = 0x12345678u; AUD_TXDATA = 0x7FFF8001u; AUD_TXDATA = 0xCAFE0BEEu;
+    AUD_CTRL = 1;
+    uint32_t spins = 0;
+    while ((AUD_STATUS & 0x3F) && spins < 100000) spins++;
+    for (volatile int i = 0; i < 400; i++) ;          // let the last frame finish
+    check("i2s fifo drained", AUD_STATUS & 0x3F, 0);
+    check("i2s frame at codec", SYS_GPIO_IN, 0xCAFE0BEEu);
+    // PDM: the microphone model sends a +0.5 level; CIC output ~ +16384
+    AUD_PDMDIV = 1;
+    AUD_CTRL = 2;
+    while (((AUD_STATUS >> 16) & 0x3F) < 24) ;
+    int32_t s = 0;
+    puts_("  samples:");
+    for (int i = 0; i < 24; i++) { int32_t v = (int32_t)AUD_RXDATA; puts_(" "); putdec(v); if (i >= 16) s += v; }
+    puts_("\n");
+    int32_t avg = s / 8;  // the CIC and its pipeline settle within the first 8 samples
+    puts_("  PDM microphone level (8-sample average): "); putdec(avg); puts_(" (expect ~16384)\n");
+    check("pdm level in range", (uint32_t)(avg > 15800 && avg < 17000), 1);
+    AUD_CTRL = 0;
+}
+
 int main(void) {
     puts_("\nAurora G1 rev 0 self test, R1 core (RV32IMA), hart ");
     putdec((int32_t)csr_read(mhartid)); puts_("\n");
@@ -205,6 +260,8 @@ int main(void) {
     test_timer();
     test_npu();
     test_gpu_slot();
+    test_plic();
+    test_audio();
     puts_("instructions retired: "); putdec((int32_t)csr_read(minstret));
     puts_(", cycles: "); putdec((int32_t)csr_read(mcycle)); puts_("\n");
     if (fails) { puts_("RESULT: FAIL ("); putdec(fails); puts_(")\n"); return fails; }
