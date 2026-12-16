@@ -66,12 +66,22 @@
 			interrupts-extended = <&cpu0_intc 3>, <&cpu0_intc 7>;
 		};
 
+		plic: interrupt-controller@c000000 {
+			compatible = "sifive,plic-1.0.0", "riscv,plic0";
+			reg = <0x0c000000 0x400000>;
+			#address-cells = <0>;
+			#interrupt-cells = <1>;
+			interrupt-controller;
+			interrupts-extended = <&cpu0_intc 11>;   /* machine external */
+			riscv,ndev = <31>;
+		};
+
 		uart0: serial@10000000 {
 			compatible = "ns16550a";
 			reg = <0x10000000 0x100>;
 			clock-frequency = <50000000>;
 			current-speed = <115200>;
-			/* no interrupts yet (PLIC is the next block): the 8250 driver polls */
+			interrupts-extended = <&plic 1>;
 		};
 
 		syscon: syscon@10100000 {
@@ -79,14 +89,22 @@
 			reg = <0x10100000 0x1000>;
 		};
 
+		audio@10200000 {
+			compatible = "aurora,g1-audio";
+			reg = <0x10200000 0x1000>;
+			interrupts-extended = <&plic 3>;
+		};
+
 		npu@40000000 {
 			compatible = "aurora,nano-npu";
 			reg = <0x40000000 0x1000>;
+			interrupts-extended = <&plic 2>;
 		};
 
 		gpu@41000000 {
 			compatible = "aurora,g1-gpu-slot";
 			reg = <0x41000000 0x1000>;
+			interrupts-extended = <&plic 4>;
 			status = "disabled";      /* no GPU core in revision 0 */
 		};
 	};

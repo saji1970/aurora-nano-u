@@ -4,6 +4,9 @@ The Aurora G1 is a glasses SoC designed without any Qualcomm design. It is meant
 replace the Qualcomm QCM8550 on the Aurora main board. It runs Android (RISC-V),
 drives the HUD and cameras, and runs on-device AI on the Aurora-Nano NPU.
 
+The rest of the glasses platform (5G, Wi-Fi/Bluetooth, GNSS, power, audio and every other function the
+Qualcomm chips provide) is covered in [aurora-g1-platform.md](aurora-g1-platform.md).
+
 This document has three parts:
 
 1. **The target chip**: a 6 nm-class SoC, its blocks, and for each block whether it is
@@ -73,7 +76,8 @@ need, not about matching a phone chip block for block.
 | Big cores | 2 × out-of-order RV64 RVA23 | **open**: XiangShan (Kunminghu, Mulan PSL v2) | open high-performance core with vector, aimed at RVA23 | planned (rev 2) |
 | Caches and coherence | L1 in cores, shared L2/L3, coherent NoC | **own + open** (OpenPiton/PULP AXI building blocks) | | planned |
 | Interconnect | AXI4 NoC; rev 0 uses a simple single-master bus | **own** (`rtl/bus`) | | **runs** (rev 0 bus) |
-| Interrupts | CLINT, PLIC (later AIA for Android) | **own** | standard RISC-V register maps | CLINT **runs**, PLIC planned |
+| Interrupts | CLINT, PLIC (later AIA for Android) | **own** | standard RISC-V register maps | CLINT and PLIC **run** |
+| Audio front end | I2S out to the codec, PDM microphones with CIC filter | **own** (`rtl/periph/g1_audio.v`) | digital audio stays inside the G1 | **runs** |
 | NPU | Aurora-Nano engines scaled to 16 TOPS | **own** (`../rtl/an_mv_engine.v`) | our AI differentiator | 1 engine **runs** on the G1 bus |
 | GPU | mobile GPU with Android Vulkan + GLES drivers | **licensed** for silicon, **open** Vortex for FPGA | see section 1.4 | slot **runs** (no GPU core yet) |
 | Memory controller | LPDDR5X front end (scheduling, refresh, ECC) | **own** or licensed | controllers can be written; PHY cannot | rev 0 port **runs** against a model |
@@ -136,12 +140,14 @@ Revision 0 (implemented):
 | `0x0000_1000` | 4 KB | boot ROM |
 | `0x0200_0000` | 64 KB | CLINT (SiFive-compatible: msip, mtimecmp, mtime) |
 | `0x1000_0000` | 4 KB | console UART, 16550 register set |
+| `0x0C00_0000` | 4 MB | PLIC (sources: 1 UART, 2 NPU, 3 audio, 4 GPU) |
 | `0x1010_0000` | 4 KB | syscon: power off `0x5555`, reboot `0x7777`, GPIO |
+| `0x1020_0000` | 4 KB | audio: I2S out, PDM microphones |
 | `0x4000_0000` | 4 KB | Aurora-Nano NPU |
 | `0x4100_0000` | 4 KB | GPU slot |
 | `0x8000_0000` | up to 1 GB | DRAM |
 
-The full G1 keeps these addresses and adds the PLIC at `0x0C00_0000`, more peripherals
+The full G1 keeps these addresses and adds more peripherals
 in `0x1000_0000`–`0x1FFF_FFFF`, accelerators in `0x4000_0000`–`0x4FFF_FFFF`, and DRAM
 from `0x8000_0000` up to 16 GB (RV64 physical addresses). It is described by a device tree, so
 Linux and Android find every block the standard way.
@@ -192,8 +198,9 @@ comes from the RV64 clusters in section 1.
 **Bare-metal self test** (`make test`): integer and M-extension corner cases
 (division by zero, overflow, MULH variants), atomics (AMO, LR/SC success and failure),
 exceptions (misaligned, illegal, access fault, ecall from M and U mode), timer and
-software interrupts with WFI, NPU matrix-vector checked against the CPU, GPU slot probe.
-Result: `RESULT: PASS`, 37k cycles.
+software interrupts with WFI, NPU matrix-vector checked against the CPU, GPU slot probe,
+PLIC claim/complete and threshold, I2S frame to a codec model, PDM microphone level through
+the CIC filter. Result: `RESULT: PASS`, 70k cycles.
 
 **Linux** (`make linux && make boot`): Linux 6.8 is built from source with a 80-line
 defconfig (RV32, no MMU, machine mode), the G1 device tree and a small `/init`, then booted on the
@@ -206,6 +213,12 @@ g1> npu
   NPU: y = W x, 32x32 INT8, from Linux user space
   y[0..3] = -178 564 -174 161
   NPU 171 cycles, CPU 26345 cycles, 0 mismatches
+g1> mic
+  PDM microphone, 4th-order CIC / 64, level = 16384 (of 32767)
+  I2S: frame sent to the speaker codec
+g1> irqs
+  3:        111  RISC-V INTC   7 Edge      clint-timer
+  4:         59  SiFive PLIC   1 Edge      ttyS0
 g1> info
 --- /proc/cpuinfo
 isa		: rv32ima_zicsr_zifencei
@@ -221,7 +234,7 @@ software. The full log is in [`linux-boot-log.txt`](linux-boot-log.txt). The run
 about 25 s of wall time (about 5.5 M simulated cycles per second).
 
 **FPGA mapping** (`make synth`, Yosys 0.33 to Xilinx 7-series): the whole rev 0 SoC with
-256 KB of block RAM maps to about 5,600 LUTs, 3,000 flip-flops, 12 DSP slices and 65 block
+256 KB of block RAM maps to about 6,000 LUTs, 3,600 flip-flops, 12 DSP slices and 65 block
 RAMs. That fits easily in the Arty A7-100T (63,400 LUTs). The Vivado script and pin file are
 in `fpga/arty-a7/` but **have not been run on a board yet**.
 
@@ -229,11 +242,11 @@ in `fpga/arty-a7/` but **have not been run on a board yet**.
 
 | Item | State |
 | --- | --- |
-| R1 core, bus, CLINT, UART, syscon/GPIO, NPU on the bus | real RTL, tested in simulation |
+| R1 core, bus, CLINT, PLIC, UART, syscon/GPIO, audio, NPU on the bus | real RTL, tested in simulation |
 | Linux 6.8 boot, NPU from user space | real, tested in simulation |
 | GPU | **stub**: the slot answers its ID and a scratch register; no GPU core yet |
 | DRAM | real port; behind it a C++ model in simulation, block RAM on the FPGA build |
-| PLIC / external interrupts | **not yet**: the UART is polled by Linux, the NPU by user space |
+| Interrupts | PLIC works; Linux runs the UART on interrupts. The NPU and audio interrupts are wired but no Linux driver uses them yet |
 | FPGA bitstream | **not yet built**: Vivado needed; Yosys mapping only |
 | Linux on FPGA | **not yet**: needs the DDR3 controller (LiteDRAM, open) and an image loader |
 | RV64 application cores, MMU, Android | **not yet**: rev 1 and rev 2 |
@@ -248,7 +261,7 @@ in `fpga/arty-a7/` but **have not been run on a board yet**.
 | --- | --- | --- | --- | --- |
 | **Rev 0** (done) | system island, Linux in simulation | the SoC skeleton, the NPU software contract | $0 | done |
 | **Rev 0 on FPGA** | Arty A7-100T, then LiteDRAM DDR3 for Linux | real hardware, real UART | ~$300 board | 2 to 4 weeks |
-| **Rev 1** | PLIC, DMA, AXI NoC, 1 to 2 CVA6 RV64 cores with MMU, OpenSBI, stock Linux with MMU, Vortex GPU on FPGA | real Linux userland, GPU slot with a GPU | $5 to 10k (bigger FPGA, e.g. Genesys 2 or VCU118 class) | 4 to 6 months, 2 to 3 engineers |
+| **Rev 1** | DMA, AXI NoC, 1 to 2 CVA6 RV64 cores with MMU, OpenSBI, stock Linux with MMU, Vortex GPU on FPGA | real Linux userland, GPU slot with a GPU | $5 to 10k (bigger FPGA, e.g. Genesys 2 or VCU118 class) | 4 to 6 months, 2 to 3 engineers |
 | **Rev 2** | multi-core RV64 with vector (RVA23), RISC-V Android (AOSP riscv64) booting on FPGA, NPU Android driver | the Android platform on our own SoC | $20 to 50k FPGA (or emulation time), 5 to 8 engineers | 9 to 12 months |
 | **Test chips** | NPU and R1 island on open shuttles (IHP 130 nm, GF180, SCL 180 nm) | our RTL works in silicon | €7k to €30k each | 6 to 9 months each |
 | **Companion chip** (optional) | NPU + R1 at 22 to 28 nm next to the QCM8550 | a product with revenue before the full SoC | $8 to 15M | 18 to 24 months |

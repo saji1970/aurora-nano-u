@@ -5,7 +5,7 @@ create_project -in_memory -part xc7a100tcsg324-1
 foreach f {
   rtl/core/g1_rv32ima_core.v rtl/bus/g1_bus_decoder.v rtl/periph/g1_bootrom.v
   rtl/periph/g1_clint.v rtl/periph/g1_uart16550.v rtl/periph/g1_uart_phy.v
-  rtl/periph/g1_syscon.v rtl/npu/g1_npu.v ../rtl/an_mv_engine.v rtl/gpu/g1_gpu_slot.v
+  rtl/periph/g1_syscon.v rtl/periph/g1_plic.v rtl/periph/g1_audio.v rtl/npu/g1_npu.v ../rtl/an_mv_engine.v rtl/gpu/g1_gpu_slot.v
   rtl/mem/g1_sram.v rtl/aurora_g1_soc.v fpga/arty-a7/g1_arty_top.v
 } { read_verilog $g1/$f }
 read_xdc $g1/fpga/arty-a7/arty-a7-100t.xdc

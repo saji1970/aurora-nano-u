@@ -52,6 +52,7 @@ module g1_arty_top #(
         .uart_rx_valid(rx_valid), .uart_rx_data(rx_data), .uart_divisor(divisor),
         .poweroff(poweroff), .reboot(reboot), .sys_code(code),
         .gpio_out(gpio_out), .gpio_in({28'd0, sw}),
+        .i2s_bclk(), .i2s_lrclk(), .i2s_sdo(), .pdm_clk(), .pdm_dat(1'b0),
         .dbg_retire(retire), .dbg_pc(dbg_pc)
     );
 

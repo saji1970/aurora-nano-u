@@ -1,6 +1,6 @@
 g1sim: loaded linux/Image (1802088 bytes) at 0x80000000
-g1sim: loaded linux/aurora-g1.dtb (1781 bytes) at 0x83f00000
-[    0.000000] Linux version 6.8.0-aurora-g1 (root@vm) (riscv64-unknown-elf-gcc (13.2.0-11ubuntu1+12) 13.2.0, GNU ld (2.42-1ubuntu1+6) 2.42) #3 Sun Dec 13 20:59:44 UTC 2026
+g1sim: loaded linux/aurora-g1.dtb (2144 bytes) at 0x83f00000
+[    0.000000] Linux version 6.8.0-aurora-g1 (root@vm) (riscv64-unknown-elf-gcc (13.2.0-11ubuntu1+12) 13.2.0, GNU ld (2.42-1ubuntu1+6) 2.42) #2 Wed Dec 16 15:52:19 UTC 2026
 [    0.000000] Machine model: Aurora G1 SoC rev 0 (R1 RV32IMA system core)
 [    0.000000] earlycon: uart8250 at MMIO 0x10000000 (options '')
 [    0.000000] printk: legacy bootconsole [uart8250] enabled
@@ -21,37 +21,45 @@ g1sim: loaded linux/aurora-g1.dtb (1781 bytes) at 0x83f00000
 [    0.000000] SLUB: HWalign=64, Order=0-1, MinObjects=0, CPUs=1, Nodes=1
 [    0.000000] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
 [    0.000000] riscv-intc: 32 local interrupts mapped
+[    0.000000] plic: interrupt-controller@c000000: mapped 31 interrupts with 1 handlers for 1 contexts.
 [    0.000000] clint: clint@2000000: timer running at 1000000 Hz
 [    0.000000] clocksource: clint_clocksource: mask: 0xffffffffffffffff max_cycles: 0x1d854df40, max_idle_ns: 3526361616960 ns
 [    0.000030] sched_clock: 64 bits at 1000kHz, resolution 1000ns, wraps every 2199023255500ns
-[    0.006564] Console: colour dummy device 80x25
-[    0.007856] Calibrating delay loop (skipped), value calculated using timer frequency.. 2.00 BogoMIPS (lpj=10000)
-[    0.009351] pid_max: default: 4096 minimum: 301
-[    0.011938] Mount-cache hash table entries: 1024 (order: 0, 4096 bytes, linear)
-[    0.013296] Mountpoint-cache hash table entries: 1024 (order: 0, 4096 bytes, linear)
-[    0.053447] devtmpfs: initialized
-[    0.088510] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns
-[    0.090022] futex hash table entries: 16 (order: -5, 192 bytes, linear)
-[    0.151557] clocksource: Switched to clocksource clint_clocksource
-[    0.408178] workingset: timestamp_bits=30 max_order=14 bucket_order=0
-[    0.935361] Serial: 8250/16550 driver, 1 ports, IRQ sharing disabled
-[    0.960695] printk: legacy console [ttyS0] disabled
-[    0.971011] 10000000.serial: ttyS0 at MMIO 0x10000000 (irq = 0, base_baud = 3125000) is a 16550A
-[    0.973050] printk: legacy console [ttyS0] enabled
-[    0.973050] printk: legacy console [ttyS0] enabled
-[    0.974728] printk: legacy bootconsole [uart8250] disabled
-[    0.974728] printk: legacy bootconsole [uart8250] disabled
-[    1.060871] clk: Disabling unused clocks
-[    1.069100] Freeing unused kernel image (initmem) memory: 120K
-[    1.069849] This architecture does not have kernel memory protection.
-[    1.070683] Run /init as init process
+[    0.006723] Console: colour dummy device 80x25
+[    0.008014] Calibrating delay loop (skipped), value calculated using timer frequency.. 2.00 BogoMIPS (lpj=10000)
+[    0.009509] pid_max: default: 4096 minimum: 301
+[    0.012096] Mount-cache hash table entries: 1024 (order: 0, 4096 bytes, linear)
+[    0.013454] Mountpoint-cache hash table entries: 1024 (order: 0, 4096 bytes, linear)
+[    0.053682] devtmpfs: initialized
+[    0.093087] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns
+[    0.094813] futex hash table entries: 16 (order: -5, 192 bytes, linear)
+[    0.167590] clocksource: Switched to clocksource clint_clocksource
+[    0.424363] workingset: timestamp_bits=30 max_order=14 bucket_order=0
+[    0.951630] Serial: 8250/16550 driver, 1 ports, IRQ sharing disabled
+[    0.979084] printk: legacy console [ttyS0] disabled
+[    0.989593] 10000000.serial: ttyS0 at MMIO 0x10000000 (irq = 4, base_baud = 3125000) is a 16550A
+[    0.991415] printk: legacy console [ttyS0] enabled
+[    0.991415] printk: legacy console [ttyS0] enabled
+[    0.993093] printk: legacy bootconsole [uart8250] disabled
+[    0.993093] printk: legacy bootconsole [uart8250] disabled
+[    1.080198] clk: Disabling unused clocks
+[    1.089039] Freeing unused kernel image (initmem) memory: 120K
+[    1.089788] This architecture does not have kernel memory protection.
+[    1.090622] Run /init as init process
 
 Aurora G1 rev 0: Linux user space is up (R1 core, RV32IMA, no MMU)
-commands: npu, info, poweroff, reboot
+commands: npu, mic, info, irqs, poweroff, reboot
 g1> npu
   NPU: y = W x, 32x32 INT8, from Linux user space
   y[0..3] = -178 564 -174 161 
-  NPU 171 cycles, CPU 26345 cycles, 0 mismatches
+  NPU 171 cycles, CPU 37316 cycles, 0 mismatches
+g1> mic
+  PDM microphone, 4th-order CIC / 64, level = 16384 (of 32767)
+  I2S: frame sent to the speaker codec
+g1> irqs
+           CPU0       
+  3:        111  RISC-V INTC   7 Edge      clint-timer
+  4:         59  SiFive PLIC   1 Edge      ttyS0
 g1> info
 --- /proc/cpuinfo
 processor	: 0
@@ -66,16 +74,15 @@ hart isa	: rv32ima_zicsr_zifencei
 
 --- /proc/meminfo
 MemTotal:          62172 kB
-MemFree:           61636 kB
-MemAvailable:      60144 kB
+MemFree:           61616 kB
+MemAvailable:      60124 kB
 --- /proc/uptime
-1.43 0.39
+1.13 0.02
 --- /proc/version
-Linux version 6.8.0-aurora-g1 (root@vm) (riscv64-unknown-elf-gcc (13.2.0-11ubuntu1+12) 13.2.0, GNU ld (2.42-1ubuntu1+6) 2.42) #3 Sun Dec 13 20:59:44 UTC 2026
+Linux version 6.8.0-aurora-g1 (root@vm) (riscv64-unknown-elf-gcc (13.2.0-11ubuntu1+12) 13.2.0, GNU ld (2.42-1ubuntu1+6) 2.42) #2 Wed Dec 16 15:52:19 UTC 2026
 g1> poweroff
 powering off
-[    2.432950] reboot: Power down
+[    1.458999] reboot: Power down
 
 g1sim: syscon code 0x5555 -> PASS / power off
-g1sim: 133632768 cycles, 19275476 instructions (CPI 6.93), 25.2 s, 5.31 M cycles/s
-done
+g1sim: 85740082 cycles, 19820040 instructions (CPI 4.33), 17.1 s, 5.01 M cycles/s

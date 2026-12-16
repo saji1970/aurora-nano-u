@@ -4,7 +4,9 @@
 //   R1 core (RV32IMA, M+U)  --+--> boot ROM      0x0000_1000  4 KB
 //                             +--> CLINT         0x0200_0000  timer + soft IRQ
 //                             +--> UART 16550    0x1000_0000  console
+//                             +--> PLIC          0x0C00_0000  external interrupts
 //                             +--> syscon/GPIO   0x1010_0000  power off, reboot, GPIO
+//                             +--> audio         0x1020_0000  I2S out, PDM microphones
 //                             +--> Aurora NPU    0x4000_0000  y = W x engine
 //                             +--> GPU slot      0x4100_0000  control window (no GPU yet)
 //                             +--> DRAM port     0x8000_0000  up to 1 GB, to the memory controller
@@ -45,6 +47,13 @@ module aurora_g1_soc #(
     output wire [31:0] gpio_out,
     input  wire [31:0] gpio_in,
 
+    // audio
+    output wire        i2s_bclk,
+    output wire        i2s_lrclk,
+    output wire        i2s_sdo,
+    output wire        pdm_clk,
+    input  wire        pdm_dat,
+
     // debug / trace
     output wire        dbg_retire,
     output wire [31:0] dbg_pc
@@ -56,18 +65,21 @@ module aurora_g1_soc #(
     wire        irq_timer, irq_soft;
     wire [63:0] mtime;
     wire        dbg_priv_m;
+    wire        irq_ext;
 
     g1_rv32ima_core #(.RESET_PC(32'h0000_1000)) u_core (
         .clk(clk), .rst_n(rst_n),
         .bus_req(c_req), .bus_addr(c_addr), .bus_we(c_we), .bus_be(c_be), .bus_wdata(c_wdata),
         .bus_ack(c_ack), .bus_rdata(c_rdata), .bus_err(c_err),
-        .irq_timer(irq_timer), .irq_soft(irq_soft), .irq_ext(1'b0), .mtime(mtime),
+        .irq_timer(irq_timer), .irq_soft(irq_soft), .irq_ext(irq_ext), .mtime(mtime),
         .dbg_retire(dbg_retire), .dbg_pc(dbg_pc), .dbg_priv_m(dbg_priv_m)
     );
 
     // ------------------------------------------------------------ bus
-    localparam NS = 7;
+    localparam NS = 9;
     localparam [32*NS-1:0] BASE = {
+        32'h1020_0000,   // 8 audio
+        32'h0C00_0000,   // 7 PLIC
         32'h8000_0000,   // 6 DRAM
         32'h4100_0000,   // 5 GPU slot
         32'h4000_0000,   // 4 NPU
@@ -77,6 +89,8 @@ module aurora_g1_soc #(
         32'h0000_1000    // 0 boot ROM
     };
     localparam [32*NS-1:0] MASK = {
+        32'hFFFF_F000,
+        32'hFFC0_0000,
         32'hC000_0000,
         32'hFFFF_F000,
         32'hFFFF_F000,
@@ -147,10 +161,23 @@ module aurora_g1_soc #(
     assign s_ack[6]      = mem_ack;
     assign s_rdata[6*32 +: 32] = mem_rdata;
 
-    // Interrupt lines not yet routed to the core: the platform-level
-    // interrupt controller (PLIC) is the next block. Linux polls the UART,
-    // user space polls the NPU STATUS register.
-    wire unused_irqs = uart_irq | npu_irq | gpu_irq | dbg_priv_m;
+    // ------------------------------------------------------------ interrupts
+    // PLIC sources: 1 UART, 2 NPU, 3 audio, 4 GPU
+    wire audio_irq;
+    g1_plic #(.NSRC(32)) u_plic (
+        .clk(clk), .rst_n(rst_n), .req(s_req[7]), .addr(s_addr), .we(s_we), .be(s_be), .wdata(s_wdata),
+        .ack(s_ack[7]), .rdata(s_rdata[7*32 +: 32]),
+        .src({27'd0, gpu_irq, audio_irq, npu_irq, uart_irq, 1'b0}), .irq(irq_ext)
+    );
+
+    g1_audio u_audio (
+        .clk(clk), .rst_n(rst_n), .req(s_req[8]), .addr(s_addr), .we(s_we), .be(s_be), .wdata(s_wdata),
+        .ack(s_ack[8]), .rdata(s_rdata[8*32 +: 32]), .irq(audio_irq),
+        .i2s_bclk(i2s_bclk), .i2s_lrclk(i2s_lrclk), .i2s_sdo(i2s_sdo),
+        .pdm_clk(pdm_clk), .pdm_dat(pdm_dat)
+    );
+
+    wire unused_dbg = dbg_priv_m;
 endmodule
 
 `default_nettype wire
