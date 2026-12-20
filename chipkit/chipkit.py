@@ -242,7 +242,7 @@ def write_report(chip, d):
         log = st.get("log")
         loglink = f'<a href="../{html.escape(os.path.relpath(log, chip.build))}">log</a>' if log else ""
         rows.append(f'<tr class="{state}"><td>{icon.get(state, "&#9675;")}</td><td>{s}</td>'
-                    f'<td>{html.escape(st.get("summary", state))}</td><td>{dur}</td><td>{loglink}</td></tr>')
+                    f'<td class="wrap">{html.escape(st.get("summary", state))}</td><td>{dur}</td><td>{loglink}</td></tr>')
     metrics = d.get("metrics", {})
     mrows = "".join(f"<tr><td>{html.escape(k)}</td><td>{html.escape(str(v))}</td></tr>" for k, v in metrics.items())
     img = '<img src="layout.png" alt="layout">' if os.path.exists(os.path.join(rdir, "layout.png")) else \
@@ -254,10 +254,10 @@ def write_report(chip, d):
 <title>{chip.name}: ChipKit</title><style>
 body{{font:15px/1.45 system-ui,sans-serif;margin:2rem auto;max-width:1100px;padding:0 1rem;color:#1d232b}}
 h1{{font-size:1.5rem;margin:0}} .muted{{color:#69707a}} table{{border-collapse:collapse;width:100%}}
-td{{padding:.35rem .6rem;border-bottom:1px solid #e4e7eb;vertical-align:top}} .grid{{display:grid;grid-template-columns:1fr 1fr;gap:2rem}}
+td{{padding:.35rem .6rem;white-space:nowrap;border-bottom:1px solid #e4e7eb;vertical-align:top}} .grid{{display:grid;grid-template-columns:1fr 1fr;gap:2rem}}
 tr.pass td:first-child{{color:#1a7f37}} tr.fail td:first-child{{color:#cf222e}} tr.running td:first-child{{color:#9a6700}}
 tr.fail{{background:#fff1f0}} tr.running{{background:#fff8e1}} img{{width:100%;border:1px solid #e4e7eb;border-radius:6px;background:#000}}
-h2{{font-size:1.05rem;margin:1.6rem 0 .5rem}}
+h2{{font-size:1.05rem;margin:1.6rem 0 .5rem}} td.wrap{{white-space:normal}}
 </style></head><body>
 <h1>{chip.name}</h1><p class="muted">{chip.process} &middot; die {chip.die[0]:.0f} &times; {chip.die[1]:.0f} &micro;m &middot;
 core {chip.core_area_mm2:.2f} mm&sup2; &middot; {chip.clock['mhz']} MHz &middot; updated {html.escape(dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M UTC'))}</p>
@@ -505,7 +505,8 @@ def st_synth(chip, st, log):
     d = orfs_dirs(chip)
     stat = open(os.path.join(d["reports"], "synth_stat.txt")).read()
     m = re.findall(r"Chip area[^:]*:\s*([\d.]+)", stat) or re.findall(r"^\s*([\d.]+)\s+[\d.]+\s+cells\s*$", stat, re.M)
-    cells = re.findall(r"(\d+)\s+cells\b", stat) or re.findall(r"Number of cells:\s*(\d+)", stat)
+    cells = re.findall(r"^\s*(\d+)\s+\S+\s+\d+\s+\S+\s+cells\s*$", stat, re.M) or \
+        re.findall(r"Number of cells:\s*(\d+)", stat)
     area = float(m[-1]) if m else 0.0
     pads = sum(len(v) for v in chip.side_pads.values())
     # pad cells are counted too; take them off (each sg13g2 pad is 80 x 180 um)
@@ -513,7 +514,7 @@ def st_synth(chip, st, log):
     util = logic / chip.core_area_mm2
     metric(st.d, "logic area", f"{logic:.3f} mm² ({util * 100:.0f} % of core)")
     if cells:
-        metric(st.d, "cells", cells[-1])
+        metric(st.d, "standard cells", str(int(cells[0]) - pads))
     if util > 0.6:
         need = math.ceil((math.sqrt(logic / 0.5) + 2 * CORE_MARGIN / 1000) * 4) / 4
         raise StageFail(f"logic needs {util * 100:.0f} % of the core (max ~60 %): set die_mm: [{need}, {need}]")
@@ -627,13 +628,14 @@ def drc_count(run_dir):
     n, rules = 0, {}
     for db in glob.glob(os.path.join(run_dir, "*.lyrdb")):
         txt = open(db, errors="replace").read()
-        for cat in re.findall(r"<item>\s*<tags>.*?</tags>\s*<category>'?([^<']+)'?</category>", txt, re.S):
+        for cat in re.findall(r"<item>\s*(?:<tags\s*/>|<tags>.*?</tags>)?\s*<category>'?([^<']+)'?</category>", txt, re.S):
             rules[cat] = rules.get(cat, 0) + 1
             n += 1
     return n, rules
 
 
-RECOMMENDED = re.compile(r"R$")  # IHP names recommended (not required) rules with a trailing R
+# IHP marks recommended (not required) rules with an R after the rule letter: Pad.fR, Pad.d1R_M2
+RECOMMENDED = re.compile(r"\.[a-z0-9]+R(_|$)")
 
 
 def st_drc(chip, st, log):

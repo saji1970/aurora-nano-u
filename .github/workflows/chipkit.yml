@@ -17,6 +17,10 @@ on:
   push:
     paths: ["chips/**", "chipkit/**", ".github/workflows/chipkit.yml"]
 
+concurrency:
+  group: chipkit-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   find:
     runs-on: ubuntu-latest
