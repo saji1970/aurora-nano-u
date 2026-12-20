@@ -1,0 +1,23 @@
+# pwm4: SPI-controlled 4-channel PWM controller. Made with ChipKit from one sentence (SPEC.md).
+name: pwm4
+description: SPI-controlled 4-channel PWM controller
+top: pwm4
+process: ihp-sg13g2
+die_mm: auto                 # smallest die whose pad ring holds the 10 pins
+clock: {port: clk, mhz: 50}
+rtl:
+  - rtl/pwm4.v
+pins:
+  clk:      {dir: in}
+  rst_n:    {dir: in, async: true}
+  spi_sck:  {dir: in, async: true}
+  spi_cs_n: {dir: in, async: true}
+  spi_mosi: {dir: in, async: true}
+  spi_miso: {dir: out}
+  pwm:      {dir: out, width: 4}
+tests:
+  - {kind: cocotb, module: test_pwm4, dir: tests}
+flow:
+  place_density: 0.65
+ihp:
+  ip_name: PWM0001
