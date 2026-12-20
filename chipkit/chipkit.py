@@ -515,9 +515,13 @@ def st_synth(chip, st, log):
     metric(st.d, "logic area", f"{logic:.3f} mm² ({util * 100:.0f} % of core)")
     if cells:
         metric(st.d, "standard cells", str(int(cells[0]) - pads))
-    if util > 0.6:
-        need = math.ceil((math.sqrt(logic / 0.5) + 2 * CORE_MARGIN / 1000) * 4) / 4
-        raise StageFail(f"logic needs {util * 100:.0f} % of the core (max ~60 %): set die_mm: [{need}, {need}]")
+    # Aurora-Nano-U routes cleanly at 80 % here (ORFS synthesis area, before resizing);
+    # above ~85 % placement runs out of room
+    need = math.ceil((math.sqrt(logic / 0.7) + 2 * CORE_MARGIN / 1000) * 4) / 4
+    if util > 0.85:
+        raise StageFail(f"logic needs {util * 100:.0f} % of the core (max ~85 %): set die_mm: [{need}, {need}]")
+    if util > 0.75:
+        return "warn", f"{logic:.3f} mm², {util * 100:.0f} % of the core: tight; if routing fails, set die_mm: [{need}, {need}]"
     return f"{logic:.3f} mm², {util * 100:.0f} % of the core"
 
 
