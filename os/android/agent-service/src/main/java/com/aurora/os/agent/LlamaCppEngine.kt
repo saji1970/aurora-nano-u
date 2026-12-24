@@ -30,11 +30,11 @@ class LlamaCppEngine private constructor(private val handle: Long, override val 
     override fun close() = nativeFree(handle)
 
     companion object {
-        init { System.loadLibrary("aurora_llm") }
+        private val library by lazy { runCatching { System.loadLibrary("aurora_llm") }.onFailure { android.util.Log.e("AuroraAgent", "the model library is missing", it) }.isSuccess }
 
         /** Returns null if the model file is missing or fails to load (the agent then runs on the fast path). */
         fun load(path: String, contextTokens: Int = 4096, threads: Int = 4, gpuLayers: Int = 0): LlamaCppEngine? {
-            if (!File(path).canRead()) return null
+            if (!File(path).canRead() || !library) return null
             val h = nativeLoad(path, contextTokens, threads, gpuLayers)
             return if (h == 0L) null else LlamaCppEngine(h, "llama.cpp:${File(path).name}")
         }

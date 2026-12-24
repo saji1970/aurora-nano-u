@@ -44,6 +44,22 @@ sealed class Card {
     @Serializable @SerialName("map")
     data class StreetMap(val caption: String, override val source: String? = null) : Card()
 
+    /** One conversation, oldest message first. [note] says what the user should know about this line, such as that it is practice. */
+    @Serializable @SerialName("chat")
+    data class Chat(val name: String, val number: String, val lines: List<Line>, val note: String? = null, override val source: String? = null) : Card() {
+        @Serializable data class Line(val mine: Boolean, val text: String, val time: String)
+    }
+
+    /** The phone call going on now. [state] is dialing, ringing or active. */
+    @Serializable @SerialName("call")
+    data class Call(val name: String, val number: String, val state: String, val incoming: Boolean, val muted: Boolean, val note: String? = null, override val source: String? = null) : Card()
+
+    /** All conversations, newest first. */
+    @Serializable @SerialName("inbox")
+    data class Inbox(val rows: List<Row>, val note: String? = null, override val source: String? = null) : Card() {
+        @Serializable data class Row(val name: String, val text: String, val time: String, val unread: Int)
+    }
+
     /**
      * The agent needs a yes/no before a sensitive action. The shell shows it with
      * the two choices focusable; voice "yes"/"no" also answers it.

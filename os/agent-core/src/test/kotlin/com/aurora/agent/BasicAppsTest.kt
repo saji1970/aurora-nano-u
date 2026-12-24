@@ -363,4 +363,41 @@ class BasicAppsTest {
         agent.handle("open website example.com"); assertTrue(memory.recentTurns().isEmpty())
         up = true; assertEquals("Fine.", agent.handle("open website example.com").reply); assertEquals(1, memory.recentTurns().size)
     }
+
+    @Test fun `messages are read, answered and sent only to the person named in the question`() {
+        val apps = SimApps({ now.toInstant().toEpochMilli() }, dir, zone); val agent = Agent(CapabilityRegistry().also { apps.registerBuiltIns(it) }, ModelRouter())
+        assertEquals("You have 3 conversations and 2 new messages.", agent.handle("open messages").reply); assertEquals(2, apps.live().unread)
+        assertEquals("2 new messages. Mum says: Call me when you're free. Sam says: Running 10 minutes late.", agent.handle("read my messages").reply)
+        assertEquals("You have no new messages.", agent.handle("any new messages").reply)
+        // A reply without a name goes to whoever wrote last, and the question says who that is.
+        assertEquals("Send “no problem” to Sam? Say yes or no.", agent.handle("reply no problem").reply)
+        val before = apps.storedMessages(); assertEquals("Okay, I won't.", agent.handle("no").reply); assertEquals(before, apps.storedMessages())
+        agent.handle("reply no problem"); val sent = agent.handle("yes"); assertEquals("Sent to Sam, for practice only.", sent.reply)
+        assertTrue((sent.cards.single() as com.aurora.agent.ui.Card.Chat).lines.last().let { it.mine && it.text == "no problem" })
+        // An unknown or unclear person is never asked about, let alone written to.
+        assertTrue("isn't in your phone book" in agent.handle("text Zed hello").reply); assertEquals("You're welcome.", agent.handle("Thanks, that's great").reply); assertEquals("I'm listening.", agent.handle("").reply)
+        agent.handle("add contact Sam Jones with number 555 0177"); agent.handle("add contact Lee Jones with number 555 0178")
+        assertTrue("Which one" in agent.handle("reply to Jones saying hi").reply); assertEquals(before + 1, apps.storedMessages())
+        assertTrue(apps.live().incoming.isEmpty()); now = now.plusSeconds(7); assertEquals("Sam", apps.live().incoming.single().name); assertEquals(1, apps.live().unread); assertTrue(apps.live().incoming.isEmpty())
+        assertTrue(agent.handle("what did Sam say").reply.startsWith("Sam said: ")); assertEquals(0, apps.live().unread)
+        assertTrue(agent.direct("com.aurora.messages.send", kotlinx.serialization.json.JsonObject(mapOf("to" to kotlinx.serialization.json.JsonPrimitive("Mum"), "text" to kotlinx.serialization.json.JsonPrimitive("typed")))).cards.single() is com.aurora.agent.ui.Card.Confirm)
+        assertEquals("Delete all messages with Mum? Say yes or no.", agent.handle("delete my messages with Mum").reply); agent.handle("yes"); assertEquals("No messages with Mum yet.", agent.handle("open messages with Mum").reply)
+    }
+    private fun SimApps.storedMessages() = kotlinx.serialization.json.Json.parseToJsonElement(java.io.File(dir, "apps.json").readText()).let { it as kotlinx.serialization.json.JsonObject }.getValue("messages").let { it as kotlinx.serialization.json.JsonArray }.size
+
+    @Test fun `calls ring, are answered, declined, muted, missed and remembered`() {
+        val apps = SimApps({ now.toInstant().toEpochMilli() }, dir, zone); val agent = Agent(CapabilityRegistry().also { apps.registerBuiltIns(it) }, ModelRouter())
+        assertEquals("Nobody is calling.", agent.handle("answer the call").reply); assertEquals("There is no call.", agent.handle("hang up").reply)
+        assertEquals("Call Priya? Say yes or no.", agent.handle("call priya").reply); assertNull(apps.live().call); agent.handle("yes"); assertEquals("dialing", apps.live().call!!.state)
+        now = now.plusSeconds(15); apps.live().call!!.let { assertEquals("active", it.state); assertEquals(10, it.seconds) }
+        assertEquals("There is already a call. Hang up first.", agent.handle("call Sam").reply)
+        agent.handle("mute the call"); assertTrue(apps.live().call!!.muted); agent.handle("unmute"); assertTrue(!apps.live().call!!.muted); assertEquals("Call ended.", agent.handle("hang up").reply); assertNull(apps.live().call)
+        apps.phone.practiceCall(); assertEquals("ringing", apps.live().call!!.state); assertTrue(agent.handle("decline the call").reply.startsWith("Declined"))
+        apps.phone.practiceCall(); assertTrue(agent.handle("answer the call").reply.startsWith("You're talking to")); assertEquals("active", apps.live().call!!.state); agent.handle("hang up")
+        apps.phone.practiceCall(); now = now.plusSeconds(26); assertTrue(apps.live().events.single().startsWith("Missed call from")); assertNull(apps.live().call)
+        val l = (agent.handle("show my recent calls").cards.first() as com.aurora.agent.ui.Card.ListCard).items; assertEquals(4, l.size); assertTrue("Missed" in l[0] && "To Priya" in l[3] && "0:10" in l[3], l.toString())
+        assertEquals(1, (agent.handle("did I miss any calls").cards.first() as com.aurora.agent.ui.Card.ListCard).items.size)
+        agent.handle("call 911"); assertTrue("real phone" in agent.handle("yes").reply); assertNull(apps.live().call)
+        assertEquals(com.aurora.agent.phone.phoneKey("07700 900123"), com.aurora.agent.phone.phoneKey("+44 7700 900123"))
+    }
 }

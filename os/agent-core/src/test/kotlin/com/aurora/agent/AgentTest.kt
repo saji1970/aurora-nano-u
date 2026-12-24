@@ -80,7 +80,7 @@ class AgentTest {
         assertTrue(confirm.prompt.contains("Sam"))
         val done = a.handle("yes")
         assertEquals(listOf("com.aurora.messages.send"), done.calls)
-        assertEquals("Sent to Sam.", done.reply)
+        assertEquals("Sent to Sam, for practice only.", done.reply)
     }
 
     @Test fun `saying no cancels, and the token can't be reused`() {

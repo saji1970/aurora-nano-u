@@ -5,6 +5,14 @@ $(call inherit-product-if-exists, $(AURORA_BSP_PRODUCT_MK))
 
 $(call inherit-product, device/aurora/glasses/device.mk)
 
+# The QCM8550's modem: Android's phone services, for calls and texts through the glasses' own SIM.
+# The radio HAL and VoLTE (IMS) come with the modem's BSP; most networks need VoLTE for any voice call.
+# The dev kit's QCS8550 has no modem, so this is not in device.mk.
+$(call inherit-product, $(SRC_TARGET_DIR)/product/telephony.mk)
+PRODUCT_COPY_FILES += \
+    frameworks/native/data/etc/android.hardware.telephony.gsm.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.telephony.gsm.xml \
+    frameworks/native/data/etc/android.hardware.telephony.ims.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.telephony.ims.xml
+
 PRODUCT_NAME := aurora_glasses
 PRODUCT_DEVICE := aurora
 PRODUCT_BRAND := Aurora

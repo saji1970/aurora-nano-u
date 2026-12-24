@@ -148,13 +148,14 @@ So the plan is to build Aurora OS on a QCS8550 dev kit first (`lunch aurora_devk
 | llama.cpp engine (C++), with JSON grammar and prompt-prefix reuse | **Builds and links** (host) | compiled against llama.cpp; not run here because no model file could be downloaded in this environment |
 | Temple touchpad gesture recogniser | **Working** | 6 host tests |
 | Temple touchpad kernel driver | **Compiles** as a module against Linux 6.8 | needs the real controller's register map (placeholder until EVT part selection) |
-| Agent system service, SDK, shell, sample app (Android/Kotlin) | **Written, not yet built** | no Android SDK in this environment; first build is in Android Studio (`os/android`) |
+| Agent system service, SDK, shell, sample app (Android/Kotlin) | **Builds; run on the Android 16 emulator** without the llama.cpp library | the native model library is not built or run yet; not run as a privileged system app |
+| Texts and calls through the SIM | **Tested on the Android emulator's pretend SIM** | no real SIM, network, VoLTE or emergency call has been tried; no MMS |
 | AOSP device tree, sepolicy, overlays, init, key layout | **Written, not yet built** | needs the dev kit's BSP tree to build against |
 | Device-tree overlay (touchpad, privacy-LED sense, arm thermistor, two DSI links) | **Draft** | pin and ADC numbers marked `TODO(EVT)` come from the main-board schematic |
 | Lens display panel drivers, waveguide calibration | **Not started** | come from the microLED/waveguide vendor |
 | Wake word, on-device speech recognition | **Hooked up, not built** | shell uses Android's on-device `SpeechRecognizer`; wake word needs the audio DSP SDK or an open model such as openWakeWord |
 | NPU (Hexagon) model engine | **Not started** | needs QNN/Genie and the dev kit |
-| 5G modem | **Waits for the custom board** | QCM8550 board via an ODM |
+| 5G modem | **Waits for the custom board** | QCM8550 board via an ODM; the radio HAL and VoLTE (IMS) come with its BSP |
 
 ## Next steps
 

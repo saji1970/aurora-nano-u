@@ -83,6 +83,19 @@
   .map .by { position:absolute; z-index:1; right:0; bottom:0; font-size:10.5px; padding:0 5px; background:#fffc; color:#333; }
   .map .sheet { z-index:2; background:#fff; padding:7px 30px 9px; font-size:14px; display:flex; flex-wrap:wrap; gap:4px 8px; align-items:center; box-shadow:0 -1px 4px #0003; } .map .sheet > span { flex:1; min-width:130px; } .map .sheet small { display:block; color:#5f6368; font-size:12px; line-height:1.3; }
   .map .sheet button { font-size:13px; padding:4px 11px; border-radius:16px; } .map .found { flex:1; display:grid; max-height:92px; overflow:auto; } .map .found button { text-align:left; box-shadow:none; border-radius:4px; color:#202124; padding:4px 6px; } .map .found small { display:inline; margin-left:6px; }
+  /* Messages */
+  .display.browsing .sms { flex:1; } .sms { display:flex; flex-direction:column; min-height:0; padding:0; overflow:hidden; background:#0b1117e6; border-radius:12px 12px 46px 46px; }
+  .sms .top { display:flex; gap:8px; align-items:center; padding:6px 12px; border-bottom:1px solid #9fd8ff22; } .sms .top b { flex:1; font-size:15px; color:#fff; } .sms .top small, .sms .note { color:var(--dim); font-size:12px; } .sms .top button { padding:2px 10px; border-radius:14px; font-size:13px; }
+  .sms .note { text-align:center; padding:3px 34px 9px; } .chatlog { flex:1; min-height:0; overflow:auto; display:flex; flex-direction:column; gap:5px; padding:9px 14px; } .chatlog > :first-child { margin-top:auto; }
+  .bub { max-width:78%; padding:6px 12px; border-radius:16px 16px 16px 4px; background:#26323f; color:#fff; font-size:15px; overflow-wrap:anywhere; white-space:pre-line; align-self:flex-start; } .bub.mine { align-self:flex-end; background:#0b57d0; border-radius:16px 16px 4px 16px; } .bub small { display:block; font-size:11px; opacity:.7; }
+  .sms form { display:flex; gap:8px; padding:4px 26px 4px; } .sms form input { flex:1; min-width:0; font:inherit; font-size:14px; padding:6px 14px; border-radius:20px; border:1px solid #2f4256; background:#0f151c; color:var(--ink); } .sms form button { border-radius:20px; padding:4px 14px; font-size:14px; }
+  .rows { flex:1; min-height:0; overflow:auto; } .rows button { display:grid; grid-template-columns:34px 1fr auto; gap:0 10px; align-items:center; width:100%; text-align:left; background:none; border:0; border-radius:0; border-bottom:1px solid #9fd8ff1a; padding:7px 14px; }
+  .rows i { grid-row:span 2; width:34px; height:34px; border-radius:50%; background:#12495a; color:#fff; display:grid; place-items:center; font-style:normal; font-weight:600; } .rows span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:14px; color:var(--dim); } .rows time { color:var(--dim); font-size:12px; }
+  .rows .new b, .rows .new span { color:#fff; font-weight:600; } .rows em { justify-self:end; background:var(--accent); color:#00202b; border-radius:10px; font-size:12px; font-style:normal; font-weight:700; padding:0 7px; }
+  .call { position:absolute; inset:0; z-index:6; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; background:#050a0ff2; } .call[hidden] { display:none; }
+  .call i { width:76px; height:76px; border-radius:50%; background:#12495a; color:#fff; display:grid; place-items:center; font-style:normal; font-size:32px; font-weight:600; } .call.ring i { animation:ringing 1s infinite; } @keyframes ringing { 50% { box-shadow:0 0 0 14px #5ee0ff33; } }
+  .call b { font-size:24px; color:#fff; margin-top:6px; } .call span { color:var(--dim); font-variant-numeric:tabular-nums; } .call small { color:var(--dim); font-size:12px; margin-top:8px; } .call .row { gap:14px; } .call .row button { border-radius:22px; padding:8px 20px; color:#fff; } .call .up { background:#137a43; border-color:#2a8a5b; } .call .down { background:#c5221f; border-color:#e25f5c; }
+  .toast { position:absolute; z-index:5; left:26px; right:26px; top:38px; display:flex; gap:10px; align-items:center; padding:9px 14px; border-radius:16px; background:#16212cf5; border:1.5px solid var(--accent); box-shadow:0 6px 20px #000a; } .toast p { flex:1; min-width:0; margin:0; font-size:15px; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; } .toast b { display:block; font-size:13px; color:var(--accent); } .toast button { font-size:13px; padding:4px 11px; border-radius:16px; }
   .notice { color:var(--warn); font-size:14px; margin:10px 0 0; } .notice:empty { display:none; }
   .row { display:flex; gap:10px; margin-top:8px; }
   button { font:inherit; color:var(--ink); background:#1b2633; border:1px solid #2f4256; border-radius:9px; padding:7px 13px; cursor:pointer; }
@@ -155,11 +168,13 @@
         <div class="you" id="you"></div>
         <div class="reply" id="reply">Say “Hey Aurora”, or type a request.</div>
         <div class="cards" id="cards"></div>
+        <div class="call" id="call" role="dialog" aria-label="Phone call" hidden></div>
       </div>
     </div></div>
     <div class="hw">
       <div class="line"><span>Touchpad</span><div class="pad" id="pad" tabindex="0" role="application" aria-label="Touchpad on the right arm">swipe to move · tap to choose · swipe down for home · hold to talk</div><button type="button" id="back" title="Two-finger tap on the touchpad">Back</button></div>
       <div class="line"><span>Buttons</span><button type="button" id="shutter">Take photo</button><button type="button" id="record">Record</button><button type="button" id="quieter" aria-label="Volume down">Vol −</button><button type="button" id="louder" aria-label="Volume up">Vol +</button></div>
+      <div class="line"><span>Phone</span><button type="button" id="getText">Get a practice message</button><button type="button" id="getCall">Get a practice call</button></div>
       <div class="line"><span>Head</span><input type="range" id="turn" min="-180" max="180" value="0" aria-label="Turn your head"><button type="button" id="nod">Nod (yes)</button><button type="button" id="shake">Shake (no)</button></div>
       <div class="line"><span>Real life</span><button type="button" id="cam" aria-pressed="false">Use this computer's camera</button><button type="button" id="loc" aria-pressed="false">Use my real location</button></div>
       <p id="realNote"></p>
@@ -169,7 +184,7 @@
 <script>
 const $ = (id) => document.getElementById(id);
 const SUGGEST = ["show all apps", "open GPS", "show Lisbon on the map", "pretend I'm in Lisbon", "find a cafe near me", "set a timer for 5 minutes", "what time is it in Tokyo", "what's on my calendar",
-  "add dentist to my calendar tomorrow at 3 pm", "show my notes", "take a note call the plumber", "show my photos", "take a photo", "open phone book", "call Priya", "play a video", "pause the video", "search the web for solar eclipse", "open website bbc.com"];
+  "add dentist to my calendar tomorrow at 3 pm", "show my notes", "take a note call the plumber", "show my photos", "take a photo", "open phone book", "call Priya", "show my recent calls", "open messages", "text Sam I'm on my way", "play a video", "pause the video", "search the web for solar eclipse", "open website bbc.com"];
 let state = null;
 
 function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
@@ -188,6 +203,9 @@ function renderCard(c) {
     }
     case "web": return `<div class="card web"><div class="bar"><button type="button" data-web="back" aria-label="Previous page">‹</button><b>${esc(c.site)}</b><button type="button" class="action" data-utter="show it as text">Text</button></div><canvas id="webpage" tabindex="0" aria-label="${esc(c.title)}"></canvas></div>`;
     case "map": return `<div class="card web map"><div id="streetmap" tabindex="0" role="application" aria-label="Map"></div></div>`;
+    case "chat": return `<div class="card sms" data-chat="${esc(c.name)}"><div class="top"><button type="button" data-sms="list" aria-label="All conversations">‹</button><b>${esc(c.name)}</b><small>${c.name === c.number ? "" : esc(c.number)}</small></div><div class="chatlog">${c.lines.map(l => bub(l.text, l.time, l.mine)).join("") || `<small class="note">No messages yet</small>`}</div><form data-reply="${esc(c.name === c.number ? c.number : c.name)}"><input placeholder="Write to ${esc(c.name)}" aria-label="Write a message" autocomplete="off" maxlength="1000"><button>Send</button></form>${c.note ? `<div class="note">${esc(c.note)}</div>` : ""}</div>`;
+    case "call": return ""; // drawn over the whole lens while it lasts
+    case "inbox": return `<div class="card sms"><div class="top"><b>Messages</b></div><div class="rows">${c.rows.map(r => `<button type="button" data-person="${esc(r.name)}" class="${r.unread ? "new" : ""}"><i>${esc([...r.name][0].toUpperCase())}</i><b>${esc(r.name)}</b><time>${esc(r.time)}</time><span>${esc(r.text)}</span>${r.unread ? `<em>${+r.unread}</em>` : ""}</button>`).join("")}</div>${c.note ? `<div class="note">${esc(c.note)}</div>` : ""}</div>`;
     case "page": return `<div class="card page" tabindex="0"><div class="site"><span>${esc(c.site)}</span><span>${c.parts > 1 ? `${+c.part} of ${+c.parts}` : ""}</span></div><h3>${esc(c.title)}</h3>` +
         c.blocks.map(b => b.kind === "h" ? `<h4>${esc(b.text)}</h4>` : b.kind === "link" ? `<button type="button" class="action" data-utter="open link ${+b.link}"><b>${+b.link}</b>${esc(b.text)}</button>` : `<p${b.kind === "li" ? ' class="li"' : ""}>${esc(b.text)}</p>`).join("") + `</div>`;
     case "confirm": return `<div class="card" tabindex="0"><h3>${esc(c.prompt)}</h3><p>${esc(c.detail)}</p>
@@ -197,6 +215,7 @@ function renderCard(c) {
   return "";
 }
 
+const bub = (text, time, mine) => `<div class="bub${mine ? " mine" : ""}">${esc(text)}<small>${esc(time)}</small></div>`;
 let volume = 1, aloud = false; // aloud: this request was spoken, so the answer is too
 function say(text, force) {
   if (!(force || $("speak").checked) || !("speechSynthesis" in window)) return;
@@ -221,7 +240,7 @@ function renderCards(cards) {
 let shownPage = null, watchingPage = null;
 const toPage = (o) => post("/api/web/input", o).catch(() => ({}));
 function pageView() {
-  const c = $("webpage"); $("display").classList.toggle("browsing", !!(c || $("streetmap"))); if (c === shownPage) return; shownPage = c;
+  const c = $("webpage"); $("display").classList.toggle("browsing", !!(c || $("streetmap") || $("cards").querySelector(".sms"))); if (c === shownPage) return; shownPage = c;
   watchingPage?.abort(); watchingPage = null; if (!c) return; // an unfinished request would keep its connection
   const mine = watchingPage = new AbortController();
   const g = c.getContext("2d"), box = () => c.getBoundingClientRect(); let queue = Promise.resolve();
@@ -239,7 +258,7 @@ function pageView() {
     if (r.status === 200) { n = +r.headers.get("X-Number"); const p = await createImageBitmap(await r.blob()); if (c.width !== p.width || c.height !== p.height) { c.width = p.width; c.height = p.height; } g.drawImage(p, 0, 0); p.close(); } else if (r.status !== 204) throw 0;
   } catch { if (!mine.signal.aborted) await new Promise(ok => setTimeout(ok, 1000)); } } })();
 }
-new MutationObserver(() => { pageView(); mapView(); }).observe($("cards"), { childList: true });
+new MutationObserver(() => { pageView(); mapView(); const l = $("cards").querySelector(".chatlog"); if (l) l.scrollTop = l.scrollHeight; }).observe($("cards"), { childList: true });
 // ---- the street map: OpenStreetMap's pictures, drawn here so it can be dragged and zoomed ----
 let look = { lat: 25, lon: 10, z: 2 }; try { look = JSON.parse(localStorage.mapLook) || look; } catch { /* first time */ } // stays in this browser
 let maps = { view: 0, route: 0, pins: [] }, mapLine = [], fitted = 0, follow = false, shownMap = null, drawMap = () => {};
@@ -324,6 +343,40 @@ function mapView() {
   };
   new ResizeObserver(() => drawMap()).observe(e); sheet(); drawMap(); mapNews();
 }
+// ---- messages: pressing and typing go straight to the app, which still asks before anything is sent ----
+const sms = (what, args, said) => { hush(); return run(said, "/api/direct", { capability: "com.aurora.messages." + what, args }); };
+const openChat = (name) => sms("read", { name }, `open messages with ${name}`);
+$("cards").addEventListener("submit", (e) => { const f = e.target.closest("[data-reply]"); if (!f) return; e.preventDefault(); const text = f.querySelector("input").value.trim(); if (text && !busy) sms("send", { to: f.dataset.reply, text }, `text ${f.dataset.reply}: ${text}`); });
+$("getText").onclick = () => post("/api/practice", { what: "text" }); $("getCall").onclick = async () => { await post("/api/practice", { what: "call" }); callSoon(); };
+// ---- calls: the panel covers the lens while a call lasts ----
+let calling = null, tone = null, toneAt = 0;
+const phoneDo = async (what) => { const t = await post("/api/direct", { capability: "com.aurora.phonebook." + what, args: {} }); if (!busy) $("reply").textContent = t.reply; bubble(t.reply, false, "Phone book"); callSoon(); };
+function beep() { // a soft ring, until somebody answers
+  if (Date.now() - toneAt < 2800) return; toneAt = Date.now();
+  try { tone ??= new AudioContext(); if (tone.state !== "running") return; for (const at of [0, .4]) { const o = tone.createOscillator(), g = tone.createGain(); o.frequency.value = calling.incoming ? 660 : 425; g.gain.value = .06 * volume; o.connect(g).connect(tone.destination); o.start(tone.currentTime + at); o.stop(tone.currentTime + at + .3); } } catch { /* no sound */ }
+}
+function callSoon() { clearTimeout(liveAgain); live(); }
+function liveCall(c) {
+  const p = $("call"), was = calling; calling = c || null;
+  if (!c) { p.hidden = true; if (was) p.innerHTML = ""; return; }
+  const ring = c.state === "ringing", key = c.number + c.state + c.muted, t = `${Math.floor(c.seconds / 60)}:${String(c.seconds % 60).padStart(2, "0")}`;
+  if (p.hidden || p.dataset.key !== key) {
+    p.dataset.key = key; p.className = "call" + (c.state === "active" ? "" : " ring"); p.hidden = false; $("display").classList.remove("dim");
+    p.innerHTML = `<i>${esc([...c.name][0].toUpperCase())}</i><b>${esc(c.name)}</b><span></span><div class="row">${ring ? `<button type="button" class="up" data-call="answer">Answer</button><button type="button" class="down" data-call="hang_up">Decline</button>` : `${c.state === "active" ? `<button type="button" data-call="${c.muted ? "unmute" : "mute"}">${c.muted ? "Unmute" : "Mute"}</button>` : ""}<button type="button" class="down" data-call="hang_up">Hang up</button>`}</div>${c.note ? `<small>${esc(c.note)}</small>` : ""}`;
+    if (ring && !was) { bubble(`${c.name} is calling`, false, "alert"); say(`${c.name} is calling`); }
+  }
+  p.querySelector("span").textContent = ring ? "is calling you" : c.state === "dialing" ? "Calling…" : t + (c.muted ? " · muted" : "");
+  if (c.state !== "active") beep();
+}
+$("call").onclick = (e) => { const b = e.target.closest("[data-call]"); if (b) { b.disabled = true; phoneDo(b.dataset.call); } };
+let hushing = 0; function hush() { clearTimeout(hushing); $("display").querySelector(".toast")?.remove(); }
+function arrived(m) {
+  hush(); bubble(`New message from ${m.name}: ${m.text}`, false, "alert"); say(`${m.name} says: ${m.text}`); $("display").classList.remove("dim");
+  const open = [...$("cards").querySelectorAll("[data-chat]")].find(c => c.dataset.chat === m.name);
+  if (open && !busy) { const l = open.querySelector(".chatlog"); l.insertAdjacentHTML("beforeend", bub(m.text, "now")); l.scrollTop = l.scrollHeight; post("/api/direct", { capability: "com.aurora.messages.read", args: { name: m.name } }); return; }
+  const t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.innerHTML = `<p><b>💬 ${esc(m.name)}</b>${esc(m.text)}</p><button type="button">Open</button><button type="button" aria-label="Close">✕</button>`;
+  const [show, close] = t.querySelectorAll("button"); show.onclick = () => { if (!busy) openChat(m.name); }; close.onclick = hush; $("display").append(t); hushing = setTimeout(hush, 12000);
+}
 const appOf = (id) => state?.apps.find(a => id.startsWith(a.id + "."))?.name ?? id;
 function show(turn, said) {
   $("you").textContent = said ? `“${said}”` : "";
@@ -358,11 +411,13 @@ async function run(said, url, body) {
   catch (e) { $("reply").textContent = "Something went wrong."; bubble("Something went wrong: " + e.message); }
   finally { busy = false; aloud = false; $("send").disabled = false; }
 }
-function utter(text) { if (text.trim()) return run(text, "/api/utter", { text }); }
+function utter(text) { if (text.trim()) return run(text, "/api/utter", { text }).finally(callSoon); }
 
 $("ask").onsubmit = (e) => { e.preventDefault(); if (busy) return; const t = $("text").value; $("text").value = ""; utter(t); };
 $("cards").onclick = async (e) => {
   if (e.target.closest("[data-web=back]")) return goBack();
+  const person = e.target.closest("[data-person]"); if (person) return openChat(person.dataset.person);
+  const s = e.target.closest("[data-sms]"); if (s) { return sms("list", {}, "open messages"); }
   const b = e.target.closest("button[data-token]");
   if (b) return run(b.dataset.yes === "1" ? "yes" : "no", "/api/confirm", { token: b.dataset.token, yes: b.dataset.yes === "1" });
   const a = e.target.closest(".action");
@@ -432,6 +487,7 @@ const redrawMaps = () => { mapNews(); document.querySelectorAll("img[data-map]")
 $("turn").oninput = () => face(+$("turn").value);
 function gesture(kind) {
   $("view").classList.remove("nod", "shake"); void $("view").offsetWidth; $("view").classList.add(kind); setTimeout(() => $("view").classList.remove(kind), 1000);
+  if (calling?.state === "ringing") return phoneDo(kind === "nod" ? "answer" : "hang_up");
   const b = $("cards").querySelector(`button[data-token][data-yes="${kind === "nod" ? 1 : 0}"]`);
   if (b) b.click(); else if (kind === "shake") home(); else $("reply").textContent = "A nod answers yes. There is no question right now.";
 }
@@ -439,17 +495,18 @@ $("nod").onclick = () => gesture("nod"); $("shake").onclick = () => gesture("sha
 
 // ---- touchpad: moves a highlight, as on the glasses, because there is no touch screen ----
 let focusAt = -1; const past = [];
-const stops = () => [...$("cards").querySelectorAll(".card, .app, .pills button, .page button, button[data-token]")].filter(e => !(e.classList.contains("card") && e.querySelector("button")));
+const stops = () => [...$("cards").querySelectorAll(".card, .app, .pills button, .page button, .rows button, button[data-token]")].filter(e => !(e.classList.contains("card") && e.querySelector("button")));
 function mark(i) { const all = stops(); $("cards").querySelectorAll(".focus").forEach(e => e.classList.remove("focus")); if (!all.length) { focusAt = -1; return null; } focusAt = Math.max(0, Math.min(all.length - 1, i)); all[focusAt].classList.add("focus"); all[focusAt].scrollIntoView({ block: "nearest" }); return all[focusAt]; }
 const move = (d) => $("streetmap") ? $("streetmap").step(d) : $("webpage") ? toPage({ do: "key", key: "Tab", shift: d < 0 }) : mark(focusAt < 0 ? 0 : focusAt + d);
 function choose() {
+  if (calling?.state === "ringing") return phoneDo("answer");
   if ($("streetmap")) return $("streetmap").me();
   if ($("webpage")) return toPage({ do: "key", key: "Enter" });
   const e = stops()[focusAt]; if (!e || !e.classList.contains("focus")) return mark(0);
   const v = e.querySelector("video"); if (v) v.paused ? v.play() : v.pause(); else e.click();
 }
 function remember() { const c = $("cards"); if (c.innerHTML && !c.querySelector("[data-token]")) { past.push({ you: $("you").textContent, reply: $("reply").textContent, cards: c.innerHTML }); if (past.length > 20) past.shift(); } }
-async function goBack() { if (busy) return; if ($("webpage") && (await toPage({ do: "back" })).ok) return; const p = past.pop(); if (!p) return home(false); $("you").textContent = p.you; $("reply").textContent = p.reply; $("cards").innerHTML = p.cards; focusAt = -1; $("cards").querySelectorAll(".focus").forEach(e => e.classList.remove("focus")); }
+async function goBack() { if (busy) return; if (calling) return phoneDo("hang_up"); if ($("webpage") && (await toPage({ do: "back" })).ok) return; const p = past.pop(); if (!p) return home(false); $("you").textContent = p.you; $("reply").textContent = p.reply; $("cards").innerHTML = p.cards; focusAt = -1; $("cards").querySelectorAll(".focus").forEach(e => e.classList.remove("focus")); }
 function home(keep = true) {
   if (busy || !state) return; if (keep) remember(); if ("speechSynthesis" in window) speechSynthesis.cancel(); focusAt = -1;
   $("you").textContent = ""; $("reply").textContent = "Say “Hey Aurora”, or pick an app.";
@@ -569,18 +626,19 @@ async function refresh() {
   $("log").textContent = (await (await fetch("/api/log")).json()).slice(-12).join("\n");
 }
 setInterval(() => { $("clock").textContent = new Date().toLocaleTimeString([], {hour: "numeric", minute: "2-digit"}); }, 1000);
-let lastClip = 0, lastNav = null;
+let lastClip = 0, lastNav = null, liveAgain = 0;
 async function live() {
   try {
     const l = await (await fetch("/api/live")).json();
     if (l.recording && !clip && l.recording.id !== lastClip && !l.recording.stop) { lastClip = l.recording.id; startClip(l.recording); }
     if (l.recording?.stop) clip?.stop?.();
     $("record").textContent = clip ? "Stop recording" : "Record";
-    $("live").innerHTML = [clip && `● REC ${Math.max(0, Math.ceil(clip.seconds - (Date.now() - clip.start) / 1000))} s`, l.nav && !$("streetmap") && `${l.nav}`, l.timer && `⏱ ${l.timer}`, l.stopwatch && `Stopwatch ${l.stopwatch}`].filter(Boolean).map(t => `<span>${esc(t)}</span>`).join("");
+    $("live").innerHTML = [clip && `● REC ${Math.max(0, Math.ceil(clip.seconds - (Date.now() - clip.start) / 1000))} s`, l.nav && !$("streetmap") && `${l.nav}`, l.timer && `⏱ ${l.timer}`, l.stopwatch && `Stopwatch ${l.stopwatch}`, l.unread && !$("cards").querySelector(".sms") && `💬 ${l.unread} new`].filter(Boolean).map(t => `<span>${esc(t)}</span>`).join("");
     if (l.nav !== lastNav || (l.nav && watching === null) || l.events.length) redrawMaps(); else mapNews(); lastNav = l.nav;
+    liveCall(l.call); for (const m of l.incoming || []) arrived(m);
     for (const e of l.events) { if (!busy) { $("you").textContent = ""; $("reply").textContent = e; } $("display").classList.remove("dim"); bubble(e, false, "alert"); say(e); }
   } catch { /* the simulator was stopped; try again next second */ }
-  setTimeout(live, 1000);
+  clearTimeout(liveAgain); liveAgain = setTimeout(live, 1000);
 }
 live();
 let idle; document.addEventListener("input", () => { clearTimeout(idle); idle = setTimeout(() => $("display").classList.add("dim"), 15000); });

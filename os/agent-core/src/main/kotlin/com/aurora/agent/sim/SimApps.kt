@@ -6,6 +6,8 @@ import com.aurora.agent.capability.CapabilityManifest
 import com.aurora.agent.capability.CapabilityProvider
 import com.aurora.agent.capability.CapabilityRegistry
 import com.aurora.agent.capability.ToolResult
+import com.aurora.agent.phone.MessagesApp
+import com.aurora.agent.phone.PhoneBookApp
 import com.aurora.agent.store.AppInstaller
 import com.aurora.agent.ui.Card
 import kotlinx.serialization.json.JsonObject
@@ -16,8 +18,8 @@ import java.time.ZoneId
 
 /**
  * The launch apps, so the whole OS loop can be tried on a computer. GPS, clock,
- * calendar, text pad, camera, photos, phone book, video player and web browser
- * really work and keep their data in [dataDir]; messages, music and store apps are
+ * calendar, text pad, camera, photos, phone book, messages (without a phone), video player and web browser
+ * really work and keep their data in [dataDir]; music and store apps are
  * stand-ins. Each ships the same aurora-capabilities.json a real app would.
  */
 class SimApps(
@@ -34,6 +36,10 @@ class SimApps(
     val videos = VideosApp(File(dataDir, "videos"))
     val clockApp = ClockApp(storage, clock, zone)
     val gps = GpsApp(clock, map)
+    /** Never a real phone: nothing in the simulator can send or call. */
+    val phone = PracticePhone(storage, clock)
+    val messages = MessagesApp(phone, phone, clock, zone, practice = true)
+    val phoneBook = PhoneBookApp(phone, phone, zone, practice = true)
     val camera = CameraApp(photos, File(dataDir, "videos"), clock, eyes)
     private val working: Map<String, CapabilityProvider> = mapOf(
         "com.aurora.navigate" to gps,
@@ -42,7 +48,8 @@ class SimApps(
         "com.aurora.notes" to TextpadApp(storage),
         "com.aurora.photos" to photos,
         "com.aurora.camera" to camera,
-        "com.aurora.phonebook" to PhoneBookApp(storage),
+        "com.aurora.phonebook" to phoneBook,
+        "com.aurora.messages" to messages,
         "com.aurora.videos" to videos,
         "com.aurora.browser" to BrowserApp(web, chrome),
     )
@@ -50,7 +57,8 @@ class SimApps(
     val builtIn = listOf("navigate", "clock", "calendar", "notes", "photos", "phonebook", "videos", "browser", "camera", "messages", "music")
 
     /** What is running right now, polled by the simulator page every second. */
-    fun live(): Live { val c = clockApp.live(); val g = gps.live(); val r = camera.live(); return c.copy(nav = g.nav, recording = r, events = c.events + g.events + camera.news()) }
+    fun live(): Live { val c = clockApp.live(); val g = gps.live(); val r = camera.live(); val missed = phone.missed()?.let { listOf("Missed call from ${com.aurora.agent.phone.Directory(phone).person(it).name}.") }.orEmpty()
+        val new = phone.arrivals().map { messages.arrived(it.number, it.text) }; return c.copy(unread = messages.unread(), incoming = new, call = phoneBook.now(), nav = g.nav, recording = r, events = c.events + g.events + camera.news() + missed) }
 
     fun registerBuiltIns(registry: CapabilityRegistry) {
         for (name in builtIn) {
@@ -66,16 +74,12 @@ class SimApps(
         listing.appId
     }
 
-    val provider = CapabilityProvider { id, args -> working[id.substringBeforeLast('.')]?.invoke(id, args) ?: run(id, args) }
+    val provider = object : CapabilityProvider {
+        override fun invoke(capabilityId: String, args: JsonObject) = working[capabilityId.substringBeforeLast('.')]?.invoke(capabilityId, args) ?: run(capabilityId, args)
+        override fun prepare(capabilityId: String, args: JsonObject) = working[capabilityId.substringBeforeLast('.')]?.prepare(capabilityId, args) ?: CapabilityProvider.Prepared(args)
+    }
 
     private fun run(id: String, a: JsonObject): ToolResult = when (id) {
-        "com.aurora.messages.send" -> {
-            val to = a.str("to").orEmpty().replaceFirstChar { it.uppercase() }
-            ToolResult.ok("Sent to $to.", cards = listOf(Card.Text("Sent to $to", a.str("text").orEmpty())))
-        }
-        "com.aurora.messages.unread" -> ToolResult.ok(
-            "Two new messages. Sam says: running 10 minutes late. Mum says: call me when you're free.",
-            cards = listOf(Card.ListCard("New messages", listOf("Sam: running 10 minutes late", "Mum: call me when you're free"))))
         "com.aurora.music.play" -> {
             val q = a.str("query") ?: "your mix"
             ToolResult.ok("Playing $q.", cards = listOf(Card.Glance("▶", q)))

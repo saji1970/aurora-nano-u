@@ -1,18 +1,47 @@
 {
   "appId": "com.aurora.messages",
   "appName": "Messages",
-  "versionName": "0.1.0",
+  "versionName": "0.2.0",
   "capabilities": [
-    { "id": "com.aurora.messages.send", "title": "Send a message",
-      "description": "Sends a text message to a contact through the paired phone.",
+    {
+      "id": "com.aurora.messages.list",
+      "title": "Show my conversations",
+      "description": "Opens Messages (SMS) and shows all conversations.",
+      "examples": ["open messages", "show my messages", "show my conversations", "open my messages", "messages", "show my texts", "open sms", "show my text messages"]
+    },
+    {
+      "id": "com.aurora.messages.unread",
+      "title": "Read new messages",
+      "description": "Reads out the new text messages that were not read yet.",
+      "examples": ["read my messages", "any new messages", "do i have messages", "read my new messages", "do i have any new messages", "check my messages", "read my texts", "any new texts"]
+    },
+    {
+      "id": "com.aurora.messages.read",
+      "title": "Open a conversation",
+      "description": "Shows the text messages with one person, and what they said last.",
+      "params": [{"name": "name", "type": "string", "description": "the person's name"}],
+      "examples": ["open messages with {name}", "show messages from {name}", "read messages from {name}", "what did {name} say", "what did {name} text me", "show my messages with {name}", "open my conversation with {name}", "show my chat with {name}"]
+    },
+    {
+      "id": "com.aurora.messages.send",
+      "title": "Send or answer a message",
+      "description": "Writes a text message (SMS) to a person, or replies. The user is asked before it is sent.",
       "params": [
-        { "name": "to", "type": "string", "description": "contact name" },
-        { "name": "text", "type": "string", "description": "message text" }],
-      "permissions": ["android.permission.SEND_SMS"], "risk": "sensitive",
+        {"name": "to", "type": "string", "description": "the person's name or number; leave out only for a reply when the user names nobody", "required": false},
+        {"name": "text", "type": "string", "description": "message text, in the user's words, as they would write it to that person"}],
+      "permissions": ["android.permission.SEND_SMS"],
+      "risk": "sensitive",
       "confirm": "Send “{text}” to {to}",
-      "examples": ["text {to} {text}", "send {to} a message saying {text}", "message {to} saying {text}", "tell {to} {text}"] },
-    { "id": "com.aurora.messages.unread", "title": "Read unread messages",
-      "description": "Reads out unread messages from the paired phone.",
-      "examples": ["read my messages", "any new messages", "do i have messages"] }
+      "examples": ["text {to} {text}", "send {to} a message saying {text}", "message {to} saying {text}", "tell {to} {text}", "text {to} saying {text}", "reply to {to} {text}", "reply to {to} saying {text}", "reply saying {text}", "reply {text}", "answer {text}", "send a text to {to} saying {text}", "send a message to {to} saying {text}"]
+    },
+    {
+      "id": "com.aurora.messages.delete",
+      "title": "Delete a conversation",
+      "description": "Deletes all text messages with one person.",
+      "params": [{"name": "name", "type": "string", "description": "the person's name"}],
+      "risk": "sensitive",
+      "confirm": "Delete all messages with {name}",
+      "examples": ["delete my messages with {name}", "delete messages from {name}", "delete the conversation with {name}", "delete my conversation with {name}"]
+    }
   ]
 }

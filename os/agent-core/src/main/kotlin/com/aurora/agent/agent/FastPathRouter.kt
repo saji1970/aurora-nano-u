@@ -42,8 +42,8 @@ class FastPathRouter(private val registry: CapabilityRegistry) {
             patterns = caps.flatMap { cap ->
                 cap.examples.map { ex ->
                     val slots = mutableListOf<String>()
-                    val parts = Regex("\\{([a-zA-Z_][a-zA-Z0-9_]*)}").split(normalizeExample(ex))
-                    val names = Regex("\\{([a-zA-Z_][a-zA-Z0-9_]*)}").findAll(normalizeExample(ex)).map { it.groupValues[1] }.toList()
+                    val parts = Regex("\\{([a-zA-Z_][a-zA-Z0-9_]*)\\}").split(normalizeExample(ex))
+                    val names = Regex("\\{([a-zA-Z_][a-zA-Z0-9_]*)\\}").findAll(normalizeExample(ex)).map { it.groupValues[1] }.toList()
                     val sb = StringBuilder()
                     parts.forEachIndexed { i, lit ->
                         sb.append(Regex.escape(lit))

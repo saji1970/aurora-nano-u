@@ -24,6 +24,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.*
@@ -159,8 +161,8 @@ class ShellActivity : ComponentActivity() {
         LaunchedEffect(Unit) {
             while (true) {
                 now = Date()
-                // Fade after 8 s without input: an idle display costs battery and blocks the view.
-                awake = System.currentTimeMillis() - lastInput < 8_000 || listening
+                // Fade after 8 s without input: an idle display costs battery and blocks the view. A ringing call stays.
+                awake = System.currentTimeMillis() - lastInput < 8_000 || listening || turn?.cards.orEmpty().any { it is Card.Call && it.state == "ringing" }
                 delay(500)
             }
         }
@@ -200,6 +202,17 @@ class ShellActivity : ComponentActivity() {
                 }
                 is Card.Image -> Text("📷 ${c.caption ?: ""}", color = Ink, fontSize = 17.sp)
                 is Card.StreetMap -> Text("🗺 ${c.caption}", color = Ink, fontSize = 17.sp)
+                is Card.Chat -> { Title(c.name); c.lines.takeLast(8).forEach { Text((if (it.mine) "You: " else "") + it.text, color = if (it.mine) Dim else Ink, fontSize = 17.sp) }; c.note?.let { Text(it, color = Dim, fontSize = 13.sp) } }
+                is Card.Call -> {
+                    Text(c.name, color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                    Text(if (c.state == "ringing") "is calling" else if (c.state == "dialing") "Calling…" else if (c.muted) "On a call · muted" else "On a call", color = Dim, fontSize = 16.sp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 8.dp)) {
+                        if (c.state == "ringing") ConfirmButton("Answer", first = true) { send("answer the call") }
+                        if (c.state == "active") ConfirmButton(if (c.muted) "Unmute" else "Mute") { send(if (c.muted) "unmute the call" else "mute the call") }
+                        ConfirmButton(if (c.state == "ringing") "Decline" else "Hang up") { send("hang up") }
+                    }
+                }
+                is Card.Inbox -> { Title("Messages"); c.rows.forEach { Text("${if (it.unread > 0) "● " else ""}${it.name}: ${it.text}", color = Ink, fontSize = 17.sp) }; c.note?.let { Text(it, color = Dim, fontSize = 13.sp) } }
                 is Card.Web -> { Text(c.site, color = Dim, fontSize = 13.sp); Title(c.title) } // the page itself opens in the glasses' own browser view
                 is Card.Page -> {
                     Text(if (c.parts > 1) "${c.site} · ${c.part} of ${c.parts}" else c.site, color = Dim, fontSize = 13.sp); Title(c.title)
@@ -228,11 +241,14 @@ class ShellActivity : ComponentActivity() {
     @Composable private fun Title(t: String) = Text(t, color = Accent, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
 
     @Composable
-    private fun ConfirmButton(label: String, onSelect: () -> Unit) {
+    private fun ConfirmButton(label: String, first: Boolean = false, onSelect: () -> Unit) {
         var focused by remember { mutableStateOf(false) }
+        val focus = remember { FocusRequester() }
+        if (first) LaunchedEffect(label) { runCatching { focus.requestFocus() } } // one press is enough
         Text(label, color = if (focused) Color.Black else Ink, fontSize = 17.sp,
             modifier = Modifier.background(if (focused) Accent else Color(0xFF1B2633), RoundedCornerShape(9.dp))
                 .padding(horizontal = 16.dp, vertical = 6.dp)
+                .focusRequester(focus)
                 .onFocusChanged { focused = it.isFocused }
                 .onKeyEvent { e -> if (e.type == KeyEventType.KeyUp && e.key == Key.DirectionCenter) { onSelect(); true } else false }
                 .focusable())

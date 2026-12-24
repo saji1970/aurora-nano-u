@@ -4,6 +4,11 @@ import com.aurora.agent.agent.num
 import com.aurora.agent.agent.str
 import com.aurora.agent.capability.CapabilityProvider
 import com.aurora.agent.capability.ToolResult
+import com.aurora.agent.phone.CallRecord
+import com.aurora.agent.phone.MessagesApp
+import com.aurora.agent.phone.Person
+import com.aurora.agent.phone.PhoneBookApp
+import com.aurora.agent.phone.TextMessage
 import com.aurora.agent.ui.Card
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -26,14 +31,17 @@ import kotlin.math.roundToInt
 data class AppData(
     val notes: List<String> = listOf("Buy milk and eggs", "Ask Priya about the demo on Friday"),
     val events: List<Event> = emptyList(),
-    val contacts: List<Contact> = listOf(
-        Contact("Mum", "555 0101"), Contact("Priya", "555 0102"), Contact("Sam", "555 0103"),
+    val contacts: List<Person> = listOf(
+        Person("Mum", "555 0101"), Person("Priya", "555 0102"), Person("Sam", "555 0103"),
     ),
     val alarms: List<Alarm> = emptyList(),
+    /** null until the Messages app is first used. */
+    val messages: List<TextMessage>? = null,
+    /** Oldest first. */
+    val calls: List<CallRecord> = emptyList(),
 ) {
     /** [day] is YYYY-MM-DD, [time] is HH:mm or null for all day. */
     @Serializable data class Event(val title: String, val day: String, val time: String? = null)
-    @Serializable data class Contact(val name: String, val number: String)
     @Serializable data class Alarm(val at: Long, val label: String = "")
 }
 
@@ -68,7 +76,8 @@ internal fun overlap(query: String, text: String): Int {
 
 /** Something the glasses show or say on their own, without being asked: a timer ringing, the next turn. */
 @Serializable
-data class Live(val timer: String? = null, val stopwatch: String? = null, val nav: String? = null, val recording: CameraApp.Recording? = null, val events: List<String> = emptyList())
+data class Live(val timer: String? = null, val stopwatch: String? = null, val nav: String? = null, val recording: CameraApp.Recording? = null, val events: List<String> = emptyList(),
+    val unread: Int = 0, val incoming: List<MessagesApp.Incoming> = emptyList(), val call: PhoneBookApp.Now? = null)
 
 class ClockApp(private val store: AppStorage, private val clock: () -> Long, private val zone: ZoneId) : CapabilityProvider {
     private var timerEndsAt: Long? = null
@@ -248,43 +257,6 @@ class TextpadApp(private val store: AppStorage) : CapabilityProvider {
             else { store.update { d -> d.copy(notes = d.notes.filterIndexed { i, _ -> i != hit.index }) }; ToolResult.ok("Deleted the note: ${hit.value.replace("\n", ", ")}.") }
         }
         else -> ToolResult.error("unknown text pad command")
-    }
-}
-
-class PhoneBookApp(private val store: AppStorage) : CapabilityProvider {
-    private fun find(q: String): List<AppData.Contact> {
-        val name = q.trim().removeSuffix("'s")
-        return store.data.contacts.filter { it.name.equals(name, true) }.ifEmpty { store.data.contacts.filter { overlap(name, it.name) > 0 } }
-    }
-
-    override fun invoke(capabilityId: String, args: JsonObject): ToolResult {
-        val name = args.str("name").orEmpty().trim()
-        return when (capabilityId.substringAfterLast('.')) {
-            "list" -> store.data.contacts.let { l -> ToolResult.ok(if (l.isEmpty()) "Your phone book is empty." else "You have ${l.size} contact${if (l.size == 1) "" else "s"}.",
-                cards = if (l.isEmpty()) emptyList() else listOf(Card.ListCard("Phone book", l.map { "${it.name} · ${it.number}" }))) }
-            "find" -> withOne(name) { c -> ToolResult.ok("${c.name}'s number is ${c.number}.", cards = listOf(Card.Text(c.name, c.number), Card.Action("Call ${c.name}", utterance = "call ${c.name}"))) }
-            "add" -> {
-                val number = args.str("number").orEmpty().trim()
-                if (name.isEmpty() || number.count { it.isDigit() } < 3) ToolResult.error("I need a name and a phone number.")
-                else {
-                    val c = AppData.Contact(name.capital(), number)
-                    store.update { d -> d.copy(contacts = (d.contacts.filterNot { it.name.equals(name, true) } + c).sortedBy { it.name.lowercase() }) }
-                    ToolResult.ok("Saved ${c.name}, $number.", cards = listOf(Card.Text(c.name, number)))
-                }
-            }
-            "call" -> withOne(name) { c -> ToolResult.ok("Calling ${c.name}. This is a simulated call; no phone is connected.", cards = listOf(Card.Glance("Calling…", "${c.name} · ${c.number} · simulated"))) }
-            "delete" -> withOne(name) { c -> store.update { it.copy(contacts = it.contacts - c) }; ToolResult.ok("Deleted ${c.name} from your phone book.") }
-            else -> ToolResult.error("unknown phone book command")
-        }
-    }
-
-    private fun withOne(name: String, use: (AppData.Contact) -> ToolResult): ToolResult {
-        val hits = find(name)
-        return when (hits.size) {
-            0 -> ToolResult.ok("$name isn't in your phone book.")
-            1 -> use(hits.first())
-            else -> ToolResult.ok("Which one: ${hits.joinToString(" or ") { it.name }}?", cards = listOf(Card.ListCard("Matching contacts", hits.map { "${it.name} · ${it.number}" })))
-        }
     }
 }
 

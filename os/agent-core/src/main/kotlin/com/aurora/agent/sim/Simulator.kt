@@ -68,7 +68,7 @@ class AuroraSim(env: Map<String, String> = System.getenv(), dataDir: File = File
     val agent = Agent(registry, models, Policy(), memory, { device }, log = { line ->
         synchronized(log) { log.addLast(line); while (log.size > 200) log.removeFirst() }
         println("[agent] $line")
-    }, preferFastPath = { !modelFirst })
+    }, preferFastPath = { !modelFirst || apps.phone.now() != null })
 
     init {
         SystemCapabilities(registry, memory, object : SystemHooks {
@@ -160,6 +160,11 @@ private fun route(sim: AuroraSim, ex: HttpExchange) {
             send(ex, 200, json.encodeToString(AgentTurn.serializer(),
                 sim.agent.answerConfirm(o["token"]!!.jsonPrimitive.content, o["yes"]!!.jsonPrimitive.boolean)))
         }
+        path == "/api/direct" && ex.requestMethod == "POST" -> { // a card was pressed or typed into; the same rules and questions apply
+            val o = Json.parseToJsonElement(body).jsonObject
+            send(ex, 200, json.encodeToString(AgentTurn.serializer(), sim.agent.direct(o["capability"]!!.jsonPrimitive.content, o["args"]!!.jsonObject)))
+        }
+        path == "/api/practice" && ex.requestMethod == "POST" -> { if (Json.parseToJsonElement(body).jsonObject["what"]!!.jsonPrimitive.content == "call") sim.apps.phone.practiceCall() else sim.apps.phone.practiceText(); send(ex, 200, "{}") }
         path == "/api/device" && ex.requestMethod == "POST" -> {
             sim.device = json.decodeFromString(DeviceState.serializer(), body)
             send(ex, 200, json.encodeToString(AuroraSim.State.serializer(), sim.state()))

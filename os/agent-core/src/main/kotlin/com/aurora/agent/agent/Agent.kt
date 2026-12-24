@@ -1,6 +1,7 @@
 package com.aurora.agent.agent
 
 import com.aurora.agent.capability.Capability
+import com.aurora.agent.capability.CapabilityProvider
 import com.aurora.agent.capability.CapabilityRegistry
 import com.aurora.agent.capability.Risk
 import com.aurora.agent.capability.ToolResult
@@ -87,6 +88,7 @@ class Agent(
             }
         }
         if (utterance.isEmpty()) return AgentTurn("I'm listening.")
+        if (THANKS.matches(utterance)) return AgentTurn("You're welcome.") // a small model may look for something to do
 
         val choice = models.choose(deviceState())
         if (preferFastPath() || choice.engine == null) fastPath(utterance)?.let { return it }
@@ -159,7 +161,12 @@ class Agent(
                 is Policy.Decision.Deny -> {
                     messages += ChatMessage("user", observation(cap.id, "refused by policy: ${d.reason}"))
                 }
-                is Policy.Decision.Confirm -> return askConfirm(cap, clean, d.prompt, tier, cards, calls)
+                is Policy.Decision.Confirm -> {
+                    val p = prepare(cap, clean)
+                    if (p.problem == null) return askConfirm(cap, p.args, tier, cards, calls)
+                    cards += p.problem.cards; lastSummary = p.problem.summary; challenged = true
+                    messages += ChatMessage("user", observation(cap.id, "not done: ${p.problem.summary} Tell the user.", p.problem))
+                }
                 Policy.Decision.Allow -> {
                     val result = execute(cap, clean)
                     calls += cap.id
@@ -219,6 +226,8 @@ class Agent(
             is Card.Action -> c.label
             is Card.Image -> c.caption
             is Card.StreetMap -> c.caption
+            is Card.Chat -> "Messages with ${c.name}: " + c.lines.takeLast(6).joinToString("; ") { (if (it.mine) "user" else c.name) + ": " + it.text }
+            is Card.Inbox -> "Conversations: " + c.rows.joinToString("; ") { "${it.name}: ${it.text}" }
             is Card.Page -> c.title + ": " + c.blocks.joinToString("; ") { it.text }
             else -> null
         }
@@ -233,7 +242,7 @@ class Agent(
         val clean = policy.validateArgs(cap, args).getOrElse { return AgentTurn("I need a bit more detail: ${it.message}.", tier = tier) }
         return when (val d = policy.decide(cap, clean)) {
             is Policy.Decision.Deny -> AgentTurn("I can't do that: ${d.reason}.", tier = tier)
-            is Policy.Decision.Confirm -> askConfirm(cap, clean, d.prompt, tier, mutableListOf(), mutableListOf())
+            is Policy.Decision.Confirm -> prepare(cap, clean).let { p -> p.problem?.let { AgentTurn(it.summary, it.cards, tier) } ?: askConfirm(cap, p.args, tier, mutableListOf(), mutableListOf()) }
             Policy.Decision.Allow -> {
                 val r = execute(cap, clean)
                 AgentTurn(r.summary, r.cards, tier, listOf(cap.id))
@@ -241,8 +250,20 @@ class Agent(
         }
     }
 
-    private fun askConfirm(cap: Capability, args: JsonObject, prompt: String, tier: String, cards: MutableList<Card>, calls: List<String>): AgentTurn {
-        val token = UUID.randomUUID().toString()
+    /** For things pressed or typed on a card: runs one capability with exactly these arguments, under the same rules. */
+    @Synchronized
+    fun direct(capabilityId: String, args: JsonObject): AgentTurn {
+        doneNow.clear()
+        return registry.get(capabilityId)?.let { callOnce(it, args, "fast-path") } ?: AgentTurn("That app isn't installed.")
+    }
+
+    private fun prepare(cap: Capability, args: JsonObject): CapabilityProvider.Prepared = try {
+        val p = registry.provider(cap.id)?.prepare(cap.id, args) ?: CapabilityProvider.Prepared(args)
+        CapabilityProvider.Prepared(if (p.problem == null) policy.validateArgs(cap, p.args).getOrThrow() else p.args, p.problem?.let { r -> r.copy(cards = r.cards.map { withSource(it, registry.appName(cap.appId)) }) })
+    } catch (e: Exception) { CapabilityProvider.Prepared(args, ToolResult.error("${registry.appName(cap.appId)} failed: ${e.message}")) }
+
+    private fun askConfirm(cap: Capability, args: JsonObject, tier: String, cards: MutableList<Card>, calls: List<String>): AgentTurn {
+        val prompt = policy.question(cap, args); val token = UUID.randomUUID().toString()
         pending = Pending(token, cap, args, tier)
         val app = registry.appName(cap.appId)
         cards += Card.Confirm("$prompt?", "Uses $app. Say yes or no.", token, app)
@@ -282,6 +303,9 @@ class Agent(
         is Card.Glance -> c.copy(source = s)
         is Card.Image -> c.copy(source = s)
         is Card.StreetMap -> c.copy(source = s)
+        is Card.Chat -> c.copy(source = s)
+        is Card.Inbox -> c.copy(source = s)
+        is Card.Call -> c.copy(source = s)
         is Card.Page -> c.copy(source = s)
         is Card.Web -> c.copy(source = s)
         is Card.Confirm -> c.copy(source = s)
@@ -318,3 +342,5 @@ class Agent(
 /** Convenience for providers: read a string argument. */
 fun JsonObject.str(name: String): String? = this[name]?.jsonPrimitive?.contentOrNull
 fun JsonObject.num(name: String): Double? = this[name]?.jsonPrimitive?.contentOrNull?.toDoubleOrNull()
+
+private val THANKS = Regex("(?i)(ok(ay)?,? )?(thanks|thank you|cheers)( a lot| so much| very much)?(,? (aurora|that'?s (great|good|perfect|all)))?[.! ]*")

@@ -1,7 +1,7 @@
 {
   "appId": "com.aurora.phonebook",
   "appName": "Phone book",
-  "versionName": "0.1.0",
+  "versionName": "0.2.0",
   "capabilities": [
     {
       "id": "com.aurora.phonebook.list",
@@ -27,12 +27,56 @@
     {
       "id": "com.aurora.phonebook.call",
       "title": "Call someone",
-      "description": "Phones a contact by name through the paired phone.",
-      "params": [{"name": "name", "type": "string", "description": "the person's name"}],
+      "description": "Phones a person by name, or a number. The user is asked first.",
+      "params": [{"name": "name", "type": "string", "description": "the person's name or a phone number"}],
       "permissions": ["android.permission.CALL_PHONE"],
       "risk": "sensitive",
       "confirm": "Call {name}",
       "examples": ["call {name}", "phone {name}", "ring {name}", "make a call to {name}", "give {name} a call", "dial {name}", "start a call with {name}"]
+    },
+    {
+      "id": "com.aurora.phonebook.answer",
+      "title": "Answer the phone",
+      "description": "Picks up the phone call that is coming in now.",
+      "permissions": ["android.permission.ANSWER_PHONE_CALLS"],
+      "risk": "act",
+      "examples": ["answer the call", "answer", "pick up", "answer the phone", "pick up the phone", "take the call", "accept the call"]
+    },
+    {
+      "id": "com.aurora.phonebook.hang_up",
+      "title": "Hang up or decline",
+      "description": "Ends the phone call, or declines the one that is ringing.",
+      "permissions": ["android.permission.ANSWER_PHONE_CALLS"],
+      "risk": "act",
+      "examples": ["hang up", "end the call", "decline the call", "decline", "reject the call", "end call", "hang up the phone", "don't answer"]
+    },
+    {
+      "id": "com.aurora.phonebook.mute",
+      "title": "Mute the call",
+      "description": "Turns the user's microphone off during a phone call.",
+      "risk": "act",
+      "examples": ["mute the call", "mute me", "mute", "mute my microphone"]
+    },
+    {
+      "id": "com.aurora.phonebook.unmute",
+      "title": "Unmute the call",
+      "description": "Turns the user's microphone on again during a phone call.",
+      "risk": "act",
+      "examples": ["unmute the call", "unmute me", "unmute", "unmute my microphone"]
+    },
+    {
+      "id": "com.aurora.phonebook.history",
+      "title": "Show recent calls",
+      "description": "Lists the phone calls made, received and missed.",
+      "permissions": ["android.permission.READ_CALL_LOG"],
+      "examples": ["show my recent calls", "show my call history", "call history", "recent calls", "who called me", "did anyone call"]
+    },
+    {
+      "id": "com.aurora.phonebook.missed",
+      "title": "Show missed calls",
+      "description": "Lists only the phone calls the user missed.",
+      "permissions": ["android.permission.READ_CALL_LOG"],
+      "examples": ["did I miss any calls", "show my missed calls", "missed calls", "any missed calls"]
     },
     {
       "id": "com.aurora.phonebook.delete",
