@@ -12,7 +12,7 @@
     {
       "id": "com.aurora.videos.play",
       "title": "Play a video",
-      "description": "Plays or watches a video, movie or clip on the lenses, by words in its name, or the newest one. Also resumes a paused video.",
+      "description": "Plays, puts on or watches a video, film, movie or clip on the lenses, by words in its name, or the newest one. Also resumes a paused video.",
       "params": [{"name": "query", "type": "string", "description": "words in the video's name; leave out for the newest or to resume", "required": false}],
       "risk": "act",
       "examples": ["play the {query} video", "play a video", "play my videos", "watch the {query} video", "resume the video", "continue the video", "play the video", "play video", "play my video", "watch a video", "watch video", "watch videos", "play a movie", "watch a movie", "play videos", "play a clip", "play the video of {query}", "play the video called {query}", "play video {query}", "play {query} video", "show the {query} video", "show a video", "unpause the video", "resume video", "keep playing the video", "start the video", "play the video again"]

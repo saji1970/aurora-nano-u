@@ -72,9 +72,15 @@ data class Live(val timer: String? = null, val stopwatch: String? = null, val na
 
 class ClockApp(private val store: AppStorage, private val clock: () -> Long, private val zone: ZoneId) : CapabilityProvider {
     private var timerEndsAt: Long? = null
+    private var timerLabel = ""
     private var watchStart: Long? = null
 
     private fun mmss(ms: Long): String { val s = ceil(ms / 1000.0).toLong(); return if (s >= 3600) "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60) else "%d:%02d".format(s / 60, s % 60) }
+    /** For speech: "9:10" could be heard as a time of day or as hours. */
+    private fun spoken(ms: Long): String {
+        val s = ceil(ms / 1000.0).toLong(); fun n(v: Long, w: String) = if (v == 0L) null else "$v $w" + if (v == 1L) "" else "s"
+        return listOfNotNull(n(s / 3600, "hour"), n(s / 60 % 60, "minute"), if (s >= 3600) null else n(s % 60, "second")).joinToString(" ")
+    }
     private fun at(ms: Long) = Instant.ofEpochMilli(ms).atZone(zone)
     private fun alarmText(a: AppData.Alarm): String {
         val t = at(a.at); val day = if (t.toLocalDate() == at(clock()).toLocalDate()) "today" else "tomorrow"
@@ -90,15 +96,15 @@ class ClockApp(private val store: AppStorage, private val clock: () -> Long, pri
             val m = args.num("minutes") ?: 1.0
             if (m <= 0 || m > 24 * 60) ToolResult.error("A timer must be between 1 second and 24 hours.")
             else {
-                timerEndsAt = clock() + (m * 60_000).toLong()
+                timerEndsAt = clock() + (m * 60_000).toLong(); timerLabel = args.str("label").orEmpty().trim()
                 val label = if (m < 1) "${(m * 60).roundToInt()} sec" else if (m == m.toLong().toDouble()) "${m.toLong()} min" else "$m min"
-                ToolResult.ok("Timer set for $label.", cards = listOf(Card.Glance(label, "timer started")))
+                ToolResult.ok("Timer set for $label.", cards = listOf(Card.Glance(label, "timer started" + if (timerLabel.isEmpty()) "" else " · $timerLabel")))
             }
         }
         "timer_status" -> {
             val end = timerEndsAt
             if (end == null || end <= clock()) ToolResult.ok("No timer is running.")
-            else mmss(end - clock()).let { ToolResult.ok("$it left on the timer.", cards = listOf(Card.Glance(it, "left on timer"))) }
+            else ToolResult.ok("${spoken(end - clock())} left on the timer.", cards = listOf(Card.Glance(mmss(end - clock()), "left on timer")))
         }
         "alarm" -> {
             val t = WhenParser.time(args.str("time").orEmpty())
@@ -141,7 +147,7 @@ class ClockApp(private val store: AppStorage, private val clock: () -> Long, pri
     /** Fills in the running clocks and rings anything that is due (each rings once). */
     @Synchronized fun live(): Live {
         val now = clock(); val rang = mutableListOf<String>()
-        timerEndsAt?.let { if (it <= now) { timerEndsAt = null; rang += "Time's up. Your timer has finished." } }
+        timerEndsAt?.let { if (it <= now) { timerEndsAt = null; rang += if (timerLabel.isEmpty()) "Time's up. Your timer has finished." else "Time's up: $timerLabel." } }
         val (due, later) = store.data.alarms.partition { it.at <= now }
         if (due.isNotEmpty()) {
             store.update { it.copy(alarms = later) }
@@ -220,11 +226,11 @@ class TextpadApp(private val store: AppStorage) : CapabilityProvider {
         "append" -> {
             val q = args.str("note")?.takeIf { it.isNotBlank() }
             val hit = if (q == null) store.data.notes.withIndex().firstOrNull() else find(q)
-            if (hit == null) ToolResult.ok("I couldn't find that note.")
+            if (hit == null) ToolResult.ok("I couldn't find that note." + if (store.data.notes.isEmpty()) "" else " Your notes are: ${store.data.notes.take(8).joinToString("; ")}.")
             else {
                 val t = hit.value + "\n" + args.str("text").orEmpty().trim().capital()
                 store.update { d -> d.copy(notes = d.notes.mapIndexed { i, n -> if (i == hit.index) t else n }) }
-                ToolResult.ok("Added to your note.", cards = listOf(Card.Text("Note", t)))
+                ToolResult.ok("Added to the note that starts \"${hit.value.lineSequence().first().take(60)}\".", cards = listOf(Card.Text("Note", t)))
             }
         }
         "list" -> store.data.notes.let { l ->
@@ -317,7 +323,7 @@ class PhotosApp(private val store: AppStorage, private val clock: () -> Long) : 
             "show" -> {
                 val q = args.str("query")?.takeIf { it.isNotBlank() && it.lowercase() !in setOf("newest", "latest", "last", "recent", "all", "photo", "photos") }
                 val hit = if (q == null) all.first() else all.filter { overlap(q, it.nameWithoutExtension) > 0 }.maxByOrNull { overlap(q, it.nameWithoutExtension) }
-                if (hit == null) ToolResult.ok("No photo is called \"$q\". You have ${all.size} photos.") else view(all, all.indexOf(hit))
+                if (hit == null) ToolResult.ok("No photo is called \"$q\". Your photos are: ${all.take(12).joinToString(", ") { it.nameWithoutExtension }}.") else view(all, all.indexOf(hit))
             }
             "next" -> view(all, if (at < 0) 0 else (at + 1) % all.size)
             "previous" -> view(all, if (at < 0) 0 else (at - 1 + all.size) % all.size)
@@ -387,7 +393,7 @@ class GpsApp(private val clock: () -> Long) : CapabilityProvider {
             if (hits.isEmpty()) ToolResult.ok("There is no $k in the practice town.")
             else {
                 val items = hits.map { "${it.name} · ${PracticeTown.route(from, it.node).metres.roundToInt()} m" }
-                ToolResult.ok("The nearest is ${hits.first().name}, ${items.first().substringAfter("· ").replace(" m", " metres")} away.",
+                ToolResult.ok(if (hits.first().node == from) "You're right by ${hits.first().name}." else "The nearest is ${hits.first().name}, ${items.first().substringAfter("· ").replace(" m", " metres")} away.",
                     cards = listOf(Card.ListCard("${k.capital()} nearby", items), Card.Action("Directions to ${hits.first().name}", utterance = "navigate to ${hits.first().name}")))
             }
         }

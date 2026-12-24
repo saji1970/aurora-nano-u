@@ -37,14 +37,14 @@
     {
       "id": "aurora.system.recall",
       "title": "Recall something remembered",
-      "description": "Looks up facts the user asked Aurora to remember earlier. Use for questions like 'where did I park'.",
+      "description": "Looks up facts the user asked Aurora to remember earlier. Use for questions like 'where did I park'. Not for notes: those are in the text pad.",
       "params": [{ "name": "topic", "type": "string", "description": "what to look for", "required": false }],
       "examples": ["where did i {topic}", "what do you remember about {topic}", "what did i tell you about {topic}", "what do you remember"]
     },
     {
       "id": "aurora.system.apps",
       "title": "List installed apps",
-      "description": "Shows all the apps installed on the glasses, as on a home screen.",
+      "description": "Shows all the apps installed on the glasses, as on a home screen: what the user can open or do here.",
       "examples": ["what apps do i have", "list my apps", "which apps are installed", "show all apps", "show all my apps", "show all the apps", "show my apps", "show apps", "show the apps", "open apps", "all apps", "apps", "list all apps", "list apps", "home", "home screen", "go home", "open the home screen", "show the home screen", "what can you do", "menu", "open the menu"]
     },
     {
@@ -67,7 +67,7 @@
     {
       "id": "aurora.system.forget",
       "title": "Forget everything remembered",
-      "description": "Deletes every fact Aurora has remembered and the conversation so far.",
+      "description": "Deletes every fact Aurora has remembered and the conversation so far. Only when the user asks to forget everything.",
       "risk": "sensitive",
       "confirm": "Delete everything Aurora remembers",
       "examples": ["forget everything", "delete my memories"]

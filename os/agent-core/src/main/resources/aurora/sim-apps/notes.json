@@ -6,7 +6,7 @@
     {
       "id": "com.aurora.notes.create",
       "title": "Create a note",
-      "description": "Saves a short text note or list item.",
+      "description": "Saves a new short text note or list item; use it to jot or write anything down.",
       "params": [{"name": "text", "type": "string", "description": "the note text"}],
       "risk": "act",
       "examples": ["take a note {text}", "note {text}", "add {text} to my notes", "write down {text}", "take a note that {text}", "make a note {text}", "make a note that {text}", "make a note to {text}", "write a note {text}", "new note {text}", "add a note {text}", "create a note {text}", "save a note {text}", "note that {text}", "note down {text}", "write down that {text}", "jot down {text}"]
@@ -14,7 +14,7 @@
     {
       "id": "com.aurora.notes.append",
       "title": "Add to a note",
-      "description": "Adds more text to the end of a note that already exists.",
+      "description": "Adds more text to a note that already exists. Only when the user mentions that existing note; to write down something new, create a note.",
       "params": [{"name": "text", "type": "string", "description": "the text to add"}, {"name": "note", "type": "string", "description": "words from the existing note; leave out for the newest", "required": false}],
       "risk": "act",
       "examples": ["add {text} to the note about {note}", "add {text} to my last note"]
@@ -28,7 +28,7 @@
     {
       "id": "com.aurora.notes.search",
       "title": "Search notes",
-      "description": "Finds notes containing some words.",
+      "description": "Finds what the user wrote down earlier: notes in the text pad containing some words.",
       "params": [{"name": "query", "type": "string", "description": "words to look for"}],
       "examples": ["find my note about {query}", "search notes for {query}", "find the note about {query}", "find notes about {query}", "show my note about {query}", "show my notes about {query}", "search my notes for {query}"]
     },

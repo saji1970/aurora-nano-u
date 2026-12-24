@@ -7,6 +7,8 @@ import com.aurora.agent.agent.Memory
 import com.aurora.agent.agent.ModelRouter
 import com.aurora.agent.agent.Policy
 import com.aurora.agent.capability.CapabilityRegistry
+import com.aurora.agent.llm.ChatMessage
+import com.aurora.agent.llm.GenerateOptions
 import com.aurora.agent.llm.LlmEngine
 import com.aurora.agent.llm.OpenAiCompatEngine
 import com.aurora.agent.store.StoreClient
@@ -98,6 +100,8 @@ fun main(args: Array<String>) {
     }
     server.executor = java.util.concurrent.Executors.newCachedThreadPool() // the page keeps polling while the model thinks
     check(PAGE.isNotEmpty())
+    // Loading a model takes several seconds; do it now instead of during the first request.
+    sim.models.choose(sim.device).engine?.let { e -> kotlin.concurrent.thread(isDaemon = true) { runCatching { e.chat(listOf(ChatMessage("user", "Reply {}")), GenerateOptions(maxTokens = 4)) } } }
     server.start()
     println("Aurora OS simulator: http://localhost:$port  (model tier now: ${sim.models.choose(sim.device).tier}, store: ${sim.storeUrl})")
 }

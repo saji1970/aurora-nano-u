@@ -46,7 +46,7 @@ In the simulator the model handles every request while one is connected; untick 
 ## Tests
 
 ```sh
-cd os && gradle :agent-core:test            # agent runtime and basic apps, 29 tests
+cd os && gradle :agent-core:test            # agent runtime and basic apps, 31 tests
 cd os/store && npm test                      # store, 6 tests
 make -C os/kernel/test                       # touchpad: swipe gestures (6), mouse mode + chip set-up (12)
 ```

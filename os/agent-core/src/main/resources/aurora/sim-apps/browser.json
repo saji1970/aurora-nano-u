@@ -22,7 +22,7 @@
     {
       "id": "com.aurora.browser.link",
       "title": "Open a link on the page",
-      "description": "Opens a numbered link or search result from the web page on the lenses.",
+      "description": "Opens a numbered link or search result from the web page on the lenses. Only when the user asks to open one.",
       "params": [{"name": "number", "type": "integer", "description": "the link's number"}],
       "permissions": ["android.permission.INTERNET"],
       "examples": ["open link {number}", "open result {number}", "link {number}", "open the link {number}", "open link number {number}", "open number {number}", "click link {number}", "click on link {number}", "go to link {number}", "result {number}", "open the result {number}"]

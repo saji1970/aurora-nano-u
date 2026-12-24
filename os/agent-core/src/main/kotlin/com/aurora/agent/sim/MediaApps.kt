@@ -173,7 +173,7 @@ class BrowserApp(private val web: WebFetcher) : CapabilityProvider {
                 else if (v.part + 1 >= v.page.parts.size) ToolResult.ok("That's the end of the page.", cards = cards(v))
                 else { v.part++; show(v) }
             }
-            "back" -> if (history.size < 2) ToolResult.ok("There is no earlier page.") else { history.removeLast(); show(history.last()) }
+            "back" -> if (history.size < 2) ToolResult.ok("There is no earlier page.") else { history.removeLast(); show(history.last()).let { it.copy(summary = "Went back. Now showing: ${it.summary}") } }
             else -> ToolResult.error("unknown browser command")
         }
     } catch (e: java.net.UnknownHostException) { ToolResult.ok("I couldn't find that website. Check the address and the internet connection.")
@@ -192,23 +192,26 @@ class BrowserApp(private val web: WebFetcher) : CapabilityProvider {
 
     private fun search(q: String): ToolResult {
         if (q.isBlank()) return ToolResult.error("What should I search for?")
-        val p = web.get("https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=6&format=json&srsearch=" + URLEncoder.encode(q, "UTF-8"))
-        val hits = Json.parseToJsonElement(p.body).jsonObject["query"]?.jsonObject?.get("search")?.jsonArray.orEmpty().map { it.jsonObject }
+        val p = web.get("https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=6&prop=extracts&exintro=1&explaintext=1&exsentences=3&exlimit=6&format=json&gsrsearch=" + URLEncoder.encode(q, "UTF-8"))
+        val hits = Json.parseToJsonElement(p.body).jsonObject["query"]?.jsonObject?.get("pages")?.jsonObject?.values.orEmpty().map { it.jsonObject }
+            .sortedBy { it["index"]?.jsonPrimitive?.content?.toIntOrNull() ?: 99 }
         if (hits.isEmpty()) return ToolResult.ok("I found nothing for \"$q\" on Wikipedia.")
-        fun JsonObject.text(k: String) = Reader.of(WebPage(p.url, "text/html", this[k]!!.jsonPrimitive.content)).parts.joinToString(" ")
-        val links = hits.map { h -> h.text("title") to "https://en.wikipedia.org/wiki/" + URLEncoder.encode(h["title"]!!.jsonPrimitive.content.replace(' ', '_'), "UTF-8") }
-        return push(View(p.url, Reader("Results for $q", listOf(hits.first().text("snippet") + "…"), links)))
+        val titles = hits.map { it["title"]!!.jsonPrimitive.content }
+        val about = hits.first()["extract"]?.jsonPrimitive?.content.orEmpty().replace(Regex("\\s+"), " ").trim().take(420)
+        return push(View(p.url, Reader("Results for $q", listOf(about), titles.map { it to "https://en.wikipedia.org/wiki/" + URLEncoder.encode(it.replace(' ', '_'), "UTF-8") })))
     }
 
     private fun show(v: View): ToolResult {
         val r = v.page; val text = r.parts.getOrElse(v.part) { "" }
         val isSearch = r.title.startsWith("Results for ") && "/w/api.php" in v.url
-        val spoken = if (isSearch) "Top result: ${r.links.first().first}. Say \"open link 1\" to read it." else r.title + (if (v.part > 0) ", part ${v.part + 1}." else ".")
-        return ToolResult.ok(spoken, JsonObject(mapOf("text" to JsonPrimitive(text), "links" to JsonArray(r.links.take(8).mapIndexed { i, l -> JsonPrimitive("${i + 1}. ${l.first}") }))), cards(v, isSearch))
+        val spoken = if (isSearch) "${r.title}. First: ${r.links.first().first}." else r.title + (if (v.part > 0) ", part ${v.part + 1}." else ".")
+        val data = buildMap { put("text", JsonPrimitive(text)); if (isSearch) put("results", JsonArray(r.links.mapIndexed { i, l -> JsonPrimitive("${i + 1}. ${l.first}") })) }
+        return ToolResult.ok(spoken, JsonObject(data), cards(v, isSearch))
     }
 
     private fun cards(v: View, isSearch: Boolean = false): List<Card> = buildList {
         val r = v.page; val host = if (isSearch) "Wikipedia search" else URI(v.url).host.removePrefix("www.")
+        if (isSearch && r.parts.first().isNotEmpty()) add(Card.Text(r.links.first().first, r.parts.first(), "Wikipedia"))
         if (!isSearch) r.parts.getOrNull(v.part)?.let { add(Card.Text("${r.title} · ${v.part + 1} of ${r.parts.size}", it, "Web browser · $host")) }
         if (!isSearch && v.part + 1 < r.parts.size) add(Card.Action("Read more", utterance = "read more"))
         r.links.take(if (isSearch) 6 else 12).forEachIndexed { i, l -> add(Card.Action("${i + 1}. ${l.first}", utterance = "open link ${i + 1}", source = if (isSearch) "Wikipedia search" else null)) }

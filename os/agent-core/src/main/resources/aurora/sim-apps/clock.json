@@ -12,21 +12,21 @@
     {
       "id": "com.aurora.clock.timer",
       "title": "Start a timer",
-      "description": "Starts a countdown timer for a length of time. Use an alarm instead for a time of day.",
-      "params": [{"name": "minutes", "type": "number", "description": "length in minutes; 30 seconds is 0.5"}],
+      "description": "Starts a countdown timer. Use it for any length of time from now, including reminders such as 'remind me in half an hour' (30 minutes).",
+      "params": [{"name": "minutes", "type": "number", "description": "length in minutes; 30 seconds is 0.5"}, {"name": "label", "type": "string", "description": "what it is for, only if the user said", "required": false}],
       "risk": "act",
       "examples": ["set a timer for {minutes} minutes", "timer {minutes} minutes", "set a {minutes} minute timer", "start a {minutes} minute timer", "set a timer for {minutes} minute", "start a timer for {minutes} minutes", "timer for {minutes} minutes", "{minutes} minute timer", "{minutes} minutes timer", "count down {minutes} minutes", "start a {minutes} minutes timer"]
     },
     {
       "id": "com.aurora.clock.timer_status",
       "title": "Time left on timer",
-      "description": "Says how long is left on the running timer.",
+      "description": "Says how long is left on the running timer or reminder.",
       "examples": ["how long is left", "how much time is left on the timer", "timer status", "how much time is left", "how long is left on the timer", "check the timer", "show the timer", "show my timer"]
     },
     {
       "id": "com.aurora.clock.alarm",
       "title": "Set an alarm",
-      "description": "Sets an alarm that rings at a time of day, for example to wake or get the user up at 7 am or half past six.",
+      "description": "Sets an alarm that rings at a time of day, for example to wake or get the user up at 7 am or half past six. Only for a clock time, not for 'in 20 minutes'.",
       "params": [{"name": "time", "type": "string", "description": "time of day, e.g. 7:00 am or 18:30"}, {"name": "label", "type": "string", "description": "what it is for", "required": false}],
       "risk": "act",
       "examples": ["set an alarm for {time}", "wake me up at {time}", "alarm at {time}", "set alarm for {time}", "set an alarm at {time}", "set alarm at {time}", "set the alarm for {time}", "wake me at {time}", "set a {time} alarm", "set an alarm for {time} for {label}"]
@@ -48,7 +48,7 @@
     {
       "id": "com.aurora.clock.stopwatch",
       "title": "Stopwatch",
-      "description": "Starts, stops or checks the stopwatch, which counts up.",
+      "description": "Starts, stops or checks the stopwatch, which counts up from zero to time how long something takes. Use it when the user wants timing but gives no length.",
       "params": [{"name": "action", "type": "string", "description": "what to do", "enum": ["start", "stop", "check"]}],
       "risk": "act",
       "examples": ["{action} the stopwatch", "{action} stopwatch"]

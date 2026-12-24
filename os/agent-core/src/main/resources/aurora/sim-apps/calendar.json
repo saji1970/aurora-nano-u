@@ -14,7 +14,7 @@
     {
       "id": "com.aurora.calendar.show",
       "title": "Show my calendar",
-      "description": "Shows the events, meetings and appointments on a day, or what is coming up next when no day is given.",
+      "description": "Shows what is happening: the events, meetings, appointments and plans on a day, or what is coming up next when no day is given.",
       "params": [{"name": "day", "type": "string", "description": "today, tomorrow, a weekday, or YYYY-MM-DD", "required": false}],
       "examples": ["what's on my calendar {day}", "show my calendar", "open calendar", "what's on my calendar", "what do i have {day}", "am i busy {day}", "open my calendar", "open the calendar", "show calendar", "show my calendar for {day}", "show my calendar {day}", "what's on my calendar for {day}", "what's on {day}", "what's in my calendar", "what's coming up", "what's my schedule", "what's my schedule {day}", "show my schedule", "show my events", "show my appointments", "do i have anything {day}", "do i have any meetings {day}", "am i free {day}", "what am i doing {day}"]
     },

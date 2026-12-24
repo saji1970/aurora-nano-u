@@ -4,7 +4,7 @@
   "versionName": "0.1.0",
   "capabilities": [
     { "id": "com.aurora.camera.photo", "title": "Take a photo",
-      "description": "Takes a photo of what the wearer is looking at. The privacy LED lights while the camera is on.",
+      "description": "Takes a new photo of what the wearer is looking at. The privacy LED lights while the camera is on.",
       "permissions": ["android.permission.CAMERA"], "risk": "act",
       "examples": ["take a photo", "take a picture", "snap a photo", "photo"], "returns": "the photo's file name" },
     { "id": "com.aurora.camera.video", "title": "Record a video",

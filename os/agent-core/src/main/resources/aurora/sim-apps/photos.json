@@ -6,7 +6,7 @@
     {
       "id": "com.aurora.photos.show",
       "title": "Show my photos",
-      "description": "Opens the photo viewer on the newest photo or picture, or on one whose name matches some words.",
+      "description": "Opens the photo viewer to look, browse or flick through photos, pictures and snaps already taken, starting at the newest or at one whose name matches some words.",
       "params": [{"name": "query", "type": "string", "description": "words in the photo's name, e.g. beach", "required": false}],
       "examples": ["show my photos", "open photos", "open photo viewer", "show my pictures", "show the {query} photo", "show me the {query} photo", "show my last photo", "show photos", "open my photos", "open the photos", "open gallery", "open the gallery", "show my gallery", "open the photo viewer", "photo viewer", "show the photos", "show all my photos", "show my latest photo", "show the last photo", "show my newest photo", "show photo of {query}", "show a photo of {query}", "show the photo of {query}", "show photos of {query}", "show my {query} photo", "show my {query} photos", "photos"]
     },

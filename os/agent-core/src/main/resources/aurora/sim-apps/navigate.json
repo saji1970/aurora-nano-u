@@ -28,14 +28,14 @@
     {
       "id": "com.aurora.navigate.stop",
       "title": "Stop directions",
-      "description": "Ends the route that is running.",
+      "description": "Ends, cancels or forgets the directions and route that are running.",
       "risk": "act",
       "examples": ["stop navigation", "stop directions", "end route", "cancel navigation", "stop the navigation", "stop navigating", "stop the directions", "cancel the route", "stop the route"]
     },
     {
       "id": "com.aurora.navigate.nearby",
       "title": "Find places nearby",
-      "description": "Finds nearby places of a kind, such as coffee, pharmacy or train station.",
+      "description": "Finds nearby places of a kind, such as coffee, somewhere to eat (restaurant), pharmacy, bank or train station.",
       "params": [{"name": "kind", "type": "string", "description": "kind of place"}],
       "permissions": ["android.permission.ACCESS_FINE_LOCATION"],
       "examples": ["find {kind} nearby", "find a {kind} nearby", "where is the nearest {kind}", "{kind} near me", "show {kind} nearby", "find {kind} near me", "find the nearest {kind}", "where's the nearest {kind}", "nearest {kind}", "is there a {kind} nearby", "is there a {kind} near me", "where can i find a {kind}"]

@@ -69,6 +69,7 @@ class BasicAppsTest {
         val p = phone()
         p.ask("set a timer for 5 minutes"); now = now.plusMinutes(2)
         assertEquals("3:00", p.apps.live().timer)
+        assertEquals("3 minutes left on the timer.", p.ask("how long is left").reply)
         now = now.plusMinutes(3)
         assertEquals(1, p.apps.live().events.size); assertTrue(p.apps.live().events.isEmpty())
         assertEquals("Alarm set for 7:00 AM tomorrow.", p.ask("wake me up at 7 am").reply)
@@ -163,7 +164,7 @@ class BasicAppsTest {
         val asked = mutableListOf<String>()
         val web = WebFetcher { url ->
             asked += url
-            val body = if ("api.php" in url) """{"query":{"search":[{"title":"Solar eclipse","snippet":"A <span>solar eclipse</span> &amp; more"}]}}"""
+            val body = if ("api.php" in url) """{"query":{"pages":{"9":{"index":2,"title":"Moon","extract":"The Moon."},"5":{"index":1,"title":"Solar eclipse","extract":"The Moon covers the Sun."}}}}"""
             else "<html><head><title>News &amp; more</title><script>var x='<p>no</p>'</script></head><body><nav><a href='/nav'>Menu item</a></nav><h1>Hello</h1><p>First &#8211; text.</p>" +
                 "<p>${"Long sentence here. ".repeat(60)}</p><a href='/story?a=1&amp;b=2'>The big <b>story</b></a><a href='javascript:bad()'>Bad link</a></body></html>"
             WebPage(url, if ("api.php" in url) "application/json" else "text/html; charset=utf-8", body)
@@ -178,7 +179,9 @@ class BasicAppsTest {
         agent.handle("open link 1"); assertEquals("https://example.com/story?a=1&b=2", asked.last())
         assertEquals("There is no link 9 on this page.", agent.handle("open link 9").reply)
         assertTrue(agent.handle("go back").reply.contains("part 2"))
-        assertTrue(agent.handle("search the web for solar eclipse").reply.startsWith("Top result: Solar eclipse"))
+        val found = agent.handle("search the web for solar eclipse")
+        assertEquals("Results for solar eclipse. First: Solar eclipse.", found.reply)
+        assertTrue(found.cards.any { it is Card.Text && it.body == "The Moon covers the Sun." })
         agent.handle("open link 1"); assertEquals("https://en.wikipedia.org/wiki/Solar_eclipse", asked.last())
     }
 
@@ -260,5 +263,26 @@ class BasicAppsTest {
             val id = sim.registry.installedApps().entries.first { it.value == t.label }.key
             assertTrue(sim.agent.handle(t.utterance!!).calls.single().startsWith("$id."), "${t.label}: ${t.utterance}")
         }
+    }
+
+    @Test fun `a repeated identical action runs only once, and every app's commands can be reached`() {
+        val call = """{"call":{"capability":"com.aurora.notes.create","args":{"text":"milk"}}}"""
+        val e = ScriptedEngine(listOf(call, call, """{"reply":"Saved."}"""))
+        val p = phone(e, modelFirst = true)
+        assertEquals(listOf("com.aurora.notes.create"), p.ask("zzz").calls)
+        assertTrue(e.prompts[0].first().content.contains("com.aurora.clock.alarm(time, label?)"))
+        assertTrue(e.prompts[2].last().content.contains("already done"))
+    }
+
+    @Test fun `a claim without an action is challenged, and later requests show what was really done`() {
+        val e = ScriptedEngine(listOf("""{"reply":"I've saved that for you."}""", """{"call":{"capability":"com.aurora.notes.create","args":{"text":"tulips"}}}""", """{"reply":"Saved."}""",
+            """{"call":{"capability":"com.aurora.phonebook.list","args":{}}}""", """{"reply":"Mum, Priya and Sam."}"""))
+        val p = phone(e, modelFirst = true)
+        assertEquals(listOf("com.aurora.notes.create"), p.ask("take this down, tulips").calls)
+        assertTrue(e.prompts[1].last().content.startsWith("CHECK:"))
+        p.ask("who is in my contacts")
+        assertTrue(e.prompts[3].any { it.role == "assistant" && "com.aurora.notes.create" in it.content }) // history keeps the action
+        assertTrue("Priya" in e.prompts[4].last().content) // the names themselves reach the model
+        assertEquals("Hello!", phone(ScriptedEngine(listOf("""{"reply":"Hello!"}""")), modelFirst = true).ask("hi there").reply)
     }
 }
