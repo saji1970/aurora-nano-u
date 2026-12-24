@@ -33,3 +33,21 @@ OpenSBI, Linux and BusyBox.
 The camera scene, the phone network and the SD card in the test bench are
 models. "find red" looks for a colour with hand-set weights on the NPU; it is not
 a trained detector.
+
+## What a session looks like
+
+[docs/boot-log.txt](docs/boot-log.txt) is a complete `make boot`: boot, eleven
+typed lines, clean power off. It took 49 minutes for 191 million clocks. These
+screens were read back from the chip's display output:
+
+| | |
+| --- | --- |
+| ![status](docs/img/status.png) | ![find red](docs/img/find-red.png) |
+| ![photo](docs/img/photo.png) | ![text sent](docs/img/text-sent.png) |
+
+Known limits of this session:
+
+- OpenSBI and Linux were placed in memory by the test bench. Loading from the SD
+  card is tested with the self test only (`make sdboot`), not yet with Linux.
+- The 5G state in the top right corner updates only when you ask for "signal".
+- The box from "find red" follows a grid of 20 x 20 pixel tiles, so it is coarse.

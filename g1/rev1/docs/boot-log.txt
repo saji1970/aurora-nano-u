@@ -1,0 +1,217 @@
+build/sd.img: 50331648 bytes, 3 boot file(s), root partition
+g1r1sim: loaded linux/fw_jump.bin (273448 bytes) at 0x80000000
+g1r1sim: loaded linux/Image (5817816 bytes) at 0x80200000
+g1r1sim: loaded linux/aurora-g1r1.dtb (3413 bytes) at 0x87000000
+g1r1sim: SD card sd.img, 49152 KB
+
+Aurora G1 rev 1 boot ROM
+boot: DRAM
+
+OpenSBI v1.6
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name               : Aurora G1 rev 1
+Platform Features           : medeleg
+Platform HART Count         : 1
+Platform IPI Device         : aclint-mswi
+Platform Timer Device       : aclint-mtimer @ 1000000Hz
+Platform Console Device     : uart8250
+Platform HSM Device         : ---
+Platform PMU Device         : ---
+Platform Reboot Device      : syscon-reboot
+Platform Shutdown Device    : syscon-poweroff
+Platform Suspend Device     : ---
+Platform CPPC Device        : ---
+Firmware Base               : 0x80000000
+Firmware Size               : 325 KB
+Firmware RW Offset          : 0x40000
+Firmware RW Size            : 69 KB
+Firmware Heap Offset        : 0x48000
+Firmware Heap Size          : 37 KB (total), 2 KB (reserved), 11 KB (used), 23 KB (free)
+Firmware Scratch Size       : 4096 B (total), 432 B (used), 3664 B (free)
+Runtime SBI Version         : 2.0
+Standard SBI Extensions     : ipi,pmu,srst,hsm,rfnc,time,base,legacy,dbcn
+Experimental SBI Extensions : sse,fwft
+
+Domain0 Name                : root
+Domain0 Boot HART           : 0
+Domain0 HARTs               : 0*
+Domain0 Region00            : 0x0000000010000000-0x0000000010000fff M: (I,R,W) S/U: (R,W)
+Domain0 Region01            : 0x0000000010100000-0x0000000010100fff M: (I,R,W) S/U: (R,W)
+Domain0 Region02            : 0x0000000002000000-0x000000000200ffff M: (I,R,W) S/U: ()
+Domain0 Region03            : 0x0000000080040000-0x000000008005ffff M: (R,W) S/U: ()
+Domain0 Region04            : 0x0000000080000000-0x000000008003ffff M: (R,X) S/U: ()
+Domain0 Region05            : 0x000000000c000000-0x000000000fffffff M: (I,R,W) S/U: (R,W)
+Domain0 Region06            : 0x0000000000000000-0xffffffffffffffff M: () S/U: (R,W,X)
+Domain0 Next Address        : 0x0000000080200000
+Domain0 Next Arg1           : 0x0000000082200000
+Domain0 Next Mode           : S-mode
+Domain0 SysReset            : yes
+Domain0 SysSuspend          : yes
+
+Boot HART ID                : 0
+Boot HART Domain            : root
+Boot HART Priv Version      : v1.12
+Boot HART Base ISA          : rv64imafdcb
+Boot HART ISA Extensions    : zihpm,zicbom
+Boot HART PMP Count         : 8
+Boot HART PMP Granularity   : 3 bits
+Boot HART PMP Address Bits  : 54
+Boot HART MHPM Info         : 6 (0x000001f8)
+Boot HART Debug Triggers    : 0 triggers
+Boot HART MIDELEG           : 0x0000000000000222
+Boot HART MEDELEG           : 0x000000000000b109
+Linux version 6.12.0-aurora (root@vm) (riscv64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.42) #2 Thu Dec 24 19:19:16 UTC 2026
+Machine model: Aurora G1 rev 1
+SBI specification v2.0 detected
+SBI implementation ID=0x1 Version=0x10006
+SBI TIME extension detected
+SBI IPI extension detected
+SBI RFENCE extension detected
+SBI SRST extension detected
+SBI DBCN extension detected
+earlycon: sbi0 at I/O port 0x0 (options '')
+printk: legacy bootconsole [sbi0] enabled
+OF: reserved mem: 0x0000000080000000..0x000000008003ffff (256 KiB) nomap non-reusable mmode_resv1@80000000
+OF: reserved mem: 0x0000000080040000..0x000000008005ffff (128 KiB) nomap non-reusable mmode_resv0@80040000
+Reserved memory: created DMA memory pool at 0x00000000c7100000, size 15 MiB
+OF: reserved mem: initialized node dma@c7100000, compatible id shared-dma-pool
+OF: reserved mem: 0x00000000c7100000..0x00000000c7ffffff (15360 KiB) nomap non-reusable dma@c7100000
+Zone ranges:
+  DMA32    [mem 0x0000000080000000-0x0000000086ffffff]
+  Normal   empty
+Movable zone start for each node
+Early memory node ranges
+  node   0: [mem 0x0000000080000000-0x000000008005ffff]
+  node   0: [mem 0x0000000080060000-0x0000000086ffffff]
+Initmem setup node 0 [mem 0x0000000080000000-0x0000000086ffffff]
+riscv: base ISA extensions acdfim
+riscv: ELF capabilities acdfim
+Kernel command line: console=ttyS0,115200 earlycon=sbi lpj=250000
+Dentry cache hash table entries: 16384 (order: 5, 131072 bytes, linear)
+Inode-cache hash table entries: 8192 (order: 4, 65536 bytes, linear)
+Built 1 zonelists, mobility grouping on.  Total pages: 28672
+mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+software IO TLB: SWIOTLB bounce buffer size adjusted to 0MB
+software IO TLB: area num 1.
+software IO TLB: mapped [mem 0x0000000086df6000-0x0000000086e36000] (0MB)
+SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=1, Nodes=1
+NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+riscv-intc: 64 local interrupts mapped
+clocksource: riscv_clocksource: mask: 0xffffffffffffffff max_cycles: 0x1d854df40, max_idle_ns: 3526361616960 ns
+sched_clock: 64 bits at 1000kHz, resolution 1000ns, wraps every 2199023255500ns
+Console: colour dummy device 80x25
+Calibrating delay loop (skipped) preset value.. 50.00 BogoMIPS (lpj=250000)
+pid_max: default: 32768 minimum: 301
+Mount-cache hash table entries: 512 (order: 0, 4096 bytes, linear)
+Mountpoint-cache hash table entries: 512 (order: 0, 4096 bytes, linear)
+ASID allocator using 16 bits (65536 entries)
+Memory: 105288K/114688K available (2144K kernel code, 650K rwdata, 686K rodata, 2195K init, 308K bss, 8476K reserved, 0K cma-reserved)
+devtmpfs: initialized
+clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns
+futex hash table entries: 256 (order: 0, 6144 bytes, linear)
+DMA: preallocated 128 KiB GFP_KERNEL pool for atomic allocations
+DMA: preallocated 128 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
+cpu0: Ratio of byte access time to unaligned word access is 0.01, unaligned accesses are slow
+platform soc: Fixed dependency cycle(s) with /soc/interrupt-controller@c000000
+platform soc: Fixed dependency cycle(s) with /soc/interrupt-controller@c000000
+mc: Linux media interface: v0.10
+videodev: Linux video capture interface: v2.00
+clocksource: Switched to clocksource riscv_clocksource
+workingset: timestamp_bits=62 max_order=15 bucket_order=0
+riscv-plic: interrupt-controller@c000000: mapped 31 interrupts with 1 handlers for 2 contexts.
+Serial: 8250/16550 driver, 2 ports, IRQ sharing disabled
+printk: legacy console [ttyS0] disabled
+10000000.serial: ttyS0 at MMIO 0x10000000 (irq = 1, base_baud = 3125000) is a 16550A
+printk: legacy console [ttyS0] enabled
+printk: legacy console [ttyS0] enabled
+printk: legacy bootconsole [sbi0] disabled
+printk: legacy bootconsole [sbi0] disabled
+10010000.serial: ttyS1 at MMIO 0x10010000 (irq = 2, base_baud = 3125000) is a 16550A
+sifive_spi 10300000.spi: mapped; irq=3, cs=1
+mmc_spi spi0.0: SD/MMC host mmc0, no WP, no poweroff, cd polling
+aurora-npu 40000000.npu: Aurora-Nano NPU ready
+aurora-fb 43000000.display: assigned reserved memory node dma@c7100000
+aurora-fb 43000000.display: fb0: 640x480 RGB565
+aurora-cam 43010000.camera: assigned reserved memory node dma@c7100000
+aurora-cam 43010000.camera: video0: 320x240 RGB565
+clk: Disabling unused clocks
+Freeing unused kernel image (initmem) memory: 2192K
+Kernel memory protection not selected by kernel config.
+Run /init as init process
+mmc0: problem reading Bus Speed modes
+mmc0: host does not support reading read-only switch, assuming write-enable
+mmc0: new SDHC card on SPI
+mmcblk0: mmc0:0000 G1SD 48.0 MiB
+aurora-init: Aurora OS starting
+ mmcblk0: p1
+EXT4-fs (mmcblk0p1): mounted filesystem cffee209-59f3-4ce0-8cdf-f9f8a0396b8f r/w with ordered data mode. Quota mode: disabled.
+aurora-init: SD card mounted on /data
+
+Aurora OS on the Aurora G1 (RISC-V)
+5G: searching for a network.
+Hello. Say "help" for what I can do.
+aurora> 
+g1r1sim: screen 640x480 -> screen0.ppm
+status
+Aurora OS, Linux 6.12.0-aurora on riscv64
+Up 1.5 s, 96 MB of memory free
+SD card: 10076 KB free
+NPU: self test passed
+aurora> 
+g1r1sim: screen 640x480 -> screen1.ppm
+find red
+Found something red, ahead.
+aurora> 
+g1r1sim: screen 640x480 -> screen2.ppm
+take a photo
+Saved /data/photos/photo001.ppm
+aurora> 
+g1r1sim: screen 640x480 -> screen3.ppm
+note check the north gate
+Noted: check the north gate
+aurora> 
+g1r1sim: screen 640x480 -> screen4.ppm
+text +15550100 all clear at gate 2
+Send this: "+15550100 all clear at gate 2"? Say yes or no.
+aurora> 
+g1r1sim: screen 640x480 -> screen5.ppm
+yes
+
+[modem model: SMS to "+15550100": "all clear at gate 2"]
+Sent to +15550100.
+aurora> 
+g1r1sim: screen 640x480 -> screen6.ppm
+what time is it
+It is 2026-12-24 18:30.
+aurora> 
+g1r1sim: screen 640x480 -> screen7.ppm
+signal
+5G: TEST NETWORK, 4 of 4 bars.
+aurora> 
+g1r1sim: screen 640x480 -> screen8.ppm
+notes
+1. check the north gate
+aurora> 
+g1r1sim: screen 640x480 -> screen9.ppm
+power off
+power off? Say yes or no.
+aurora> 
+g1r1sim: screen 640x480 -> screen10.ppm
+yes
+Goodbye.
+EXT4-fs (mmcblk0p1): unmounting filesystem cffee209-59f3-4ce0-8cdf-f9f8a0396b8f.
+aurora-init: power off
+reboot: Power down
+
+g1r1sim: syscon code 0x5555 -> PASS / power off
+
+g1r1sim: screen 640x480 -> screenlast.ppm
+g1r1sim: 191104044 cycles, 2946.2 s, 65 kcycles/s; 152 frames shown, 251 camera frames, SD 75 reads 696 writes, 0 bad DRAM accesses
