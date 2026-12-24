@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "Aurora")(type "KiCad")(uri "${KIPRJMOD}/../Aurora.pretty")(options "")(descr "Aurora parts"))
+)

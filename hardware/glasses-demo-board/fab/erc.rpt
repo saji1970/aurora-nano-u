@@ -1,0 +1,36 @@
+ERC report (2026-12-24T15:20:40, Encoding UTF8)
+Report includes: Errors, Warnings
+
+***** Sheet /
+[pin_to_pin]: Pins of type Bidirectional and Power output are connected
+    ; warning
+    @(248.92 mm, 342.90 mm): Symbol U7 Pin 10 [P06, Bidirectional, Line]
+    @(447.04 mm, 132.08 mm): Symbol U9 Pin 5 [VOUT, Power output, Line]
+[pin_to_pin]: Pins of type Bidirectional and Power output are connected
+    ; warning
+    @(248.92 mm, 345.44 mm): Symbol U7 Pin 11 [P07, Bidirectional, Line]
+    @(167.64 mm, 558.80 mm): Symbol #FLG07 Pin 1 [Power output, Line]
+[pin_to_pin]: Pins of type Bidirectional and Power output are connected
+    ; warning
+    @(248.92 mm, 350.52 mm): Symbol U7 Pin 13 [P10, Bidirectional, Line]
+    @(190.50 mm, 558.80 mm): Symbol #FLG08 Pin 1 [Power output, Line]
+[pin_to_pin]: Pins of type Bidirectional and Power output are connected
+    ; warning
+    @(248.92 mm, 353.06 mm): Symbol U7 Pin 14 [P11, Bidirectional, Line]
+    @(668.02 mm, 228.60 mm): Symbol U16 Pin 5 [VOUT, Power output, Line]
+[pin_to_pin]: Pins of type Bidirectional and Power output are connected
+    ; warning
+    @(525.78 mm, 58.42 mm): Symbol U12 Pin 1 [SDO/SA0, Bidirectional, Line]
+    @(30.48 mm, 558.80 mm): Symbol #FLG01 Pin 1 [Power output, Line]
+[pin_to_pin]: Pins of type Bidirectional and Power output are connected
+    ; warning
+    @(525.78 mm, 60.96 mm): Symbol U12 Pin 2 [SDX, Bidirectional, Line]
+    @(30.48 mm, 558.80 mm): Symbol #FLG01 Pin 1 [Power output, Line]
+
+ ** ERC messages: 6  Errors 0  Warnings 6
+
+ ** Ignored checks:
+    - Global label only appears once in the schematic
+    - Four connection points are joined together
+    - SPICE model issue
+    - Assigned footprint doesn't match footprint filters
