@@ -22,7 +22,7 @@ RTL := $(addprefix rtl/,g1r1_cpu.sv g1r1_axi_bridge.sv g1r1_mem_arb.sv g1r1_plic
          periph/g1_audio.v npu/g1_npu.v gpu/g1_gpu_slot.v) ../../rtl/an_mv_engine.v $(USBV)
 SIM := sim/g1r1_mem_dpi.sv sim/g1r1_sim_top.sv
 
-.PHONY: sim test bootsrc linux boot fpga-size print-rtl clean
+.PHONY: sim test pins bootsrc linux boot fpga-size print-rtl clean
 sim: $(B)/g1r1sim $(B)/bootrom.hex
 
 $(B)/cva6.f: scripts/fetch_cva6.sh scripts/cva6_flist.py rtl/g1r1_cva6_config_pkg.sv
@@ -55,6 +55,10 @@ $(B)/tests.bin: sw/baremetal/start.S sw/baremetal/tests.c sw/baremetal/link.ld s
 	$(CROSS)gcc $(MARCH) -O2 -ffreestanding -fno-builtin -nostdlib -T sw/baremetal/link.ld -o $(B)/tests.elf \
 	  sw/baremetal/start.S sw/baremetal/tests.c -lgcc
 	$(CROSS)objcopy -O binary $(B)/tests.elf $@
+
+# package and pin map: docs/pins.csv against the design
+pins:
+	python3 tools/pinmap.py --check
 
 test: sim $(B)/tests.bin
 	cd $(B) && ./g1r1sim --strap 2 --load 0x80000000 tests.bin --emmc-blank 1024 --ppm test- --max-cycles 60000000
