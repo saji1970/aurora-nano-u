@@ -1,0 +1,224 @@
+/* Aurora G1 rev 1 self test: every block on the chip, without an OS. Ends by
+ * writing 0x3333 (pass) or 0xFAnn (nn failures) to the system controller. */
+#include "../g1r1.h"
+
+static int fails, checks;
+static void puts_(const char *s) { while (*s) { if (*s == '\n') uart_putc(UART0, '\r'); uart_putc(UART0, *s++); } }
+static void hex(uint64_t v) { for (int i = 60; i >= 0; i -= 4) uart_putc(UART0, "0123456789abcdef"[(v >> i) & 15]); }
+static void eq(const char *what, uint64_t got, uint64_t want)
+{
+	checks++;
+	if (got == want) return;
+	fails++;
+	puts_("  FAIL "); puts_(what); puts_(": got "); hex(got); puts_(" want "); hex(want); puts_("\n");
+}
+#define csrr(r) ({ uint64_t v; asm volatile("csrr %0, " #r : "=r"(v)); v; })
+#define csrw(r, v) asm volatile("csrw " #r ", %0" :: "r"((uint64_t)(v)))
+#define csrs(r, v) asm volatile("csrs " #r ", %0" :: "r"((uint64_t)(v)))
+#define csrc(r, v) asm volatile("csrc " #r ", %0" :: "r"((uint64_t)(v)))
+static uint64_t cycles(void) { return csrr(mcycle); }
+
+/* ---------------------------------------------------------------- traps */
+static volatile uint64_t t_cause, t_count, t_claim, irq_seen[16];
+uint64_t trap(uint64_t cause, uint64_t epc)
+{
+	t_cause = cause; t_count++;
+	if (cause >> 63) {
+		uint64_t n = cause & 63;
+		if (n < 16) irq_seen[n]++;
+		if (n == 7) *(volatile uint64_t *)(CLINT + 0x4000) = ~0ull;
+		if (n == 3) R32(CLINT) = 0;
+		if (n == 11) {
+			t_claim = R32(PLIC + 0x200004);
+			if (t_claim == 2) R32(NPU + 0xF08) = 0;                  /* drop the level at its source */
+			if (t_claim == 6) R32(DISPLAY + 4) = 1;
+			if (t_claim == 7) R32(CAMERA + 4) = 7;
+			R32(PLIC + 0x200004) = t_claim;
+		}
+		return epc;
+	}
+	return epc + ((*(uint16_t *)epc & 3) == 3 ? 4 : 2);
+}
+static int wait_irq(int n, uint64_t before, uint64_t max)
+{
+	uint64_t t = cycles();
+	while (irq_seen[n] == before) if (cycles() - t > max) return 0;
+	return 1;
+}
+
+/* ---------------------------------------------------------------- CPU */
+static volatile uint64_t vv;
+static void t_cpu(void)
+{
+	volatile int64_t a = -7, b = 3, z = 0, mn = INT64_MIN, m1 = -1;
+	eq("div", a / b, -2); eq("rem", a % b, -1);
+	uint64_t q; asm volatile("div %0,%1,%2" : "=r"(q) : "r"(a), "r"(z)); eq("div by 0", q, ~0ull);
+	asm volatile("div %0,%1,%2" : "=r"(q) : "r"(mn), "r"(m1)); eq("div overflow", q, INT64_MIN);
+	asm volatile("mulhu %0,%1,%1" : "=r"(q) : "r"(~0ull)); eq("mulhu", q, 0xFFFFFFFFFFFFFFFEull);
+	volatile double x = 2.0, y = 0.5; volatile float f = 3.0f;
+	union { double d; uint64_t u; } r; union { float f; uint32_t u; } s;
+	asm volatile("fsqrt.d %0,%1" : "=f"(r.d) : "f"(x)); eq("fsqrt.d", r.u, 0x3FF6A09E667F3BCDull);
+	r.d = x * y + x / 3.0; eq("double", r.u, 0x3FFAAAAAAAAAAAAAull);
+	s.f = f * f - 0.5f; eq("float", s.u, 0x41080000u);
+	uint64_t n = t_count; asm volatile(".word 0x0000000b" ::: "memory"); eq("illegal taken", t_count, n + 1); eq("illegal cause", t_cause, 2);
+	n = t_count; asm volatile("ecall"); eq("ecall", t_cause, 11); eq("ecall taken", t_count, n + 1);
+}
+
+#define AMO(op, w, p, v) ({ uint64_t o; asm volatile("amo" #op "." #w ".aqrl %0,%2,%1" : "=r"(o), "+A"(*(p)) : "r"((uint64_t)(v))); o; })
+static uint64_t amo_mem[4] __attribute__((aligned(64)));
+static void t_atomics(uint64_t *m)
+{
+	uint32_t *w = (uint32_t *)m;
+	m[0] = 100;
+	eq("amoadd old", AMO(add, d, m, 5), 100);          eq("amoadd", m[0], 105);
+	eq("amoswap old", AMO(swap, d, m, 0xF0F0), 105);   eq("amoswap", m[0], 0xF0F0);
+	AMO(and, d, m, 0xFF00);                            eq("amoand", m[0], 0xF000);
+	AMO(or, d, m, 0x000F);                             eq("amoor", m[0], 0xF00F);
+	AMO(xor, d, m, 0xFFFF);                            eq("amoxor", m[0], 0x0FF0);
+	m[0] = -5; AMO(max, d, m, 3);                      eq("amomax", m[0], 3);
+	m[0] = -5; AMO(min, d, m, 3);                      eq("amomin", m[0], -5);
+	m[0] = -5; AMO(minu, d, m, 3);                     eq("amominu", m[0], 3);
+	AMO(maxu, d, m, -9);                               eq("amomaxu", m[0], -9);
+	m[1] = 0x1111111122222222ull;                      /* 32-bit atomics leave the other half alone */
+	eq("amoadd.w hi old", AMO(add, w, &w[3], 0x7FFFFFFF), 0x11111111);
+	eq("amoadd.w hi", m[1], 0x9111111022222222ull);
+	eq("amomin.w old sext", AMO(min, w, &w[3], 0), 0xFFFFFFFF91111110ull);
+	eq("amomin.w keeps", m[1], 0x9111111022222222ull);
+	eq("amoswap.w lo", AMO(swap, w, &w[2], 0x33333333), 0x22222222); eq("amoswap.w", m[1], 0x9111111033333333ull);
+	uint64_t o, f;
+	m[2] = 41;
+	asm volatile("lr.d %0,%2\n addi %0,%0,1\n sc.d %1,%0,%2" : "=&r"(o), "=&r"(f), "+A"(m[2])); eq("sc ok", f, 0); eq("lr/sc", m[2], 42);
+	asm volatile("sc.d %0,%2,%1" : "=&r"(f), "+A"(m[2]) : "r"(7ull)); eq("sc without lr fails", f, 1); eq("sc no write", m[2], 42);
+	asm volatile("lr.d %0,%2\n sd zero,0(%3)\n sc.d %1,%0,%2" : "=&r"(o), "=&r"(f), "+A"(m[2]) : "r"(&m[2])); eq("store breaks lr/sc", f, 1);
+}
+
+static uint8_t big[96 * 1024] __attribute__((aligned(64)));
+static void t_memory(void)
+{
+	/* three times the data cache, so lines are evicted and refilled */
+	uint64_t *p = (uint64_t *)big; unsigned n = sizeof big / 8;
+	for (unsigned i = 0; i < n; i++) p[i] = i * 0x9E3779B97F4A7C15ull;
+	unsigned bad = 0;
+	for (unsigned i = 0; i < n; i++) bad += p[i] != i * 0x9E3779B97F4A7C15ull;
+	eq("DRAM pattern", bad, 0);
+	for (unsigned i = 0; i < 64; i++) big[i] = i * 3;
+	big[5] = 0xAA; *(uint16_t *)(big + 10) = 0xBEEF;
+	eq("byte and half stores", *(uint64_t *)big, 0x1512AA0C09060300ull); eq("half", *(uint64_t *)(big + 8), 0x2D2A2724BEEF1B18ull);
+	/* write-through cache: the uncached alias sees CPU stores after a fence */
+	big[5] = 0x55; asm volatile("fence");
+	eq("uncached alias", R8(UNCACHED(big + 5)), 0x55);
+	eq("fast boot ROM read", R32(0x10000) != 0, 1);
+}
+
+static void dec(uint64_t v) { char b[21]; int n = 20; b[n] = 0; do b[--n] = '0' + v % 10; while (v /= 10); puts_(b + n); }
+static void t_speed(void)
+{
+	/* not checked, for information: clocks for a 32 KB copy, cold caches */
+	uint64_t t; volatile uint8_t *s = big, *d = big + 48 * 1024;
+	t = cycles(); for (int i = 0; i < 32768; i++) d[i] = s[i];
+	puts_("  32 KB copy, clocks: by byte "); dec(cycles() - t);
+	volatile uint64_t *s8 = (void *)big, *d8 = (void *)(big + 48 * 1024);
+	t = cycles(); for (int i = 0; i < 4096; i++) d8[i] = s8[i];
+	puts_(", by 8 bytes "); dec(cycles() - t); puts_("\n");
+}
+
+static void t_irq(void)
+{
+	uint64_t b;
+	R32(CLINT) = 0;
+	csrs(mstatus, 8);
+	b = irq_seen[3]; csrs(mie, 1 << 3); R32(CLINT) = 1; eq("software irq", wait_irq(3, b, 10000), 1); csrc(mie, 1 << 3);
+	b = irq_seen[7]; *(volatile uint64_t *)(CLINT + 0x4000) = *(volatile uint64_t *)(CLINT + 0xBFF8) + 20;
+	csrs(mie, 1 << 7); eq("timer irq", wait_irq(7, b, 100000), 1); csrc(mie, 1 << 7);
+	/* PLIC context 1 raises the supervisor line, and only that */
+	R32(PLIC + 4 * 1) = 1; R32(PLIC + 0x2080) = 1 << 1; R8(UART0 + 1) = 2;     /* UART "transmitter empty" */
+	for (volatile int i = 0; i < 50; i++) ;
+	eq("PLIC S context", (csrr(mip) >> 9) & 1, 1); eq("PLIC M context quiet", (csrr(mip) >> 11) & 1, 0);
+	eq("PLIC S claim", R32(PLIC + 0x201004), 1); R8(UART0 + 1) = 0; R32(PLIC + 0x201004) = 1; R32(PLIC + 0x2080) = 0;
+	csrs(mie, 1 << 11);
+}
+static void plic_on(int src) { R32(PLIC + 4 * src) = 3; R32(PLIC + 0x2000) |= 1u << src; }
+
+static int8_t W[32][32], X[32];
+static void t_npu(void)
+{
+	uint32_t s = 1; int bad = 0;
+	for (int i = 0; i < 32; i++) { for (int j = 0; j < 32; j++) { s = s * 1103515245 + 12345; W[i][j] = s >> 16; } X[i] = s >> 20; }
+	eq("NPU id", R32(NPU + 0xF0C) >> 24, 0xA5);
+	for (int i = 0; i < 1024; i += 4) R32(NPU + i) = *(uint32_t *)((uint8_t *)W + i);
+	for (int i = 0; i < 32; i += 4) R32(NPU + 0x800 + i) = *(uint32_t *)((uint8_t *)X + i);
+	plic_on(2);
+	uint64_t b = irq_seen[11];
+	R32(NPU + 0xF04) = 0; R32(NPU + 0xF00) = 1 | 32 << 8 | 4 << 16;
+	R32(NPU + 0xF08) = 1;                    /* while it runs, as the Linux driver does */
+	eq("NPU irq", wait_irq(11, b, 20000), 1); eq("NPU irq source", t_claim, 2);
+	for (int i = 0; i < 32; i++) {
+		int32_t y = 0; for (int j = 0; j < 32; j++) y += W[i][j] * X[j];
+		bad += (int32_t)R32(NPU + 0xD00 + 4 * i) != y;
+	}
+	eq("NPU matrix x vector", bad, 0);
+}
+
+static void t_camera_display(void)
+{
+	/* one camera frame straight into the frame buffer, then onto the screen */
+	uintptr_t fb = 0x82000000ul;
+	uint64_t *u = (uint64_t *)UNCACHED(fb);
+	for (int i = 0; i < 320 * 240 / 4; i++) u[i] = 0;
+	eq("camera id", R32(CAMERA + 0x1C), 0x43414D31);
+	plic_on(7);
+	uint64_t b = irq_seen[11];
+	R32(CAMERA + 0x0C) = 320 * 240 * 2; R32(CAMERA) = 3; R32(CAMERA + 0x08) = fb;
+	eq("camera irq", wait_irq(11, b, 12000000), 1); eq("camera irq source", t_claim, 7);
+	eq("camera bytes", R32(CAMERA + 0x14), 320 * 240 * 2); eq("camera lines", R32(CAMERA + 0x18), 240);
+	eq("camera buffer", R32(CAMERA + 0x10), fb);
+	uint16_t *px = (uint16_t *)UNCACHED(fb);
+	eq("sky pixel", px[5 * 320 + 200], (122 >> 3) << 11 | (162 >> 2) << 5 | 215 >> 3);
+	eq("road pixel", px[239 * 320 + 319], (102 >> 3) << 11 | (102 >> 2) << 5 | 102 >> 3);
+	R32(CAMERA) = 0;
+
+	eq("display id", R32(DISPLAY + 0x28), 0x44535031);
+	R32(DISPLAY + 0x08) = fb; R32(DISPLAY + 0x0C) = 640;
+	R32(DISPLAY + 0x10) = 8 << 16 | 320; R32(DISPLAY + 0x14) = 24 << 16 | 48;
+	R32(DISPLAY + 0x18) = 3 << 16 | 240; R32(DISPLAY + 0x1C) = 8 << 16 | 4;
+	R32(DISPLAY + 0x20) = 1; R32(DISPLAY + 0x04) = 3;
+	plic_on(6); b = irq_seen[11];
+	R32(DISPLAY) = 5;
+	eq("vblank irq", wait_irq(11, b, 1000000), 1); eq("vblank source", t_claim, 6);
+	/* load the memory port while the display reads */
+	uint64_t t = cycles(); while (R32(DISPLAY + 0x24) < 4 && cycles() - t < 3000000) for (int i = 0; i < 8192; i += 64) big[i]++;
+	eq("frames shown", R32(DISPLAY + 0x24) >= 4, 1);
+	eq("no display underflow", R32(DISPLAY + 4) & 2, 0);
+	R32(DISPLAY) = 0;
+}
+
+static void t_modem(void)
+{
+	char buf[32]; int n = 0;
+	uart_init(UART1, 115200);
+	for (const char *p = "ATE0\rAT\r"; *p; p++) uart_putc(UART1, *p);
+	uint64_t t = cycles();
+	while (cycles() - t < 300000 && n < 31) if (R8(UART1 + 5) & 1) buf[n++] = R8(UART1);
+	buf[n] = 0;
+	int ok = 0; for (int i = 0; i + 1 < n; i++) ok += buf[i] == 'O' && buf[i + 1] == 'K';
+	eq("modem answers OK twice", ok, 2);
+}
+
+int main(void)
+{
+	puts_("G1 rev 1 self test\n");
+	eq("misa RV64GC", (csrr(misa) & 0x800000000014112Dull), 0x800000000014112Dull);
+	puts_("cpu\n");      t_cpu();
+	puts_("atomics, cached\n");   t_atomics(amo_mem);
+	puts_("atomics, uncached\n"); asm volatile("fence"); t_atomics((uint64_t *)UNCACHED(0x82100000ul));
+	puts_("memory\n");   t_memory();
+	t_speed();
+	puts_("interrupts\n"); t_irq();
+	puts_("npu\n");      t_npu();
+	puts_("modem port\n"); t_modem();
+	puts_("camera and display\n"); t_camera_display();
+	puts_(fails ? "RESULT: FAIL\n" : "RESULT: PASS\n");
+	puts_("checks "); hex(checks); puts_("\n");
+	R32(SYSCON) = fails ? 0xFA00 | (fails & 0xFF) : 0x3333;
+	for (;;) ;
+}

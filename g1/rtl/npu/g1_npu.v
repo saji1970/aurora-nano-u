@@ -116,6 +116,8 @@ module g1_npu #(
             ack <= acc;
             start_pulse <= 1'b0;
             if (acc) rdata <= rv;
+            // the interrupt enable may change at any time, the job only between runs
+            if (acc && we && in_r && a[7:2] == 6'd2 && be[0]) c_irq_en <= wdata[0];
             if (acc && we && in_r && !e_busy) begin
                 case (a[7:2])
                     6'd0: begin
@@ -125,7 +127,6 @@ module g1_npu #(
                         if (be[3]) c_shift  <= wdata[28:24];
                     end
                     6'd1: if (be[1]) c_wbase <= wdata[8 +: WAW];
-                    6'd2: if (be[0]) c_irq_en <= wdata[0];
                     default: ;
                 endcase
             end

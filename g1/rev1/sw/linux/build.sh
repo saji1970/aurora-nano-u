@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Build everything that runs on the simulated Aurora G1 rev 1:
+#   OpenSBI 1.6, Linux 6.12 with the Aurora drivers, the Aurora OS user space.
+# Output: build/linux/{fw_jump.bin,Image,aurora-g1r1.dtb,initramfs.cpio}
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
+REV1="$(cd "$HERE/../.." && pwd)"
+OUT="$REV1/build/linux"
+SRC="${SRC:-$REV1/build/src}"
+CROSS="${CROSS:-riscv64-linux-gnu-}"
+export LOCALVERSION="" ARCH=riscv CROSS_COMPILE="$CROSS"
+J="-j${JOBS:-$(nproc)}"
+mkdir -p "$OUT" "$SRC"
+
+fetch() { [ -d "$SRC/$1" ] || git -c advice.detachedHead=false clone -q --depth 1 --branch "$2" "$3" "$SRC/$1"; }
+fetch linux   v6.12         https://github.com/torvalds/linux.git
+fetch opensbi v1.6          https://github.com/riscv-software-src/opensbi.git
+fetch busybox 1_36_stable   https://github.com/mirror/busybox.git
+
+# 1. device tree and firmware
+dtc -q -I dts -O dtb -o "$OUT/aurora-g1r1.dtb" "$HERE/aurora-g1r1.dts"
+make -s $J -C "$SRC/opensbi" O="$OUT/opensbi" PLATFORM=generic PLATFORM_RISCV_XLEN=64 PLATFORM_RISCV_ISA=rv64imafdc_zicsr_zifencei \
+  PLATFORM_RISCV_ABI=lp64d FW_TEXT_START=0x80000000 FW_JUMP=y FW_JUMP_ADDR=0x80200000 FW_DYNAMIC=n FW_PAYLOAD=n > "$OUT/opensbi.log" 2>&1
+cp "$OUT/opensbi/platform/generic/firmware/fw_jump.bin" "$OUT/"
+
+# 2. Aurora OS user space and the rescue shell
+make -s -C "$REV1/sw/os" CROSS="$CROSS" OUT="$OUT/os" UAPI="$HERE/drivers"
+"$HERE/busybox.sh" "$SRC/busybox" "$OUT/busybox"
+
+# 3. root file system in RAM
+cat > "$OUT/initramfs.list" <<EOF
+dir /dev 755 0 0
+nod /dev/console 600 0 0 c 5 1
+dir /proc 755 0 0
+dir /sys 755 0 0
+dir /tmp 1777 0 0
+dir /data 755 0 0
+dir /bin 755 0 0
+file /init $OUT/os/init 755 0 0
+file /bin/aurora $OUT/os/aurora 755 0 0
+file /bin/busybox $OUT/busybox/busybox 755 0 0
+EOF
+for a in $(cat "$OUT/busybox/applets.txt"); do echo "slink /bin/$a busybox 777 0 0"; done >> "$OUT/initramfs.list"
+
+# 4. kernel, with the Aurora drivers copied into drivers/aurora
+rm -rf "$SRC/linux/drivers/aurora"; cp -r "$HERE/drivers" "$SRC/linux/drivers/aurora"
+grep -q drivers/aurora "$SRC/linux/drivers/Kconfig" || sed -i 's|^endmenu|source "drivers/aurora/Kconfig"\n\nendmenu|' "$SRC/linux/drivers/Kconfig"
+grep -q aurora/ "$SRC/linux/drivers/Makefile" || echo 'obj-y += aurora/' >> "$SRC/linux/drivers/Makefile"
+KCONFIG_ALLCONFIG="$HERE/aurora_g1r1.config" make -s -C "$SRC/linux" O="$OUT/kbuild" allnoconfig
+"$SRC/linux/scripts/config" --file "$OUT/kbuild/.config" --set-str INITRAMFS_SOURCE "$OUT/initramfs.list"
+make -s -C "$SRC/linux" O="$OUT/kbuild" olddefconfig
+# a misspelt or unmet option would vanish silently
+while IFS= read -r l; do grep -qxF "$l" "$OUT/kbuild/.config" || echo "warning: not in the final config: $l"; done \
+  < <(grep '=y$' "$HERE/aurora_g1r1.config")
+make -s $J -C "$SRC/linux" O="$OUT/kbuild" Image
+cp "$OUT/kbuild/arch/riscv/boot/Image" "$OUT/"
+ls -l "$OUT/fw_jump.bin" "$OUT/Image" "$OUT/aurora-g1r1.dtb"

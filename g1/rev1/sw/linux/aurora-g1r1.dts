@@ -1,0 +1,134 @@
+/dts-v1/;
+/* Aurora G1 SoC, revision 1: simulation board (128 MB DRAM, SD card, 640x480 screen, 320x240 camera). */
+/ {
+	#address-cells = <1>;
+	#size-cells = <1>;
+	compatible = "aurora,g1-rev1";
+	model = "Aurora G1 rev 1";
+
+	aliases { serial0 = &uart0; serial1 = &uart1; };
+	chosen {
+		bootargs = "console=ttyS0,115200 earlycon=sbi lpj=250000";
+		stdout-path = "serial0:115200n8";
+	};
+
+	cpus {
+		#address-cells = <1>;
+		#size-cells = <0>;
+		timebase-frequency = <1000000>;
+		cpu@0 {
+			device_type = "cpu";
+			reg = <0>;
+			compatible = "openhwgroup,cva6", "riscv";
+			riscv,isa = "rv64imafdc_zicbom_zicntr_zicsr_zifencei_zihpm_zba_zbb_zbs";
+			riscv,isa-base = "rv64i";
+			riscv,isa-extensions = "i", "m", "a", "f", "d", "c", "zicbom", "zicntr", "zicsr",
+					       "zifencei", "zihpm", "zba", "zbb", "zbs";
+			riscv,cbom-block-size = <16>;
+			mmu-type = "riscv,sv39";
+			clock-frequency = <50000000>;
+			i-cache-size = <16384>; i-cache-block-size = <16>; i-cache-sets = <256>;
+			d-cache-size = <32768>; d-cache-block-size = <16>; d-cache-sets = <256>;
+			cpu0_intc: interrupt-controller {
+				compatible = "riscv,cpu-intc";
+				interrupt-controller;
+				#interrupt-cells = <1>;
+			};
+		};
+	};
+
+	/* 112 MB for Linux; the top 15 MB are used through the uncached alias. */
+	memory@80000000 { device_type = "memory"; reg = <0x80000000 0x07000000>; };
+	reserved-memory {
+		#address-cells = <1>;
+		#size-cells = <1>;
+		ranges;
+		dma_pool: dma@c7100000 {
+			compatible = "shared-dma-pool";
+			reg = <0xc7100000 0x00f00000>;
+			no-map;
+		};
+	};
+
+	clk50: clock { compatible = "fixed-clock"; #clock-cells = <0>; clock-frequency = <50000000>; };
+	poweroff { compatible = "syscon-poweroff"; regmap = <&syscon>; offset = <0>; value = <0x5555>; };
+	reboot   { compatible = "syscon-reboot";   regmap = <&syscon>; offset = <0>; value = <0x7777>; };
+
+	soc {
+		#address-cells = <1>;
+		#size-cells = <1>;
+		compatible = "simple-bus";
+		interrupt-parent = <&plic>;
+		dma-noncoherent;
+		ranges;
+
+		clint@2000000 {
+			compatible = "sifive,clint0", "riscv,clint0";
+			reg = <0x02000000 0x10000>;
+			interrupts-extended = <&cpu0_intc 3>, <&cpu0_intc 7>;
+		};
+		plic: interrupt-controller@c000000 {
+			compatible = "sifive,plic-1.0.0", "riscv,plic0";
+			reg = <0x0c000000 0x04000000>;
+			interrupts-extended = <&cpu0_intc 11>, <&cpu0_intc 9>;
+			interrupt-controller;
+			#interrupt-cells = <1>;
+			#address-cells = <0>;
+			riscv,ndev = <31>;
+		};
+		uart0: serial@10000000 {
+			compatible = "ns16550a";
+			reg = <0x10000000 0x100>;
+			clock-frequency = <50000000>;
+			current-speed = <115200>;
+			interrupts = <1>;
+		};
+		uart1: serial@10010000 {	/* 5G modem */
+			compatible = "ns16550a";
+			reg = <0x10010000 0x100>;
+			clock-frequency = <50000000>;
+			interrupts = <8>;
+		};
+		syscon: syscon@10100000 {
+			compatible = "aurora,g1-syscon", "syscon";
+			reg = <0x10100000 0x1000>;
+		};
+		spi@10300000 {
+			compatible = "sifive,spi0";
+			reg = <0x10300000 0x1000>;
+			interrupts = <5>;
+			clocks = <&clk50>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			mmc@0 {
+				compatible = "mmc-spi-slot";
+				reg = <0>;
+				spi-max-frequency = <25000000>;
+				voltage-ranges = <3200 3400>;
+				disable-wp;
+				non-removable;
+			};
+		};
+		npu@40000000 {
+			compatible = "aurora,g1-npu";
+			reg = <0x40000000 0x1000>;
+			interrupts = <2>;
+		};
+		display@43000000 {
+			compatible = "aurora,g1-display";
+			reg = <0x43000000 0x1000>;
+			interrupts = <6>;
+			memory-region = <&dma_pool>;
+			/* 640x480 at 25 MHz, 59.5 Hz */
+			aurora,timing = <640 16 96 48  480 10 2 33  2>;
+		};
+		camera@43010000 {
+			compatible = "aurora,g1-camera";
+			reg = <0x43010000 0x1000>;
+			interrupts = <7>;
+			memory-region = <&dma_pool>;
+			aurora,width = <320>;
+			aurora,height = <240>;
+		};
+	};
+};

@@ -1,0 +1,11 @@
+status
+find red
+take a photo
+note check the north gate
+text +15550100 all clear at gate 2
+yes
+what time is it
+signal
+notes
+power off
+yes

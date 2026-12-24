@@ -6,7 +6,10 @@ The Aurora glasses SoC, designed from the ground up with no Qualcomm design.
   (own RTL, open RTL or licensed IP), the GPU plan, the NPU, costs and the path to silicon.
 * **Platform**: [docs/aurora-g1-platform.md](docs/aurora-g1-platform.md) covers every function the Qualcomm chips give the
   glasses (5G, Wi-Fi/BT, GNSS, audio, power, security...) and whether we design it, license it, or use a non-Qualcomm companion chip.
-* **Revision 0 (runs today)**: our own RV32IMA core (R1), bus, CLINT timer, PLIC interrupt controller, 16550 UART,
+* **Revision 1 (runs in simulation)**: [rev1/](rev1/README.md), a Raspberry Pi style SoC around the open 64-bit CVA6 core
+  with MMU. It boots standard Linux 6.12 and our own Aurora OS (no Android), with display, camera, SD card and a separate
+  5G modem. This is where current work happens.
+* **Revision 0**: our own RV32IMA core (R1), bus, CLINT timer, PLIC interrupt controller, 16550 UART,
   audio (I2S out, PDM microphones), system controller, the Aurora-Nano NPU on the bus, a GPU slot and a DRAM port. It boots
   **Linux 6.8** in Verilator simulation, and Linux user space drives the NPU
   ([boot log](docs/linux-boot-log.txt)).
