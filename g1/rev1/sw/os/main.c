@@ -61,9 +61,12 @@ static int radio(struct modem_info *m)
 
 	strcpy(was, hud.right);
 	if (e) strcpy(hud.right, "no 5G modem");
-	else if (!m->registered) { strcpy(hud.right, "5G  searching"); data = 0; }
+	else if (!m->registered) { strcpy(hud.right, "5G  searching"); data = 0; unlink("/tmp/data-open"); }
 	else {
-		if (!data) data = !modem_data("internet");
+		if (!data && !modem_data("internet")) {
+			data = 1;
+			close(open("/tmp/data-open", O_WRONLY | O_CREAT, 0600));	/* netd waits for it */
+		}
 		snprintf(hud.right, sizeof hud.right, "5G  %d/4%s", m->bars, net_address(ip, sizeof ip) ? "" : "  data");
 	}
 	return strcmp(was, hud.right) != 0;

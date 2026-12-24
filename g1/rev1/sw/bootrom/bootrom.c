@@ -7,7 +7,8 @@
  *   2  DRAM already holds the software (loaded over a debugger, or simulation)
  * Sector 1 of the storage or card is a boot table written by scripts/mkboot.py:
  *   "AURORAG1", u32 entry address, u32 count, then count times
- *   { u32 load address, u32 first sector, u32 bytes, u32 sum of all 32-bit words }
+ *   { u32 load address, u32 first sector, u32 bytes, u32 sum }
+ * sum: add up all 64-bit words, then add the upper half of the result to the lower.
  * The picture at SPLASH goes on the screen as soon as it is loaded.
  */
 #include "../emmc.h"
@@ -85,11 +86,13 @@ static int emmc_read(uint32_t lba, uint32_t bytes, uint8_t *p)
 	return emmc_blocks(0, lba, (bytes + 511) / 512, (uintptr_t)p) != 0;
 }
 
+/* Files are padded with zeros to whole sectors. */
 static uint32_t sum(uint32_t addr, uint32_t bytes)
 {
 	uint64_t *p = (uint64_t *)(uintptr_t)addr, s = 0;
-	for (uint32_t n = (bytes + 7) / 8; n--; p++) s += (uint32_t)*p + (*p >> 32);     /* padded with zeros */
-	return s;
+	for (uint32_t n = (bytes + 63) / 64; n--; p += 8)
+		s += p[0] + p[1] + p[2] + p[3] + p[4] + p[5] + p[6] + p[7];
+	return s + (s >> 32);
 }
 
 static void splash(void)

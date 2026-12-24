@@ -21,8 +21,8 @@ SEC, PART = 512, 65536
 img, table, sector = bytearray(2 * SEC), b"", 2
 for addr, path in entries:
     d = open(path, "rb").read()
-    words = memoryview(d + bytes(-len(d) % 8)).cast("I")
-    table += struct.pack("<4I", int(addr, 0), sector, len(d), sum(words) & 0xFFFFFFFF)
+    total = sum(memoryview(d + bytes(-len(d) % 8)).cast("Q")) & (1 << 64) - 1
+    table += struct.pack("<4I", int(addr, 0), sector, len(d), (total + (total >> 32)) & 0xFFFFFFFF)
     img += d + bytes(-len(d) % SEC)
     sector = len(img) // SEC
 hdr = b"AURORAG1" + struct.pack("<2I", entry or int(entries[0][0], 0), len(entries)) + table

@@ -37,14 +37,20 @@ a trained detector.
 
 ## What a session looks like
 
-[docs/boot-log.txt](docs/boot-log.txt) is a complete `make boot`: boot, eleven
-typed lines, clean power off. It took 49 minutes for 191 million clocks. These
-screens were read back from the chip's display output:
+[docs/boot-log.txt](docs/boot-log.txt) is a complete `make boot`: power on, start
+from built-in storage, fifteen typed lines, clean power off. It took
+1 hour 46 minutes for 284 million clocks, which is under 6 seconds on a 50 MHz chip.
+These screens were read back from the chip's display output:
 
 | | |
 | --- | --- |
-| ![status](docs/img/status.png) | ![find red](docs/img/find-red.png) |
-| ![photo](docs/img/photo.png) | ![text sent](docs/img/text-sent.png) |
+| ![start-up](docs/img/start-up.png) | ![status](docs/img/status.png) |
+| ![find red](docs/img/find-red.png) | ![text sent](docs/img/text-sent.png) |
+| ![mobile data](docs/img/mobile-data.png) | ![answer from the command centre](docs/img/command-centre.png) |
+
+The photo as the command centre received it, over the chip's USB port:
+
+![photo received](docs/img/photo-received.png)
 
 Known limits:
 

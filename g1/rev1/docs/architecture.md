@@ -127,8 +127,8 @@ In simulation the network behind the modem is libslirp, and the command centre i
 ## Size, and the steps to hardware
 
 Logic size from Yosys for a Xilinx 7-series FPGA (`make fpga-size`, synthesis
-only, no place and route): about 102,000 LUTs, 38 DSP blocks and 24 block RAMs.
-Nearly all of it is the CPU core with its floating-point unit; our own blocks take a few thousand.
+only, no place and route): about 107,500 LUTs, 38 DSP blocks and 25 block RAMs.
+Most of it is the CPU core with its floating-point unit. USB and built-in storage added about 5,500 LUTs.
 Yosys is usually larger than the vendor tool, so treat it as an upper estimate.
 
 | Step | What it gives | Cost and state |
