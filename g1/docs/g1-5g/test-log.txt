@@ -1,0 +1,169 @@
+# Aurora G1-5G: test log, 24 December 2026
+
+## make test
+Aurora G1 rev 0 self test, R1 core (RV32IMA), hart 0
+[test] integer and M extension
+[test] A extension (LR/SC, AMOs)
+[test] exceptions
+[test] CLINT timer and software interrupts
+  mtime ticks during test: 62
+[test] Aurora-Nano NPU: y = W x, 8 rows x 16 columns, INT8
+  y[0] = 288
+  y[1] = -254
+  y[2] = -263
+  NPU run took 61 cycles including polling
+[test] GPU slot
+  GPU slot answers; no GPU core in revision 0 (Vortex is next)
+[test] 5G modem subsystem: receiver registers and baseband slot
+[test] PLIC: NPU done interrupt
+[test] audio: I2S out and PDM microphone in
+  samples: 0 0 0 556 7678 15572 16384 16384 16384 16384 16384 16384 16384 16384 16384 16384 16384 16384 16384 16384 16384 16384 16384 16384
+  PDM microphone level (8-sample average): 16384 (expect ~16384)
+instructions retired: 31479, cycles: 133038
+RESULT: PASS
+
+g1sim: syscon code 0x3333 -> PASS / power off
+g1sim: 134322 cycles, 31887 instructions (CPI 4.21), 0.1 s, 1.23 M cycles/s
+
+## make cell
+nocell   PASS  NOCELL
+              # peaks tried 0
+offset   PASS  PCI=1007 SSB=3 SFN=1023 HRF=1 SCS=1 KSSB=13 DMRS=0 PDCCH=27 BARRED=0 INTRA=0
+              # carrier offset Hz 3764, SSS score 629092 runner-up 114254, peaks tried 1, cycles 2837671
+street   PASS  PCI=123 SSB=5 SFN=84 HRF=0 SCS=1 KSSB=12 DMRS=0 PDCCH=45 BARRED=0 INTRA=0
+              # carrier offset Hz -2196, SSS score 669529 runner-up 228203, peaks tried 1, cycles 2988294
+strong   PASS  PCI=500 SSB=0 SFN=357 HRF=0 SCS=1 KSSB=7 DMRS=1 PDCCH=193 BARRED=1 INTRA=0
+              # carrier offset Hz 126, SSS score 726375 runner-up 99763, peaks tried 1, cycles 2607411
+weak     PASS  PCI=334 SSB=7 SFN=610 HRF=1 SCS=1 KSSB=11 DMRS=1 PDCCH=225 BARRED=1 INTRA=1
+              # carrier offset Hz -837, SSS score 228161 runner-up 104669, peaks tried 1, cycles 3148080
+
+## make cell-sweep (20 random cells per level)
+  miss snr+0_01 NOCELL
+  miss snr+0_14 NOCELL
+  miss snr-3_01 NOCELL
+  miss snr-3_03 NOCELL
+  miss snr-3_06 NOCELL
+  miss snr-3_07 NOCELL
+  miss snr-3_08 NOCELL
+  miss snr-3_10 NOCELL
+  miss snr-3_11 NOCELL
+  miss snr-3_12 NOCELL
+  miss snr-3_13 NOCELL
+  miss snr-3_14 NOCELL
+  miss snr-3_15 NOCELL
+  miss snr-3_17 NOCELL
+  miss snr-3_18 NOCELL
+  miss snr-3_19 NOCELL
+  miss snr-6_00 NOCELL
+  miss snr-6_01 NOCELL
+  miss snr-6_02 NOCELL
+  miss snr-6_03 NOCELL
+  miss snr-6_04 NOCELL
+  miss snr-6_05 NOCELL
+  miss snr-6_06 NOCELL
+  miss snr-6_07 NOCELL
+  miss snr-6_08 NOCELL
+  miss snr-6_09 NOCELL
+  miss snr-6_11 NOCELL
+  miss snr-6_12 NOCELL
+  miss snr-6_13 NOCELL
+  miss snr-6_14 NOCELL
+  miss snr-6_15 NOCELL
+  miss snr-6_16 NOCELL
+  miss snr-6_17 NOCELL
+  miss snr-6_18 NOCELL
+  miss snr-6_19 NOCELL
+SNR +10.0 dB: 20 of 20 cells decoded
+SNR  +3.0 dB: 20 of 20 cells decoded
+SNR  +0.0 dB: 18 of 20 cells decoded
+SNR  -3.0 dB: 6 of 20 cells decoded
+SNR  -6.0 dB: 1 of 20 cells decoded
+wrong decodes reported as good: 0
+
+## make boot
+[    0.000000] Linux version 6.8.0-aurora-g1 (root@vm) (riscv64-unknown-elf-gcc (13.2.0-11ubuntu1+12) 13.2.0, GNU ld (2.42-1ubuntu1+6) 2.42) #1 Thu Dec 24 15:57:01 UTC 2026
+[    0.000000] Machine model: Aurora G1 SoC rev 0 (R1 RV32IMA system core)
+[    0.000000] earlycon: uart8250 at MMIO 0x10000000 (options '')
+[    0.000000] printk: legacy bootconsole [uart8250] enabled
+[    0.000000] Zone ranges:
+[    0.000000]   Normal   [mem 0x0000000080000000-0x0000000083efffff]
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000000080000000-0x0000000083efffff]
+[    0.000000] Initmem setup node 0 [mem 0x0000000080000000-0x0000000083efffff]
+[    0.000000] riscv: base ISA extensions aim
+[    0.000000] riscv: ELF capabilities aim
+[    0.000000] Kernel command line: earlycon=uart8250,mmio,0x10000000 console=ttyS0 rdinit=/init
+[    0.000000] Dentry cache hash table entries: 8192 (order: 3, 32768 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 4096 (order: 2, 16384 bytes, linear)
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 16002
+[    0.000000] mem auto-init: stack:off, heap alloc:off, heap free:off
+[    0.000000] Memory: 62052K/64512K available (1221K kernel code, 276K rwdata, 134K rodata, 122K init, 92K bss, 2460K reserved, 0K cma-reserved)
+[    0.000000] SLUB: HWalign=64, Order=0-1, MinObjects=0, CPUs=1, Nodes=1
+[    0.000000] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+[    0.000000] riscv-intc: 32 local interrupts mapped
+[    0.000000] plic: interrupt-controller@c000000: mapped 31 interrupts with 1 handlers for 1 contexts.
+[    0.000000] clint: clint@2000000: timer running at 1000000 Hz
+[    0.000000] clocksource: clint_clocksource: mask: 0xffffffffffffffff max_cycles: 0x1d854df40, max_idle_ns: 3526361616960 ns
+[    0.000030] sched_clock: 64 bits at 1000kHz, resolution 1000ns, wraps every 2199023255500ns
+[    0.006723] Console: colour dummy device 80x25
+[    0.008014] Calibrating delay loop (skipped), value calculated using timer frequency.. 2.00 BogoMIPS (lpj=10000)
+[    0.009509] pid_max: default: 4096 minimum: 301
+[    0.012096] Mount-cache hash table entries: 1024 (order: 0, 4096 bytes, linear)
+[    0.013454] Mountpoint-cache hash table entries: 1024 (order: 0, 4096 bytes, linear)
+[    0.053682] devtmpfs: initialized
+[    0.093087] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns
+[    0.094813] futex hash table entries: 16 (order: -5, 192 bytes, linear)
+[    0.167590] clocksource: Switched to clocksource clint_clocksource
+[    0.424365] workingset: timestamp_bits=30 max_order=14 bucket_order=0
+[    0.951631] Serial: 8250/16550 driver, 1 ports, IRQ sharing disabled
+[    0.979085] printk: legacy console [ttyS0] disabled
+[    0.989594] 10000000.serial: ttyS0 at MMIO 0x10000000 (irq = 4, base_baud = 3125000) is a 16550A
+[    0.991416] printk: legacy console [ttyS0] enabled
+[    0.991416] printk: legacy console [ttyS0] enabled
+[    0.993093] printk: legacy bootconsole [uart8250] disabled
+[    0.993093] printk: legacy bootconsole [uart8250] disabled
+[    1.080200] clk: Disabling unused clocks
+[    1.089041] Freeing unused kernel image (initmem) memory: 120K
+[    1.089789] This architecture does not have kernel memory protection.
+[    1.090624] Run /init as init process
+
+Aurora G1 rev 0: Linux user space is up (R1 core, RV32IMA, no MMU)
+commands: npu, mic, info, irqs, poweroff, reboot
+g1> npu
+  NPU: y = W x, 32x32 INT8, from Linux user space
+  y[0..3] = -178 564 -174 161 
+  NPU 171 cycles, CPU 37317 cycles, 0 mismatches
+g1> mic
+  PDM microphone, 4th-order CIC / 64, level = 16384 (of 32767)
+  I2S: frame sent to the speaker codec
+g1> irqs
+           CPU0       
+  3:        111  RISC-V INTC   7 Edge      clint-timer
+  4:         59  SiFive PLIC   1 Edge      ttyS0
+g1> info
+--- /proc/cpuinfo
+processor	: 0
+hart		: 0
+isa		: rv32ima_zicsr_zifencei
+mmu		: none
+uarch		: aurora,r1
+mvendorid	: 0x0
+marchid		: 0x0
+mimpid		: 0x47310001
+hart isa	: rv32ima_zicsr_zifencei
+
+--- /proc/meminfo
+MemTotal:          62172 kB
+MemFree:           61616 kB
+MemAvailable:      60124 kB
+--- /proc/uptime
+1.13 0.02
+--- /proc/version
+Linux version 6.8.0-aurora-g1 (root@vm) (riscv64-unknown-elf-gcc (13.2.0-11ubuntu1+12) 13.2.0, GNU ld (2.42-1ubuntu1+6) 2.42) #1 Thu Dec 24 15:57:01 UTC 2026
+g1> poweroff
+powering off
+[    1.458999] reboot: Power down
+
+g1sim: syscon code 0x5555 -> PASS / power off
+g1sim: 85740082 cycles, 19820072 instructions (CPI 4.33), 65.9 s, 1.30 M cycles/s

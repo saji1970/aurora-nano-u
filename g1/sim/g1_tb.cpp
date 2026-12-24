@@ -1,11 +1,13 @@
 // Aurora G1 SoC simulation harness (Verilator).
 //
 //   g1sim [--load ADDR FILE]... [--max-cycles N] [--trace FILE]
-//         [--send-after PROMPT LINE]... [--quiet]
+//         [--send-after PROMPT LINE]... [--quiet] [--iq FILE]
 //
 // * DRAM model: 64 MB at 0x8000_0000, reached from the RTL through DPI-C.
 // * The console UART prints to stdout; --send-after types LINE into the UART
 //   the next time PROMPT appears on the console (one entry per prompt).
+// * --iq plays FILE (int16 I, Q pairs, 7.68 Msps) into the 5G receiver, one sample every
+//   7 clocks, over and over. Without it the receiver gets no samples.
 // * The run ends when software writes the syscon (power off / test result).
 #include <cstdio>
 #include <cstdlib>
@@ -50,6 +52,7 @@ int main(int argc, char **argv) {
     uint64_t max_cycles = 4000000000ull;
     FILE *trace = nullptr;
     bool quiet = false;
+    std::vector<int16_t> iq;
     std::deque<std::pair<std::string, std::string>> sends;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--load") && i + 2 < argc) {
@@ -60,6 +63,12 @@ int main(int argc, char **argv) {
             trace = fopen(argv[++i], "w");
         } else if (!strcmp(argv[i], "--send-after") && i + 2 < argc) {
             sends.push_back({argv[i + 1], std::string(argv[i + 2]) + "\n"}); i += 2;
+        } else if (!strcmp(argv[i], "--iq") && i + 1 < argc) {
+            FILE *f = fopen(argv[++i], "rb");
+            if (!f) { fprintf(stderr, "g1sim: cannot open %s\n", argv[i]); return 2; }
+            int16_t v[2];
+            while (fread(v, 2, 2, f) == 2) { iq.push_back(v[0]); iq.push_back(v[1]); }
+            fclose(f);
         } else if (!strcmp(argv[i], "--quiet")) {
             quiet = true;
         }
@@ -67,6 +76,7 @@ int main(int argc, char **argv) {
 
     Vg1_sim_top *top = new Vg1_sim_top;
     top->clk = 0; top->rst_n = 0; top->uart_rx_valid = 0; top->uart_rx_data = 0;
+    top->rf_valid = 0; top->rf_i = 0; top->rf_q = 0;
     for (int i = 0; i < 10; i++) { top->clk = !top->clk; top->eval(); }
     top->rst_n = 1;
 
@@ -76,6 +86,7 @@ int main(int argc, char **argv) {
     int rc = 3;
     auto t0 = std::chrono::steady_clock::now();
 
+    size_t iq_at = 0;
     for (cyc = 0; cyc < max_cycles; cyc++) {
         top->clk = 1; top->eval();
         if (top->dbg_retire) {
@@ -94,6 +105,13 @@ int main(int argc, char **argv) {
                     typing = sends.front().second; sends.pop_front();
                     console_tail.clear(); next_type = cyc + 20000;
                 }
+            }
+        }
+        if (!iq.empty()) {
+            top->rf_valid = (cyc % 7 == 0);
+            if (top->rf_valid) {
+                top->rf_i = iq[iq_at] & 0xFFF; top->rf_q = iq[iq_at + 1] & 0xFFF;
+                iq_at = (iq_at + 2) % iq.size();
             }
         }
         // type one character every 20k cycles (the RX FIFO is 16 deep)

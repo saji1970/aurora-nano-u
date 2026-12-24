@@ -8,6 +8,9 @@ module g1_sim_top (
     output wire [7:0]  uart_tx_data,
     input  wire        uart_rx_valid,
     input  wire [7:0]  uart_rx_data,
+    input  wire        rf_valid,
+    input  wire signed [11:0] rf_i,
+    input  wire signed [11:0] rf_q,
     output wire        poweroff,
     output wire        reboot,
     output wire [15:0] sys_code,
@@ -57,6 +60,12 @@ module g1_sim_top (
         end
     end
 
+    // power switch model: the baseband supply is good a few clocks after the request
+    wire       bb_pwr, bb_clk_en, bb_rst_n, bb_iso;
+    reg  [3:0] bb_ramp;
+    always @(posedge clk) bb_ramp <= (rst_n && bb_pwr) ? {bb_ramp[2:0], 1'b1} : 4'd0;
+    wire       bb_good = bb_ramp[3];
+
     aurora_g1_soc #(.BOOTROM_FILE("bootrom.hex"), .TICK_DIV(50)) u_soc (
         .clk(clk), .rst_n(rst_n),
         .mem_req(mem_req), .mem_addr(mem_addr), .mem_we(mem_we), .mem_be(mem_be),
@@ -66,6 +75,8 @@ module g1_sim_top (
         .poweroff(poweroff), .reboot(reboot), .sys_code(sys_code),
         .gpio_out(gpio_out), .gpio_in(i2s_rx_word),
         .i2s_bclk(i2s_bclk), .i2s_lrclk(i2s_lrclk), .i2s_sdo(i2s_sdo), .pdm_clk(pdm_clk), .pdm_dat(pdm_dat),
+        .rf_valid(rf_valid), .rf_i(rf_i), .rf_q(rf_q),
+        .bb_pwr_req(bb_pwr), .bb_pwr_good(bb_good), .bb_clk_en(bb_clk_en), .bb_rst_n(bb_rst_n), .bb_iso(bb_iso),
         .dbg_retire(dbg_retire), .dbg_pc(dbg_pc)
     );
 
@@ -74,7 +85,7 @@ module g1_sim_top (
         .wdata(mem_wdata), .ack(mem_ack), .rdata(mem_rdata)
     );
 
-    wire unused = |uart_divisor | |gpio_out;
+    wire unused = |uart_divisor | |gpio_out | bb_clk_en | bb_rst_n | bb_iso;
 endmodule
 
 `default_nettype wire

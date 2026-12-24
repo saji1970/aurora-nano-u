@@ -202,6 +202,40 @@ static void test_gpu_slot(void) {
     puts_("  GPU slot answers; no GPU core in revision 0 (Vortex is next)\n");
 }
 
+static void test_modem(void) {
+    section("5G modem subsystem: receiver registers and baseband slot");
+    check("modem id", MDM_ID, 0x354D444Du);
+    check("modem caps", MDM_CAPS, 1);                 // our receiver, no licensed baseband
+    // FFT engine on the captured (silent) ring: the event fires and the interrupt reaches the PLIC
+    MDM_EVENT = 7; MDM_IRQEN = MDM_EV_FFT;
+    MDM_CTRL = MDM_START_FFT;
+    check("fft busy", (MDM_STATUS >> 3) & 1, 1);
+    while (!(MDM_EVENT & MDM_EV_FFT)) ;
+    check("modem irq pending", (PLIC_PENDING >> IRQ_MODEM) & 1, 1);
+    MDM_IRQEN = 0; MDM_EVENT = 7;
+    // SSS engine: feed it the sequence for NID1 = 0, NID2 = 0 (both m-sequences unshifted)
+    static uint8_t x0[134] = {1}, x1[134] = {1};
+    for (int i = 0; i < 127; i++) { x0[i + 7] = x0[i + 4] ^ x0[i]; x1[i + 7] = x1[i + 1] ^ x1[i]; }
+    for (int i = 0; i < 127; i++) MDM_SSS_SOFT(i) = (uint32_t)((x0[i] ^ x1[i]) ? -100 : 100);
+    MDM_CTRL = MDM_START_SSS;
+    while (!(MDM_EVENT & MDM_EV_SSS)) ;
+    check("sss nid1", MDM_SSS_NID1, 0);
+    check("sss score", MDM_SSS_BEST, 12700);
+    // baseband slot: power-up sequence, then the mailbox (looped back, no baseband inside)
+    check("slot id", BBS_ID, 0x30534242u);
+    check("slot off", BBS_STATUS, 0);
+    BBS_PWR = 0x9;                                    // power on, still isolated
+    while (!(BBS_STATUS & 2)) ;
+    BBS_PWR = 0x3; BBS_PWR = 0x7;                     // clock on, isolation off; then reset released
+    check("slot running, not present", BBS_STATUS, 6);
+    for (uint32_t i = 0; i < 5; i++) BBS_TX = 0xA0000000u + i;
+    for (volatile int i = 0; i < 5; i++) ;
+    check("mailbox level", BBS_LEVELS, 0x500);
+    for (uint32_t i = 0; i < 5; i++) check("mailbox data", BBS_RX, 0xA0000000u + i);
+    check("mailbox empty", BBS_LEVELS, 0);
+    BBS_PWR = 0x8;
+}
+
 static void test_plic(void) {
     section("PLIC: NPU done interrupt");
     PLIC_PRIO(IRQ_NPU) = 3; PLIC_THRESHOLD = 0; PLIC_ENABLE = 1u << IRQ_NPU;
@@ -260,6 +294,7 @@ int main(void) {
     test_timer();
     test_npu();
     test_gpu_slot();
+    test_modem();
     test_plic();
     test_audio();
     puts_("instructions retired: "); putdec((int32_t)csr_read(minstret));

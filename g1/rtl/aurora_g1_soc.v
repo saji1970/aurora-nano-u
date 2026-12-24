@@ -9,6 +9,7 @@
 //                             +--> audio         0x1020_0000  I2S out, PDM microphones
 //                             +--> Aurora NPU    0x4000_0000  y = W x engine
 //                             +--> GPU slot      0x4100_0000  control window (no GPU yet)
+//                             +--> 5G modem      0x4200_0000  cell-search receiver, baseband slot
 //                             +--> DRAM port     0x8000_0000  up to 1 GB, to the memory controller
 //
 // The full 6 nm G1 (application cluster, GPU, ISP, LPDDR5X) is described in
@@ -54,6 +55,17 @@ module aurora_g1_soc #(
     output wire        pdm_clk,
     input  wire        pdm_dat,
 
+    // 5G receive samples from the RF transceiver: 12-bit I/Q, 7.68 Msps, synchronous to clk
+    input  wire               rf_valid,
+    input  wire signed [11:0] rf_i,
+    input  wire signed [11:0] rf_q,
+    // baseband slot power control
+    output wire        bb_pwr_req,
+    input  wire        bb_pwr_good,
+    output wire        bb_clk_en,
+    output wire        bb_rst_n,
+    output wire        bb_iso,
+
     // debug / trace
     output wire        dbg_retire,
     output wire [31:0] dbg_pc
@@ -76,8 +88,9 @@ module aurora_g1_soc #(
     );
 
     // ------------------------------------------------------------ bus
-    localparam NS = 9;
+    localparam NS = 10;
     localparam [32*NS-1:0] BASE = {
+        32'h4200_0000,   // 9 5G modem
         32'h1020_0000,   // 8 audio
         32'h0C00_0000,   // 7 PLIC
         32'h8000_0000,   // 6 DRAM
@@ -89,6 +102,7 @@ module aurora_g1_soc #(
         32'h0000_1000    // 0 boot ROM
     };
     localparam [32*NS-1:0] MASK = {
+        32'hFFFF_0000,
         32'hFFFF_F000,
         32'hFFC0_0000,
         32'hC000_0000,
@@ -162,12 +176,12 @@ module aurora_g1_soc #(
     assign s_rdata[6*32 +: 32] = mem_rdata;
 
     // ------------------------------------------------------------ interrupts
-    // PLIC sources: 1 UART, 2 NPU, 3 audio, 4 GPU
-    wire audio_irq;
+    // PLIC sources: 1 UART, 2 NPU, 3 audio, 4 GPU, 5 modem
+    wire audio_irq, modem_irq;
     g1_plic #(.NSRC(32)) u_plic (
         .clk(clk), .rst_n(rst_n), .req(s_req[7]), .addr(s_addr), .we(s_we), .be(s_be), .wdata(s_wdata),
         .ack(s_ack[7]), .rdata(s_rdata[7*32 +: 32]),
-        .src({27'd0, gpu_irq, audio_irq, npu_irq, uart_irq, 1'b0}), .irq(irq_ext)
+        .src({26'd0, modem_irq, gpu_irq, audio_irq, npu_irq, uart_irq, 1'b0}), .irq(irq_ext)
     );
 
     g1_audio u_audio (
@@ -175,6 +189,15 @@ module aurora_g1_soc #(
         .ack(s_ack[8]), .rdata(s_rdata[8*32 +: 32]), .irq(audio_irq),
         .i2s_bclk(i2s_bclk), .i2s_lrclk(i2s_lrclk), .i2s_sdo(i2s_sdo),
         .pdm_clk(pdm_clk), .pdm_dat(pdm_dat)
+    );
+
+    // ------------------------------------------------------------ 5G modem subsystem
+    g1_modem_ss u_modem (
+        .clk(clk), .rst_n(rst_n), .req(s_req[9]), .addr(s_addr), .we(s_we), .be(s_be), .wdata(s_wdata),
+        .ack(s_ack[9]), .rdata(s_rdata[9*32 +: 32]), .irq(modem_irq),
+        .rf_valid(rf_valid), .rf_i(rf_i), .rf_q(rf_q),
+        .bb_pwr_req(bb_pwr_req), .bb_pwr_good(bb_pwr_good), .bb_clk_en(bb_clk_en),
+        .bb_rst_n(bb_rst_n), .bb_iso(bb_iso)
     );
 
     wire unused_dbg = dbg_priv_m;

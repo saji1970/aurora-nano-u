@@ -9,6 +9,7 @@
 #define G1_AUDIO      0x10200000u
 #define G1_NPU        0x40000000u
 #define G1_GPU        0x41000000u
+#define G1_MODEM      0x42000000u
 #define G1_DRAM       0x80000000u
 
 #define REG32(a)  (*(volatile uint32_t *)(uintptr_t)(a))
@@ -45,6 +46,7 @@
 #define IRQ_NPU  2
 #define IRQ_AUDIO 3
 #define IRQ_GPU  4
+#define IRQ_MODEM 5
 
 #define NPU_IRQEN    REG32(G1_NPU + 0xF08)
 #define SYS_GPIO_IN  REG32(G1_SYSCON + 0x0C)
@@ -56,3 +58,44 @@
 #define AUD_BCLKDIV  REG32(G1_AUDIO + 0x10)
 #define AUD_PDMDIV   REG32(G1_AUDIO + 0x14)
 #define AUD_ID       REG32(G1_AUDIO + 0x18)
+
+// 5G modem subsystem (rtl/modem/g1_modem_ss.v)
+#define MDM_REG(o)    REG32(G1_MODEM + (o))
+#define MDM_ID        MDM_REG(0x00)
+#define MDM_CAPS      MDM_REG(0x04)
+#define MDM_CTRL      MDM_REG(0x08)
+#define MDM_STATUS    MDM_REG(0x0C)
+#define MDM_EVENT     MDM_REG(0x10)
+#define MDM_IRQEN     MDM_REG(0x14)
+#define MDM_THRESH    MDM_REG(0x18)
+#define MDM_SAMPLES   MDM_REG(0x1C)
+#define MDM_PSS_NID2  MDM_REG(0x20)
+#define MDM_PSS_POS   MDM_REG(0x24)
+#define MDM_PSS_METRIC MDM_REG(0x28)
+#define MDM_A_I       MDM_REG(0x30)
+#define MDM_A_Q       MDM_REG(0x34)
+#define MDM_B_I       MDM_REG(0x38)
+#define MDM_B_Q       MDM_REG(0x3C)
+#define MDM_NCO_INC   MDM_REG(0x40)
+#define MDM_NCO_PHASE MDM_REG(0x44)
+#define MDM_FFT_ADDR  MDM_REG(0x48)
+#define MDM_SSS_NID1  MDM_REG(0x50)
+#define MDM_SSS_BEST  MDM_REG(0x54)
+#define MDM_SSS_SECOND MDM_REG(0x58)
+#define MDM_RING(i)   MDM_REG(0x2000 + 4 * (i))
+#define MDM_FFT(i)    MDM_REG(0x4000 + 4 * (i))
+#define MDM_SSS_SOFT(i) MDM_REG(0x5000 + 4 * (i))
+#define MDM_START_SEARCH 1
+#define MDM_START_FFT    2
+#define MDM_START_SSS    4
+#define MDM_EV_CAPTURE   1
+#define MDM_EV_FFT       2
+#define MDM_EV_SSS       4
+// baseband slot
+#define BBS_ID        MDM_REG(0x8000)
+#define BBS_STATUS    MDM_REG(0x8004)
+#define BBS_PWR       MDM_REG(0x8008)
+#define BBS_SCRATCH   MDM_REG(0x800C)
+#define BBS_TX        MDM_REG(0x8010)
+#define BBS_LEVELS    MDM_REG(0x8014)
+#define BBS_RX        MDM_REG(0x8018)
