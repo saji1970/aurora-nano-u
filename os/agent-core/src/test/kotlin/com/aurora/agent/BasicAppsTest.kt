@@ -166,23 +166,38 @@ class BasicAppsTest {
             asked += url
             val body = if ("api.php" in url) """{"query":{"pages":{"9":{"index":2,"title":"Moon","extract":"The Moon."},"5":{"index":1,"title":"Solar eclipse","extract":"The Moon covers the Sun."}}}}"""
             else "<html><head><title>News &amp; more</title><script>var x='<p>no</p>'</script></head><body><nav><a href='/nav'>Menu item</a></nav><h1>Hello</h1><p>First &#8211; text.</p>" +
-                "<p>${"Long sentence here. ".repeat(60)}</p><a href='/story?a=1&amp;b=2'>The big <b>story</b></a><a href='javascript:bad()'>Bad link</a></body></html>"
+                "<p>${"Long sentence here. ".repeat(60)}</p><a href='/story?a=1&amp;b=2'>The big <b>story</b></a><p><a href='javascript:bad()'>Bad link</a></p></body></html>"
             WebPage(url, if ("api.php" in url) "application/json" else "text/html; charset=utf-8", body)
         }
         val apps = SimApps({ now.toInstant().toEpochMilli() }, dir, zone, web)
         val agent = Agent(CapabilityRegistry().also { apps.registerBuiltIns(it) }, ModelRouter())
         val t = agent.handle("open website example.com/news")
         assertEquals("https://example.com/news", asked.last()); assertEquals("News & more.", t.reply)
-        val text = t.cards.filterIsInstance<Card.Text>().single().body
-        assertTrue(text.startsWith("Hello\nFirst – text."), text); assertTrue("no" !in text.split(" "))
+        val page = t.cards.filterIsInstance<Card.Page>().single()
+        assertEquals(listOf(Card.Page.Block("h", "Hello"), Card.Page.Block("p", "First – text.")), page.blocks.take(2))
         assertTrue(agent.handle("read more").reply.contains("part 2"))
+        while (true) { val m = agent.handle("read more"); if (m.cards.any { it is Card.Page && it.blocks.any { b -> b.text == "The big story" && b.link == 1 } }) break; assertTrue("end" !in m.reply) }
         agent.handle("open link 1"); assertEquals("https://example.com/story?a=1&b=2", asked.last())
-        assertEquals("There is no link 9 on this page.", agent.handle("open link 9").reply)
-        assertTrue(agent.handle("go back").reply.contains("part 2"))
+        assertEquals("There is no link 9 on this screen.", agent.handle("open link 9").reply)
+        assertTrue(agent.handle("go back").reply.contains("part "))
         val found = agent.handle("search the web for solar eclipse")
         assertEquals("Results for solar eclipse. First: Solar eclipse.", found.reply)
-        assertTrue(found.cards.any { it is Card.Text && it.body == "The Moon covers the Sun." })
+        assertTrue(found.cards.any { it is Card.Page && it.blocks.any { b -> b.text == "The Moon covers the Sun." } })
         agent.handle("open link 1"); assertEquals("https://en.wikipedia.org/wiki/Solar_eclipse", asked.last())
+    }
+
+    @Test fun `page code never leaks into the text`() {
+        // Wikipedia keeps wiki code with ">" and tags inside quoted attributes.
+        val html = """<html><title>T</title><body><header>Logo</header><main><h2 data-mw='{"wt":"<b>x</b>\n</div>\n"},"i":0}}]}'>From today's article</h2>
+            <p>One <a href="/a" title="a > b">big ship</a><sup class="reference"><a href="#c">[1]</a></sup> &amp; 5 < 6.<br>Two</p><div class="navbox"><div>Hide</div>me</div><!-- a > b --><ul><li><a href='/b'>Story one</a></li><li>Plain item</li></ul>
+            <script>if (a < b) document.write("<p>bad</p>")</script><p hidden>x</p><div style="display:none">secret</div>${"<p>Filler text number one two three.</p>".repeat(1)}<p>${"Words here. ".repeat(30)}</p></main><footer>Foot</footer></body></html>"""
+        val r = com.aurora.agent.sim.Reader.of(WebPage("https://x.org/", "text/html", html))
+        val b = r.parts.flatMap { it.blocks }
+        assertEquals(listOf("h:From today's article", "p:One big ship & 5 < 6.", "p:Two", "link:Story one", "li:Plain item"), b.take(5).map { it.kind + ":" + it.text })
+        val all = b.joinToString(" ") { it.text }
+        for (bad in listOf("wt", "Hide", "me ", "bad", "secret", "Foot", "Logo", "[1]")) assertTrue(bad !in all, bad)
+        assertEquals(listOf("Story one" to "https://x.org/b", "big ship" to "https://x.org/a"), r.parts[0].links)
+        for (junk in listOf("<", "<a href='", "<p", "<div x=", "a < b", "<svg/>ok", "</")) com.aurora.agent.sim.Reader.of(WebPage("https://x.org/", "text/html", junk)) // must not fail or hang
     }
 
     @Test fun `browser refuses this computer and the home network`() {

@@ -108,51 +108,6 @@ class PublicWeb : WebFetcher {
     }
 }
 
-/** A reading view of a web page: its title, its text in lens-sized parts, and numbered links. No scripts run and nothing is stored. */
-class Reader(val title: String, val parts: List<String>, val links: List<Pair<String, String>>) {
-    companion object {
-        private val I = setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)
-        private val JUNK = Regex("<!--.*?-->|<(script|style|noscript|svg|nav|footer|header|form|template|iframe|aside|button|select)\\b.*?</\\1\\s*>", I)
-        private val BLOCK = Regex("</?(p|div|h[1-6]|li|ul|ol|br|tr|table|section|article|main|blockquote|dd|dt|figure|figcaption)\\b[^>]*>", I)
-        private val NAMED = mapOf("amp" to "&", "lt" to "<", "gt" to ">", "quot" to "\"", "apos" to "'", "nbsp" to " ", "ndash" to "–", "mdash" to "—", "rsquo" to "’", "lsquo" to "‘",
-            "ldquo" to "“", "rdquo" to "”", "hellip" to "…", "eacute" to "é", "pound" to "£", "euro" to "€", "copy" to "©", "middot" to "·", "bull" to "•", "deg" to "°")
-
-        private fun decode(s: String) = Regex("&(#x?[0-9a-fA-F]+|\\w+);").replace(s) { m ->
-            val e = m.groupValues[1]
-            if (e[0] == '#') (if (e[1] in "xX") e.drop(2).toIntOrNull(16) else e.drop(1).toIntOrNull())?.takeIf { Character.isValidCodePoint(it) }?.let { String(Character.toChars(it)) } ?: " "
-            else NAMED[e] ?: m.value
-        }
-        private fun plain(html: String) = decode(html.replace(Regex("<[^>]*>"), "")).replace(Regex("[ \\t\\u00a0]+"), " ").trim()
-
-        fun of(p: WebPage): Reader {
-            val host = URI(p.url).host.removePrefix("www.")
-            if ("html" !in p.type) return Reader(host, split(listOf(p.body.take(200_000))), emptyList())
-            val title = Regex("<title[^>]*>(.*?)</title>", I).find(p.body)?.let { plain(it.groupValues[1]) }?.ifBlank { null } ?: host
-            val whole = p.body.replace(JUNK, " ")
-            val body = Regex("<main\\b.*</main>", I).find(whole)?.value ?: Regex("<body\\b.*", I).find(whole)?.value ?: whole
-            val base = URI(p.url)
-            val links = Regex("<a\\b[^>]*?href\\s*=\\s*[\"']([^\"'#]+)[^>]*>(.*?)</a>", I).findAll(body).mapNotNull { m ->
-                val text = plain(m.groupValues[2]).replace('\n', ' ').take(70)
-                val to = runCatching { base.resolve(decode(m.groupValues[1]).trim().replace(" ", "%20")) }.getOrNull()
-                if (text.count { it.isLetter() } < 3 || to?.scheme !in setOf("http", "https")) null else text to to.toString()
-            }.distinctBy { it.second }.take(40).toList()
-            val blocks = body.replace(Regex("\\s+"), " ").replace(BLOCK, "\n").split('\n').map(::plain).filter { it.length > 1 }
-            return Reader(title, split(blocks), links)
-        }
-
-        private fun split(blocks: List<String>, size: Int = 420): List<String> {
-            val out = mutableListOf<String>(); val cur = StringBuilder()
-            for (b in blocks) for (s in b.split(Regex("(?<=[.!?]) ")).flatMap { it.chunked(size) }) {
-                if (cur.length + s.length > size && cur.isNotEmpty()) { out += cur.toString().trim(); cur.clear() }
-                cur.append(s).append(if (s === b.split(Regex("(?<=[.!?]) ")).last()) '\n' else ' ')
-                if (out.size > 200) return out
-            }
-            if (cur.isNotBlank()) out += cur.toString().trim()
-            return out
-        }
-    }
-}
-
 /** The web browser: a reading view with numbered links, because full web pages don't fit on a lens. */
 class BrowserApp(private val web: WebFetcher) : CapabilityProvider {
     private class View(val url: String, val page: Reader, var part: Int = 0)
@@ -165,8 +120,8 @@ class BrowserApp(private val web: WebFetcher) : CapabilityProvider {
             "open" -> args.str("address").orEmpty().trim().let { a -> if (Regex("(?i)(https?://)?[^\\s/]+\\.[^\\s/]{2,}(/\\S*)?").matches(a)) visit(a) else search(a) }
             "search" -> search(args.str("query").orEmpty().trim())
             "link" -> {
-                val l = history.lastOrNull()?.page?.links; val n = (args.num("number") ?: 0.0).toInt()
-                if (l == null) ToolResult.ok("No web page is open.") else l.getOrNull(n - 1)?.let { visit(it.second) } ?: ToolResult.ok("There is no link $n on this page.")
+                val l = history.lastOrNull()?.let { v -> v.page.parts.getOrNull(v.part)?.links }; val n = (args.num("number") ?: 0.0).toInt()
+                if (l == null) ToolResult.ok("No web page is open.") else l.getOrNull(n - 1)?.let { visit(it.second) } ?: ToolResult.ok("There is no link $n on this screen.")
             }
             "more" -> history.lastOrNull().let { v ->
                 if (v == null) ToolResult.ok("No web page is open.")
@@ -186,35 +141,42 @@ class BrowserApp(private val web: WebFetcher) : CapabilityProvider {
     private fun visit(address: String): ToolResult {
         val p = web.get(if (Regex("(?i)^https?://").containsMatchIn(address)) address else "https://$address")
         val r = Reader.of(p)
-        if (r.parts.isEmpty() && r.links.isEmpty()) return ToolResult.ok("${r.title} opened, but it has no text I can show. Some sites only work in a full browser.")
+        if (r.parts.isEmpty()) return ToolResult.ok("${r.title} opened, but it has no text I can show. Some sites only work in a full browser.")
         return push(View(p.url, r))
     }
 
     private fun search(q: String): ToolResult {
         if (q.isBlank()) return ToolResult.error("What should I search for?")
         val p = web.get("https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=6&prop=extracts&exintro=1&explaintext=1&exsentences=3&exlimit=6&format=json&gsrsearch=" + URLEncoder.encode(q, "UTF-8"))
-        val hits = Json.parseToJsonElement(p.body).jsonObject["query"]?.jsonObject?.get("pages")?.jsonObject?.values.orEmpty().map { it.jsonObject }
+        val answer = Json.parseToJsonElement(p.body).jsonObject
+        if ("query" !in answer && "batchcomplete" !in answer) return ToolResult.ok("Wikipedia's search didn't answer properly. Please try again.")
+        val hits = answer["query"]?.jsonObject?.get("pages")?.jsonObject?.values.orEmpty().map { it.jsonObject }
             .sortedBy { it["index"]?.jsonPrimitive?.content?.toIntOrNull() ?: 99 }
         if (hits.isEmpty()) return ToolResult.ok("I found nothing for \"$q\" on Wikipedia.")
         val titles = hits.map { it["title"]!!.jsonPrimitive.content }
         val about = hits.first()["extract"]?.jsonPrimitive?.content.orEmpty().replace(Regex("\\s+"), " ").trim().take(420)
-        return push(View(p.url, Reader("Results for $q", listOf(about), titles.map { it to "https://en.wikipedia.org/wiki/" + URLEncoder.encode(it.replace(' ', '_'), "UTF-8") })))
+        val links = titles.map { it to "https://en.wikipedia.org/wiki/" + URLEncoder.encode(it.replace(' ', '_'), "UTF-8") }
+        val blocks = listOf(Card.Page.Block("link", titles[0], 1), Card.Page.Block("p", about)).filter { it.text.isNotEmpty() } + titles.drop(1).mapIndexed { i, t -> Card.Page.Block("link", t, i + 2) }
+        return push(View(p.url, Reader("Results for $q", listOf(Reader.Part(blocks, links)))))
     }
 
     private fun show(v: View): ToolResult {
-        val r = v.page; val text = r.parts.getOrElse(v.part) { "" }
-        val isSearch = r.title.startsWith("Results for ") && "/w/api.php" in v.url
-        val spoken = if (isSearch) "${r.title}. First: ${r.links.first().first}." else r.title + (if (v.part > 0) ", part ${v.part + 1}." else ".")
-        val data = buildMap { put("text", JsonPrimitive(text)); if (isSearch) put("results", JsonArray(r.links.mapIndexed { i, l -> JsonPrimitive("${i + 1}. ${l.first}") })) }
-        return ToolResult.ok(spoken, JsonObject(data), cards(v, isSearch))
+        val r = v.page; val part = r.parts[v.part]; val isSearch = "/w/api.php" in v.url
+        val spoken = if (isSearch) "${r.title}. First: ${part.links.first().first}." else r.title + (if (v.part > 0) ", part ${v.part + 1}." else ".")
+        val data = buildMap {
+            put("text", JsonPrimitive(part.blocks.filter { it.link == null }.joinToString("\n") { it.text }))
+            put(if (isSearch) "results" else "links", JsonArray(part.links.mapIndexed { i, l -> JsonPrimitive("${i + 1}. ${l.first}") }))
+        }
+        return ToolResult.ok(spoken, JsonObject(data), cards(v))
     }
 
-    private fun cards(v: View, isSearch: Boolean = false): List<Card> = buildList {
-        val r = v.page; val host = if (isSearch) "Wikipedia search" else URI(v.url).host.removePrefix("www.")
-        if (isSearch && r.parts.first().isNotEmpty()) add(Card.Text(r.links.first().first, r.parts.first(), "Wikipedia"))
-        if (!isSearch) r.parts.getOrNull(v.part)?.let { add(Card.Text("${r.title} · ${v.part + 1} of ${r.parts.size}", it, "Web browser · $host")) }
-        if (!isSearch && v.part + 1 < r.parts.size) add(Card.Action("Read more", utterance = "read more"))
-        r.links.take(if (isSearch) 6 else 12).forEachIndexed { i, l -> add(Card.Action("${i + 1}. ${l.first}", utterance = "open link ${i + 1}", source = if (isSearch) "Wikipedia search" else null)) }
+    private fun cards(v: View): List<Card> = buildList {
+        val r = v.page; val part = r.parts[v.part]; val isSearch = "/w/api.php" in v.url
+        val host = if (isSearch) "Wikipedia search" else URI(v.url).host.removePrefix("www.")
+        add(Card.Page(r.title, host, part.blocks, v.part + 1, r.parts.size))
+        if (v.part + 1 < r.parts.size) add(Card.Action("Read more", utterance = "read more"))
         if (history.size > 1) add(Card.Action("Back", utterance = "go back"))
+        val inPage = part.blocks.mapNotNull { it.link }.toSet()
+        part.links.forEachIndexed { i, l -> if (i + 1 !in inPage) add(Card.Action("${i + 1}. ${l.first.take(40)}", utterance = "open link ${i + 1}")) }
     }
 }

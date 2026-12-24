@@ -30,6 +30,12 @@ sealed class Card {
     @Serializable @SerialName("image")
     data class Image(val uri: String, val caption: String? = null, override val source: String? = null) : Card()
 
+    /** One screen of a web page. Blocks are headings (h), paragraphs (p), list items (li) and numbered links (link). */
+    @Serializable @SerialName("page")
+    data class Page(val title: String, val site: String, val blocks: List<Block>, val part: Int = 1, val parts: Int = 1, override val source: String? = null) : Card() {
+        @Serializable data class Block(val kind: String, val text: String, val link: Int? = null)
+    }
+
     /**
      * The agent needs a yes/no before a sensitive action. The shell shows it with
      * the two choices focusable; voice "yes"/"no" also answers it.

@@ -199,6 +199,17 @@ class ShellActivity : ComponentActivity() {
                     Spacer(Modifier.width(12.dp)); Text(c.label, color = Ink, fontSize = 17.sp)
                 }
                 is Card.Image -> Text("📷 ${c.caption ?: ""}", color = Ink, fontSize = 17.sp)
+                is Card.Page -> {
+                    Text(if (c.parts > 1) "${c.site} · ${c.part} of ${c.parts}" else c.site, color = Dim, fontSize = 13.sp); Title(c.title)
+                    c.blocks.forEach { b ->
+                        when (b.kind) {
+                            "h" -> Text(b.text, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
+                            "li" -> Text("• ${b.text}", color = Ink, fontSize = 17.sp)
+                            "link" -> Text("${b.link}. ${b.text}", color = Accent, fontSize = 17.sp)
+                            else -> Text(b.text, color = Ink, fontSize = 17.sp, modifier = Modifier.padding(top = 4.dp))
+                        }
+                    }
+                }
                 is Card.Action -> Title("→ ${c.label}")
                 is Card.Confirm -> {
                     Title(c.prompt); Text(c.detail, color = Dim, fontSize = 15.sp)

@@ -215,6 +215,7 @@ class Agent(
             is Card.Text -> listOfNotNull(c.title, c.body).joinToString(": ")
             is Card.Action -> c.label
             is Card.Image -> c.caption
+            is Card.Page -> c.title + ": " + c.blocks.joinToString("; ") { it.text }
             else -> null
         }
     }.joinToString("; ")
@@ -275,6 +276,7 @@ class Agent(
         is Card.ListCard -> c.copy(source = s)
         is Card.Glance -> c.copy(source = s)
         is Card.Image -> c.copy(source = s)
+        is Card.Page -> c.copy(source = s)
         is Card.Confirm -> c.copy(source = s)
         is Card.Action -> c.copy(source = s)
     }
