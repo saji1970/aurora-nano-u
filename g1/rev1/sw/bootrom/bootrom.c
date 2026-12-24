@@ -1,12 +1,16 @@
 /* Aurora G1 rev 1 boot ROM.
  *
- * GPIO_IN[0] selects the boot source:
- *   0  DRAM already holds the software (simulation, or loaded over a debugger)
- *   1  SD card: sector 1 holds a boot table written by scripts/mkboot.py
- *        "AURORAG1", u32 entry address, u32 count, then count times
- *        { u32 load address, u32 first sector, u32 bytes, u32 sum of all bytes }
+ * At power-on it starts Aurora OS from the built-in storage, like a phone.
+ * GPIO_IN[1:0] can force another source:
+ *   0  built-in storage (eMMC); if that holds no system, the SD card
+ *   1  SD card (first installation, or repair)
+ *   2  DRAM already holds the software (loaded over a debugger, or simulation)
+ * Sector 1 of the storage or card is a boot table written by scripts/mkboot.py:
+ *   "AURORAG1", u32 entry address, u32 count, then count times
+ *   { u32 load address, u32 first sector, u32 bytes, u32 sum of all 32-bit words }
+ * The picture at SPLASH goes on the screen as soon as it is loaded.
  */
-#include "../g1r1.h"
+#include "../emmc.h"
 
 static void puts_(const char *s) { while (*s) { if (*s == '\n') uart_putc(UART0, '\r'); uart_putc(UART0, *s++); } }
 static void hex(unsigned long v) { for (int i = 28; i >= 0; i -= 4) uart_putc(UART0, "0123456789abcdef"[(v >> i) & 15]); }
@@ -53,9 +57,8 @@ static int sd_init(void)
 	return 0;
 }
 
-static int sd_read(uint32_t lba, uint32_t bytes, uint8_t *p, uint32_t *sum)
+static int sd_read(uint32_t lba, uint32_t bytes, uint8_t *p)
 {
-	uint32_t s = 0;
 	if (sd_cmd(18, lba, 1)) return 1;
 	while (bytes) {
 		uint8_t t; long guard = 1000000;
@@ -67,34 +70,71 @@ static int sd_read(uint32_t lba, uint32_t bytes, uint8_t *p, uint32_t *sum)
 			for (int k = 0; k < 8; k++) {
 				uint32_t v;
 				while ((v = R32(SPI0 + 0x4C)) & 0x80000000u) ;
-				if (bytes) { *p++ = v; s += v & 0xFF; bytes--; }
+				if (bytes) { *p++ = v; bytes--; }
 			}
 		}
 		spi(0xFF); spi(0xFF);                  /* CRC, covered by the sum in the table */
 	}
 	sd_cmd(12, 0, 1);
 	while (spi(0xFF) != 0xFF) ;
-	*sum = s;
+	return 0;
+}
+
+static int emmc_read(uint32_t lba, uint32_t bytes, uint8_t *p)
+{
+	return emmc_blocks(0, lba, (bytes + 511) / 512, (uintptr_t)p) != 0;
+}
+
+static uint32_t sum(uint32_t addr, uint32_t bytes)
+{
+	uint64_t *p = (uint64_t *)(uintptr_t)addr, s = 0;
+	for (uint32_t n = (bytes + 7) / 8; n--; p++) s += (uint32_t)*p + (*p >> 32);     /* padded with zeros */
+	return s;
+}
+
+static void splash(void)
+{
+	R32(DISPLAY + 0x08) = SPLASH; R32(DISPLAY + 0x0C) = 1280;
+	R32(DISPLAY + 0x10) = 16 << 16 | 640; R32(DISPLAY + 0x14) = 48 << 16 | 96;       /* 640 x 480, 59.5 Hz */
+	R32(DISPLAY + 0x18) = 10 << 16 | 480; R32(DISPLAY + 0x1C) = 33 << 16 | 2;
+	R32(DISPLAY + 0x20) = 1; R32(DISPLAY) = 1;
+}
+
+/* Load everything from one source: 0, or an error code. */
+static int load(int sd, uint32_t *entry)
+{
+	uint32_t *tab = (uint32_t *)UNCACHED(0x87FFE000ul);
+	int (*rd)(uint32_t, uint32_t, uint8_t *) = sd ? sd_read : emmc_read;
+
+	if (sd ? sd_init() : (int)emmc_init()) return 1;
+	if (rd(1, 512, (uint8_t *)0x87FFE000ul)) return 2;
+	asm volatile("fence");
+	if (tab[0] != 0x4F525541 || tab[1] != 0x31474152 || tab[3] > 30) return 3;       /* "AURO" "RAG1" */
+	for (uint32_t i = 0; i < tab[3]; i++) {
+		uint32_t *t = tab + 4 + 4 * i, a = t[0], n = t[2];
+		puts_("  "); hex(a); puts_(", bytes "); hex(n); puts_("\n");
+		if (a < DRAM || a - DRAM > 0x7FFE000 || n > 0x7FFE000 - (a - DRAM)) return 4;
+		if (rd(t[1], n, (uint8_t *)(uintptr_t)a)) return 5;
+		if (sum(a, n) != t[3]) return 6;
+		if (a == SPLASH) splash();
+	}
+	*entry = tab[2];
 	return 0;
 }
 
 unsigned long main(void)
 {
+	uint32_t from = R32(SYSCON + 0x0C) & 3, entry;
+	int e;
+
 	uart_init(UART0, 115200);
 	puts_("\nAurora G1 rev 1 boot ROM\n");
-	if (!(R32(SYSCON + 0x0C) & 1)) { puts_("boot: DRAM\n"); return DRAM; }
-
-	uint32_t *tab = (uint32_t *)0x87FFE000ul, sum;
-	int e = sd_init();
-	if (!e && sd_read(1, 512, (uint8_t *)tab, &sum)) e = 5;
-	if (!e && (tab[0] != 0x4F525541 || tab[1] != 0x31474152)) e = 6;    /* "AURO" "RAG1" */
-	if (!e && tab[3] > 30) e = 7;
-	for (uint32_t i = 0; !e && i < tab[3]; i++) {
-		uint32_t *t = tab + 4 + 4 * i;
-		puts_("boot: SD -> "); hex(t[0]); puts_(", bytes "); hex(t[2]); puts_("\n");
-		if (sd_read(t[1], t[2], (uint8_t *)(uintptr_t)t[0], &sum)) e = 8;
-		else if (sum != t[3]) e = 9;
+	if (from == 2) { puts_("boot: DRAM\n"); return DRAM; }
+	for (int sd = from == 1; sd < 2; sd++) {
+		puts_(sd ? "boot: SD card\n" : "boot: built-in storage\n");
+		if (!(e = load(sd, &entry))) return entry;
+		puts_("boot: error "); hex(e); puts_("\n");
 	}
-	if (e) { puts_("boot: SD error "); hex(e); puts_("\n"); R32(SYSCON) = 0xFA00 | e; for (;;) ; }
-	return tab[2];
+	R32(SYSCON) = 0xFA00 | e;
+	for (;;) ;
 }

@@ -169,6 +169,19 @@ static int aurora_fb_probe(struct platform_device *pdev)
 	if (ret)
 		return ret;
 
+	/* keep the start-up picture of the boot ROM until the OS draws */
+	if ((readl(fb->regs + DSP_CTRL) & CTRL_ENABLE) &&
+	    readl(fb->regs + DSP_STRIDE) == info->fix.line_length &&
+	    readl(fb->regs + DSP_VTIM0) == (t[5] << 16 | t[4])) {
+		size_t n = info->fix.line_length * t[4];
+		void __iomem *old = ioremap_wc(readl(fb->regs + DSP_FBADDR), n);
+
+		if (old) {
+			memcpy_fromio(info->screen_buffer, old, n);
+			iounmap(old);
+		}
+	}
+
 	writel(fb->dma, fb->regs + DSP_FBADDR);
 	writel(info->fix.line_length, fb->regs + DSP_STRIDE);
 	writel(t[1] << 16 | t[0], fb->regs + DSP_HTIM0);

@@ -10,11 +10,14 @@
 #define UART1    0x10010000ul
 #define SYSCON   0x10100000ul
 #define SPI0     0x10300000ul
+#define USB      0x10400000ul
+#define EMMC     0x10500000ul
 #define NPU      0x40000000ul
 #define DISPLAY  0x43000000ul
 #define CAMERA   0x43010000ul
 #define DRAM     0x80000000ul
 #define DTB_ADDR 0x87000000ul
+#define SPLASH   0x87F00000ul          /* start-up picture, 640 x 480 RGB565 */
 #define UNCACHED(p) ((uintptr_t)(p) + 0x40000000ul)
 #define CPU_HZ   50000000ul
 

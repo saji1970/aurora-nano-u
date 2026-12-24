@@ -4,7 +4,7 @@
 set -euo pipefail
 DIR="${1:?usage: fetch_cva6.sh DIR}"
 CVA6_COMMIT=bc70d82da186048a64b95060fb22f388895a2909
-[ -f "$DIR/.aurora-$CVA6_COMMIT" ] && exit 0
+[ -f "$DIR/.aurora-$CVA6_COMMIT-2" ] && exit 0
 DIR="$(mkdir -p "$DIR" && cd "$DIR" && pwd)"
 git -C "$DIR" init -q
 git -C "$DIR" fetch -q --depth 1 https://github.com/openhwgroup/cva6.git "$CVA6_COMMIT"
@@ -14,4 +14,7 @@ git -C "$DIR" submodule update -q --init --depth 1 core/cvfpu core/cache_subsyst
 git -C "$DIR/core/cvfpu" submodule update -q --init --depth 1 --recursive
 # upstream keeps this cache fix as a patch next to the submodule
 git -C "$DIR/core/cache_subsystem/hpdcache" apply "$DIR/verif/patches/hpdcache-bufferable-attribute.patch"
-touch "$DIR/.aurora-$CVA6_COMMIT"
+# its simulation-only log of every instruction fills the disk on a Linux boot
+sed -i '/mock tracer for Verilator/{n;s/`else/`elsif AURORA_CVA6_TRACE/}' "$DIR/core/cva6_pipeline.sv"
+grep -q AURORA_CVA6_TRACE "$DIR/core/cva6_pipeline.sv"
+touch "$DIR/.aurora-$CVA6_COMMIT-2"

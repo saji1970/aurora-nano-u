@@ -4,8 +4,12 @@ take a photo
 note check the north gate
 text +15550100 all clear at gate 2
 yes
-what time is it
 signal
+report all quiet at gate 2
+yes
+send photo
+yes
+what time is it
 notes
 power off
 yes

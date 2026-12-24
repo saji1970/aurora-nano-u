@@ -1,6 +1,6 @@
 /* Aurora G1 rev 1 self test: every block on the chip, without an OS. Ends by
  * writing 0x3333 (pass) or 0xFAnn (nn failures) to the system controller. */
-#include "../g1r1.h"
+#include "../emmc.h"
 
 static int fails, checks;
 static void puts_(const char *s) { while (*s) { if (*s == '\n') uart_putc(UART0, '\r'); uart_putc(UART0, *s++); } }
@@ -33,6 +33,8 @@ uint64_t trap(uint64_t cause, uint64_t epc)
 			if (t_claim == 2) R32(NPU + 0xF08) = 0;                  /* drop the level at its source */
 			if (t_claim == 6) R32(DISPLAY + 4) = 1;
 			if (t_claim == 7) R32(CAMERA + 4) = 7;
+			if (t_claim == 10) R32(EMMC + 0x1C) = 0;
+			if (t_claim == 9) R32(USB + 0x14) = 1u << 31;            /* HcInterruptDisable, all */
 			R32(PLIC + 0x200004) = t_claim;
 		}
 		return epc;
@@ -204,6 +206,74 @@ static void t_modem(void)
 	eq("modem answers OK twice", ok, 2);
 }
 
+/* Built-in storage: write and read back blocks, 1 and 8 data lines, both polled and by interrupt. */
+static void t_emmc(void)
+{
+	const uint32_t a = 0x82300000u, b = 0x82310000u;
+	volatile uint64_t *pa = (uint64_t *)UNCACHED(a), *pb = (uint64_t *)UNCACHED(b);
+	unsigned bad = 0, n = 5 * 64;
+	eq("eMMC id", R32(EMMC + 0x34), 0x454D4331);
+	eq("eMMC start", emmc_init(), 0);
+	for (unsigned i = 0; i < n; i++) { pa[i] = (i + 1) * 0x9E3779B97F4A7C15ull; pb[i] = 0; }
+	asm volatile("fence");
+	eq("eMMC write", emmc_blocks(1, 100, 5, a), 0);
+	eq("eMMC read", emmc_blocks(0, 100, 5, b), 0);
+	for (unsigned i = 0; i < n; i++) bad += pb[i] != pa[i];
+	eq("eMMC data", bad, 0);
+	R32(EMMC + 0x04) = 0; eq("one line", emmc_cmd(6 | E_R1 | E_BUSY, 0x03B70000), 0);
+	for (unsigned i = 0; i < 128; i++) pb[i] = 0;
+	eq("eMMC write, one line", emmc_blocks(1, 200, 1, a + 512), 0);
+	eq("eMMC read, one line", emmc_blocks(0, 200, 1, b), 0);
+	for (unsigned i = 0; i < 64; i++) bad += pb[i] != pa[64 + i];
+	eq("eMMC data, one line", bad, 0);
+	eq("no answer is noticed", emmc_cmd(55 | E_R1, 0), 4);
+	plic_on(10);
+	uint64_t q = irq_seen[11];
+	R32(EMMC + 0x18) = 0x3F; R32(EMMC + 0x1C) = 1; R32(EMMC + 0x08) = 1u << 16; R32(EMMC + 0x0C) = 13 | E_R1;
+	eq("eMMC irq", wait_irq(11, q, 100000), 1); eq("eMMC irq source", t_claim, 10);
+	eq("eMMC status", R32(EMMC + 0x20) >> 8 & 0x1F, 4 << 1 | 1);
+}
+
+/* USB: one control transfer through the OHCI host, "who are you", to the modem. */
+static int usb_wait(uint32_t reg, uint32_t mask, uint32_t want, uint64_t max)
+{
+	uint64_t t = cycles();
+	while ((R32(USB + reg) & mask) != want) if (cycles() - t > max) return 0;
+	return 1;
+}
+static void t_usb(void)
+{
+	const uint32_t base = 0x82200000u;                                /* structures, seen by the CPU uncached */
+	volatile uint32_t *m = (volatile uint32_t *)UNCACHED(base);
+	for (int i = 0; i < 256; i++) m[i] = 0;
+	eq("OHCI revision", R32(USB) & 0xFF, 0x10);
+	R32(USB + 0x08) = 1; eq("OHCI reset", usb_wait(0x08, 1, 0, 10000), 1);
+	R32(USB + 0x18) = base;                                           /* HCCA, 256 bytes */
+	R32(USB + 0x34) = 0x27782EDF; R32(USB + 0x40) = 0x2A2F;           /* 1 ms frames */
+	R32(USB + 0x50) = 1 << 16;                                        /* port power */
+	R32(USB + 0x04) = 2 << 6;                                         /* operational */
+	eq("modem on the port", usb_wait(0x54, 1, 1, 5000000), 1);
+	R32(USB + 0x54) = 1 << 4; eq("port reset", usb_wait(0x54, 1 << 20, 1 << 20, 5000000), 1);
+	eq("port enabled, full speed", R32(USB + 0x54) & 0x202, 2);
+
+	/* words: 64 endpoint, 68.. three transfer descriptors, 84 setup, 88 data */
+	uint32_t ed = base + 256, td = base + 272, set = base + 336, dat = base + 352;
+	m[84] = 0x01000680; m[85] = 18 << 16;                             /* GET_DESCRIPTOR, device, 18 bytes */
+	m[68] = 0xF2E00000; m[69] = set; m[70] = td + 16; m[71] = set + 7;    /* SETUP, DATA0 */
+	m[72] = 0xF3F00000; m[73] = dat; m[74] = td + 32; m[75] = dat + 17;   /* IN, DATA1 */
+	m[76] = 0xF3080000; m[77] = 0;   m[78] = td + 48; m[79] = 0;          /* OUT, DATA1, status; interrupt */
+	m[65] = td + 48; m[66] = td; m[67] = 0; m[64] = 64 << 16;             /* address 0, endpoint 0 */
+	asm volatile("fence");
+	plic_on(9);
+	uint64_t b = irq_seen[11];
+	R32(USB + 0x0C) = ~0u; R32(USB + 0x10) = 1u << 31 | 2;            /* interrupt on "done" */
+	R32(USB + 0x20) = ed; R32(USB + 0x04) = 2 << 6 | 1 << 4; R32(USB + 0x08) = 2;
+	eq("USB irq", wait_irq(11, b, 1000000), 1); eq("USB irq source", t_claim, 9);
+	eq("USB transfer done, no error", (m[68] | m[72] | m[76]) >> 28, 0);
+	eq("USB device descriptor", m[88], 0x01100112); eq("USB modem id", m[90], 0x00011209);
+	R32(USB + 0x04) = 0;
+}
+
 int main(void)
 {
 	puts_("G1 rev 1 self test\n");
@@ -216,6 +286,8 @@ int main(void)
 	puts_("interrupts\n"); t_irq();
 	puts_("npu\n");      t_npu();
 	puts_("modem port\n"); t_modem();
+	puts_("built-in storage\n"); t_emmc();
+	puts_("usb\n");      t_usb();
 	puts_("camera and display\n"); t_camera_display();
 	puts_(fails ? "RESULT: FAIL\n" : "RESULT: PASS\n");
 	puts_("checks "); hex(checks); puts_("\n");

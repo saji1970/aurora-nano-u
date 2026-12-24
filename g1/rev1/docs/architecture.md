@@ -19,7 +19,9 @@ spec stays as the long-term target.
 | AI engine: Aurora-Nano NPU | ours, same engine as the IHP test chip | yes |
 | GPU | empty slot | Vortex (open) on FPGA later |
 | 5G modem | separate certified module, bought | no, it is a sealed part |
-| Boot ROM, drivers for display, camera and NPU, init, assistant, HUD | ours | yes |
+| USB 1.1 host | open source, SpinalHDL (MIT); bus glue ours | yes |
+| Built-in storage (eMMC) controller | ours | yes |
+| Boot ROM, drivers for display, camera, storage and NPU, init, assistant, HUD | ours | yes |
 | OpenSBI, Linux 6.12, BusyBox | open source | yes; Linux and BusyBox changes must be published (GPL-2.0) |
 
 Why CVA6: 64-bit, runs standard Linux, plain SystemVerilog, a licence that
@@ -30,7 +32,7 @@ Aurora-Nano-U, with open tools only. It measures 34 mm2 and runs at 62 MHz at
 its nominal 1.2 V.
 
 Why Linux and not a kernel of our own: Linux already has the file systems,
-memory management, camera and serial frameworks. Everything the wearer sees and
+memory management, networking, USB, camera and serial frameworks. Everything the wearer sees and
 every driver for our own blocks is ours.
 
 ## Block diagram
@@ -44,12 +46,14 @@ every driver for our own blocks is ours.
    |  memory arbiter                device bus, 32 bit                    |
    |   ^  ^  |                       |- boot ROM, CLINT, PLIC             |
    |   |  |  |                       |- UART0 console, UART1 modem        |
-   |   |  |  |                       |- SPI (SD card), audio, GPIO        |
+   |   |  |  |                       |- SPI (SD slot), audio, GPIO        |
    |   |  |  |                       |- NPU, GPU slot                     |
    |   |  '--|--- camera capture ----|                                    |
-   |   '-----|--- display controller-'                                    |
+   |   '-----|--- display controller-|                                    |
+   |         |--- USB host ----------|                                    |
+   |         |--- eMMC host ---------'                                    |
    +---------|------------------------------------------------------------+
-           DRAM      screen   camera   SD card   5G modem   microphones, speaker
+     DRAM   eMMC   screen   camera   5G modem   SD slot   microphones, speaker
 ```
 
 ## Memory map
@@ -64,6 +68,8 @@ every driver for our own blocks is ours.
 | `0x1010_0000` | system control and GPIO | |
 | `0x1020_0000` | audio | 3 |
 | `0x1030_0000` | SPI, SD card (SiFive register map) | 5 |
+| `0x1040_0000` | USB host (OHCI), 5G modem data | 9 |
+| `0x1050_0000` | eMMC host, built-in storage | 10 |
 | `0x4000_0000` | NPU | 2 |
 | `0x4100_0000` | GPU slot | 4 |
 | `0x4300_0000` | display controller | 6 |
@@ -71,29 +77,52 @@ every driver for our own blocks is ours.
 | `0x8000_0000` | DRAM, cached | |
 | `0xC000_0000` | the same DRAM, uncached, for DMA buffers | |
 
-UART, PLIC, CLINT and SPI use register maps that Linux already knows, so the
+UART, PLIC, CLINT, SPI and USB use register maps that Linux already knows, so the
 stock drivers run them. Registers of our own blocks are described at the top of
 each file in `rtl/`.
 
-## Boot
+## Start-up
 
-1. The CPU starts in the boot ROM. GPIO_IN[0] picks the source: software already
-   in DRAM, or the SD card. From the card it reads a boot table in sector 1,
-   copies each file to DRAM, and checks a byte sum. The sum catches read errors;
-   it is not a security check. Signed boot is not there yet.
-2. OpenSBI sets up machine mode and starts Linux.
-3. Linux starts `/init` (`sw/os/init.c`), which mounts the card on `/data`, keeps
-   the assistant running and handles power off.
+Aurora OS lives on built-in storage: an eMMC chip soldered to the board, as in a
+phone. Nothing has to be plugged in or loaded.
+
+1. At power-on the CPU starts in the boot ROM, which reads a boot table from
+   sector 1 of the built-in storage. It loads the start-up picture first and puts
+   it on the screen, then OpenSBI, Linux and the device tree. A sum over each file
+   catches read errors; it is not a security check. Signed boot is not there yet.
+2. OpenSBI sets up machine mode and starts Linux. The display driver takes over
+   the start-up picture, so the screen does not go dark.
+3. Linux starts `/init` (`sw/os/init.c`), which mounts the data partition of the
+   built-in storage on `/data`, keeps the assistant and the network script
+   running, and handles power off.
 4. The assistant (`sw/os/main.c`) takes a line of plain words, picks a
-   capability, and answers on the HUD. Sending a text and powering off need a
+   capability, and answers on the HUD. Sending anything and powering off need a
    "yes" first. It matches keywords; it does not contain a language model.
+
+The SD slot stays for the first installation and for repair: if the built-in
+storage holds no system, the boot ROM tries the card. GPIO_IN[1:0] can force the
+card (1) or software already in DRAM (2). An installer that copies the system
+from the card to a new board's storage is not written yet.
+
+The eMMC controller (`rtl/g1r1_emmc.sv`) and its Linux driver are ours. It uses
+8 data lines at 25 MHz, 25 MB/s at most; the faster eMMC modes are not there.
 
 ## 5G modem
 
-The modem is a certified module next to the chip. The OS talks to it with the
-standard AT commands on UART1: registration, signal, network time and texts work
-against a modem model in simulation. Mobile data needs a faster link. The usual
-one is USB, so a USB host is the next block to add. Calls and data are not done.
+The modem is a certified module next to the chip, with two connections.
+
+- UART1 carries the standard AT commands: registration, signal, network time,
+  texts, and opening the data link.
+- USB carries mobile data. The chip has a USB 1.1 host (SpinalHDL's OHCI core,
+  MIT licence, with our bus glue), run by the stock Linux driver. The modem shows
+  up as a network adapter (CDC-ECM, a standard class; a module must offer it).
+  12 Mbit/s is the limit of USB 1.1. That is enough for messages and
+  pictures and for one compressed video stream, not for several.
+
+`report` and `send photo` post to a command centre over plain HTTP. There is **no
+encryption and no login**, so this is a test of the link and nothing more.
+In simulation the network behind the modem is libslirp, and the command centre is
+`tools/command_centre.py` on the same computer. Calls are not done.
 
 ## Size, and the steps to hardware
 
@@ -115,9 +144,9 @@ Yosys is usually larger than the vendor tool, so treat it as an upper estimate.
 | --- | --- | --- |
 | Speed | one simple core at tens of MHz (FPGA, 130 nm). A Raspberry Pi 4 has four faster cores at 1.5 GHz | more cores and a newer process, or keep the heavy work on the command-centre server |
 | DRAM interface | the chip has a memory port, not a DRAM controller | LiteDRAM on FPGA; HyperRAM on a 130 nm chip (as Basilisk does); licensed LPDDR at newer nodes |
-| USB host | modem data, standard cameras | open USB 1.1 host first |
+| Fast USB | live video over 5G needs more than 12 Mbit/s | USB 2.0 host with an external PHY chip |
 | Several cameras, video decoding | the 360 degree view | stitch on the server, send one stream; hardware decoder is licensed IP |
 | MIPI camera and display links | small sensors and micro-displays | bridge chips on the board first |
 | GPU | 3D graphics | the HUD is drawn by the CPU; Vortex later |
-| Secure boot, encrypted storage | police use | OpenTitan blocks |
-| Data link to command and control, drones | the product goal | needs the modem data link first |
+| Secure boot, encrypted storage, system updates | police use, and a phone-like update that cannot brick the glasses | OpenTitan blocks; two copies of the system on the eMMC |
+| Secure link to command and control, drones | the product goal; today only plain text messages and photos | TLS with a device certificate, then live video |

@@ -38,6 +38,8 @@ dir /data 755 0 0
 dir /bin 755 0 0
 file /init $OUT/os/init 755 0 0
 file /bin/aurora $OUT/os/aurora 755 0 0
+file /bin/netd $REV1/sw/os/netd.sh 755 0 0
+file /bin/netup $REV1/sw/os/netup.sh 755 0 0
 file /bin/busybox $OUT/busybox/busybox 755 0 0
 EOF
 for a in $(cat "$OUT/busybox/applets.txt"); do echo "slink /bin/$a busybox 777 0 0"; done >> "$OUT/initramfs.list"
@@ -46,6 +48,9 @@ for a in $(cat "$OUT/busybox/applets.txt"); do echo "slink /bin/$a busybox 777 0
 rm -rf "$SRC/linux/drivers/aurora"; cp -r "$HERE/drivers" "$SRC/linux/drivers/aurora"
 grep -q drivers/aurora "$SRC/linux/drivers/Kconfig" || sed -i 's|^endmenu|source "drivers/aurora/Kconfig"\n\nendmenu|' "$SRC/linux/drivers/Kconfig"
 grep -q aurora/ "$SRC/linux/drivers/Makefile" || echo 'obj-y += aurora/' >> "$SRC/linux/drivers/Makefile"
+# Uncached DMA memory comes from a fixed pool (our core has no page-based memory
+# types). Linux allows that, but not together with Zicbom, which we also have.
+sed -i '/^config DMA_GLOBAL_POOL/,/^$/{/DMA_DIRECT_REMAP/d}' "$SRC/linux/kernel/dma/Kconfig"
 KCONFIG_ALLCONFIG="$HERE/aurora_g1r1.config" make -s -C "$SRC/linux" O="$OUT/kbuild" allnoconfig
 "$SRC/linux/scripts/config" --file "$OUT/kbuild/.config" --set-str INITRAMFS_SOURCE "$OUT/initramfs.list"
 make -s -C "$SRC/linux" O="$OUT/kbuild" olddefconfig

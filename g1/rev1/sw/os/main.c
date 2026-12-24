@@ -8,6 +8,7 @@
 #include <ctype.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <poll.h>
 #include <signal.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -50,13 +51,42 @@ static void c_time(char *arg)
 	int e = modem_time(t, sizeof t);
 	if (e) fail("No network time", e); else say("It is %s.", t);
 }
+/* Ask the modem, open the data link once there is a network, and update the
+ * top right corner. Returns 1 if the corner changed. */
+static int radio(struct modem_info *m)
+{
+	static int data;
+	char ip[16], was[sizeof hud.right];
+	int e = modem_info(m);
+
+	strcpy(was, hud.right);
+	if (e) strcpy(hud.right, "no 5G modem");
+	else if (!m->registered) { strcpy(hud.right, "5G  searching"); data = 0; }
+	else {
+		if (!data) data = !modem_data("internet");
+		snprintf(hud.right, sizeof hud.right, "5G  %d/4%s", m->bars, net_address(ip, sizeof ip) ? "" : "  data");
+	}
+	return strcmp(was, hud.right) != 0;
+}
 static void c_signal(char *arg)
 {
-	struct modem_info m; (void)arg;
-	int e = modem_info(&m);
-	if (e) { fail("5G modem", e); return; }
-	if (m.registered) { say("5G: %s, %d of 4 bars.", m.oper, m.bars); snprintf(hud.right, sizeof hud.right, "5G  %d/4", m.bars); }
-	else { say("5G: searching for a network."); snprintf(hud.right, sizeof hud.right, "5G  searching"); }
+	struct modem_info m; char ip[16]; (void)arg;
+	radio(&m);
+	if (!strncmp(hud.right, "no", 2)) { say("The 5G modem does not answer."); return; }
+	if (!m.registered) { say("5G: searching for a network."); return; }
+	say("5G: %s, %d of 4 bars.", m.oper, m.bars);
+	if (net_address(ip, sizeof ip)) say("Mobile data: not connected."); else say("Mobile data: connected, address %s.", ip);
+}
+static void centre_answer(int e, const char *reply)
+{
+	if (e == -EDESTADDRREQ) say("No command centre is set up.");
+	else if (e) fail("Command centre", e);
+	else say("Command centre: %s", reply);
+}
+static void c_report(char *arg)
+{
+	char r[120];
+	centre_answer(centre_post("/report", "text/plain", arg, strlen(arg), r, sizeof r), r);
 }
 static void c_text(char *arg)
 {
@@ -103,6 +133,19 @@ static void c_photo(char *arg)
 	close(f);
 	if (ok) say("Saved %s", path); else { unlink(path); fail("Could not save", -e); }
 }
+static void c_send(char *arg)
+{
+	/* a BMP file: 14 + 40 bytes of header, three colour masks, RGB565 rows from the top */
+	static struct __attribute__((packed)) {
+		uint16_t magic; uint32_t size, zero, start, hsize; int32_t w, h; uint16_t planes, bits;
+		uint32_t comp, isize, ppm[2], colours[2], mask[3]; uint16_t px[CAM_W * CAM_H];
+	} f = { 0x4D42, sizeof f, 0, 66, 40, CAM_W, -CAM_H, 1, 16, 3, sizeof f.px, { 0 }, { 0 }, { 0xF800, 0x7E0, 0x1F }, { 0 } };
+	char r[120]; (void)arg;
+
+	if (look()) return;
+	memcpy(f.px, photo, sizeof f.px);
+	centre_answer(centre_post("/photo", "image/bmp", &f, sizeof f, r, sizeof r), r);
+}
 static void c_note(char *arg)
 {
 	if (!*arg) { say("Say: note <what to remember>"); return; }
@@ -131,8 +174,8 @@ static void c_status(char *arg)
 	say("Aurora OS, Linux %s on %s", u.release, u.machine);
 	say("Up %ld.%ld s, %ld MB of memory free", (long)t.tv_sec, t.tv_nsec / 100000000, kb / 1024);
 	if (!stat("/", &a) && !stat("/data", &b) && a.st_dev != b.st_dev && !statvfs("/data", &v))
-		say("SD card: %lu KB free", (unsigned long)(v.f_bavail * v.f_frsize / 1024));
-	else say("SD card: none");
+		say("Storage: %lu KB free", (unsigned long)(v.f_bavail * v.f_frsize / 1024));
+	else say("Storage: none");
 	int e = npu_selftest();
 	if (e < 0) fail("NPU", e); else say(e ? "NPU: %d wrong results" : "NPU: self test passed", e);
 }
@@ -157,6 +200,8 @@ static const struct cap {
 	const char *help;
 } caps[] = {
 	{ "text sms",               SENSITIVE, 1, c_text,   "text <number> <message>" },
+	{ "report",                 SENSITIVE, 1, c_report, "report <message>" },
+	{ "send",                   SENSITIVE, 0, c_send,   "send photo" },
 	{ "note remember",          ACT,       1, c_note,   "note <something>" },
 	{ "notes",                  READ,      0, c_notes,  "notes" },
 	{ "find where",             READ,      1, c_find,   "find red" },
@@ -216,7 +261,11 @@ int main(void)
 	hud_draw(&hud);
 
 	for (;;) {
+		struct pollfd in = { 0, POLLIN, 0 };
+		struct modem_info m;
+		if (radio(&m)) hud_draw(&hud);
 		printf("aurora> "); fflush(stdout);
+		while (!poll(&in, 1, 2000)) if (radio(&m)) hud_draw(&hud);
 		if (!fgets(line, sizeof line, stdin)) return 0;		/* init starts a new one */
 		line[strcspn(line, "\r\n")] = 0;
 		if (!line[0]) continue;

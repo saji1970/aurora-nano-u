@@ -10,5 +10,5 @@ $(OUT)/font.h: mkfont.py
 $(OUT)/init: init.c
 	@mkdir -p $(OUT)
 	$(CROSS)gcc $(CFLAGS) -o $@ init.c
-$(OUT)/aurora: main.c hud.c modem.c camera.c npu.c aurora.h $(OUT)/font.h $(UAPI)/aurora_uapi.h
-	$(CROSS)gcc $(CFLAGS) -o $@ main.c hud.c modem.c camera.c npu.c
+$(OUT)/aurora: main.c hud.c modem.c camera.c npu.c net.c aurora.h $(OUT)/font.h $(UAPI)/aurora_uapi.h
+	$(CROSS)gcc $(CFLAGS) -o $@ main.c hud.c modem.c camera.c npu.c net.c

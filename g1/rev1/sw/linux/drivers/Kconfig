@@ -1,6 +1,18 @@
 # SPDX-License-Identifier: GPL-2.0
 menu "Aurora G1 SoC"
 
+config AURORA_G1
+	bool "Aurora G1 SoC"
+	depends on OF && RISCV
+	select DMA_GLOBAL_POOL
+	help
+	  Drivers without a memory region of their own, such as the USB host,
+	  take uncached memory from the pool marked linux,dma-default.
+
+config AURORA_MMC
+	bool "Aurora G1 built-in storage (eMMC)"
+	depends on OF && MMC
+
 config AURORA_NPU
 	bool "Aurora-Nano NPU"
 	depends on OF

@@ -1,6 +1,7 @@
 /* The 5G modem is a separate chip. This talks to it with the standard AT
  * commands (3GPP TS 27.007 and 27.005) over /dev/ttyS1, so any module that
- * follows them works. Mobile data (PPP or USB network) is not here yet. */
+ * follows them works. Mobile data goes over the modem's USB network adapter,
+ * see net.c; this file only opens the link. */
 #include <errno.h>
 #include <fcntl.h>
 #include <poll.h>
@@ -134,4 +135,17 @@ int modem_sms(const char *number, const char *text)
 		return -EIO;
 	e = wait_reply(NULL, 30000);
 	return e ? e : strstr(reply, "+CMGS:") ? 0 : -EIO;
+}
+
+int modem_data(const char *apn)
+{
+	char cmd[80];
+	int e;
+
+	if ((e = modem_open()))
+		return e;
+	if (strlen(apn) > 40 || strpbrk(apn, "\"\r\n"))
+		return -EINVAL;
+	snprintf(cmd, sizeof cmd, "AT+CGDCONT=1,\"IP\",\"%s\"", apn);
+	return (e = at(cmd, 500)) ? e : at("AT+CGACT=1,1", 10000);
 }

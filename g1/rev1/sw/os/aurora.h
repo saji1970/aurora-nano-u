@@ -21,6 +21,11 @@ int modem_open(void);				/* 0, or -errno */
 int modem_info(struct modem_info *m);
 int modem_time(char *out, size_t n);		/* network time, "2026-12-24 18:30" */
 int modem_sms(const char *number, const char *text);
+int modem_data(const char *apn);		/* open the mobile data link */
+
+/* net.c: mobile data and the command centre */
+int net_address(char *out, size_t n);		/* 0, or -errno while there is no link */
+int centre_post(const char *path, const char *type, const void *body, size_t len, char *reply, size_t rn);
 
 /* hud.c: the see-through display. Black is transparent on the glasses. */
 struct hud {

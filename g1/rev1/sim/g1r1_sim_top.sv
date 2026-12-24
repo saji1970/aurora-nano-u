@@ -11,6 +11,10 @@ module g1r1_sim_top (
     output wire         sd_sck, output wire sd_mosi, input wire sd_miso, output wire sd_cs_n,
     output wire         pix_valid, output wire pix_de, output wire pix_vsync, output wire [23:0] pix_rgb,
     input  wire         cam_pclk, input wire cam_vsync, input wire cam_href, input wire [7:0] cam_data,
+    input  wire         usb_clk, input wire usb_dp_i, input wire usb_dm_i,
+    output wire         usb_dp_o, output wire usb_dm_o, output wire usb_oe,
+    output wire         emmc_clk, output wire emmc_rst_n, input wire emmc_cmd_i, output wire emmc_cmd_o, output wire emmc_cmd_oe,
+    input  wire  [7:0]  emmc_dat_i, output wire [7:0] emmc_dat_o, output wire emmc_dat_oe,
     output wire         poweroff, output wire reboot, output wire [15:0] sys_code,
     output wire  [31:0] gpio_out, input wire [31:0] gpio_in
 );
@@ -42,6 +46,8 @@ module g1r1_sim_top (
         .pix_valid, .pix_de, .pix_hsync(hs), .pix_vsync, .pix_rgb,
         .cam_pclk, .cam_vsync, .cam_href, .cam_data,
         .i2s_bclk(bclk), .i2s_lrclk(lrclk), .i2s_sdo(sdo), .pdm_clk(pdmc), .pdm_dat(1'b0),
+        .usb_clk, .usb_dp_i, .usb_dp_o, .usb_dp_oe(usb_oe), .usb_dm_i, .usb_dm_o, .usb_dm_oe(),
+        .emmc_clk, .emmc_rst_n, .emmc_cmd_i, .emmc_cmd_o, .emmc_cmd_oe, .emmc_dat_i, .emmc_dat_o, .emmc_dat_oe,
         .poweroff, .reboot, .sys_code, .gpio_out, .gpio_in);
 
     g1r1_mem_dpi u_mem (

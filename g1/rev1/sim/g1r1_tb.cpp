@@ -1,19 +1,22 @@
 // Aurora G1 rev 1 simulation harness (Verilator): everything outside the chip.
 //
-//   g1r1sim [--load ADDR FILE]... [--sd IMAGE] [--max-cycles N] [--strap N]
-//           [--send-after PROMPT LINE]... [--script PROMPT FILE] [--ppm PREFIX] [--no-modem] [--trace-modem]
+//   g1r1sim [--load ADDR FILE]... [--emmc IMAGE | --emmc-blank KB] [--sd IMAGE] [--max-cycles N] [--strap N]
+//           [--shot-after TEXT] [--send-after PROMPT LINE]... [--script PROMPT FILE] [--ppm PREFIX] [--no-modem] [--trace-modem] [--no-usb] [--trace-usb]
 //
 // * DRAM: 128 MB at 0x8000_0000.
 // * Console: UART0 prints to stdout; --send-after types LINE the next time
 //   PROMPT appears (one entry per prompt); --script does it for each line of FILE.
+// * Built-in storage: an eMMC chip backed by IMAGE, see g1r1_emmc.h.
+// * --strap sets GPIO_IN; bits 1:0 choose the boot source: 0 built-in storage,
+//   1 SD card, 2 DRAM (what --load put there).
 // * SD card: an SDHC card in SPI mode backed by the file IMAGE; writes go back
 //   to the file at the end.
 // * 5G modem: answers the AT commands of 3GPP TS 27.007/27.005 that the OS uses.
-//   It is a model: no radio, no network.
+//   It is a model: no radio. Its data link is on USB, see g1r1_usb_modem.h.
 // * Camera: a 320 x 240 RGB565 DVP sensor showing a street scene with a moving
 //   figure, pixel clock = clk / 4.
 // * Screen: every finished frame is kept; with --ppm the frame on screen when
-//   each --send-after line is about to be typed is written to PREFIX<n>.ppm, and
+//   each --send-after line is about to be typed, or --shot-after TEXT has appeared, is written to PREFIX<n>.ppm, and
 //   the last one to PREFIXlast.ppm.
 // The run ends when software writes the system controller (power off / result).
 #include <chrono>
@@ -25,6 +28,8 @@
 #include <string>
 #include <vector>
 #include "Vg1r1_sim_top.h"
+#include "g1r1_emmc.h"
+#include "g1r1_usb_modem.h"
 #include "svdpi.h"
 #include "verilated.h"
 
@@ -152,7 +157,7 @@ struct SdCard {
 // ------------------------------------------------------------------ 5G modem (AT command model)
 struct Modem {
     bool on = true, trace = false, echo = true;
-    std::string line, tx; bool sms_text = false; std::string sms_to; int sms_ref = 0; bool radio = false;
+    std::string line, tx; bool sms_text = false; std::string sms_to; int sms_ref = 0; bool radio = false, data = false;
     uint64_t next = 0, reg_at = 0;
     void say(const std::string &s) { tx += "\r\n" + s + "\r\n"; }
     void at(uint64_t cyc) {
@@ -170,6 +175,9 @@ struct Modem {
         else if (a == "+C5GREG?") { say(reg ? "+C5GREG: 0,1" : "+C5GREG: 0,2"); say("OK"); }
         else if (a == "+COPS?") { say(reg ? "+COPS: 0,0,\"TEST NETWORK\",11" : "+COPS: 0"); say("OK"); }
         else if (a == "+CCLK?") { say(reg ? "+CCLK: \"26/12/24,18:30:00+22\"" : "+CCLK: \"70/01/01,00:00:00+00\""); say("OK"); }
+        else if (a.rfind("+CGDCONT=1,\"IP\"", 0) == 0) say("OK");
+        else if (a == "+CGACT=1,1" && reg) { data = true; say("OK"); }
+        else if (a == "+CGACT=0,1") { data = false; say("OK"); }
         else if (a.rfind("+CMGS=", 0) == 0 && reg) { sms_to = a.substr(6); sms_text = true; tx += "\r\n> "; }
         else say("ERROR");
     }
@@ -241,15 +249,19 @@ int main(int argc, char **argv) {
     uint64_t max_cycles = 20000000000ull;
     std::deque<std::pair<std::string, std::string>> sends;
     std::string ppm; uint32_t strap = 0;
-    SdCard sd; Modem modem; Camera cam; Screen scr;
+    SdCard sd; Emmc emmc; Modem modem; Camera cam; Screen scr; UsbModem usb;
     for (int i = 1; i < argc; i++) {
         std::string a = argv[i];
         auto need = [&](int n) { if (i + n >= argc) { fprintf(stderr, "g1r1sim: %s needs %d argument(s)\n", a.c_str(), n); exit(2); } };
         if (a == "--load") { need(2); load_file((uint32_t)strtoul(argv[i + 1], nullptr, 0), argv[i + 2]); i += 2; }
         else if (a == "--sd") { need(1); sd.open(argv[++i]); }
+        else if (a == "--emmc") { need(1); emmc.open(argv[++i]); }
+        else if (a == "--emmc-blank") { need(1); emmc.blank(strtoul(argv[++i], nullptr, 0)); }
+        else if (a == "--trace-emmc") emmc.trace = true;
         else if (a == "--max-cycles") { need(1); max_cycles = strtoull(argv[++i], nullptr, 0); }
         else if (a == "--strap") { need(1); strap = (uint32_t)strtoul(argv[++i], nullptr, 0); }
         else if (a == "--send-after") { need(2); sends.push_back({argv[i + 1], std::string(argv[i + 2]) + "\n"}); i += 2; }
+        else if (a == "--shot-after") { need(1); sends.push_back({argv[++i], ""}); }
         else if (a == "--script") {
             need(2); FILE *f = fopen(argv[i + 2], "r"); char l[256];
             if (!f) { fprintf(stderr, "g1r1sim: cannot open %s\n", argv[i + 2]); return 2; }
@@ -259,27 +271,37 @@ int main(int argc, char **argv) {
         else if (a == "--ppm") { need(1); ppm = argv[++i]; }
         else if (a == "--no-modem") modem.on = false;
         else if (a == "--trace-modem") modem.trace = true;
+        else if (a == "--no-usb") usb.on = false;
+        else if (a == "--trace-usb") usb.trace = true;
         else { fprintf(stderr, "g1r1sim: unknown option %s\n", a.c_str()); return 2; }
     }
 
     auto *top = new Vg1r1_sim_top;
     top->clk = 0; top->rst_n = 0; top->uart_rx_valid = 0; top->modem_rx_valid = 0; top->sd_miso = 1;
     top->cam_vsync = 1; top->cam_href = 0; top->cam_pclk = 0; top->gpio_in = strap;
+    top->emmc_cmd_i = 1; top->emmc_dat_i = 0xFF;
+    top->usb_clk = 0; top->usb_dp_i = usb.dp(); top->usb_dm_i = usb.dm();
     for (int i = 0; i < 20; i++) { top->clk = !top->clk; top->eval(); }
     top->rst_n = 1;
 
     std::string tail, typing; uint64_t next_type = 0, cyc = 0; int rc = 3, shots = 0; uint64_t shot_at = 0;
+    int usb_phase = 0;
     auto t0 = std::chrono::steady_clock::now();
     for (cyc = 0; cyc < max_cycles; cyc++) {
         // inputs settle while the clock is low, then the rising edge
-        top->clk = 0; top->eval();
-        top->clk = 1; top->eval();
+        // 48 MHz USB clock from 50 MHz: 24 rising edges in 25 clocks, away from the edges of clk
+        bool usb_edge = (usb_phase += 24) >= 25;
+        if (usb_edge) usb_phase -= 25;
+        top->clk = 0; top->usb_clk = usb_edge; top->eval();
+        if (usb_edge) { usb.step(top->usb_oe, top->usb_dp_o, top->usb_dm_o); top->usb_dp_i = usb.dp(); top->usb_dm_i = usb.dm(); }
+        top->clk = 1; top->usb_clk = 0; top->eval();
+        if (usb.on && cyc % 5000 == 0) { usb.link(modem.data); usb.network(cyc * 20); }
 
         if (top->uart_tx_valid) {
             char ch = (char)top->uart_tx_data;
             fputc(ch, stdout); if (ch == '\n' || ch == ' ') fflush(stdout);
             tail.push_back(ch); if (tail.size() > 256) tail.erase(0, 128);
-            if (!sends.empty() && typing.empty()) {
+            if (!sends.empty() && typing.empty() && !shot_at) {
                 const std::string &p = sends.front().first;
                 if (tail.size() >= p.size() && tail.compare(tail.size() - p.size(), p.size(), p) == 0) {
                     typing = sends.front().second; sends.pop_front(); tail.clear(); next_type = cyc + 100000;
@@ -299,6 +321,8 @@ int main(int argc, char **argv) {
             top->modem_rx_valid = 1; top->modem_rx_data = (uint8_t)modem.tx[0]; modem.tx.erase(0, 1); modem.next = cyc + 4340;
         }
         top->sd_miso = sd.step(top->sd_cs_n, top->sd_sck, top->sd_mosi);
+        emmc.step(top->emmc_clk, top->emmc_rst_n, top->emmc_cmd_oe, top->emmc_cmd_o, top->emmc_dat_oe, top->emmc_dat_o);
+        top->emmc_cmd_i = emmc.cmd_i; top->emmc_dat_i = emmc.dat_i;
         cam.step(top);
         if (top->pix_valid) {
             scr.pixel(top->pix_de, top->pix_vsync, top->pix_rgb);
@@ -314,10 +338,14 @@ int main(int argc, char **argv) {
     double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
     if (cyc >= max_cycles) fprintf(stderr, "\ng1r1sim: stopped at max cycles\n");
     if (!ppm.empty()) scr.save(ppm + "last.ppm");
-    sd.save();
+    sd.save(); emmc.save();
     fprintf(stderr, "g1r1sim: %llu cycles, %.1f s, %.0f kcycles/s; %llu frames shown, %d camera frames, SD %llu reads %llu writes, %llu bad DRAM accesses\n",
             (unsigned long long)cyc, secs, cyc / secs / 1e3, (unsigned long long)scr.frames, cam.frame,
             (unsigned long long)sd.reads, (unsigned long long)sd.writes, (unsigned long long)bad_mem);
+    if (!emmc.img.empty()) fprintf(stderr, "g1r1sim: eMMC %llu blocks read, %llu written, %llu CRC errors\n",
+            (unsigned long long)emmc.reads, (unsigned long long)emmc.writes, (unsigned long long)emmc.crc_errors);
+    if (usb.on) fprintf(stderr, "g1r1sim: USB modem: %llu frames from the chip, %llu to the chip, %llu CRC errors\n",
+            (unsigned long long)usb.rx_frames, (unsigned long long)usb.tx_frames, (unsigned long long)usb.crc_errors);
     top->final(); delete top;
     return rc;
 }

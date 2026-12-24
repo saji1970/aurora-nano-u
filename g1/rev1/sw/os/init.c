@@ -1,5 +1,5 @@
 /* Aurora OS: process 1. Mounts the file systems, starts the assistant on the
- * console and keeps it running, and shuts the machine down cleanly on SIGTERM
+ * console and the network script, keeps them running, and shuts the machine down cleanly on SIGTERM
  * (power off) or SIGINT (restart). */
 #include <errno.h>
 #include <fcntl.h>
@@ -32,19 +32,19 @@ static pid_t start(char *const argv[])
 
 static void mount_data(void)
 {
-	/* the SD card is probed in the background: give it three seconds */
+	/* the storage is probed in the background: give it three seconds */
 	for (int i = 0; i < 30; i++) {
 		if (!access("/dev/mmcblk0p1", F_OK)) {
 			if (!mount("/dev/mmcblk0p1", "/data", "ext4", MS_NOATIME, NULL)) {
 				mkdir("/data/photos", 0755);
-				msg("SD card mounted on /data");
+				msg("storage mounted on /data");
 			} else
-				dprintf(1, "aurora-init: SD card: %s\n", strerror(errno));
+				dprintf(1, "aurora-init: storage: %s\n", strerror(errno));
 			return;
 		}
 		nanosleep(&(struct timespec){ .tv_nsec = 100000000 }, NULL);
 	}
-	msg("no SD card, /data is empty");
+	msg("no storage, /data is empty");
 }
 
 int main(void)
@@ -67,7 +67,8 @@ int main(void)
 	mount_data();
 
 	char *const shell[] = { "/bin/aurora", NULL };
-	pid_t pid = start(shell);
+	char *const netd[] = { "/bin/netd", NULL };
+	pid_t pid = start(shell), net = start(netd);
 	for (;;) {
 		sigwait(&set, &sig);
 		if (sig == SIGCHLD) {
@@ -77,6 +78,9 @@ int main(void)
 					msg("assistant stopped, starting it again");
 					sleep(1);
 					pid = start(shell);
+				} else if (p == net) {
+					sleep(1);
+					net = start(netd);
 				}
 			continue;
 		}
