@@ -68,7 +68,7 @@ internal fun overlap(query: String, text: String): Int {
 
 /** Something the glasses show or say on their own, without being asked: a timer ringing, the next turn. */
 @Serializable
-data class Live(val timer: String? = null, val stopwatch: String? = null, val nav: String? = null, val events: List<String> = emptyList())
+data class Live(val timer: String? = null, val stopwatch: String? = null, val nav: String? = null, val recording: CameraApp.Recording? = null, val events: List<String> = emptyList())
 
 class ClockApp(private val store: AppStorage, private val clock: () -> Long, private val zone: ZoneId) : CapabilityProvider {
     private var timerEndsAt: Long? = null
@@ -306,12 +306,12 @@ class PhotosApp(private val store: AppStorage, private val clock: () -> Long) : 
         .sortedWith(compareByDescending<File> { it.lastModified() }.thenByDescending { it.name })
     fun file(name: String): File? = files().firstOrNull { it.name == name }
 
-    /** The simulated camera: saves a drawing of the street the wearer is looking at. */
-    fun take(): File {
+    /** Saves what the camera sees, or a drawing of the practice street when there is no picture. */
+    fun take(jpeg: ByteArray? = null): File {
         val stamp = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss").withZone(ZoneId.systemDefault()).format(Instant.ofEpochMilli(clock()))
-        var f = File(store.photosDir, "IMG_$stamp.svg"); var n = 2
-        while (f.exists()) f = File(store.photosDir, "IMG_${stamp}_${n++}.svg")
-        f.writeText(SampleArt.scene("street")); return f
+        val ext = if (jpeg == null) "svg" else "jpg"; var f = File(store.photosDir, "IMG_$stamp.$ext"); var n = 2
+        while (f.exists()) f = File(store.photosDir, "IMG_${stamp}_${n++}.$ext")
+        if (jpeg == null) f.writeText(SampleArt.scene("street")) else f.writeBytes(jpeg); return f
     }
     fun card(f: File, caption: String) = Card.Image("/photo/" + java.net.URLEncoder.encode(f.name, "UTF-8").replace("+", "%20"), caption)
 
@@ -341,8 +341,10 @@ class PhotosApp(private val store: AppStorage, private val clock: () -> Long) : 
     companion object { val TYPES = mapOf("jpg" to "image/jpeg", "jpeg" to "image/jpeg", "png" to "image/png", "gif" to "image/gif", "webp" to "image/webp", "svg" to "image/svg+xml") }
 }
 
-/** GPS in the [PracticeTown]. The walk is simulated, [SPEEDUP] times faster than real walking so there is something to see. */
-class GpsApp(private val clock: () -> Long) : CapabilityProvider {
+/** GPS on the [real] map when the user turned that on, otherwise in the [PracticeTown]. The walk is simulated, [SPEEDUP] times faster than real walking so there is something to see. */
+class GpsApp(private val clock: () -> Long, val real: RealMap = RealMap()) : CapabilityProvider {
+    /** Where the wearer looks, in degrees clockwise from north. */
+    @Volatile var heading = 0; set(v) { field = Math.floorMod(v, 360); real.heading = field }
     private class Trip(val to: PracticeTown.Place, val route: PracticeTown.Route, val start: Long, val mode: String) { val speed = if (mode == "cycle") 4.2 else 1.4 }
     private var node = 0
     private var trip: Trip? = null
@@ -354,7 +356,7 @@ class GpsApp(private val clock: () -> Long) : CapabilityProvider {
     private fun map(caption: String) = Card.Image("/map.svg", caption)
     private fun minutes(t: Trip, m: Double) = ceil(m / t.speed / 60).toInt().coerceAtLeast(1)
 
-    @Synchronized fun svg() = PracticeTown.svg(me(), trip?.route)
+    fun svg() = if (real.on) real.svg() else synchronized(this) { PracticeTown.svg(me(), trip?.route, heading) }
 
     /** The turn ahead: arrow, metres until it, and what to do. */
     private fun ahead(t: Trip): String {
@@ -369,7 +371,12 @@ class GpsApp(private val clock: () -> Long) : CapabilityProvider {
         return "Arriving at ${t.to.name}"
     }
 
-    @Synchronized override fun invoke(capabilityId: String, args: JsonObject): ToolResult = when (capabilityId.substringAfterLast('.')) {
+    override fun invoke(capabilityId: String, args: JsonObject): ToolResult = when {
+        capabilityId.endsWith(".facing") -> PracticeTown.compass(heading.toDouble()).let { ToolResult.ok("You're facing $it.", cards = listOf(Card.Glance(it.capital(), "$heading°"))) }
+        real.on -> real.invoke(capabilityId, args)
+        else -> practice(capabilityId, args)
+    }
+    @Synchronized private fun practice(capabilityId: String, args: JsonObject): ToolResult = when (capabilityId.substringAfterLast('.')) {
         "route" -> {
             val q = args.str("destination").orEmpty(); val from = nearestNode(); val to = PracticeTown.find(q, from).firstOrNull { it.node != from } ?: PracticeTown.find(q, from).firstOrNull()
             if (to == null) ToolResult.error("I can't find $q in the practice town. Places: ${PracticeTown.places.joinToString(", ") { it.name }}.")
@@ -401,6 +408,7 @@ class GpsApp(private val clock: () -> Long) : CapabilityProvider {
     }
 
     @Synchronized fun live(): Live {
+        if (real.on) return real.live()
         val t = trip ?: return Live()
         if (done(t) >= t.route.metres) { node = t.to.node; trip = null; return Live(events = listOf("You've arrived at ${t.to.name}.")) }
         return Live(nav = ahead(t))

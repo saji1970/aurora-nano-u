@@ -100,7 +100,7 @@ object PracticeTown {
         return Route(path.toList(), steps, best[to])
     }
 
-    private fun compass(h: Double) = listOf("north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west")[(((h + 382.5) % 360) / 45).toInt() % 8]
+    fun compass(h: Double) = listOf("north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west")[(((h + 382.5) % 360) / 45).toInt() % 8]
 
     /** The point [metres] along a route. */
     fun along(route: Route, metres: Double): Point {
@@ -114,7 +114,7 @@ object PracticeTown {
     }
 
     /** The map as the lens draws it: bright lines on black, because black is see-through. */
-    fun svg(me: Point, route: Route?): String = buildString {
+    fun svg(me: Point, route: Route?, heading: Int = 0): String = buildString {
         fun sx(p: Point) = "%.1f".format(java.util.Locale.ROOT, 50 + p.x * 0.92)
         fun sy(p: Point) = "%.1f".format(java.util.Locale.ROOT, 275 - p.y * 0.52)
         append("""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 310" font-family="system-ui,sans-serif" font-size="12">""")
@@ -127,6 +127,6 @@ object PracticeTown {
             append("""<circle cx="${sx(n)}" cy="${sy(n)}" r="${if (target) 8 else 4}" fill="${if (target) "#ffb454" else "#b8cddc"}"/>""")
             append("""<text x="${sx(n)}" y="${sy(n).toDouble() - 11}" text-anchor="middle" stroke="#000" stroke-width="4" paint-order="stroke" fill="${if (target) "#ffb454" else "#d5e5f0"}">${p.name}</text>""")
         }
-        append("""<circle cx="${sx(me)}" cy="${sy(me)}" r="13" fill="#5ee0ff" opacity=".3"/><circle cx="${sx(me)}" cy="${sy(me)}" r="7" fill="#fff" stroke="#138fb5" stroke-width="3"/></svg>""")
+        append(RealMap.marker("${sx(me)},${sy(me)}", heading)).append("</svg>")
     }
 }

@@ -9,14 +9,17 @@
       "examples": ["take a photo", "take a picture", "snap a photo", "photo"], "returns": "the photo's file name" },
     { "id": "com.aurora.camera.video", "title": "Record a video",
       "description": "Records a point-of-view video clip, up to 180 seconds because of heat.",
-      "params": [{ "name": "seconds", "type": "integer", "description": "length in seconds, 5-180", "required": false }],
+      "params": [{ "name": "seconds", "type": "integer", "description": "length in seconds, 5-180; leave out unless the user says a length", "required": false }],
       "permissions": ["android.permission.CAMERA", "android.permission.RECORD_AUDIO"], "risk": "act",
-      "examples": ["record a video", "record a {seconds} second video", "start recording"] },
+      "examples": ["record a video", "record a {seconds} second video", "start recording", "take a video", "film this"] },
+    { "id": "com.aurora.camera.stop", "title": "Stop recording",
+      "description": "Stops the video clip the camera is recording now and saves it.", "risk": "act",
+      "examples": ["stop recording", "stop filming", "end the recording", "stop the recording"] },
     { "id": "com.aurora.camera.describe", "title": "Describe what I'm looking at",
       "description": "Looks through the camera and describes the scene or reads the text in view, using the on-device vision model.",
       "params": [{ "name": "question", "type": "string", "description": "what to look for, e.g. 'read the sign'", "required": false }],
       "permissions": ["android.permission.CAMERA"],
-      "examples": ["what am i looking at", "what is this", "read this", "describe the scene", "read the sign"] }
+      "examples": ["what am i looking at", "what is this", "read this", "describe the scene", "read the sign", "what do you see", "what can you see", "what does this say", "what does the sign say", "read this for me"] }
   ],
   "disclosures": ["Camera frames for 'describe' are processed on the glasses and are not stored."]
 }

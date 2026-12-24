@@ -16,8 +16,8 @@ import java.time.ZoneId
 
 /**
  * The launch apps, so the whole OS loop can be tried on a computer. GPS, clock,
- * calendar, text pad, photos, phone book, video player and web browser really work and
- * keep their data in [dataDir]; camera, messages, music and store apps are
+ * calendar, text pad, camera, photos, phone book, video player and web browser
+ * really work and keep their data in [dataDir]; messages, music and store apps are
  * stand-ins. Each ships the same aurora-capabilities.json a real app would.
  */
 class SimApps(
@@ -25,18 +25,22 @@ class SimApps(
     dataDir: File = Files.createTempDirectory("aurora-sim").toFile(),
     zone: ZoneId = ZoneId.systemDefault(),
     web: WebFetcher = PublicWeb(),
+    eyes: Eyes = Eyes { null },
+    map: RealMap = RealMap(),
 ) {
     private val storage = AppStorage(dataDir)
     val photos = PhotosApp(storage, clock)
     val videos = VideosApp(File(dataDir, "videos"))
     val clockApp = ClockApp(storage, clock, zone)
-    val gps = GpsApp(clock)
+    val gps = GpsApp(clock, map)
+    val camera = CameraApp(photos, File(dataDir, "videos"), clock, eyes)
     private val working: Map<String, CapabilityProvider> = mapOf(
         "com.aurora.navigate" to gps,
         "com.aurora.clock" to clockApp,
         "com.aurora.calendar" to CalendarApp(storage) { Instant.ofEpochMilli(clock()).atZone(zone) },
         "com.aurora.notes" to TextpadApp(storage),
         "com.aurora.photos" to photos,
+        "com.aurora.camera" to camera,
         "com.aurora.phonebook" to PhoneBookApp(storage),
         "com.aurora.videos" to videos,
         "com.aurora.browser" to BrowserApp(web),
@@ -45,7 +49,7 @@ class SimApps(
     val builtIn = listOf("navigate", "clock", "calendar", "notes", "photos", "phonebook", "videos", "browser", "camera", "messages", "music")
 
     /** What is running right now, polled by the simulator page every second. */
-    fun live(): Live { val c = clockApp.live(); val g = gps.live(); return c.copy(nav = g.nav, events = c.events + g.events) }
+    fun live(): Live { val c = clockApp.live(); val g = gps.live(); val r = camera.live(); return c.copy(nav = g.nav, recording = r, events = c.events + g.events + camera.news()) }
 
     fun registerBuiltIns(registry: CapabilityRegistry) {
         for (name in builtIn) {
@@ -64,18 +68,6 @@ class SimApps(
     val provider = CapabilityProvider { id, args -> working[id.substringBeforeLast('.')]?.invoke(id, args) ?: run(id, args) }
 
     private fun run(id: String, a: JsonObject): ToolResult = when (id) {
-        "com.aurora.camera.photo" -> {
-            val f = photos.take()
-            ToolResult.ok("Photo taken and saved as ${f.name}.", cards = listOf(photos.card(f, "Saved ${f.name}")))
-        }
-        "com.aurora.camera.video" -> {
-            val s = (a.num("seconds") ?: 30.0).toInt().coerceIn(5, 180)
-            ToolResult.ok("Recording a $s second video. The privacy light is on.", cards = listOf(Card.Glance("● REC", "$s s clip")))
-        }
-        "com.aurora.camera.describe" -> ToolResult.ok(
-            "You're looking at a street corner with a café on the left. The sign says \"Rua das Flores — Saída\".",
-            cards = listOf(Card.Text("In view", "Street corner, café on the left. Sign: \"Rua das Flores — Saída\" (Portuguese)."))
-        )
         "com.aurora.messages.send" -> {
             val to = a.str("to").orEmpty().replaceFirstChar { it.uppercase() }
             ToolResult.ok("Sent to $to.", cards = listOf(Card.Text("Sent to $to", a.str("text").orEmpty())))

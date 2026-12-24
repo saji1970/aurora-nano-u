@@ -50,8 +50,9 @@ class VideosApp(private val dir: File) : CapabilityProvider {
             "list" -> ToolResult.ok("You have ${all.size} video${if (all.size == 1) "" else "s"}.",
                 cards = all.take(6).map { Card.Action("Play ${it.nameWithoutExtension}", utterance = "play the ${it.nameWithoutExtension} video") })
             "play" -> {
-                val q = args.str("query")?.takeIf { it.isNotBlank() && it.lowercase() !in setOf("newest", "latest", "last", "video", "next") }
-                val f = if (q == null) all.getOrElse(at) { all.first() } else all.filter { overlap(q, it.nameWithoutExtension) > 0 }.maxByOrNull { overlap(q, it.nameWithoutExtension) }
+                val newest = args.str("query")?.lowercase()?.split(' ')?.any { it in setOf("newest", "latest", "last", "recent") } == true
+                val q = args.str("query")?.takeIf { it.isNotBlank() && it.lowercase() !in setOf("video", "next") && !newest }
+                val f = if (newest) all.first() else if (q == null) all.getOrElse(at) { all.first() } else all.filter { overlap(q, it.nameWithoutExtension) > 0 }.maxByOrNull { overlap(q, it.nameWithoutExtension) }
                 if (f == null) ToolResult.ok("No video is called \"$q\". You have: ${all.joinToString(", ") { it.nameWithoutExtension }}.") else show(all, f, false)
             }
             "next" -> show(all, all[(at + 1) % all.size], false)

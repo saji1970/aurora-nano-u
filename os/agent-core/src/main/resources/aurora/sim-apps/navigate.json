@@ -20,6 +20,12 @@
       "examples": ["where am i", "show the map", "open gps", "open map", "my location", "show map", "show my location", "open maps", "open the map", "open the gps", "what's my location", "where am i now", "what street is this", "gps"]
     },
     {
+      "id": "com.aurora.navigate.facing",
+      "title": "Which way am I facing",
+      "description": "Tells the compass direction the user is looking in, from the glasses' head tracking.",
+      "examples": ["which way am i facing", "what direction am i facing", "which direction am i looking", "compass", "open compass", "show the compass"]
+    },
+    {
       "id": "com.aurora.navigate.next",
       "title": "Next direction",
       "description": "Repeats the next turn and how far is left on the route that is running.",

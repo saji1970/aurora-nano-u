@@ -19,6 +19,8 @@ import com.sun.net.httpserver.HttpServer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.double
+import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
@@ -47,9 +49,14 @@ class AuroraSim(env: Map<String, String> = System.getenv(), dataDir: File = File
     /** Developer switch: let the model handle every request, not only the ones that match no example phrase. */
     @Volatile var modelFirst = true
     val registry = CapabilityRegistry()
-    val apps = SimApps(dataDir = dataDir)
+    private val eyes = MacEyes(File(dataDir, "tools"))
+    val apps = SimApps(dataDir = dataDir, web = { online(); PublicWeb().get(it) }, eyes = eyes, map = RealMap { online(); RealMap.download(it) })
+    /** "No connection" in the simulator's settings cuts the apps off from the internet. */
+    private fun online() { if (!device.online) throw java.io.IOException("there is no internet connection") }
+    /** Slow first steps, done before the first request: building the picture reader. */
+    fun warmUp() { println("Camera questions: " + if (eyes.ready()) "answered on this Mac" else "scripted, because Apple's command line tools are not installed") }
     val storeUrl = env["AURORA_STORE_URL"] ?: "http://localhost:8787"
-    val store = StoreClient(storeUrl)
+    val store = StoreClient(storeUrl, online = { device.online })
     val memory = Memory(File(dataDir, "memory.json"))
     private val large: LlmEngine? = env["AURORA_LLM_URL"]?.let { OpenAiCompatEngine(it, env["AURORA_LLM_MODEL"] ?: "local") }
     private val small: LlmEngine? = env["AURORA_LLM_SMALL_URL"]?.let { OpenAiCompatEngine(it) }
@@ -102,6 +109,7 @@ fun main(args: Array<String>) {
     check(PAGE.isNotEmpty())
     // Loading a model takes several seconds; do it now instead of during the first request.
     sim.models.choose(sim.device).engine?.let { e -> kotlin.concurrent.thread(isDaemon = true) { runCatching { e.chat(listOf(ChatMessage("user", "Reply {}")), GenerateOptions(maxTokens = 4)) } } }
+    kotlin.concurrent.thread(isDaemon = true) { sim.warmUp() }
     server.start()
     println("Aurora OS simulator: http://localhost:$port  (model tier now: ${sim.models.choose(sim.device).tier}, store: ${sim.storeUrl})")
 }
@@ -111,6 +119,20 @@ private val PAGE: ByteArray = AuroraSim::class.java.getResourceAsStream("/aurora
 
 private fun route(sim: AuroraSim, ex: HttpExchange) {
     val path = ex.requestURI.path
+    // Other websites open in the same browser must not be able to use the camera, location or apps through this page.
+    val host = ex.requestHeaders.getFirst("Host").orEmpty(); val origin = ex.requestHeaders.getFirst("Origin")
+    val local = ex.localAddress.address.isLoopbackAddress
+    if ((origin != null && origin != "http://$host") || (local && host.substringBeforeLast(':').ifEmpty { host } !in setOf("localhost", "127.0.0.1", "[::1]"))) return send(ex, 403, """{"error":"not allowed from another site"}""")
+    when { // these carry pictures and video, not text
+        path == "/api/frame" && ex.requestMethod == "POST" -> {
+            val jpeg = ex.requestBody.readNBytes(8_000_001); require(jpeg.size <= 8_000_000) { "the picture is too big" }
+            sim.apps.camera.see(jpeg, real = ex.requestURI.query == "real=1"); return send(ex, 200, "{}")
+        }
+        path == "/api/clip" && ex.requestMethod == "POST" -> {
+            val id = ex.requestURI.query.orEmpty().removePrefix("id=").toInt()
+            sim.apps.camera.save(id, ex.requestHeaders.getFirst("Content-Type").orEmpty(), ex.requestBody); return send(ex, 200, "{}")
+        }
+    }
     val body = if (ex.requestMethod == "POST") ex.requestBody.bufferedReader().readText() else ""
     when {
         path == "/" || path == "/index.html" -> {
@@ -135,6 +157,13 @@ private fun route(sim: AuroraSim, ex: HttpExchange) {
         path == "/api/model-first" && ex.requestMethod == "POST" -> {
             sim.modelFirst = Json.parseToJsonElement(body).jsonObject["on"]!!.jsonPrimitive.boolean
             send(ex, 200, json.encodeToString(AuroraSim.State.serializer(), sim.state()))
+        }
+        path == "/api/heading" && ex.requestMethod == "POST" -> {
+            sim.apps.gps.heading = Json.parseToJsonElement(body).jsonObject["degrees"]!!.jsonPrimitive.int; send(ex, 200, "{}")
+        }
+        path == "/api/location" && ex.requestMethod == "POST" -> {
+            val o = Json.parseToJsonElement(body).jsonObject
+            sim.apps.gps.real.move(o["lat"]?.let { RealMap.Spot(it.jsonPrimitive.double, o["lon"]!!.jsonPrimitive.double) }); send(ex, 200, "{}")
         }
         path == "/api/live" -> send(ex, 200, json.encodeToString(Live.serializer(), sim.apps.live()))
         path == "/map.svg" -> sendImage(ex, "image/svg+xml", sim.apps.gps.svg().toByteArray())
@@ -175,7 +204,7 @@ private fun sendImage(ex: HttpExchange, type: String, bytes: ByteArray) {
     ex.responseHeaders.add("Content-Type", type)
     ex.responseHeaders.add("Cache-Control", "no-store")
     ex.responseHeaders.add("X-Content-Type-Options", "nosniff")
-    ex.responseHeaders.add("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'") // an SVG must not run scripts
+    ex.responseHeaders.add("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; img-src data:") // an SVG must not run scripts
     ex.sendResponseHeaders(200, bytes.size.toLong())
     ex.responseBody.use { it.write(bytes) }
 }

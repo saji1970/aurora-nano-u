@@ -24,11 +24,20 @@
   .lens-wrap::before, .lens-wrap::after { content:""; position:absolute; top:24%; width:32px; height:26px; background:#05070a; border:1px solid #33465a; }
   .lens-wrap::before { left:-30px; border-radius:16px 0 0 4px; } .lens-wrap::after { right:-30px; border-radius:0 8px 8px 0; height:44px; }
   /* The world behind the lens: the display only adds light, so black shows this through. */
-  .world { width:100%; aspect-ratio:4/3; border:11px solid #05070a; border-radius:52px 52px 84px 84px; overflow:hidden; position:relative;
-           background: linear-gradient(180deg,#30424f 0%,#4b5d63 45%,#3a3f3c 46%,#2a2d2b 100%); box-shadow: 0 0 0 1px #2d3a48, 0 20px 50px #0008; }
-  .world::before { content:""; position:absolute; left:40px; bottom:150px; width:170px; height:210px; background:#5a4a3c; border-radius:4px;
-                   box-shadow: 230px 30px 0 -10px #4c5660, 430px -20px 0 0 #574e46; }
-  .world::after  { content:"RUA DAS FLORES — SAÍDA"; position:absolute; left:250px; top:120px; padding:6px 10px; background:#1d5a3a; color:#dfe; font: 600 12px/1 sans-serif; letter-spacing:.08em; border-radius:3px; }
+  .world { width:100%; aspect-ratio:4/3; border:11px solid #05070a; border-radius:52px 52px 84px 84px; overflow:hidden; position:relative; background:#2a2d2b; box-shadow: 0 0 0 1px #2d3a48, 0 20px 50px #0008; }
+  .world canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .world.nod canvas { animation:nod .5s 2; } .world.shake canvas { animation:shake .4s 2; }
+  @keyframes nod { 30% { transform:translateY(-4%) scale(1.09); } 70% { transform:translateY(4%) scale(1.09); } }
+  @keyframes shake { 30% { transform:translateX(-4%) scale(1.09); } 70% { transform:translateX(4%) scale(1.09); } }
+  /* The light that tells people nearby the camera is on. */
+  .led { position:absolute; z-index:2; right:-19px; top:15%; width:9px; height:9px; border-radius:50%; background:#1b2430; border:1px solid #33465a; }
+  .led.on { background:#fff; border-color:#fff; box-shadow:0 0 12px 4px #fffa; } .led.rec { animation:pulse 1s infinite alternate; } @keyframes pulse { to { opacity:.35; } }
+  .hw { margin:16px 30px 0; display:grid; gap:10px; } .hw .line { display:flex; gap:8px; align-items:center; } .hw .line > span { color:var(--dim); font-size:13px; width:64px; flex-shrink:0; }
+  .pad { flex:1; min-width:0; height:46px; border-radius:23px; border:1.5px solid #33465a; background:linear-gradient(#141c26,#0d131a); color:var(--dim); font-size:13px; display:grid; place-items:center; text-align:center; cursor:grab; user-select:none; -webkit-user-select:none; touch-action:none; }
+  .pad:focus-visible, .pad.hit { outline:none; border-color:var(--accent); color:var(--ink); }
+  .hw button { white-space:nowrap; } .hw input[type=range] { flex:1; min-width:60px; accent-color:var(--accent); }
+  .hw button[aria-pressed=true] { background:#12495a; border-color:var(--accent); }
+  .hw p { margin:0 0 0 72px; font-size:12.5px; color:var(--dim); } .hw p:empty { display:none; }
   .display { z-index:1; position:absolute; inset:12px; border-radius:36px 36px 66px 66px; padding:18px 30px 26px; display:flex; flex-direction:column; gap:10px;
              background: rgba(0,0,0,.55); backdrop-filter: blur(1px); overflow:hidden; }
   .display.dim { background: rgba(0,0,0,.25); }
@@ -37,9 +46,9 @@
   .status, .live, .you, .reply { flex-shrink:0; }
   .reply { font-size:21px; line-height:1.35; color:#fff; min-height:30px; text-shadow: 0 0 8px #000; }
   .you { color:var(--accent); font-size:14px; }
-  .cards { display:flex; flex-direction:column; gap:9px; overflow:auto; }
+  .cards { display:flex; flex-direction:column; gap:9px; overflow:auto; padding:3px; margin:-3px; }
   .card { border:1.5px solid #9fd8ff55; border-radius:12px; padding:10px 14px; background:#00000088; }
-  .card.focus, .card:focus { outline:2px solid var(--accent); }
+  .cards .focus { outline:2px solid var(--accent); outline-offset:1px; background:#0e3a49cc; } .card:focus { outline:2px solid var(--accent); }
   .card h3 { margin:0 0 4px; font-size:15px; color:var(--accent); font-weight:600; }
   .card p { margin:0; white-space:pre-line; }
   .card ul { margin:0; padding-left:18px; }
@@ -92,10 +101,11 @@
     <div class="chat" id="chat" aria-live="polite"></div>
     <form class="ask" id="ask">
       <input id="text" autocomplete="off" aria-label="Ask Aurora" placeholder="Ask Aurora…">
-      <button type="button" id="mic" title="Speak (uses the browser's speech recognition)">🎤</button>
+      <button type="button" id="mic" title="Speak">🎤</button>
       <button id="send">Send</button>
     </form>
-    <p class="notice" id="notice"></p>
+    <label><input type="checkbox" id="wake"> Listen for “Hey Aurora”</label>
+    <p class="notice" id="notice"></p><p class="meta" id="voiceNote"></p>
     <div class="chips" id="chips"></div>
     <details>
       <summary>Settings and details</summary>
@@ -108,6 +118,7 @@
         </section>
         <section>
           <h2>Device</h2>
+          <label>Connection <select id="net"><option>Wi-Fi</option><option>5G</option><option>Phone</option><option>No connection</option></select></label>
           <label>Battery <input type="range" min="1" max="100" id="battery"><span id="battVal"></span></label>
           <label>Arm temperature <select id="thermal"><option>NORMAL</option><option>WARM</option><option>HOT</option></select></label>
           <label><input type="checkbox" id="charging"> Charging</label>
@@ -121,15 +132,22 @@
   </div>
   <div class="glasses">
     <h2 class="side">What the glasses show</h2>
-    <div class="lens-wrap"><div class="world">
+    <div class="lens-wrap"><i class="led" id="led" title="Camera light"></i><div class="world" id="view"><canvas id="world" width="1280" height="960"></canvas>
       <div class="display" id="display">
-        <div class="status"><span id="clock">--:--</span><span id="batt">--%</span></div>
+        <div class="status"><span id="clock">--:--</span><span id="compass">N</span><span><span id="netShow">Wi-Fi</span> · <span id="batt">--%</span></span></div>
         <div class="live" id="live"></div>
         <div class="you" id="you"></div>
         <div class="reply" id="reply">Say “Hey Aurora”, or type a request.</div>
         <div class="cards" id="cards"></div>
       </div>
     </div></div>
+    <div class="hw">
+      <div class="line"><span>Touchpad</span><div class="pad" id="pad" tabindex="0" role="application" aria-label="Touchpad on the right arm">swipe to move · tap to choose · swipe down for home · hold to talk</div><button type="button" id="back" title="Two-finger tap on the touchpad">Back</button></div>
+      <div class="line"><span>Buttons</span><button type="button" id="shutter">Take photo</button><button type="button" id="record">Record</button><button type="button" id="quieter" aria-label="Volume down">Vol −</button><button type="button" id="louder" aria-label="Volume up">Vol +</button></div>
+      <div class="line"><span>Head</span><input type="range" id="turn" min="-180" max="180" value="0" aria-label="Turn your head"><button type="button" id="nod">Nod (yes)</button><button type="button" id="shake">Shake (no)</button></div>
+      <div class="line"><span>Real life</span><button type="button" id="cam" aria-pressed="false">Use this computer's camera</button><button type="button" id="loc" aria-pressed="false">Use my real location</button></div>
+      <p id="realNote"></p>
+    </div>
   </div>
 </main>
 <script>
@@ -161,7 +179,11 @@ function renderCard(c) {
   return "";
 }
 
-function say(text) { if ($("speak").checked && "speechSynthesis" in window) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(text)); } }
+let volume = 1, aloud = false; // aloud: this request was spoken, so the answer is too
+function say(text, force) {
+  if (!(force || $("speak").checked) || !("speechSynthesis" in window)) return;
+  const u = new SpeechSynthesisUtterance(text); u.volume = volume; speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
 function bubble(text, me, note) {
   const d = document.createElement("div"); d.className = "msg" + (me ? " me" : ""); d.textContent = text;
   if (note) { const n = document.createElement("small"); n.textContent = note; d.append(n); }
@@ -184,6 +206,7 @@ function show(turn, said) {
   $("cards").innerHTML = renderCards(turn.cards || []); $("cards").scrollTop = 0;
   const v = $("cards").querySelector("video");
   if (v) {
+    v.volume = volume;
     if (lastVideo?.file === v.dataset.file) v.currentTime = lastVideo.at; // pause and resume keep the place
     if (!("paused" in v.dataset)) v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }); // browsers may refuse sound before a click
   }
@@ -191,7 +214,7 @@ function show(turn, said) {
   const apps = [...new Set((turn.calls || []).map(appOf))].join(", ");
   const how = turn.tier === "fast-path" ? "set phrase" : "AI model";
   bubble(turn.reply, false, [apps && `opened ${apps}`, how, turn.millis >= 1000 ? `${(turn.millis / 1000).toFixed(1)} s` : `${turn.millis ?? 0} ms`].filter(Boolean).join(" · "));
-  say(turn.reply); refresh();
+  say(turn.reply, aloud); light(turn.calls || []); refresh();
 }
 
 async function post(url, body) {
@@ -201,14 +224,15 @@ async function post(url, body) {
 let busy = false, lastVideo = null;
 async function run(said, url, body) {
   if (busy) return;
+  remember(); focusAt = -1;
   const old = $("cards").querySelector("video");
   if (old) lastVideo = { file: old.dataset.file, at: old.ended ? 0 : old.currentTime };
   busy = true; $("send").disabled = true; bubble(said, true); $("you").textContent = `“${said}”`; $("reply").textContent = "Thinking…"; $("cards").innerHTML = "";
-  try { const t = await post(url, body); if (t.error) throw new Error(t.error); show(t, said); }
+  try { await sendView(); const t = await post(url, body); if (t.error) throw new Error(t.error); show(t, said); }
   catch (e) { $("reply").textContent = "Something went wrong."; bubble("Something went wrong: " + e.message); }
-  finally { busy = false; $("send").disabled = false; }
+  finally { busy = false; aloud = false; $("send").disabled = false; }
 }
-function utter(text) { if (text.trim()) run(text, "/api/utter", { text }); }
+function utter(text) { if (text.trim()) return run(text, "/api/utter", { text }); }
 
 $("ask").onsubmit = (e) => { e.preventDefault(); if (busy) return; const t = $("text").value; $("text").value = ""; utter(t); };
 $("cards").onclick = async (e) => {
@@ -221,25 +245,191 @@ $("cards").onclick = async (e) => {
 $("chips").innerHTML = SUGGEST.map(s => `<button type="button">${esc(s)}</button>`).join("");
 $("chips").onclick = (e) => { if (e.target.tagName === "BUTTON") utter(e.target.textContent); };
 
+// ---- what is in front of the lens: this computer's camera, or a drawn street all around the wearer ----
+const world = $("world"), paint2d = world.getContext("2d"), eye = document.createElement("video"); eye.muted = true; eye.playsInline = true;
+let camera = null, heading = 0, clip = null, ticking = 0;
+const STREET = [ // degrees from north, width in degrees, height, colour, sign
+  [-22, 17, 430, "#5a4a3c"], [0, 13, 330, "#4c5660", "RUA DAS FLORES — SAÍDA"], [21, 16, 470, "#574e46"], [44, 20, 300, "#6b4b42", "CAFÉ AZUL"], [70, 18, 400, "#465058"],
+  [92, 16, 350, "#5d5648", "FARMÁCIA"], [115, 22, 480, "#4a4740"], [142, 18, 310, "#54606a", "ESTAÇÃO"], [168, 20, 420, "#5a4a3c"], [192, 16, 340, "#4f5a50", "MERCADO"], [216, 20, 450, "#574e46"],
+  [242, 18, 320, "#6b5a48", "HOTEL RIO"], [266, 20, 400, "#4c5660"], [292, 18, 460, "#5a4640"], [316, 18, 330, "#4a5560", "BANCO"]];
+function drawView() {
+  const g = paint2d, W = world.width, H = world.height;
+  if (camera && eye.videoWidth) { const k = Math.max(W / eye.videoWidth, H / eye.videoHeight), w = eye.videoWidth * k, h = eye.videoHeight * k; g.drawImage(eye, (W - w) / 2, (H - h) / 2, w, h); return; }
+  const sky = g.createLinearGradient(0, 0, 0, 560); sky.addColorStop(0, "#3d5666"); sky.addColorStop(1, "#6d8289"); g.fillStyle = sky; g.fillRect(0, 0, W, 560);
+  g.fillStyle = "#33383a"; g.fillRect(0, 560, W, H - 560); g.fillStyle = "#4a5052"; g.fillRect(0, 560, W, 46);
+  const deg = W / 60; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "600 24px sans-serif";
+  for (const [at, w, h, colour, sign] of STREET) {
+    const x = W / 2 + (((at - heading) % 360 + 540) % 360 - 180) * deg; if (x < -W || x > 2 * W) continue;
+    g.fillStyle = colour; g.fillRect(x - w * deg / 2, 590 - h, w * deg, h);
+    g.fillStyle = "#ffe9a822"; for (let r = 0; r < h / 90 - 2; r++) for (let c = 0; c < 3; c++) g.fillRect(x - w * deg / 2 + (c + .5) * w * deg / 3 - 20, 620 - h + r * 90, 40, 52);
+    if (sign) { const sw = g.measureText(sign).width + 40; g.fillStyle = "#1d5a3a"; g.fillRect(x - sw / 2, 470, sw, 48); g.fillStyle = "#eafff2"; g.fillText(sign, x, 495); }
+  }
+}
+function tick() { clearInterval(ticking); ticking = camera || clip ? setInterval(drawView, 40) : 0; drawView(); }
+async function sendView() { // stays on this computer, in memory, unless a photo is taken
+  try { drawView(); const b = await new Promise(ok => world.toBlob(ok, "image/jpeg", .88)); if (b) await fetch("/api/frame?real=" + (camera ? 1 : 0), { method: "POST", body: b }); } catch { /* the request still works without a picture */ }
+}
+function light(calls) {
+  const id = calls.find(c => /camera\.(photo|describe)$/.test(c)); if (!id) return;
+  $("led").classList.add("on"); setTimeout(() => { if (!clip) $("led").classList.remove("on"); }, id.endsWith("photo") ? 500 : 1500);
+}
+const why = (e, what) => e.name === "NotAllowedError" || e.code === 1 ? `The browser was not allowed to use ${what}. Allow it from the icon beside the address, and in System Settings under Privacy & Security.` : `I couldn't use ${what}: ${e.message || e.name}.`;
+$("cam").onclick = async () => {
+  if (camera) { camera.getTracks().forEach(t => t.stop()); camera = null; eye.srcObject = null; }
+  else try { camera = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 960 } } }); eye.srcObject = camera; await eye.play(); $("realNote").textContent = "Pictures stay on this computer. Only photos and clips you ask for are saved."; }
+  catch (e) { camera = null; $("realNote").textContent = why(e, "the camera"); }
+  $("cam").setAttribute("aria-pressed", !!camera); tick();
+};
+async function startClip(job) {
+  clip = { id: job.id, start: Date.now(), seconds: job.seconds }; const mine = clip; tick(); $("led").classList.add("on", "rec");
+  let mic = null; const done = () => { mic?.getTracks().forEach(t => t.stop()); clip = null; $("led").classList.remove("on", "rec"); tick(); };
+  try {
+    const stream = world.captureStream(25);
+    if (camera) mic = await navigator.mediaDevices.getUserMedia({ audio: true }).catch(() => null); // without a microphone the clip is silent
+    mic?.getAudioTracks().forEach(t => stream.addTrack(t));
+    const type = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm"].find(t => MediaRecorder.isTypeSupported(t)), parts = [];
+    const m = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 4e6 }); mine.stop = () => m.state !== "inactive" && m.stop();
+    m.ondataavailable = e => e.data.size && parts.push(e.data);
+    m.onstop = async () => { done(); await fetch("/api/clip?id=" + job.id, { method: "POST", headers: { "Content-Type": type.split(";")[0] }, body: new Blob(parts) }).catch(() => {}); };
+    mine.start = Date.now(); m.start(1000); setTimeout(mine.stop, job.seconds * 1000);
+  } catch (e) { done(); bubble("I couldn't record: " + e.message, false, "alert"); }
+}
+
+// ---- head ----
+const POINTS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]; let telling = 0;
+function face(d) {
+  heading = Math.round(d); const h = (heading + 360) % 360; $("turn").value = heading; $("compass").textContent = `${POINTS[Math.round(h / 45) % 8]} ${h}°`; if (!camera) drawView();
+  clearTimeout(telling); telling = setTimeout(async () => { await post("/api/heading", { degrees: h }); redrawMaps(); }, 150);
+}
+const redrawMaps = () => document.querySelectorAll("img[data-map]").forEach(i => i.src = "/map.svg?t=" + Date.now());
+$("turn").oninput = () => face(+$("turn").value);
+function gesture(kind) {
+  $("view").classList.remove("nod", "shake"); void $("view").offsetWidth; $("view").classList.add(kind); setTimeout(() => $("view").classList.remove(kind), 1000);
+  const b = $("cards").querySelector(`button[data-token][data-yes="${kind === "nod" ? 1 : 0}"]`);
+  if (b) b.click(); else if (kind === "shake") home(); else $("reply").textContent = "A nod answers yes. There is no question right now.";
+}
+$("nod").onclick = () => gesture("nod"); $("shake").onclick = () => gesture("shake");
+
+// ---- touchpad: moves a highlight, as on the glasses, because there is no touch screen ----
+let focusAt = -1; const past = [];
+const stops = () => [...$("cards").querySelectorAll(".card, .app, .pills button, .page button, button[data-token]")].filter(e => !(e.classList.contains("card") && e.querySelector("button")));
+function mark(i) { const all = stops(); $("cards").querySelectorAll(".focus").forEach(e => e.classList.remove("focus")); if (!all.length) { focusAt = -1; return null; } focusAt = Math.max(0, Math.min(all.length - 1, i)); all[focusAt].classList.add("focus"); all[focusAt].scrollIntoView({ block: "nearest" }); return all[focusAt]; }
+const move = (d) => mark(focusAt < 0 ? 0 : focusAt + d);
+function choose() {
+  const e = stops()[focusAt]; if (!e || !e.classList.contains("focus")) return mark(0);
+  const v = e.querySelector("video"); if (v) v.paused ? v.play() : v.pause(); else e.click();
+}
+function remember() { const c = $("cards"); if (c.innerHTML && !c.querySelector("[data-token]")) { past.push({ you: $("you").textContent, reply: $("reply").textContent, cards: c.innerHTML }); if (past.length > 20) past.shift(); } }
+function goBack() { if (busy) return; const p = past.pop(); if (!p) return home(false); $("you").textContent = p.you; $("reply").textContent = p.reply; $("cards").innerHTML = p.cards; focusAt = -1; $("cards").querySelectorAll(".focus").forEach(e => e.classList.remove("focus")); }
+function home(keep = true) {
+  if (busy || !state) return; if (keep) remember(); if ("speechSynthesis" in window) speechSynthesis.cancel(); focusAt = -1;
+  $("you").textContent = ""; $("reply").textContent = "Say “Hey Aurora”, or pick an app.";
+  $("cards").innerHTML = renderCards(state.apps.filter(a => a.id !== "aurora.system").map(a => ({ type: "action", label: a.name, utterance: a.open, source: "Apps" })));
+}
+const pad = $("pad"), fingers = new Map(); let hold = 0, spent = false, wheel = 0, wheelAt = 0;
+pad.onpointerdown = (e) => {
+  if (e.button) return; pad.setPointerCapture(e.pointerId); fingers.set(e.pointerId, [e.clientX, e.clientY]); pad.classList.add("hit");
+  if (fingers.size === 2) { spent = true; clearTimeout(hold); goBack(); return; }
+  spent = false; hold = setTimeout(() => { spent = true; listen(); }, 550);
+};
+pad.onpointermove = (e) => { const f = fingers.get(e.pointerId); if (f && Math.hypot(e.clientX - f[0], e.clientY - f[1]) > 12) clearTimeout(hold); };
+pad.onpointerup = (e) => {
+  const f = fingers.get(e.pointerId); fingers.delete(e.pointerId); if (!fingers.size) pad.classList.remove("hit"); clearTimeout(hold); if (!f || spent) return;
+  const x = e.clientX - f[0], y = e.clientY - f[1];
+  if (Math.hypot(x, y) < 12) choose(); else if (y > 20 && y > Math.abs(x)) home(); else if (Math.abs(x) > 20) move(x > 0 ? 1 : -1);
+};
+pad.onpointercancel = (e) => { fingers.delete(e.pointerId); clearTimeout(hold); pad.classList.remove("hit"); };
+pad.oncontextmenu = (e) => { e.preventDefault(); if (!spent) goBack(); }; // a two-finger tap on a Mac trackpad
+pad.addEventListener("wheel", (e) => { e.preventDefault(); const now = Date.now(); if (now - wheelAt > 300) wheel = 0; wheelAt = now; wheel += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (Math.abs(wheel) > 70) { move(wheel > 0 ? 1 : -1); wheel = 0; } }, { passive: false });
+$("back").onclick = goBack;
+document.addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest("input, select, textarea, video, summary")) return;
+  if ((e.key === "Enter" || e.key === " ") && e.target.closest("button")) return;
+  const act = { ArrowRight: () => move(1), ArrowDown: () => move(1), ArrowLeft: () => move(-1), ArrowUp: () => move(-1), Enter: choose, Escape: goBack, Backspace: goBack, Home: home, " ": listen }[e.key];
+  if (act && !(e.repeat && e.key === " ")) { e.preventDefault(); act(); }
+});
+$("shutter").onclick = () => utter("take a photo");
+$("record").onclick = () => utter(clip ? "stop recording" : "record a video");
+function setVolume(v) { volume = Math.max(0, Math.min(1, Math.round(v * 10) / 10)); document.querySelectorAll("video").forEach(x => x.volume = volume); $("quieter").title = $("louder").title = `Volume ${volume * 100}%`; $("realNote").textContent = `Volume ${Math.round(volume * 100)}%`; }
+$("quieter").onclick = () => setVolume(volume - .1); $("louder").onclick = () => setVolume(volume + .1);
+
+// ---- voice ----
 const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-$("mic").onclick = () => {
-  if (!Rec) { $("reply").textContent = "This browser has no speech recognition; type instead."; return; }
-  const r = new Rec(); r.lang = "en-US"; r.onresult = (e) => utter(e.results[0][0].transcript); r.start();
-  $("reply").textContent = "Listening…";
+const lang = /^en/i.test(navigator.language) ? navigator.language : "en-US";
+let hearing = null, waking = null, onMac = false;
+(async () => { // newer Chrome versions can understand speech without sending it anywhere
+  const ways = { langs: [lang], processLocally: true }; let s = "unavailable";
+  try { s = await Rec.available(ways); } catch { /* older browser */ }
+  onMac = s === "available";
+  $("voiceNote").textContent = !Rec ? "This browser can't understand speech. Chrome and Safari can." : onMac ? "Speech is understood on this computer." : "While it listens, your browser may send the sound to its maker to turn it into words (Chrome uses Google).";
+  if (s === "downloadable") {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = "Keep speech on this computer (Chrome downloads a language pack)"; $("voiceNote").append(" ", b);
+    b.onclick = async () => { b.disabled = true; b.textContent = "Downloading…"; try { onMac = await Rec.install(ways); } catch { onMac = false; } $("voiceNote").textContent = onMac ? "Speech is understood on this computer." : "The language pack couldn't be installed, so speech is still understood online."; };
+  }
+})();
+function recogniser(continuous) { const r = new Rec(); r.lang = lang; r.interimResults = true; r.continuous = continuous; if (onMac) r.processLocally = true; return r; }
+const trouble = (e) => e === "not-allowed" || e === "service-not-allowed" ? "The browser was not allowed to use the microphone. Allow it from the icon beside the address." : e === "network" ? "Speech needs an internet connection in this browser." : e === "audio-capture" ? "No microphone was found." : "";
+function listen() {
+  if (busy) return;
+  if (!Rec) { $("reply").textContent = "This browser can't understand speech; type instead."; return; }
+  if (hearing) { hearing.stop(); return; }
+  if ("speechSynthesis" in window) speechSynthesis.cancel(); waking?.abort(); waking = null;
+  const r = hearing = recogniser(false); let final = "", problem = "", before = $("reply").textContent;
+  r.onresult = (e) => { const t = [...e.results].map(x => x[0].transcript).join(""); $("you").textContent = `“${t}”`; if (e.results[e.results.length - 1].isFinal) final = t; };
+  r.onerror = (e) => { problem = trouble(e.error); };
+  r.onend = () => { hearing = null; $("mic").classList.remove("yes"); if (final.trim()) { aloud = true; utter(final); } else { $("you").textContent = ""; $("reply").textContent = problem || "I didn't hear anything."; if (!problem) setTimeout(() => { if (!busy && !hearing && $("reply").textContent === "I didn't hear anything.") $("reply").textContent = before; }, 2500); } };
+  $("mic").classList.add("yes"); $("reply").textContent = "Listening…"; $("display").classList.remove("dim");
+  try { r.start(); } catch { hearing = null; }
+}
+$("mic").onclick = listen;
+const WAKE = /\b(?:hey|hi|hay|ok|okay|hello)[\s,.]+(?:aurora|arora|aurara|a roar(?:er|a)|orora)\b[\s,.!?]*(.*)$/i;
+function wakeUp() { // runs again whenever the browser stops it, and never while Aurora itself is talking
+  const want = $("wake").checked && !busy && !hearing && !(window.speechSynthesis?.speaking);
+  if (!want) { if (waking) { waking.onend = null; waking.abort(); waking = null; } return; }
+  if (waking) return;
+  const r = waking = recogniser(true); let went = false;
+  r.onresult = (e) => {
+    for (let i = e.resultIndex; i < e.results.length && !went; i++) {
+      const m = WAKE.exec(e.results[i][0].transcript); if (!m) continue;
+      $("display").classList.remove("dim"); $("reply").textContent = "Listening…"; $("you").textContent = m[1] ? `“${m[1]}”` : "";
+      if (!e.results[i].isFinal) continue;
+      went = true; r.onend = null; r.abort(); waking = null;
+      if (m[1].trim().length > 1) { aloud = true; utter(m[1]); } else setTimeout(listen, 250);
+    }
+  };
+  r.onerror = (e) => { const t = trouble(e.error); if (t) { $("wake").checked = false; $("notice").textContent = t; } };
+  r.onend = () => { if (waking === r) waking = null; };
+  try { r.start(); } catch { waking = null; }
+}
+if (!Rec) $("wake").disabled = true;
+$("wake").onchange = wakeUp; setInterval(wakeUp, 500);
+
+// ---- real location: only while the button is on ----
+let watching = null;
+$("loc").onclick = async () => {
+  if (watching !== null) { navigator.geolocation.clearWatch(watching); watching = null; await post("/api/location", {}); $("realNote").textContent = "GPS is back in the practice town."; }
+  else if (!confirm("Use your real location?\n\nYour browser will look up where you are. OpenStreetMap's free servers will get your position and the places you ask for, to draw the map and find routes. You can turn it off at any time.")) return;
+  else {
+    $("realNote").textContent = "Finding you…";
+    watching = navigator.geolocation.watchPosition(async (p) => { if (watching === null) return; await post("/api/location", { lat: p.coords.latitude, lon: p.coords.longitude }); $("realNote").textContent = `GPS uses your real location, accurate to about ${Math.round(p.coords.accuracy)} metres.`; redrawMaps(); },
+      (e) => { if (e.code !== 1) { $("realNote").textContent = why(e, "your location"); return; } navigator.geolocation.clearWatch(watching); watching = null; $("loc").setAttribute("aria-pressed", false); $("realNote").textContent = why(e, "your location"); }, { enableHighAccuracy: true, maximumAge: 5000 });
+  }
+  $("loc").setAttribute("aria-pressed", watching !== null);
 };
 
 async function pushDevice() {
   const d = { batteryPercent: +$("battery").value, thermal: $("thermal").value, charging: $("charging").checked,
-              online: true, cloudAllowed: $("cloud").checked };
+              online: $("net").value !== "No connection", cloudAllowed: $("cloud").checked };
   state = await post("/api/device", d); paint();
 }
 $("modelFirst").onchange = async () => { state = await post("/api/model-first", { on: $("modelFirst").checked }); paint(); };
-["battery","thermal","charging","cloud"].forEach(id => $(id).oninput = pushDevice);
+["net","battery","thermal","charging","cloud"].forEach(id => $(id).oninput = pushDevice);
 
 function paint() {
   const d = state.device;
   $("battery").value = d.batteryPercent; $("battVal").textContent = d.batteryPercent + "%"; $("batt").textContent = d.batteryPercent + "%";
-  $("thermal").value = d.thermal; $("charging").checked = d.charging; $("cloud").checked = d.cloudAllowed;
+  if (!d.online) $("net").value = "No connection"; else if ($("net").value === "No connection") $("net").value = "Wi-Fi";
+  $("netShow").textContent = $("net").value; $("thermal").value = d.thermal; $("charging").checked = d.charging; $("cloud").checked = d.cloudAllowed;
   $("tier").textContent = state.tier; $("tier").className = "tier " + state.tier; $("modelFirst").checked = state.modelFirst;
   $("models").textContent = state.models.join(" · ");
   $("notice").textContent = state.models.length ? "" : "No AI model is connected, so only set phrases like the ones below work.";
@@ -250,11 +440,15 @@ async function refresh() {
   $("log").textContent = (await (await fetch("/api/log")).json()).slice(-12).join("\n");
 }
 setInterval(() => { $("clock").textContent = new Date().toLocaleTimeString([], {hour: "numeric", minute: "2-digit"}); }, 1000);
+let lastClip = 0, lastNav = null;
 async function live() {
   try {
     const l = await (await fetch("/api/live")).json();
-    $("live").innerHTML = [l.nav && `${l.nav}`, l.timer && `⏱ ${l.timer}`, l.stopwatch && `Stopwatch ${l.stopwatch}`].filter(Boolean).map(t => `<span>${esc(t)}</span>`).join("");
-    if (l.nav || l.events.length) document.querySelectorAll("img[data-map]").forEach(i => i.src = "/map.svg?t=" + Date.now());
+    if (l.recording && !clip && l.recording.id !== lastClip && !l.recording.stop) { lastClip = l.recording.id; startClip(l.recording); }
+    if (l.recording?.stop) clip?.stop?.();
+    $("record").textContent = clip ? "Stop recording" : "Record";
+    $("live").innerHTML = [clip && `● REC ${Math.max(0, Math.ceil(clip.seconds - (Date.now() - clip.start) / 1000))} s`, l.nav && `${l.nav}`, l.timer && `⏱ ${l.timer}`, l.stopwatch && `Stopwatch ${l.stopwatch}`].filter(Boolean).map(t => `<span>${esc(t)}</span>`).join("");
+    if (l.nav !== lastNav || (l.nav && watching === null) || l.events.length) redrawMaps(); lastNav = l.nav;
     for (const e of l.events) { if (!busy) { $("you").textContent = ""; $("reply").textContent = e; } $("display").classList.remove("dim"); bubble(e, false, "alert"); say(e); }
   } catch { /* the simulator was stopped; try again next second */ }
   setTimeout(live, 1000);
@@ -264,10 +458,10 @@ let idle; document.addEventListener("input", () => { clearTimeout(idle); idle = 
 async function start() { // the home screen: every app, before the first request
   await refresh();
   if ($("cards").innerHTML || busy) return;
-  $("reply").textContent = "Say “Hey Aurora”, or pick an app.";
-  $("cards").innerHTML = renderCards(state.apps.filter(a => a.id !== "aurora.system").map(a => ({ type: "action", label: a.name, utterance: a.open, source: "Apps" })));
+  home(false);
 }
-start();
+start(); drawView(); face(0); post("/api/location", {}); // a reloaded page starts in the practice town
+addEventListener("pagehide", () => { if (watching !== null) navigator.sendBeacon("/api/location", "{}"); });
 </script>
 </body>
 </html>
