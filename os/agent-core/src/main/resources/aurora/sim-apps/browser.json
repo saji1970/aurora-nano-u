@@ -6,8 +6,8 @@
     {
       "id": "com.aurora.browser.open",
       "title": "Open a website",
-      "description": "Opens a web page or internet site by its address, such as bbc.com, and shows its text and links on the lenses.",
-      "params": [{"name": "address", "type": "string", "description": "web address, e.g. bbc.com or https://example.com/page"}],
+      "description": "Opens a web page or internet site by its address, such as bbc.com or gmail.com, and shows the real page on the lenses.",
+      "params": [{"name": "address", "type": "string", "description": "web address, e.g. bbc.com; for a well-known site give its address, e.g. mail.google.com for Gmail"}],
       "permissions": ["android.permission.INTERNET"],
       "examples": ["open website {address}", "open the website {address}", "browse to {address}", "go to website {address}", "open the {address} website", "open the site {address}", "open site {address}", "open the page {address}", "visit {address}", "visit the website {address}", "show the website {address}", "browse {address}", "load {address}", "go to the website {address}"]
     },
@@ -28,6 +28,32 @@
       "examples": ["open link {number}", "open result {number}", "link {number}", "open the link {number}", "open link number {number}", "open number {number}", "click link {number}", "click on link {number}", "go to link {number}", "result {number}", "open the result {number}"]
     },
     {
+      "id": "com.aurora.browser.click",
+      "title": "Click something on the page",
+      "description": "Clicks a link or button on the open web page by the words on it, such as Shop gifts or Next.",
+      "params": [{"name": "text", "type": "string", "description": "the words on the link or button"}],
+      "permissions": ["android.permission.INTERNET"],
+      "examples": ["click {text}", "click on {text}", "tap on {text}", "open the {text} link", "press {text}", "press the {text} button", "click the {text} button"]
+    },
+    {
+      "id": "com.aurora.browser.up",
+      "title": "Scroll up the page",
+      "description": "Scrolls up on the open web page.",
+      "examples": ["scroll up", "page up", "scroll back up"]
+    },
+    {
+      "id": "com.aurora.browser.text",
+      "title": "Show web pages as text",
+      "description": "Switches the browser to large plain text without pictures. Only when the user asks for text or a reading view.",
+      "examples": ["show it as text", "reading view", "reader view", "show the page as text", "text only"]
+    },
+    {
+      "id": "com.aurora.browser.page",
+      "title": "Show real web pages",
+      "description": "Shows web pages as they really look, with pictures and layout, after the text view was used.",
+      "examples": ["show the real page", "show the page with pictures", "show the full page", "show the real website"]
+    },
+    {
       "id": "com.aurora.browser.more",
       "title": "Read more of the page",
       "description": "Scrolls down to the next part of the open web page.",
@@ -42,10 +68,10 @@
     },
     {
       "id": "com.aurora.browser.home",
-      "title": "Open the web browser",
-      "description": "Opens the web browser on its start page.",
+      "title": "Open the web browser or look at the open page",
+      "description": "Opens the web browser, or shows and reads the web page that is open now, to answer questions about it.",
       "examples": ["open the browser", "open browser", "open web browser", "open the web browser", "open chrome", "open internet explorer", "open the internet", "open internet", "open google chrome", "open google", "open safari", "web browser", "browser", "start the browser", "start the web browser", "browse the web", "browse the internet", "go on the internet"]
     }
   ],
-  "disclosures": ["Pages are fetched straight from the website you name. Web searches are sent to Wikipedia."]
+  "disclosures": ["Pages are loaded straight from the website you name, in a separate browser that is emptied when the simulator stops. Web searches are sent to Wikipedia."]
 }

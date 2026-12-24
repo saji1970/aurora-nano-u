@@ -36,6 +36,10 @@ sealed class Card {
         @Serializable data class Block(val kind: String, val text: String, val link: Int? = null)
     }
 
+    /** A real web page: the shell shows the browser's live picture, with this line above it. */
+    @Serializable @SerialName("web")
+    data class Web(val title: String, val site: String, override val source: String? = null) : Card()
+
     /**
      * The agent needs a yes/no before a sensitive action. The shell shows it with
      * the two choices focusable; voice "yes"/"no" also answers it.

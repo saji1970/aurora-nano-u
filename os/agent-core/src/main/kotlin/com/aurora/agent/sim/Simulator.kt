@@ -49,10 +49,11 @@ class AuroraSim(env: Map<String, String> = System.getenv(), dataDir: File = File
     /** Developer switch: let the model handle every request, not only the ones that match no example phrase. */
     @Volatile var modelFirst = true
     val registry = CapabilityRegistry()
+    val chrome = ChromeView(online = { device.online })
     private val eyes = MacEyes(File(dataDir, "tools"))
-    val apps = SimApps(dataDir = dataDir, web = { online(); PublicWeb().get(it) }, eyes = eyes, map = RealMap { online(); RealMap.download(it) })
+    val apps = SimApps(dataDir = dataDir, web = { online(); PublicWeb().get(it) }, eyes = eyes, map = RealMap { online(); RealMap.download(it) }, chrome = chrome)
     /** "No connection" in the simulator's settings cuts the apps off from the internet. */
-    private fun online() { if (!device.online) throw java.io.IOException("there is no internet connection") }
+    private fun online() { if (!device.online) throw java.io.IOException(ChromeView.NO_INTERNET) }
     /** Slow first steps, done before the first request: building the picture reader. */
     fun warmUp() { println("Camera questions: " + if (eyes.ready()) "answered on this Mac" else "scripted, because Apple's command line tools are not installed") }
     val storeUrl = env["AURORA_STORE_URL"] ?: "http://localhost:8787"
@@ -110,6 +111,8 @@ fun main(args: Array<String>) {
     // Loading a model takes several seconds; do it now instead of during the first request.
     sim.models.choose(sim.device).engine?.let { e -> kotlin.concurrent.thread(isDaemon = true) { runCatching { e.chat(listOf(ChatMessage("user", "Reply {}")), GenerateOptions(maxTokens = 4)) } } }
     kotlin.concurrent.thread(isDaemon = true) { sim.warmUp() }
+    Runtime.getRuntime().addShutdownHook(Thread { sim.chrome.stop() })
+    java.util.concurrent.Executors.newSingleThreadScheduledExecutor { r -> Thread(r).apply { isDaemon = true } }.scheduleWithFixedDelay({ runCatching { sim.chrome.rest() } }, 5, 5, java.util.concurrent.TimeUnit.SECONDS)
     server.start()
     println("Aurora OS simulator: http://localhost:$port  (model tier now: ${sim.models.choose(sim.device).tier}, store: ${sim.storeUrl})")
 }
@@ -164,6 +167,25 @@ private fun route(sim: AuroraSim, ex: HttpExchange) {
         path == "/api/location" && ex.requestMethod == "POST" -> {
             val o = Json.parseToJsonElement(body).jsonObject
             sim.apps.gps.real.move(o["lat"]?.let { RealMap.Spot(it.jsonPrimitive.double, o["lon"]!!.jsonPrimitive.double) }); send(ex, 200, "{}")
+        }
+        path == "/api/web/picture" -> {
+            val f = sim.chrome.picture(ex.requestURI.query.orEmpty().removePrefix("after=").toIntOrNull() ?: 0)
+            ex.responseHeaders.add("X-Site", runCatching { java.net.URI(sim.chrome.at).host }.getOrNull().orEmpty())
+            if (f == null) { ex.sendResponseHeaders(204, -1); ex.close() } else { ex.responseHeaders.add("X-Number", f.number.toString()); sendImage(ex, "image/jpeg", f.jpeg) }
+        }
+        path == "/api/web/input" && ex.requestMethod == "POST" -> { // what is typed here goes to the web page only; it is never logged or shown to the model
+            val o = Json.parseToJsonElement(body).jsonObject; val c = sim.chrome
+            fun d(k: String) = o[k]?.jsonPrimitive?.double ?: 0.0
+            fun t(k: String) = o[k]?.jsonPrimitive?.content.orEmpty()
+            var ok = true
+            if (t("do") == "size") c.resize(d("w").toInt(), d("h").toInt()) else if (!c.open) ok = false else when (t("do")) {
+                "tap" -> c.tap(d("x"), d("y"))
+                "wheel" -> c.wheel(d("x"), d("y"), d("dx"), d("dy"))
+                "type" -> c.type(t("text"))
+                "key" -> c.key(t("key"), t("shift") == "true")
+                "back" -> ok = c.back()
+            }
+            send(ex, 200, """{"ok":$ok}""")
         }
         path == "/api/live" -> send(ex, 200, json.encodeToString(Live.serializer(), sim.apps.live()))
         path == "/map.svg" -> sendImage(ex, "image/svg+xml", sim.apps.gps.svg().toByteArray())

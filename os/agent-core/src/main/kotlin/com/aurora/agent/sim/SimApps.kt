@@ -27,6 +27,7 @@ class SimApps(
     web: WebFetcher = PublicWeb(),
     eyes: Eyes = Eyes { null },
     map: RealMap = RealMap(),
+    chrome: ChromeView? = null,
 ) {
     private val storage = AppStorage(dataDir)
     val photos = PhotosApp(storage, clock)
@@ -43,7 +44,7 @@ class SimApps(
         "com.aurora.camera" to camera,
         "com.aurora.phonebook" to PhoneBookApp(storage),
         "com.aurora.videos" to videos,
-        "com.aurora.browser" to BrowserApp(web),
+        "com.aurora.browser" to BrowserApp(web, chrome),
     )
 
     val builtIn = listOf("navigate", "clock", "calendar", "notes", "photos", "phonebook", "videos", "browser", "camera", "messages", "music")

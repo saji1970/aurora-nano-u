@@ -76,17 +76,20 @@ class RealMap(private val fetch: MapFetcher = MapFetcher(::download)) : Capabili
         return ToolResult.ok("You're near $text.", cards = listOf(map("Near $text")))
     }
 
-    private fun search(q: String, here: Spot, near: Boolean): List<Hit> {
-        val dLat = 0.03; val dLon = dLat / cos(Math.toRadians(here.lat))
+    /** The map service answers with well-known places first, so look close by before looking further out. */
+    private fun near(q: String, here: Spot) = search(q, here, true, 0.006).ifEmpty { search(q, here, true, 0.03) }
+
+    private fun search(q: String, here: Spot, near: Boolean, dLat: Double = 0.03): List<Hit> {
+        val dLon = dLat / cos(Math.toRadians(here.lat))
         val box = "&viewbox=${n(here.lon - dLon)},${n(here.lat + dLat)},${n(here.lon + dLon)},${n(here.lat - dLat)}" + if (near) "&bounded=1" else ""
-        return get("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=${if (near) 15 else 5}&q=${URLEncoder.encode(q, "UTF-8")}$box").jsonArray.map { it.jsonObject }.map { h ->
+        return get("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=${if (near) 30 else 5}&q=${URLEncoder.encode(q, "UTF-8")}$box").jsonArray.map { it.jsonObject }.map { h ->
             val at = Spot(h.getValue("lat").jsonPrimitive.double, h.getValue("lon").jsonPrimitive.double)
             Hit(h.str("name")?.ifBlank { null } ?: h.str("display_name").orEmpty().substringBefore(","), at, dist(here, at))
         }.sortedBy { it.metres }
     }
 
     private fun nearby(here: Spot, kind: String): ToolResult {
-        val hits = search(kind, here, near = true).distinctBy { it.name }.take(5)
+        val hits = near(kind, here).distinctBy { it.name }.take(5)
         if (hits.isEmpty()) return ToolResult.ok("The map shows no $kind within about 3 kilometres.")
         return ToolResult.ok("The nearest is ${hits[0].name}, ${far(hits[0].metres)} away in a straight line.", cards = listOf(
             Card.ListCard("$kind nearby".replaceFirstChar { it.uppercase() }, hits.map { "${it.name} · ${short(it.metres)}" }),
@@ -94,7 +97,7 @@ class RealMap(private val fetch: MapFetcher = MapFetcher(::download)) : Capabili
     }
 
     private fun route(here: Spot, q: String, cycle: Boolean): ToolResult {
-        val hit = search(q, here, near = true).ifEmpty { search(q, here, near = false) }.firstOrNull() ?: return ToolResult.error("the map has no place called $q")
+        val hit = near(q, here).ifEmpty { search(q, here, near = false) }.firstOrNull() ?: return ToolResult.error("the map has no place called $q")
         if (hit.metres > 100_000) return ToolResult.ok("${hit.name} is ${far(hit.metres)} away, which is too far to ${if (cycle) "cycle" else "walk"}.")
         val way = if (cycle) "routed-bike/route/v1/bike" else "routed-foot/route/v1/foot"
         val r = get("https://routing.openstreetmap.de/$way/${n(here.lon)},${n(here.lat)};${n(hit.at.lon)},${n(hit.at.lat)}?steps=true&overview=full&geometries=geojson")

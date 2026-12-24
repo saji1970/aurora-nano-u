@@ -25,8 +25,8 @@
   .lens-wrap::before { left:-30px; border-radius:16px 0 0 4px; } .lens-wrap::after { right:-30px; border-radius:0 8px 8px 0; height:44px; }
   /* The world behind the lens: the display only adds light, so black shows this through. */
   .world { width:100%; aspect-ratio:4/3; border:11px solid #05070a; border-radius:52px 52px 84px 84px; overflow:hidden; position:relative; background:#2a2d2b; box-shadow: 0 0 0 1px #2d3a48, 0 20px 50px #0008; }
-  .world canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
-  .world.nod canvas { animation:nod .5s 2; } .world.shake canvas { animation:shake .4s 2; }
+  .world > canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .world.nod > canvas { animation:nod .5s 2; } .world.shake > canvas { animation:shake .4s 2; }
   @keyframes nod { 30% { transform:translateY(-4%) scale(1.09); } 70% { transform:translateY(4%) scale(1.09); } }
   @keyframes shake { 30% { transform:translateX(-4%) scale(1.09); } 70% { transform:translateX(4%) scale(1.09); } }
   /* The light that tells people nearby the camera is on. */
@@ -67,6 +67,11 @@
   .page button { display:flex; gap:9px; width:100%; text-align:left; background:none; border:0; border-top:1px solid #9fd8ff22; border-radius:0; padding:6px 2px; color:var(--accent); }
   .page button b { color:var(--dim); font-weight:500; min-width:16px; } .page button:hover { background:#9fd8ff14; }
   .pills { display:flex; flex-wrap:wrap; gap:7px; } .pills button { font-size:14px; padding:4px 12px; border-radius:20px; background:#00000088; border:1.5px solid #9fd8ff55; }
+  /* A real web page fills the lens */
+  .display.browsing { padding:12px 22px 20px; gap:6px; } .display.browsing .you { display:none; } .display.browsing .reply { font-size:14px; min-height:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .display.browsing .cards { flex:1; min-height:0; overflow:hidden; } .web { flex:1; min-height:0; display:flex; flex-direction:column; padding:0; overflow:hidden; background:#fff; border-radius:12px 12px 46px 46px; }
+  .web .bar { display:flex; gap:8px; align-items:center; padding:4px 8px; background:#121820; font-size:13px; color:var(--dim); } .web .bar b { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--ink); font-weight:500; text-align:center; } .web .bar button { padding:1px 10px; border-radius:14px; font-size:13px; }
+  .web canvas { flex:1; min-height:0; width:100%; outline:none; cursor:pointer; background:#fff; } .web canvas:focus-visible { box-shadow:inset 0 0 0 2px var(--accent); }
   .notice { color:var(--warn); font-size:14px; margin:10px 0 0; } .notice:empty { display:none; }
   .row { display:flex; gap:10px; margin-top:8px; }
   button { font:inherit; color:var(--ink); background:#1b2633; border:1px solid #2f4256; border-radius:9px; padding:7px 13px; cursor:pointer; }
@@ -170,6 +175,7 @@ function renderCard(c) {
       const ok = /^\/(photo\/|map\.svg)/.test(c.uri);
       return `<div class="card img" tabindex="0">${ok ? `<img ${c.uri === "/map.svg" ? "data-map" : ""} src="${esc(c.uri)}?t=${Date.now()}" alt="${esc(c.caption || "photo")}">` : ""}<p>${esc(c.caption || "")}</p>${src}</div>`;
     }
+    case "web": return `<div class="card web"><div class="bar"><button type="button" data-web="back" aria-label="Previous page">‹</button><b>${esc(c.site)}</b><button type="button" class="action" data-utter="show it as text">Text</button></div><canvas id="webpage" tabindex="0" aria-label="${esc(c.title)}"></canvas></div>`;
     case "page": return `<div class="card page" tabindex="0"><div class="site"><span>${esc(c.site)}</span><span>${c.parts > 1 ? `${+c.part} of ${+c.parts}` : ""}</span></div><h3>${esc(c.title)}</h3>` +
         c.blocks.map(b => b.kind === "h" ? `<h4>${esc(b.text)}</h4>` : b.kind === "link" ? `<button type="button" class="action" data-utter="open link ${+b.link}"><b>${+b.link}</b>${esc(b.text)}</button>` : `<p${b.kind === "li" ? ' class="li"' : ""}>${esc(b.text)}</p>`).join("") + `</div>`;
     case "confirm": return `<div class="card" tabindex="0"><h3>${esc(c.prompt)}</h3><p>${esc(c.detail)}</p>
@@ -195,15 +201,39 @@ function renderCards(cards) {
   const apps = cards.filter(isApp);
   const tiles = apps.map(c => `<button type="button" class="action app" data-utter="${esc(c.utterance || "")}"><span>${ICON[c.label] || "🧩"}</span>${esc(c.label)}</button>`).join("");
   // Below a web page, small buttons leave the room to the text.
-  const web = cards.some(c => c.type === "page"), small = web ? cards.filter(c => c.type === "action" && !isApp(c)) : [];
+  const web = cards.some(c => c.type === "page" || c.type === "web"), small = web ? cards.filter(c => c.type === "action" && !isApp(c)) : [];
   const pills = small.map(c => `<button type="button" class="action" data-utter="${esc(c.utterance || "")}">${esc(c.label)}</button>`).join("");
   return (tiles && `<div class="tiles">${tiles}</div>`) + cards.filter(c => !isApp(c) && !small.includes(c)).map(renderCard).join("") + (pills && `<div class="pills">${pills}</div>`);
 }
+// ---- a real web page: its picture comes from Chrome on this computer; taps, scrolling and keys go back to it ----
+let shownPage = null, watchingPage = null;
+const toPage = (o) => post("/api/web/input", o).catch(() => ({}));
+function pageView() {
+  const c = $("webpage"); $("display").classList.toggle("browsing", !!c); if (c === shownPage) return; shownPage = c;
+  watchingPage?.abort(); watchingPage = null; if (!c) return; // an unfinished request would keep its connection
+  const mine = watchingPage = new AbortController();
+  const g = c.getContext("2d"), box = () => c.getBoundingClientRect(); let queue = Promise.resolve();
+  const at = (e) => { const b = box(); return { x: e.clientX - b.x, y: e.clientY - b.y }; };
+  const fit = () => { const b = box(); if (b.width > 50 && b.height > 50) { c.style.width = ""; toPage({ do: "size", w: Math.round(b.width), h: Math.round(b.height) }); } };
+  new ResizeObserver(() => { clearTimeout(c.later); c.later = setTimeout(fit, 150); }).observe(c.parentElement); fit();
+  c.onclick = (e) => { c.focus({ preventScroll: true }); toPage({ do: "tap", ...at(e) }); };
+  let dx = 0, dy = 0, due = 0; const roll = (x, y, p) => { dx += x; dy += y; if (!due) due = setTimeout(() => { toPage({ do: "wheel", ...p, dx, dy }); dx = dy = due = 0; }, 40); };
+  c.roll = (x, y) => roll(x, y, { x: box().width / 2, y: box().height / 2 });
+  c.addEventListener("wheel", (e) => { e.preventDefault(); roll(e.deltaX, e.deltaY, at(e)); }, { passive: false });
+  c.onkeydown = (e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); e.stopPropagation(); const o = e.key.length === 1 ? { do: "type", text: e.key } : { do: "key", key: e.key, shift: e.shiftKey }; queue = queue.then(() => toPage(o)); };
+  c.addEventListener("paste", (e) => { e.preventDefault(); toPage({ do: "type", text: e.clipboardData.getData("text") }); });
+  (async () => { let n = 0; while (!mine.signal.aborted) { try {
+    const r = await fetch("/api/web/picture?after=" + n, { signal: mine.signal }); const site = r.headers.get("X-Site"); if (site) c.parentElement.querySelector("b").textContent = site.replace(/^www\./, "");
+    if (r.status === 200) { n = +r.headers.get("X-Number"); const p = await createImageBitmap(await r.blob()); if (c.width !== p.width || c.height !== p.height) { c.width = p.width; c.height = p.height; } g.drawImage(p, 0, 0); p.close(); } else if (r.status !== 204) throw 0;
+  } catch { if (!mine.signal.aborted) await new Promise(ok => setTimeout(ok, 1000)); } } })();
+}
+new MutationObserver(pageView).observe($("cards"), { childList: true });
 const appOf = (id) => state?.apps.find(a => id.startsWith(a.id + "."))?.name ?? id;
 function show(turn, said) {
   $("you").textContent = said ? `“${said}”` : "";
   $("reply").textContent = turn.reply;
-  $("cards").innerHTML = renderCards(turn.cards || []); $("cards").scrollTop = 0;
+  // A question about the open web page leaves the page in view.
+  if (!($("webpage") && !turn.cards?.length && !turn.calls?.length)) { $("cards").innerHTML = renderCards(turn.cards || []); $("cards").scrollTop = 0; }
   const v = $("cards").querySelector("video");
   if (v) {
     v.volume = volume;
@@ -227,7 +257,7 @@ async function run(said, url, body) {
   remember(); focusAt = -1;
   const old = $("cards").querySelector("video");
   if (old) lastVideo = { file: old.dataset.file, at: old.ended ? 0 : old.currentTime };
-  busy = true; $("send").disabled = true; bubble(said, true); $("you").textContent = `“${said}”`; $("reply").textContent = "Thinking…"; $("cards").innerHTML = "";
+  busy = true; $("send").disabled = true; bubble(said, true); $("you").textContent = `“${said}”`; $("reply").textContent = "Thinking…"; if (!$("webpage")) $("cards").innerHTML = "";
   try { await sendView(); const t = await post(url, body); if (t.error) throw new Error(t.error); show(t, said); }
   catch (e) { $("reply").textContent = "Something went wrong."; bubble("Something went wrong: " + e.message); }
   finally { busy = false; aloud = false; $("send").disabled = false; }
@@ -236,6 +266,7 @@ function utter(text) { if (text.trim()) return run(text, "/api/utter", { text })
 
 $("ask").onsubmit = (e) => { e.preventDefault(); if (busy) return; const t = $("text").value; $("text").value = ""; utter(t); };
 $("cards").onclick = async (e) => {
+  if (e.target.closest("[data-web=back]")) return goBack();
   const b = e.target.closest("button[data-token]");
   if (b) return run(b.dataset.yes === "1" ? "yes" : "no", "/api/confirm", { token: b.dataset.token, yes: b.dataset.yes === "1" });
   const a = e.target.closest(".action");
@@ -314,13 +345,14 @@ $("nod").onclick = () => gesture("nod"); $("shake").onclick = () => gesture("sha
 let focusAt = -1; const past = [];
 const stops = () => [...$("cards").querySelectorAll(".card, .app, .pills button, .page button, button[data-token]")].filter(e => !(e.classList.contains("card") && e.querySelector("button")));
 function mark(i) { const all = stops(); $("cards").querySelectorAll(".focus").forEach(e => e.classList.remove("focus")); if (!all.length) { focusAt = -1; return null; } focusAt = Math.max(0, Math.min(all.length - 1, i)); all[focusAt].classList.add("focus"); all[focusAt].scrollIntoView({ block: "nearest" }); return all[focusAt]; }
-const move = (d) => mark(focusAt < 0 ? 0 : focusAt + d);
+const move = (d) => $("webpage") ? toPage({ do: "key", key: "Tab", shift: d < 0 }) : mark(focusAt < 0 ? 0 : focusAt + d);
 function choose() {
+  if ($("webpage")) return toPage({ do: "key", key: "Enter" });
   const e = stops()[focusAt]; if (!e || !e.classList.contains("focus")) return mark(0);
   const v = e.querySelector("video"); if (v) v.paused ? v.play() : v.pause(); else e.click();
 }
 function remember() { const c = $("cards"); if (c.innerHTML && !c.querySelector("[data-token]")) { past.push({ you: $("you").textContent, reply: $("reply").textContent, cards: c.innerHTML }); if (past.length > 20) past.shift(); } }
-function goBack() { if (busy) return; const p = past.pop(); if (!p) return home(false); $("you").textContent = p.you; $("reply").textContent = p.reply; $("cards").innerHTML = p.cards; focusAt = -1; $("cards").querySelectorAll(".focus").forEach(e => e.classList.remove("focus")); }
+async function goBack() { if (busy) return; if ($("webpage") && (await toPage({ do: "back" })).ok) return; const p = past.pop(); if (!p) return home(false); $("you").textContent = p.you; $("reply").textContent = p.reply; $("cards").innerHTML = p.cards; focusAt = -1; $("cards").querySelectorAll(".focus").forEach(e => e.classList.remove("focus")); }
 function home(keep = true) {
   if (busy || !state) return; if (keep) remember(); if ("speechSynthesis" in window) speechSynthesis.cancel(); focusAt = -1;
   $("you").textContent = ""; $("reply").textContent = "Say “Hey Aurora”, or pick an app.";
@@ -340,10 +372,10 @@ pad.onpointerup = (e) => {
 };
 pad.onpointercancel = (e) => { fingers.delete(e.pointerId); clearTimeout(hold); pad.classList.remove("hit"); };
 pad.oncontextmenu = (e) => { e.preventDefault(); if (!spent) goBack(); }; // a two-finger tap on a Mac trackpad
-pad.addEventListener("wheel", (e) => { e.preventDefault(); const now = Date.now(); if (now - wheelAt > 300) wheel = 0; wheelAt = now; wheel += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (Math.abs(wheel) > 70) { move(wheel > 0 ? 1 : -1); wheel = 0; } }, { passive: false });
+pad.addEventListener("wheel", (e) => { e.preventDefault(); if ($("webpage") && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) return $("webpage").roll(0, e.deltaY); const now = Date.now(); if (now - wheelAt > 300) wheel = 0; wheelAt = now; wheel += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (Math.abs(wheel) > 70) { move(wheel > 0 ? 1 : -1); wheel = 0; } }, { passive: false });
 $("back").onclick = goBack;
 document.addEventListener("keydown", (e) => {
-  if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest("input, select, textarea, video, summary")) return;
+  if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest("input, select, textarea, video, summary, #webpage")) return;
   if ((e.key === "Enter" || e.key === " ") && e.target.closest("button")) return;
   const act = { ArrowRight: () => move(1), ArrowDown: () => move(1), ArrowLeft: () => move(-1), ArrowUp: () => move(-1), Enter: choose, Escape: goBack, Backspace: goBack, Home: home, " ": listen }[e.key];
   if (act && !(e.repeat && e.key === " ")) { e.preventDefault(); act(); }

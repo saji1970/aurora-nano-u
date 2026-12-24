@@ -199,6 +199,7 @@ class ShellActivity : ComponentActivity() {
                     Spacer(Modifier.width(12.dp)); Text(c.label, color = Ink, fontSize = 17.sp)
                 }
                 is Card.Image -> Text("📷 ${c.caption ?: ""}", color = Ink, fontSize = 17.sp)
+                is Card.Web -> { Text(c.site, color = Dim, fontSize = 13.sp); Title(c.title) } // the page itself opens in the glasses' own browser view
                 is Card.Page -> {
                     Text(if (c.parts > 1) "${c.site} · ${c.part} of ${c.parts}" else c.site, color = Dim, fontSize = 13.sp); Title(c.title)
                     c.blocks.forEach { b ->

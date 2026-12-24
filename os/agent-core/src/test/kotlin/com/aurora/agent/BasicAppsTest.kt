@@ -300,4 +300,52 @@ class BasicAppsTest {
         assertTrue("Priya" in e.prompts[4].last().content) // the names themselves reach the model
         assertEquals("Hello!", phone(ScriptedEngine(listOf("""{"reply":"Hello!"}""")), modelFirst = true).ask("hi there").reply)
     }
+
+    @Test fun `the camera saves what it sees, records and refuses other files`() {
+        val jpeg = byteArrayOf(-1, -40, -1, 0, 1, 2)
+        val apps = SimApps({ now.toInstant().toEpochMilli() }, dir, zone, eyes = { com.aurora.agent.sim.Sight(listOf("mug"), listOf("HELLO"), 1) })
+        val agent = Agent(CapabilityRegistry().also { apps.registerBuiltIns(it) }, ModelRouter())
+        assertTrue(runCatching { apps.camera.see("<html>".toByteArray(), true) }.isFailure)
+        apps.camera.see(jpeg, real = true)
+        val name = agent.handle("take a photo").reply.substringAfter("saved as ").removeSuffix(".")
+        assertTrue(name.endsWith(".jpg") && apps.photos.file(name)!!.readBytes().contentEquals(jpeg), name)
+        assertEquals("In view: 1 person, mug. The text says: \"HELLO\".", agent.handle("what am I looking at").reply)
+        agent.handle("record a 5 second video"); val r = apps.live().recording!!
+        assertEquals(5, r.seconds); agent.handle("stop recording"); assertTrue(apps.live().recording!!.stop)
+        assertTrue(runCatching { apps.camera.save(r.id + 1, "video/mp4", jpeg.inputStream()) }.isFailure)
+        val clip = apps.camera.save(r.id, "video/mp4", jpeg.inputStream())
+        assertNotNull(apps.videos.file(clip.name)); assertNull(apps.live().recording)
+        assertTrue(agent.handle("play the newest video").reply.contains("My clip"))
+        now = now.plusMinutes(5); assertTrue(agent.handle("record a video").reply.isNotEmpty()); assertNull(apps.live().recording) // an old picture is no picture
+    }
+
+    @Test fun `real location plans a route, follows it and is forgotten when switched off`() {
+        val asked = mutableListOf<String>()
+        val map = com.aurora.agent.sim.RealMap { u -> asked += u; when {
+            "/reverse" in u -> """{"address":{"road":"High Street","city":"Testham"}}"""
+            "/search" in u -> """[{"name":"Far Cafe","lat":"51.0100","lon":"0.0"},{"name":"Near Cafe","lat":"51.0020","lon":"0.0"}]"""
+            "/route/" in u -> """{"routes":[{"distance":222.4,"geometry":{"coordinates":[[0.0,51.0],[0.0,51.001],[0.0,51.002]]},"legs":[{"steps":[
+                {"distance":111.2,"name":"High Street","maneuver":{"type":"depart","bearing_after":0}},{"distance":111.2,"name":"Mill Road","maneuver":{"type":"turn","modifier":"slight left"}},{"distance":0,"name":"","maneuver":{"type":"arrive"}}]}]}]}"""
+            else -> "png" }.toByteArray() }
+        val apps = SimApps({ now.toInstant().toEpochMilli() }, dir, zone, map = map)
+        val agent = Agent(CapabilityRegistry().also { apps.registerBuiltIns(it) }, ModelRouter())
+        assertTrue("practice town" in agent.handle("where am I").reply); assertTrue(asked.isEmpty()) // nothing is sent until it is switched on
+        map.move(com.aurora.agent.sim.RealMap.Spot(51.0, 0.0))
+        assertEquals("You're near High Street, Testham.", agent.handle("where am I").reply)
+        assertTrue(agent.handle("find a cafe near me").reply.startsWith("The nearest is Near Cafe, 222 metres"))
+        assertEquals("Going to Near Cafe, 222 metres, about 3 minutes. Head north on High Street for 111 metres.", agent.handle("take me to Near Cafe").reply)
+        assertTrue("polyline" in apps.gps.svg() && "OpenStreetMap" in apps.gps.svg())
+        map.move(com.aurora.agent.sim.RealMap.Spot(51.0005, 0.0)); assertEquals("↖ in 56 m: Turn slightly left onto Mill Road", apps.live().nav)
+        map.move(com.aurora.agent.sim.RealMap.Spot(51.00199, 0.0)); assertEquals(listOf("You've arrived at Near Cafe."), apps.live().events)
+        map.move(null); assertTrue("practice town" in agent.handle("where am I").reply)
+    }
+
+    @Test fun `a failure is not remembered, so asking again tries again`() {
+        var up = false
+        val web = WebFetcher { u -> if (up) WebPage(u, "text/html", "<title>Fine</title><p>Hello there.</p>") else throw java.io.IOException("down") }
+        val apps = SimApps({ now.toInstant().toEpochMilli() }, dir, zone, web); val memory = Memory()
+        val agent = Agent(CapabilityRegistry().also { apps.registerBuiltIns(it) }, ModelRouter(), memory = memory)
+        agent.handle("open website example.com"); assertTrue(memory.recentTurns().isEmpty())
+        up = true; assertEquals("Fine.", agent.handle("open website example.com").reply); assertEquals(1, memory.recentTurns().size)
+    }
 }

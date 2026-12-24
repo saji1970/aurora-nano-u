@@ -109,16 +109,53 @@ class PublicWeb : WebFetcher {
     }
 }
 
-/** The web browser: a reading view with numbered links, because full web pages don't fit on a lens. */
-class BrowserApp(private val web: WebFetcher) : CapabilityProvider {
+/** The web browser: real pages when [chrome] can draw them, otherwise (or when asked) a reading view with numbered links. */
+class BrowserApp(private val web: WebFetcher, private val chrome: ChromeView? = null) : CapabilityProvider {
+    private var asText = false
     private class View(val url: String, val page: Reader, var part: Int = 0)
     private val history = ArrayDeque<View>()
 
+    /** "bbc.com" and full addresses as they are; a single word such as "gmail" as its .com site; null for anything else. */
+    private fun address(a: String): String? = when {
+        Regex("(?i)(https?://)?[^\\s/]+\\.[^\\s/]{2,}(/\\S*)?").matches(a) -> if (Regex("(?i)^https?://").containsMatchIn(a)) a else "https://$a"
+        Regex("[A-Za-z0-9-]{2,30}").matches(a) -> "https://${a.lowercase()}.com"
+        else -> null
+    }
+
+    private fun real(c: ChromeView, verb: String, args: JsonObject): ToolResult? {
+        fun page(v: WebView, say: String = ""): ToolResult {
+            val site = runCatching { URI(v.url).host.removePrefix("www.") }.getOrDefault("")
+            val name = v.title.split(Regex(" [|–—-] ")).first().trim().takeIf { it.length >= 3 } ?: v.title.ifBlank { site }
+            return ToolResult.ok(say.ifEmpty { "$name." }, JsonObject(mapOf("site" to JsonPrimitive(site), "text" to JsonPrimitive(v.text), "links" to JsonArray(v.links.mapIndexed { i, l -> JsonPrimitive("${i + 1}. $l") }))), listOf(Card.Web(name, site)))
+        }
+        val none = ToolResult.ok("No web page is open.")
+        return when (verb) {
+            "open" -> { val a = args.str("address").orEmpty().trim(); page(c.visit(address(a) ?: wiki(a))) }
+            "search" -> args.str("query")?.trim()?.takeIf { it.isNotEmpty() }?.let { page(c.visit(wiki(it))) }
+            "home" -> if (c.open) page(c.look()) else null
+            "link" -> if (!c.open) none else { val n = (args.num("number") ?: 0.0).toInt(); c.follow(n)?.let { page(it) } ?: ToolResult.ok("There is no link $n on this screen.") }
+            "click" -> if (!c.open) none else args.str("text").orEmpty().let { t -> c.click(t)?.let { page(it) } ?: ToolResult.ok("I can't find \"$t\" on this page.", JsonObject(mapOf("links" to JsonArray(c.look().links.map { JsonPrimitive(it) })))) }
+            "more", "up" -> if (!c.open) none else { val moved = c.scroll(verb == "more"); page(c.look(), if (moved) "Scrolled ${if (verb == "more") "down" else "up"}." else if (verb == "more") "That's the end of the page." else "This is the top of the page.") }
+            "back" -> if (!c.open) none else if (c.back()) { Thread.sleep(900); page(c.look()).let { it.copy(summary = "Went back. Now showing: ${it.summary}") } } else page(c.look(), "There is no earlier page.")
+            else -> null
+        }
+    }
+    /** Wikipedia's own search page: search engines turn an automatic browser away. */
+    private fun wiki(q: String) = "https://en.wikipedia.org/w/index.php?ns0=1&fulltext=1&search=" + URLEncoder.encode(q, "UTF-8")
+
     @Synchronized override fun invoke(capabilityId: String, args: JsonObject): ToolResult = try {
-        when (capabilityId.substringAfterLast('.')) {
+        val verb = capabilityId.substringAfterLast('.')
+        if (chrome?.available == true && verb == "text") { asText = true; if (chrome.open) visit(chrome.at) else ToolResult.ok("Web pages will open as text.") }
+        else if (chrome?.available == true && verb == "page") { asText = false; history.lastOrNull()?.let { real(chrome, "open", JsonObject(mapOf("address" to JsonPrimitive(it.url)))) } ?: ToolResult.ok("Web pages will open as real pages.") }
+        else (if (chrome?.available == true && !asText) real(chrome, verb, args) else null) ?: when (verb) {
+            "text" -> history.lastOrNull()?.let { show(it) } ?: ToolResult.ok("Web pages already open as text.")
+            "page" -> ToolResult.ok("Real web pages need Google Chrome on this computer, so I show the text.")
+            "click" -> history.lastOrNull().let { v -> val t = args.str("text").orEmpty(); val l = v?.page?.parts?.flatMap { it.links }?.filter { overlap(t, it.first) > 0 }?.maxByOrNull { overlap(t, it.first) }
+                if (v == null) ToolResult.ok("No web page is open.") else if (l == null) ToolResult.ok("I can't find \"$t\" on this page.") else visit(l.second) }
+            "up" -> history.lastOrNull().let { v -> if (v == null) ToolResult.ok("No web page is open.") else { if (v.part > 0) v.part--; show(v) } }
             "home" -> history.lastOrNull()?.let { show(it) } ?: ToolResult.ok("The browser is open. Say a website or something to search for.",
                 cards = listOf(Card.Text("Web browser", "Try “search the web for solar eclipse” or “open website bbc.com”."), Card.Action("Open Wikipedia", utterance = "open website en.wikipedia.org")))
-            "open" -> args.str("address").orEmpty().trim().let { a -> if (Regex("(?i)(https?://)?[^\\s/]+\\.[^\\s/]{2,}(/\\S*)?").matches(a)) visit(a) else search(a) }
+            "open" -> args.str("address").orEmpty().trim().let { a -> address(a)?.let { visit(it) } ?: search(a) }
             "search" -> search(args.str("query").orEmpty().trim())
             "link" -> {
                 val l = history.lastOrNull()?.let { v -> v.page.parts.getOrNull(v.part)?.links }; val n = (args.num("number") ?: 0.0).toInt()
@@ -133,7 +170,7 @@ class BrowserApp(private val web: WebFetcher) : CapabilityProvider {
             else -> ToolResult.error("unknown browser command")
         }
     } catch (e: java.net.UnknownHostException) { ToolResult.ok("I couldn't find that website. Check the address and the internet connection.")
-    } catch (e: java.io.IOException) { ToolResult.ok("The website didn't answer.")
+    } catch (e: java.io.IOException) { ToolResult.error(if (e.message == ChromeView.NO_INTERNET) "${e.message}, so web pages can't open" else "the website didn't answer")
     } catch (e: IllegalArgumentException) { ToolResult.ok("I can't open that: ${e.message}.")
     } catch (e: IllegalStateException) { ToolResult.ok("I couldn't open it: ${e.message}.") }
 
