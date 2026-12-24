@@ -9,7 +9,10 @@ import com.aurora.agent.llm.GenerateOptions
 import com.aurora.agent.llm.LlmEngine
 import com.aurora.agent.llm.ScriptedEngine
 import com.aurora.agent.sim.PracticeTown
+import com.aurora.agent.sim.PublicWeb
 import com.aurora.agent.sim.SimApps
+import com.aurora.agent.sim.WebFetcher
+import com.aurora.agent.sim.WebPage
 import com.aurora.agent.sim.WhenParser
 import com.aurora.agent.ui.Card
 import java.io.File
@@ -134,9 +137,51 @@ class BasicAppsTest {
             "walk me to the pharmacy" to "navigate.route", "do I have any meetings tomorrow" to "calendar.show",
             "put lunch with Sam in for Friday at noon" to "calendar.add", "I want to ring Priya" to "phonebook.call",
             "what is Sam's phone number" to "phonebook.find", "jot down that the boiler needs a service" to "notes.create",
-            "is it late in London right now" to "clock.world", "let me know when 10 minutes are up" to "clock.timer",
+            "is it late in London right now" to "clock.world", "I feel like watching a clip" to "videos.play", "check the internet for train strikes" to "browser.search", "let me know when 10 minutes are up" to "clock.timer",
         )
         val missed = wanted.filter { (q, id) -> reg.relevant(q, 10).none { it.id == "com.aurora.$id" } }
         assertEquals(emptyMap(), missed)
+    }
+
+    @Test fun `video player plays, pauses, moves on and closes`() {
+        val p = phone()
+        assertEquals(2, p.ask("open video player").cards.size)
+        val play = p.ask("play the fractal zoom video")
+        val uri = play.cards.filterIsInstance<Card.Image>().single().uri
+        assertEquals("/video/fractal%20zoom.mp4", uri)
+        assertTrue(p.apps.videos.file("fractal zoom.mp4")!!.length() > 10_000)
+        assertNull(p.apps.videos.file("../apps.json"))
+        assertEquals("$uri?paused=1", p.ask("pause the video").cards.filterIsInstance<Card.Image>().single().uri)
+        assertEquals("Playing fractal zoom.", p.ask("resume the video").reply)
+        assertEquals("Playing colour waves.", p.ask("next video").reply)
+        assertEquals("Video closed.", p.ask("stop the video").reply)
+    }
+
+    @Test fun `browser opens pages, follows links and goes back`() {
+        val asked = mutableListOf<String>()
+        val web = WebFetcher { url ->
+            asked += url
+            val body = if ("api.php" in url) """{"query":{"search":[{"title":"Solar eclipse","snippet":"A <span>solar eclipse</span> &amp; more"}]}}"""
+            else "<html><head><title>News &amp; more</title><script>var x='<p>no</p>'</script></head><body><nav><a href='/nav'>Menu item</a></nav><h1>Hello</h1><p>First &#8211; text.</p>" +
+                "<p>${"Long sentence here. ".repeat(60)}</p><a href='/story?a=1&amp;b=2'>The big <b>story</b></a><a href='javascript:bad()'>Bad link</a></body></html>"
+            WebPage(url, if ("api.php" in url) "application/json" else "text/html; charset=utf-8", body)
+        }
+        val apps = SimApps({ now.toInstant().toEpochMilli() }, dir, zone, web)
+        val agent = Agent(CapabilityRegistry().also { apps.registerBuiltIns(it) }, ModelRouter())
+        val t = agent.handle("open website example.com/news")
+        assertEquals("https://example.com/news", asked.last()); assertEquals("News & more.", t.reply)
+        val text = t.cards.filterIsInstance<Card.Text>().single().body
+        assertTrue(text.startsWith("Hello\nFirst – text."), text); assertTrue("no" !in text.split(" "))
+        assertTrue(agent.handle("read more").reply.contains("part 2"))
+        agent.handle("open link 1"); assertEquals("https://example.com/story?a=1&b=2", asked.last())
+        assertEquals("There is no link 9 on this page.", agent.handle("open link 9").reply)
+        assertTrue(agent.handle("go back").reply.contains("part 2"))
+        assertTrue(agent.handle("search the web for solar eclipse").reply.startsWith("Top result: Solar eclipse"))
+        agent.handle("open link 1"); assertEquals("https://en.wikipedia.org/wiki/Solar_eclipse", asked.last())
+    }
+
+    @Test fun `browser refuses this computer and the home network`() {
+        for (bad in listOf("http://127.0.0.1/", "http://localhost/", "http://192.168.1.1/", "http://10.0.0.1/", "http://169.254.169.254/", "http://[::1]/", "file:///etc/passwd", "http://example.com:8080/", "http://100.64.0.1/"))
+            assertTrue(runCatching { PublicWeb.check(java.net.URI(bad)) }.exceptionOrNull() is IllegalArgumentException, bad)
     }
 }

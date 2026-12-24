@@ -61,7 +61,7 @@ class AppStorage(private val dir: File) {
 private val TIME = DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH)
 private val DAY = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.ENGLISH)
 private fun String.capital() = replaceFirstChar { it.uppercase() }
-private fun overlap(query: String, text: String): Int {
+internal fun overlap(query: String, text: String): Int {
     val t = text.lowercase().split(Regex("[^\\p{L}0-9]+")).toSet()
     return query.lowercase().split(Regex("[^\\p{L}0-9]+")).count { it.length > 1 && it !in setOf("the", "my", "about", "note") && it in t }
 }

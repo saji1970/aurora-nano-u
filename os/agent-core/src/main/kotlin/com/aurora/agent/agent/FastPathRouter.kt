@@ -90,7 +90,7 @@ class FastPathRouter(private val registry: CapabilityRegistry) {
 
         fun normalize(s: String): String {
             // Case is kept so slot values ("Sam", "Lisbon") reach the app as spoken; matching ignores case.
-            var t = s.replace(Regex("[^A-Za-z0-9'%.:\\s-]"), " ").replace(Regex("\\s+"), " ").trim().trimEnd('.')
+            var t = s.replace(Regex("[^A-Za-z0-9'%.:/_\\s-]"), " ").replace(Regex("\\s+"), " ").trim().trimEnd('.')
             while (true) { val n = FILLER.replace(t, ""); if (n == t) break; t = n }
             return t.replace(Regex(" please$", RegexOption.IGNORE_CASE), "").trim()
         }

@@ -47,7 +47,7 @@
   .glance { display:flex; align-items:baseline; gap:14px; }
   .glance .v { font-size:40px; font-weight:700; color:#fff; font-variant-numeric: tabular-nums; }
   .glance .l { color:var(--ink); }
-  .img img { display:block; width:100%; max-height:min(210px, 17vw); object-fit:contain; border-radius:8px; } .img p { color:var(--dim); font-size:14px; margin-top:5px; }
+  .img img, .img video { display:block; width:100%; max-height:min(210px, 17vw); object-fit:contain; border-radius:8px; } .img p { color:var(--dim); font-size:14px; margin-top:5px; }
   .live { display:flex; flex-wrap:wrap; gap:8px; } .live:empty { display:none; }
   .live span { border:1.5px solid var(--accent); border-radius:20px; padding:2px 11px; font-size:14px; font-variant-numeric:tabular-nums; }
   details { margin-top:14px; } summary { cursor:pointer; color:var(--dim); margin-bottom:10px; }
@@ -56,6 +56,7 @@
   button { font:inherit; color:var(--ink); background:#1b2633; border:1px solid #2f4256; border-radius:9px; padding:7px 13px; cursor:pointer; }
   button:hover { border-color:var(--accent); }
   button.yes { background:#12452f; border-color:#2a8a5b; } button.no { background:#3a1c1c; border-color:#7a3a3a; }
+  .action h3 { margin:0; }
   .action { cursor:pointer; } .action:hover { border-color:var(--accent); }
   .ask { display:flex; gap:8px; margin-top:16px; }
   .ask input { flex:1; font:inherit; font-size:16px; padding:11px 14px; border-radius:11px; border:1px solid #2f4256; background:#0f151c; color:var(--ink); }
@@ -124,7 +125,7 @@
 <script>
 const $ = (id) => document.getElementById(id);
 const SUGGEST = ["where am I", "take me to Central Station", "set a timer for 5 minutes", "what time is it in Tokyo", "what's on my calendar",
-  "add dentist to my calendar tomorrow at 3 pm", "show my notes", "take a note call the plumber", "show my photos", "take a photo", "open phone book", "call Priya"];
+  "add dentist to my calendar tomorrow at 3 pm", "show my notes", "take a note call the plumber", "show my photos", "take a photo", "open phone book", "call Priya", "play a video", "pause the video", "search the web for solar eclipse", "open website bbc.com"];
 let state = null;
 
 function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
@@ -136,6 +137,8 @@ function renderCard(c) {
     case "list": return `<div class="card" tabindex="0"><h3>${esc(c.title)}</h3><ul>${c.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>${src}</div>`;
     case "glance": return `<div class="card glance" tabindex="0"><span class="v">${esc(c.value)}</span><span class="l">${esc(c.label)}</span></div>`;
     case "image": {
+      if (c.uri.startsWith("/video/")) { const [file, q] = c.uri.split("?");
+        return `<div class="card img" tabindex="0"><video controls playsinline data-file="${esc(file)}" ${q === "paused=1" ? "data-paused" : ""} src="${esc(file)}"></video><p>${esc(c.caption || "")}</p>${src}</div>`; }
       const ok = /^\/(photo\/|map\.svg)/.test(c.uri);
       return `<div class="card img" tabindex="0">${ok ? `<img ${c.uri === "/map.svg" ? "data-map" : ""} src="${esc(c.uri)}?t=${Date.now()}" alt="${esc(c.caption || "photo")}">` : ""}<p>${esc(c.caption || "")}</p>${src}</div>`;
     }
@@ -157,6 +160,11 @@ function show(turn, said) {
   $("you").textContent = said ? `“${said}”` : "";
   $("reply").textContent = turn.reply;
   $("cards").innerHTML = (turn.cards || []).map(renderCard).join(""); $("cards").scrollTop = 0;
+  const v = $("cards").querySelector("video");
+  if (v) {
+    if (lastVideo?.file === v.dataset.file) v.currentTime = lastVideo.at; // pause and resume keep the place
+    if (!("paused" in v.dataset)) v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }); // browsers may refuse sound before a click
+  }
   $("display").classList.remove("dim");
   const apps = [...new Set((turn.calls || []).map(appOf))].join(", ");
   const how = turn.tier === "fast-path" ? "set phrase" : "AI model";
@@ -168,9 +176,11 @@ async function post(url, body) {
   const r = await fetch(url, { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body) });
   return r.json();
 }
-let busy = false;
+let busy = false, lastVideo = null;
 async function run(said, url, body) {
   if (busy) return;
+  const old = $("cards").querySelector("video");
+  if (old) lastVideo = { file: old.dataset.file, at: old.ended ? 0 : old.currentTime };
   busy = true; $("send").disabled = true; bubble(said, true); $("you").textContent = `“${said}”`; $("reply").textContent = "Thinking…"; $("cards").innerHTML = "";
   try { const t = await post(url, body); if (t.error) throw new Error(t.error); show(t, said); }
   catch (e) { $("reply").textContent = "Something went wrong."; bubble("Something went wrong: " + e.message); }

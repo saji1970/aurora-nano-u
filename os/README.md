@@ -26,7 +26,7 @@ gradle :agent-core:run                       # http://localhost:8080
 #   or type commands in the terminal:  gradle :agent-core:run --args="--cli"
 ```
 
-The window shows the conversation on the left and what the glasses display on the right. GPS (offline, in a made-up practice town), Clock, Calendar, Textpad, Photos and Phone book really work; their data and photos are kept in `AURORA_DATA` (default `os/agent-core/build/sim-data`). Camera, messages, music, calls and store apps are simulated.
+The window shows the conversation on the left and what the glasses display on the right. GPS (offline, in a made-up practice town), Clock, Calendar, Textpad, Photos, Phone book, Video player and Web browser (a reading view; searches use Wikipedia) really work; their data, photos and videos are kept in `AURORA_DATA` (default `os/agent-core/build/sim-data`). Camera, messages, music, calls and store apps are simulated.
 
 Without a model the simulator answers exact commands ("take a photo", "set a timer for 5 minutes", "remember that I parked on level 3", "text Sam running late") and finds store apps for anything else ("translate this sign" → install Lingua Translate → use it). To give it the real LLM loop, run llama.cpp's server with a small instruct model and point the simulator at it:
 
@@ -46,7 +46,7 @@ In the simulator the model handles every request while one is connected; untick 
 ## Tests
 
 ```sh
-cd os && gradle :agent-core:test            # agent runtime and basic apps, 23 tests
+cd os && gradle :agent-core:test            # agent runtime and basic apps, 26 tests
 cd os/store && npm test                      # store, 6 tests
 make -C os/kernel/test                       # touchpad: swipe gestures (6), mouse mode + chip set-up (12)
 ```

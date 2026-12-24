@@ -16,7 +16,7 @@ import java.time.ZoneId
 
 /**
  * The launch apps, so the whole OS loop can be tried on a computer. GPS, clock,
- * calendar, text pad, photos and phone book really work ([BasicApps.kt]) and
+ * calendar, text pad, photos, phone book, video player and web browser really work and
  * keep their data in [dataDir]; camera, messages, music and store apps are
  * stand-ins. Each ships the same aurora-capabilities.json a real app would.
  */
@@ -24,9 +24,11 @@ class SimApps(
     private val clock: () -> Long = System::currentTimeMillis,
     dataDir: File = Files.createTempDirectory("aurora-sim").toFile(),
     zone: ZoneId = ZoneId.systemDefault(),
+    web: WebFetcher = PublicWeb(),
 ) {
     private val storage = AppStorage(dataDir)
     val photos = PhotosApp(storage, clock)
+    val videos = VideosApp(File(dataDir, "videos"))
     val clockApp = ClockApp(storage, clock, zone)
     val gps = GpsApp(clock)
     private val working: Map<String, CapabilityProvider> = mapOf(
@@ -36,9 +38,11 @@ class SimApps(
         "com.aurora.notes" to TextpadApp(storage),
         "com.aurora.photos" to photos,
         "com.aurora.phonebook" to PhoneBookApp(storage),
+        "com.aurora.videos" to videos,
+        "com.aurora.browser" to BrowserApp(web),
     )
 
-    val builtIn = listOf("navigate", "clock", "calendar", "notes", "photos", "phonebook", "camera", "messages", "music")
+    val builtIn = listOf("navigate", "clock", "calendar", "notes", "photos", "phonebook", "videos", "browser", "camera", "messages", "music")
 
     /** What is running right now, polled by the simulator page every second. */
     fun live(): Live { val c = clockApp.live(); val g = gps.live(); return c.copy(nav = g.nav, events = c.events + g.events) }

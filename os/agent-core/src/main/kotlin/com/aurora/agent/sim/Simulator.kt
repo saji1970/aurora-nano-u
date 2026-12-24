@@ -134,9 +134,33 @@ private fun route(sim: AuroraSim, ex: HttpExchange) {
             val f = sim.apps.photos.file(path.removePrefix("/photo/"))
             if (f == null) send(ex, 404, """{"error":"no such photo"}""") else sendImage(ex, PhotosApp.TYPES.getValue(f.extension.lowercase()), f.readBytes())
         }
+        path.startsWith("/video/") -> {
+            val f = sim.apps.videos.file(path.removePrefix("/video/"))
+            if (f == null) send(ex, 404, """{"error":"no such video"}""") else sendVideo(ex, f)
+        }
         path == "/api/log" -> send(ex, 200, Json.encodeToString(kotlinx.serialization.serializer<List<String>>(), synchronized(sim.log) { sim.log.toList() }))
         else -> send(ex, 404, """{"error":"not found"}""")
     }
+}
+
+/** Sends a video file, or the part of it the browser asked for, so seeking works and big files are not read into memory. */
+private fun sendVideo(ex: HttpExchange, f: java.io.File) {
+    val size = f.length()
+    val m = Regex("bytes=(\\d*)-(\\d*)").matchEntire(ex.requestHeaders.getFirst("Range").orEmpty())
+    val (a, b) = m?.destructured ?: Regex("()()").matchEntire("")!!.destructured
+    val from = if (a.isEmpty()) (if (b.isEmpty()) 0 else maxOf(0, size - b.toLong())) else a.toLong()
+    val to = if (a.isEmpty() || b.isEmpty()) size - 1 else minOf(b.toLong(), size - 1)
+    ex.responseHeaders.add("Content-Type", VideosApp.TYPES.getValue(f.extension.lowercase()))
+    ex.responseHeaders.add("Accept-Ranges", "bytes")
+    if (from > to) { ex.responseHeaders.add("Content-Range", "bytes */$size"); ex.sendResponseHeaders(416, -1); ex.close(); return }
+    if (m != null) ex.responseHeaders.add("Content-Range", "bytes $from-$to/$size")
+    ex.sendResponseHeaders(if (m != null) 206 else 200, to - from + 1)
+    try {
+        java.io.RandomAccessFile(f, "r").use { file ->
+            file.seek(from); var left = to - from + 1; val buf = ByteArray(64 * 1024)
+            ex.responseBody.use { out -> while (left > 0) { val n = file.read(buf, 0, minOf(left, buf.size.toLong()).toInt()); if (n < 0) break; out.write(buf, 0, n); left -= n } }
+        }
+    } catch (_: java.io.IOException) { /* the browser stopped listening, e.g. to seek */ } finally { ex.close() }
 }
 
 private fun sendImage(ex: HttpExchange, type: String, bytes: ByteArray) {

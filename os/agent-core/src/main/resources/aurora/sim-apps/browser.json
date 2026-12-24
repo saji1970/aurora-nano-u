@@ -1,0 +1,33 @@
+{
+  "appId": "com.aurora.browser",
+  "appName": "Web browser",
+  "versionName": "0.1.0",
+  "capabilities": [
+    { "id": "com.aurora.browser.open", "title": "Open a website",
+      "description": "Opens a web page or internet site by its address, such as bbc.com, and shows its text and links on the lenses.",
+      "params": [{ "name": "address", "type": "string", "description": "web address, e.g. bbc.com or https://example.com/page" }],
+      "permissions": ["android.permission.INTERNET"],
+      "examples": ["open website {address}", "open the website {address}", "browse to {address}", "go to website {address}"] },
+    { "id": "com.aurora.browser.search", "title": "Search the web",
+      "description": "Searches the internet for information about a topic, person, place or question, using Wikipedia, and lists pages to open.",
+      "params": [{ "name": "query", "type": "string", "description": "what to look up" }],
+      "permissions": ["android.permission.INTERNET"],
+      "examples": ["search the web for {query}", "search the internet for {query}", "look up {query} on the internet", "google {query}"] },
+    { "id": "com.aurora.browser.link", "title": "Open a link on the page",
+      "description": "Opens a numbered link or search result from the web page on the lenses.",
+      "params": [{ "name": "number", "type": "integer", "description": "the link's number" }],
+      "permissions": ["android.permission.INTERNET"],
+      "examples": ["open link {number}", "open result {number}", "link {number}"] },
+    { "id": "com.aurora.browser.more", "title": "Read more of the page",
+      "description": "Scrolls down to the next part of the open web page.",
+      "examples": ["scroll down", "read more", "more of the page"] },
+    { "id": "com.aurora.browser.back", "title": "Go back a page",
+      "description": "Returns to the previous web page or the search results.",
+      "permissions": ["android.permission.INTERNET"],
+      "examples": ["go back", "previous page", "go back a page"] },
+    { "id": "com.aurora.browser.home", "title": "Open the web browser",
+      "description": "Opens the web browser on its start page.",
+      "examples": ["open the browser", "open browser", "open web browser", "open the web browser", "open chrome", "open internet explorer"] }
+  ],
+  "disclosures": ["Pages are fetched straight from the website you name. Web searches are sent to Wikipedia."]
+}
