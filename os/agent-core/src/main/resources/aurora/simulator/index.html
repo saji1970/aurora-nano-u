@@ -72,6 +72,17 @@
   .display.browsing .cards { flex:1; min-height:0; overflow:hidden; } .web { flex:1; min-height:0; display:flex; flex-direction:column; padding:0; overflow:hidden; background:#fff; border-radius:12px 12px 46px 46px; }
   .web .bar { display:flex; gap:8px; align-items:center; padding:4px 8px; background:#121820; font-size:13px; color:var(--dim); } .web .bar b { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--ink); font-weight:500; text-align:center; } .web .bar button { padding:1px 10px; border-radius:14px; font-size:13px; }
   .web canvas { flex:1; min-height:0; width:100%; outline:none; cursor:pointer; background:#fff; } .web canvas:focus-visible { box-shadow:inset 0 0 0 2px var(--accent); }
+  /* The street map fills the lens too */
+  .map { background:#e8e4dc; color:#202124; position:relative; } #streetmap { flex:1; min-height:0; position:relative; overflow:hidden; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; outline:none; }
+  #streetmap:focus-visible { box-shadow:inset 0 0 0 2px var(--accent); } #streetmap.held { cursor:grabbing; } #streetmap img { position:absolute; left:0; top:0; width:256px; height:256px; transform-origin:0 0; pointer-events:none; max-width:none; }
+  #streetmap svg { position:absolute; inset:0; width:100%; height:100%; } #streetmap [data-pin] { cursor:pointer; }
+  .map button { color:#1a73e8; background:#fff; border:0; box-shadow:0 1px 3px #0005; } .map button:hover { background:#f1f6fe; } .map button.main { background:#1a73e8; color:#fff; }
+  .map form { position:absolute; z-index:2; left:10px; right:58px; top:8px; display:flex; } .map form input { flex:1; min-width:0; font:inherit; font-size:14px; padding:6px 14px; border:0; border-radius:20px; background:#fff; color:#202124; box-shadow:0 1px 4px #0006; }
+  .map .turn { position:absolute; z-index:2; left:10px; right:58px; top:8px; background:#0f7b45; color:#fff; border-radius:10px; padding:6px 12px; font-size:15px; font-weight:600; box-shadow:0 1px 4px #0006; }
+  .map .zoom { position:absolute; z-index:2; right:10px; top:8px; display:grid; gap:6px; } .map .zoom button { width:34px; height:32px; padding:0; font-size:19px; line-height:1; border-radius:9px; color:#3c4043; }
+  .map .by { position:absolute; z-index:1; right:0; bottom:0; font-size:10.5px; padding:0 5px; background:#fffc; color:#333; }
+  .map .sheet { z-index:2; background:#fff; padding:7px 30px 9px; font-size:14px; display:flex; flex-wrap:wrap; gap:4px 8px; align-items:center; box-shadow:0 -1px 4px #0003; } .map .sheet > span { flex:1; min-width:130px; } .map .sheet small { display:block; color:#5f6368; font-size:12px; line-height:1.3; }
+  .map .sheet button { font-size:13px; padding:4px 11px; border-radius:16px; } .map .found { flex:1; display:grid; max-height:92px; overflow:auto; } .map .found button { text-align:left; box-shadow:none; border-radius:4px; color:#202124; padding:4px 6px; } .map .found small { display:inline; margin-left:6px; }
   .notice { color:var(--warn); font-size:14px; margin:10px 0 0; } .notice:empty { display:none; }
   .row { display:flex; gap:10px; margin-top:8px; }
   button { font:inherit; color:var(--ink); background:#1b2633; border:1px solid #2f4256; border-radius:9px; padding:7px 13px; cursor:pointer; }
@@ -157,7 +168,7 @@
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
-const SUGGEST = ["show all apps", "where am I", "take me to Central Station", "set a timer for 5 minutes", "what time is it in Tokyo", "what's on my calendar",
+const SUGGEST = ["show all apps", "open GPS", "show Lisbon on the map", "pretend I'm in Lisbon", "find a cafe near me", "set a timer for 5 minutes", "what time is it in Tokyo", "what's on my calendar",
   "add dentist to my calendar tomorrow at 3 pm", "show my notes", "take a note call the plumber", "show my photos", "take a photo", "open phone book", "call Priya", "play a video", "pause the video", "search the web for solar eclipse", "open website bbc.com"];
 let state = null;
 
@@ -176,6 +187,7 @@ function renderCard(c) {
       return `<div class="card img" tabindex="0">${ok ? `<img ${c.uri === "/map.svg" ? "data-map" : ""} src="${esc(c.uri)}?t=${Date.now()}" alt="${esc(c.caption || "photo")}">` : ""}<p>${esc(c.caption || "")}</p>${src}</div>`;
     }
     case "web": return `<div class="card web"><div class="bar"><button type="button" data-web="back" aria-label="Previous page">‹</button><b>${esc(c.site)}</b><button type="button" class="action" data-utter="show it as text">Text</button></div><canvas id="webpage" tabindex="0" aria-label="${esc(c.title)}"></canvas></div>`;
+    case "map": return `<div class="card web map"><div id="streetmap" tabindex="0" role="application" aria-label="Map"></div></div>`;
     case "page": return `<div class="card page" tabindex="0"><div class="site"><span>${esc(c.site)}</span><span>${c.parts > 1 ? `${+c.part} of ${+c.parts}` : ""}</span></div><h3>${esc(c.title)}</h3>` +
         c.blocks.map(b => b.kind === "h" ? `<h4>${esc(b.text)}</h4>` : b.kind === "link" ? `<button type="button" class="action" data-utter="open link ${+b.link}"><b>${+b.link}</b>${esc(b.text)}</button>` : `<p${b.kind === "li" ? ' class="li"' : ""}>${esc(b.text)}</p>`).join("") + `</div>`;
     case "confirm": return `<div class="card" tabindex="0"><h3>${esc(c.prompt)}</h3><p>${esc(c.detail)}</p>
@@ -201,7 +213,7 @@ function renderCards(cards) {
   const apps = cards.filter(isApp);
   const tiles = apps.map(c => `<button type="button" class="action app" data-utter="${esc(c.utterance || "")}"><span>${ICON[c.label] || "🧩"}</span>${esc(c.label)}</button>`).join("");
   // Below a web page, small buttons leave the room to the text.
-  const web = cards.some(c => c.type === "page" || c.type === "web"), small = web ? cards.filter(c => c.type === "action" && !isApp(c)) : [];
+  const web = cards.some(c => c.type === "page" || c.type === "web" || c.type === "map"), small = web ? cards.filter(c => c.type === "action" && !isApp(c)) : [];
   const pills = small.map(c => `<button type="button" class="action" data-utter="${esc(c.utterance || "")}">${esc(c.label)}</button>`).join("");
   return (tiles && `<div class="tiles">${tiles}</div>`) + cards.filter(c => !isApp(c) && !small.includes(c)).map(renderCard).join("") + (pills && `<div class="pills">${pills}</div>`);
 }
@@ -209,7 +221,7 @@ function renderCards(cards) {
 let shownPage = null, watchingPage = null;
 const toPage = (o) => post("/api/web/input", o).catch(() => ({}));
 function pageView() {
-  const c = $("webpage"); $("display").classList.toggle("browsing", !!c); if (c === shownPage) return; shownPage = c;
+  const c = $("webpage"); $("display").classList.toggle("browsing", !!(c || $("streetmap"))); if (c === shownPage) return; shownPage = c;
   watchingPage?.abort(); watchingPage = null; if (!c) return; // an unfinished request would keep its connection
   const mine = watchingPage = new AbortController();
   const g = c.getContext("2d"), box = () => c.getBoundingClientRect(); let queue = Promise.resolve();
@@ -227,7 +239,91 @@ function pageView() {
     if (r.status === 200) { n = +r.headers.get("X-Number"); const p = await createImageBitmap(await r.blob()); if (c.width !== p.width || c.height !== p.height) { c.width = p.width; c.height = p.height; } g.drawImage(p, 0, 0); p.close(); } else if (r.status !== 204) throw 0;
   } catch { if (!mine.signal.aborted) await new Promise(ok => setTimeout(ok, 1000)); } } })();
 }
-new MutationObserver(pageView).observe($("cards"), { childList: true });
+new MutationObserver(() => { pageView(); mapView(); }).observe($("cards"), { childList: true });
+// ---- the street map: OpenStreetMap's pictures, drawn here so it can be dragged and zoomed ----
+let look = { lat: 25, lon: 10, z: 2 }; try { look = JSON.parse(localStorage.mapLook) || look; } catch { /* first time */ } // stays in this browser
+let maps = { view: 0, route: 0, pins: [] }, mapLine = [], fitted = 0, follow = false, shownMap = null, drawMap = () => {};
+const mx = (lon, z) => (lon + 180) / 360 * 256 * 2 ** z, my = (lat, z) => (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * 256 * 2 ** z;
+const unx = (x, z) => x / 256 / 2 ** z * 360 - 180, uny = (y, z) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / 256 / 2 ** z))) * 180 / Math.PI;
+const toMap = async (o) => { const r = await post("/api/map", o); if (r.say || r.error) $("reply").textContent = r.say || "Something went wrong."; await mapNews(); return r; };
+async function mapNews() {
+  if (!$("streetmap")) return; let s; try { s = await (await fetch("/api/map?route=" + maps.route)).json(); } catch { return; }
+  if (s.route !== maps.route) mapLine = s.line || [];
+  const old = JSON.stringify(maps); maps = { ...s, line: null }; const moved = JSON.stringify(maps) !== old;
+  if (moved) sheet(); // first, because it changes how much room the map has
+  if (s.view !== fitted) { fitted = s.view; fitMap(); } else if (follow && s.me) { look.lat = s.me.lat; look.lon = s.me.lon; }
+  drawMap();
+}
+function fitMap() {
+  const e = $("streetmap"), c = maps.chosen; follow = false; let pts = [];
+  if (mapLine.length && maps.route) pts = mapLine; else if (c?.box) pts = [{ lat: c.box[0], lon: c.box[1] }, { lat: c.box[2], lon: c.box[3] }];
+  else if (c) { look = { ...c.at, z: c.zoom }; return; } else if (maps.pins.length) pts = [...maps.pins.map(p => p.at), ...(maps.me ? [maps.me] : [])];
+  else if (maps.me) { look = { ...maps.me, z: 16 }; follow = true; return; } else return;
+  const xs = pts.map(p => mx(p.lon, 0)), ys = pts.map(p => my(p.lat, 0)), a = Math.min(...xs), b = Math.max(...xs), t = Math.min(...ys), u = Math.max(...ys);
+  const z = Math.max(2, Math.min(17, Math.log2(Math.min((e.clientWidth - 110) / (b - a || 1e-9), (e.clientHeight - 100) / (u - t || 1e-9)))));
+  look = { lon: unx((a + b) / 2, 0), lat: uny((t + u) / 2 - 28 / 2 ** z, 0), z }; // a little lower, below the search box
+}
+const away = (a, b) => { const m = Math.hypot((a.lon - b.lon) * Math.cos(a.lat * Math.PI / 180), a.lat - b.lat) * 111195; return m < 950 ? `${Math.round(m)} m` : m < 1e5 ? `${(m / 1000).toFixed(1)} km` : ""; };
+function sheet() {
+  const card = $("streetmap")?.parentElement; if (!card) return; const c = maps.chosen, m = maps;
+  const real = `<button type="button" class="main" data-map="real">Use my real location</button>`;
+  card.querySelector(".turn").textContent = m.turn || ""; card.querySelector(".turn").hidden = !m.turn; card.querySelector("form").hidden = !!m.turn;
+  card.querySelector(".sheet").innerHTML = m.to ? `<span><b>${esc(m.left)}</b><small>to ${esc(m.to)}${m.real ? "" : " · a pretend walk, 6 times faster"}</small></span><button type="button" data-map="stop">Stop</button>`
+    : c ? `<span><b>${esc(c.name)}</b><small>${esc(c.detail)}</small></span>${m.me ? `<button type="button" class="main" data-map="route">Directions</button>` : real}${m.real ? "" : `<button type="button" data-map="here">Pretend I'm here</button>`}<button type="button" data-map="clear" aria-label="Close">✕</button>`
+    : m.pins.length ? `<div class="found">${m.pins.map((p, i) => `<button type="button" data-pick="${i}">${esc(p.name)}<small>${[m.me && away(m.me, p.at), esc(p.detail)].filter(Boolean).join(" · ")}</small></button>`).join("")}</div>`
+    : m.real ? `<span>Your real location</span><button type="button" data-map="real">Turn off</button>` : `<span>${m.me ? "Pretend location" : "Where are you?"}<small>${m.me ? "Search for a place to go to" : "Or search for a town above"}</small></span>${real}`;
+}
+function mapView() {
+  const e = $("streetmap"); if (e === shownMap) return; shownMap = e; if (!e) { drawMap = () => {}; return; }
+  const card = e.parentElement; card.querySelectorAll("form, .zoom, .turn, .sheet").forEach(x => x.remove());
+  e.innerHTML = `<div></div><svg></svg><span class="by">© OpenStreetMap contributors</span>`;
+  e.insertAdjacentHTML("beforebegin", `<form><input type="search" placeholder="Search the map" aria-label="Search the map" autocomplete="off"></form><div class="turn" hidden></div><div class="zoom"><button type="button" data-map="in" aria-label="Zoom in">+</button><button type="button" data-map="out" aria-label="Zoom out">−</button><button type="button" data-map="me" aria-label="Show where I am">◎</button></div>`);
+  e.insertAdjacentHTML("afterend", `<div class="sheet"></div>`);
+  const layer = e.firstChild, svg = e.querySelector("svg"), have = new Map();
+  const zoomAt = (z, x = e.clientWidth / 2, y = e.clientHeight / 2) => { // the spot under the pointer stays where it is
+    z = Math.max(1, Math.min(19, z)); const dx = x - e.clientWidth / 2, dy = y - e.clientHeight / 2, lon = unx(mx(look.lon, look.z) + dx, look.z), lat = uny(my(look.lat, look.z) + dy, look.z);
+    look = { z, lon: unx(mx(lon, z) - dx, z), lat: uny(my(lat, z) - dy, z) }; drawMap(); };
+  const pan = (dx, dy) => { follow = false; look.lon = unx(mx(look.lon, look.z) + dx, look.z); look.lat = Math.max(-84, Math.min(84, uny(my(look.lat, look.z) + dy, look.z))); drawMap(); };
+  let due = 0; drawMap = () => { if (!due) due = requestAnimationFrame(() => { due = 0; if (e.isConnected) paintMap(); }); };
+  function paintMap() {
+    look.lon = ((look.lon + 540) % 360 + 360) % 360 - 180; try { localStorage.mapLook = JSON.stringify(look); } catch { /* private window */ }
+    const W = e.clientWidth, H = e.clientHeight, z = look.z, tz = Math.max(1, Math.min(19, Math.round(z))), k = 2 ** (z - tz), size = 256 * k, n = 2 ** tz, left = mx(look.lon, z) - W / 2, top = my(look.lat, z) - H / 2, want = new Set();
+    if (maps.tiles && state?.device.online !== false) for (let x = Math.floor(left / size); x <= (left + W) / size; x++) for (let y = Math.max(0, Math.floor(top / size)); y <= Math.min(n - 1, (top + H) / size); y++) {
+      const key = `${tz}/${x}/${y}`; want.add(key); if (have.has(key)) continue;
+      const i = new Image(256, 256); i.alt = ""; i.onload = i.onerror = () => { i.done = true; drawMap(); }; i.src = maps.tiles.replace("{z}", tz).replace("{x}", (x % n + n) % n).replace("{y}", y); have.set(key, i); layer.append(i);
+    }
+    const ready = [...want].every(q => have.get(q).done); // older pictures stay underneath until the new ones have come
+    for (const [key, i] of have) { const [a, x, y] = key.split("/").map(Number); if (!want.has(key) && (ready || a === tz || !i.done)) { i.remove(); have.delete(key); continue; }
+      const f = 2 ** (z - a), s = 256 * f; i.style.zIndex = a === tz ? 1 : 0; i.style.transform = `translate(${x * s - left}px, ${y * s - top}px) scale(${f * 1.002})`; }
+    layer.style.cssText = "position:absolute;inset:0;z-index:0"; svg.style.zIndex = 1;
+    const at = (p) => { let x = mx(p.lon, z) - left; const w = 256 * 2 ** z; if (x < -w / 2) x += w; else if (x > w / 2 + W) x -= w; return [x.toFixed(1), (my(p.lat, z) - top).toFixed(1)]; };
+    const line = maps.route ? mapLine.map(p => at(p).join()).join(" ") : "", spot = (p, i, big) => `<g data-pin="${i}" transform="translate(${at(p.at)}) scale(${big ? 1.25 : 1})"><path d="M0 0C-3 -9 -10 -12 -10 -20A10 10 0 0 1 10 -20C10 -12 3 -9 0 0Z" fill="#ea4335" stroke="#fff" stroke-width="1.5"/><circle cy="-20" r="3.6" fill="#7a1a12"/></g>`;
+    svg.innerHTML = (line && `<polyline points="${line}" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${line}" fill="none" stroke="#1a73e8" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>`)
+      + maps.pins.map((p, i) => maps.chosen?.name === p.name && maps.chosen.detail === p.detail ? "" : spot(p, i)).join("") + (maps.chosen ? spot(maps.chosen, -1, true) : "")
+      + (maps.me ? `<g transform="translate(${at(maps.me)})"><path d="M0 0L-17 -38A42 42 0 0 1 17 -38Z" fill="#1a73e8" opacity=".35" transform="rotate(${maps.heading})"/><circle r="9" fill="#fff"/><circle r="6.5" fill="#1a73e8"/></g>` : "");
+  }
+  const touch = new Map(); let gone = 0;
+  e.onpointerdown = (v) => { if (v.button) return; e.setPointerCapture(v.pointerId); if (!touch.size) gone = 0; touch.set(v.pointerId, [v.clientX, v.clientY]); e.classList.add("held"); };
+  e.onpointermove = (v) => { const a = touch.get(v.pointerId); if (!a) return; const b = [v.clientX, v.clientY], o = [...touch].find(([id]) => id !== v.pointerId)?.[1];
+    gone += Math.hypot(b[0] - a[0], b[1] - a[1]); touch.set(v.pointerId, b); if (gone < 4) return;
+    if (o) { const r = e.getBoundingClientRect(); zoomAt(look.z + Math.log2(Math.hypot(b[0] - o[0], b[1] - o[1]) / Math.max(1, Math.hypot(a[0] - o[0], a[1] - o[1]))), (b[0] + o[0]) / 2 - r.x, (b[1] + o[1]) / 2 - r.y); } else pan(a[0] - b[0], a[1] - b[1]); };
+  e.onpointerup = (v) => { touch.delete(v.pointerId); if (!touch.size) e.classList.remove("held"); if (gone >= 4) return; e.focus({ preventScroll: true });
+    const p = document.elementsFromPoint(v.clientX, v.clientY).map(x => x.closest?.("[data-pin]")).find(Boolean); if (p && +p.dataset.pin >= 0) toMap({ do: "choose", pin: maps.pins[+p.dataset.pin] }); };
+  e.onpointercancel = (v) => { touch.delete(v.pointerId); e.classList.remove("held"); };
+  e.ondblclick = (v) => { const r = e.getBoundingClientRect(); zoomAt(Math.round(look.z) + 1, v.clientX - r.x, v.clientY - r.y); };
+  e.addEventListener("wheel", (v) => { v.preventDefault(); const r = e.getBoundingClientRect(); zoomAt(look.z - Math.max(-60, Math.min(60, v.deltaY)) / (v.ctrlKey ? 60 : 200), v.clientX - r.x, v.clientY - r.y); }, { passive: false });
+  e.onkeydown = (v) => { const act = { ArrowLeft: () => pan(-80, 0), ArrowRight: () => pan(80, 0), ArrowUp: () => pan(0, -80), ArrowDown: () => pan(0, 80), "+": () => e.step(1), "=": () => e.step(1), "-": () => e.step(-1) }[v.key]; if (act && !v.metaKey && !v.ctrlKey) { v.preventDefault(); v.stopPropagation(); act(); } };
+  e.step = (d) => zoomAt(Math.round(look.z) + d); e.pan = pan;
+  e.me = () => { if (!maps.me) { $("reply").textContent = "I don't know where you are yet. Press “Use my real location”."; return; } look = { ...maps.me, z: Math.max(16, look.z) }; follow = true; drawMap(); };
+  card.querySelector("form").onsubmit = async (v) => { v.preventDefault(); const q = card.querySelector("input"); if (!q.value.trim()) return; $("reply").textContent = "Searching…"; q.blur(); await toMap({ do: "search", q: q.value, ...(look.z > 7 ? { near: { lat: look.lat, lon: look.lon } } : {}) }); };
+  card.onclick = async (v) => {
+    const pick = v.target.closest("[data-pick]"); if (pick) return toMap({ do: "choose", pin: maps.pins[+pick.dataset.pick] });
+    const b = v.target.closest("[data-map]"); if (!b) return; const w = b.dataset.map;
+    if (w === "in") e.step(1); else if (w === "out") e.step(-1); else if (w === "me") e.me(); else if (w === "real") $("loc").click();
+    else { b.disabled = true; await toMap(w === "clear" ? { do: "choose" } : w === "stop" ? { do: "stop" } : { do: w, pin: maps.chosen }); b.disabled = false; }
+  };
+  new ResizeObserver(() => drawMap()).observe(e); sheet(); drawMap(); mapNews();
+}
 const appOf = (id) => state?.apps.find(a => id.startsWith(a.id + "."))?.name ?? id;
 function show(turn, said) {
   $("you").textContent = said ? `“${said}”` : "";
@@ -332,7 +428,7 @@ function face(d) {
   heading = Math.round(d); const h = (heading + 360) % 360; $("turn").value = heading; $("compass").textContent = `${POINTS[Math.round(h / 45) % 8]} ${h}°`; if (!camera) drawView();
   clearTimeout(telling); telling = setTimeout(async () => { await post("/api/heading", { degrees: h }); redrawMaps(); }, 150);
 }
-const redrawMaps = () => document.querySelectorAll("img[data-map]").forEach(i => i.src = "/map.svg?t=" + Date.now());
+const redrawMaps = () => { mapNews(); document.querySelectorAll("img[data-map]").forEach(i => i.src = "/map.svg?t=" + Date.now()); };
 $("turn").oninput = () => face(+$("turn").value);
 function gesture(kind) {
   $("view").classList.remove("nod", "shake"); void $("view").offsetWidth; $("view").classList.add(kind); setTimeout(() => $("view").classList.remove(kind), 1000);
@@ -345,8 +441,9 @@ $("nod").onclick = () => gesture("nod"); $("shake").onclick = () => gesture("sha
 let focusAt = -1; const past = [];
 const stops = () => [...$("cards").querySelectorAll(".card, .app, .pills button, .page button, button[data-token]")].filter(e => !(e.classList.contains("card") && e.querySelector("button")));
 function mark(i) { const all = stops(); $("cards").querySelectorAll(".focus").forEach(e => e.classList.remove("focus")); if (!all.length) { focusAt = -1; return null; } focusAt = Math.max(0, Math.min(all.length - 1, i)); all[focusAt].classList.add("focus"); all[focusAt].scrollIntoView({ block: "nearest" }); return all[focusAt]; }
-const move = (d) => $("webpage") ? toPage({ do: "key", key: "Tab", shift: d < 0 }) : mark(focusAt < 0 ? 0 : focusAt + d);
+const move = (d) => $("streetmap") ? $("streetmap").step(d) : $("webpage") ? toPage({ do: "key", key: "Tab", shift: d < 0 }) : mark(focusAt < 0 ? 0 : focusAt + d);
 function choose() {
+  if ($("streetmap")) return $("streetmap").me();
   if ($("webpage")) return toPage({ do: "key", key: "Enter" });
   const e = stops()[focusAt]; if (!e || !e.classList.contains("focus")) return mark(0);
   const v = e.querySelector("video"); if (v) v.paused ? v.play() : v.pause(); else e.click();
@@ -372,7 +469,7 @@ pad.onpointerup = (e) => {
 };
 pad.onpointercancel = (e) => { fingers.delete(e.pointerId); clearTimeout(hold); pad.classList.remove("hit"); };
 pad.oncontextmenu = (e) => { e.preventDefault(); if (!spent) goBack(); }; // a two-finger tap on a Mac trackpad
-pad.addEventListener("wheel", (e) => { e.preventDefault(); if ($("webpage") && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) return $("webpage").roll(0, e.deltaY); const now = Date.now(); if (now - wheelAt > 300) wheel = 0; wheelAt = now; wheel += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (Math.abs(wheel) > 70) { move(wheel > 0 ? 1 : -1); wheel = 0; } }, { passive: false });
+pad.addEventListener("wheel", (e) => { e.preventDefault(); if ($("streetmap")) return $("streetmap").pan(e.deltaX, e.deltaY); if ($("webpage") && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) return $("webpage").roll(0, e.deltaY); const now = Date.now(); if (now - wheelAt > 300) wheel = 0; wheelAt = now; wheel += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (Math.abs(wheel) > 70) { move(wheel > 0 ? 1 : -1); wheel = 0; } }, { passive: false });
 $("back").onclick = goBack;
 document.addEventListener("keydown", (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest("input, select, textarea, video, summary, #webpage")) return;
@@ -439,8 +536,8 @@ $("wake").onchange = wakeUp; setInterval(wakeUp, 500);
 // ---- real location: only while the button is on ----
 let watching = null;
 $("loc").onclick = async () => {
-  if (watching !== null) { navigator.geolocation.clearWatch(watching); watching = null; await post("/api/location", {}); $("realNote").textContent = "GPS is back in the practice town."; }
-  else if (!confirm("Use your real location?\n\nYour browser will look up where you are. OpenStreetMap's free servers will get your position and the places you ask for, to draw the map and find routes. You can turn it off at any time.")) return;
+  if (watching !== null) { navigator.geolocation.clearWatch(watching); watching = null; await post("/api/location", {}); $("realNote").textContent = "Your real location is off."; redrawMaps(); }
+  else if (!confirm("Use your real location?\n\nYour browser will look up where you are. The free map services OpenStreetMap, Photon and FOSSGIS will get your position and the places you ask for, to draw the map and find routes. You can turn it off at any time.")) return;
   else {
     $("realNote").textContent = "Finding you…";
     watching = navigator.geolocation.watchPosition(async (p) => { if (watching === null) return; await post("/api/location", { lat: p.coords.latitude, lon: p.coords.longitude }); $("realNote").textContent = `GPS uses your real location, accurate to about ${Math.round(p.coords.accuracy)} metres.`; redrawMaps(); },
@@ -479,8 +576,8 @@ async function live() {
     if (l.recording && !clip && l.recording.id !== lastClip && !l.recording.stop) { lastClip = l.recording.id; startClip(l.recording); }
     if (l.recording?.stop) clip?.stop?.();
     $("record").textContent = clip ? "Stop recording" : "Record";
-    $("live").innerHTML = [clip && `● REC ${Math.max(0, Math.ceil(clip.seconds - (Date.now() - clip.start) / 1000))} s`, l.nav && `${l.nav}`, l.timer && `⏱ ${l.timer}`, l.stopwatch && `Stopwatch ${l.stopwatch}`].filter(Boolean).map(t => `<span>${esc(t)}</span>`).join("");
-    if (l.nav !== lastNav || (l.nav && watching === null) || l.events.length) redrawMaps(); lastNav = l.nav;
+    $("live").innerHTML = [clip && `● REC ${Math.max(0, Math.ceil(clip.seconds - (Date.now() - clip.start) / 1000))} s`, l.nav && !$("streetmap") && `${l.nav}`, l.timer && `⏱ ${l.timer}`, l.stopwatch && `Stopwatch ${l.stopwatch}`].filter(Boolean).map(t => `<span>${esc(t)}</span>`).join("");
+    if (l.nav !== lastNav || (l.nav && watching === null) || l.events.length) redrawMaps(); else mapNews(); lastNav = l.nav;
     for (const e of l.events) { if (!busy) { $("you").textContent = ""; $("reply").textContent = e; } $("display").classList.remove("dim"); bubble(e, false, "alert"); say(e); }
   } catch { /* the simulator was stopped; try again next second */ }
   setTimeout(live, 1000);
@@ -492,7 +589,7 @@ async function start() { // the home screen: every app, before the first request
   if ($("cards").innerHTML || busy) return;
   home(false);
 }
-start(); drawView(); face(0); post("/api/location", {}); // a reloaded page starts in the practice town
+start(); drawView(); face(0); post("/api/location", {}); // a reloaded page starts without the real location
 addEventListener("pagehide", () => { if (watching !== null) navigator.sendBeacon("/api/location", "{}"); });
 </script>
 </body>

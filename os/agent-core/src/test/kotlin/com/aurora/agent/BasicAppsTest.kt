@@ -319,25 +319,40 @@ class BasicAppsTest {
         now = now.plusMinutes(5); assertTrue(agent.handle("record a video").reply.isNotEmpty()); assertNull(apps.live().recording) // an old picture is no picture
     }
 
+    private fun place(name: String, lat: Double, type: String = "house") = """{"properties":{"name":"$name","city":"Testham","country":"Nowhere","type":"$type"},"geometry":{"coordinates":[0.0,$lat]}}"""
+    private fun mapServer(asked: MutableList<String>) = com.aurora.agent.sim.MapFetcher { u -> asked += u; when {
+        "osm_tag=" in u -> """{"features":[${place("Far Cafe", 51.01)},${place("Near Cafe", 51.002)}]}"""
+        "/reverse" in u -> """{"features":[${place("High Street", 51.0)}]}"""
+        "q=Lisbon" in u -> """{"features":[${place("Lisbon", 51.0, "city")}]}"""
+        "/api?" in u -> if ("Near" in u) """{"features":[${place("Near Cafe", 51.002)}]}""" else """{"features":[]}"""
+        else -> """{"routes":[{"distance":222.4,"geometry":{"coordinates":[[0.0,51.0],[0.0,51.001],[0.0,51.002]]},"legs":[{"steps":[
+            {"distance":111.2,"name":"High Street","maneuver":{"type":"depart","bearing_after":0}},{"distance":111.2,"name":"Mill Road","maneuver":{"type":"turn","modifier":"slight left"}},{"distance":0,"name":"","maneuver":{"type":"arrive"}}]}]}]}"""
+    }.toByteArray() }
+    private fun gpsAgent(map: com.aurora.agent.sim.RealMap): Pair<SimApps, Agent> { val apps = SimApps({ now.toInstant().toEpochMilli() }, dir, zone, map = map); return apps to Agent(CapabilityRegistry().also { apps.registerBuiltIns(it) }, ModelRouter()) }
+
     @Test fun `real location plans a route, follows it and is forgotten when switched off`() {
-        val asked = mutableListOf<String>()
-        val map = com.aurora.agent.sim.RealMap { u -> asked += u; when {
-            "/reverse" in u -> """{"address":{"road":"High Street","city":"Testham"}}"""
-            "/search" in u -> """[{"name":"Far Cafe","lat":"51.0100","lon":"0.0"},{"name":"Near Cafe","lat":"51.0020","lon":"0.0"}]"""
-            "/route/" in u -> """{"routes":[{"distance":222.4,"geometry":{"coordinates":[[0.0,51.0],[0.0,51.001],[0.0,51.002]]},"legs":[{"steps":[
-                {"distance":111.2,"name":"High Street","maneuver":{"type":"depart","bearing_after":0}},{"distance":111.2,"name":"Mill Road","maneuver":{"type":"turn","modifier":"slight left"}},{"distance":0,"name":"","maneuver":{"type":"arrive"}}]}]}]}"""
-            else -> "png" }.toByteArray() }
-        val apps = SimApps({ now.toInstant().toEpochMilli() }, dir, zone, map = map)
-        val agent = Agent(CapabilityRegistry().also { apps.registerBuiltIns(it) }, ModelRouter())
+        val asked = mutableListOf<String>(); val map = com.aurora.agent.sim.RealMap(mapServer(asked)); val (apps, agent) = gpsAgent(map); fun at(lat: Double) = map.move(com.aurora.agent.sim.RealMap.Spot(lat, 0.0))
         assertTrue("practice town" in agent.handle("where am I").reply); assertTrue(asked.isEmpty()) // nothing is sent until it is switched on
-        map.move(com.aurora.agent.sim.RealMap.Spot(51.0, 0.0))
-        assertEquals("You're near High Street, Testham.", agent.handle("where am I").reply)
-        assertTrue(agent.handle("find a cafe near me").reply.startsWith("The nearest is Near Cafe, 222 metres"))
+        at(51.0)
+        assertEquals("You're near High Street, Testham, Nowhere.", agent.handle("where am I").reply)
+        assertEquals("The nearest is Near Cafe, 222 metres away in a straight line.", agent.handle("find a cafe near me").reply); assertEquals(2, map.state(0).pins.size)
         assertEquals("Going to Near Cafe, 222 metres, about 3 minutes. Head north on High Street for 111 metres.", agent.handle("take me to Near Cafe").reply)
-        assertTrue("polyline" in apps.gps.svg() && "OpenStreetMap" in apps.gps.svg())
-        map.move(com.aurora.agent.sim.RealMap.Spot(51.0005, 0.0)); assertEquals("↖ in 56 m: Turn slightly left onto Mill Road", apps.live().nav)
-        map.move(com.aurora.agent.sim.RealMap.Spot(51.00199, 0.0)); assertEquals(listOf("You've arrived at Near Cafe."), apps.live().events)
-        map.move(null); assertTrue("practice town" in agent.handle("where am I").reply)
+        val s = map.state(0); assertEquals(3, s.line!!.size); assertNull(map.state(s.route).line); assertTrue(s.real)
+        at(51.0005); assertEquals("↖ in 56 m: Turn slightly left onto Mill Road", apps.live().nav)
+        at(51.00199); assertEquals(listOf("You've arrived at Near Cafe."), apps.live().events)
+        map.move(null); assertNull(map.state(0).me); assertTrue("practice town" in agent.handle("where am I").reply)
+    }
+
+    @Test fun `the street map works from a pretend place, without the real location`() {
+        val asked = mutableListOf<String>(); val map = com.aurora.agent.sim.RealMap(mapServer(asked), streets = true, clock = { now.toInstant().toEpochMilli() }); val (apps, agent) = gpsAgent(map)
+        val r = agent.handle("open gps"); assertTrue("real location" in r.reply, r.reply); assertTrue(r.cards.single() is com.aurora.agent.ui.Card.StreetMap); assertTrue(asked.isEmpty())
+        assertEquals("Here's Lisbon, Testham, Nowhere.", agent.handle("show Lisbon on the map").reply); assertNull(map.state(0).me); assertEquals(12, map.state(0).chosen!!.zoom)
+        assertTrue("need to know where you are" in agent.handle("take me to Near Cafe").reply)
+        assertTrue(agent.handle("pretend I'm in Lisbon").reply.startsWith("Pretending you're in Lisbon")); assertTrue(!map.state(0).real)
+        assertTrue(agent.handle("take me to Near Cafe").reply.startsWith("Going to Near Cafe")); val start = map.state(0).me!!
+        now = now.plusSeconds(10); assertTrue(map.state(0).me!!.lat > start.lat); now = now.plusMinutes(2); assertEquals(1, apps.live().events.size)
+        assertTrue(51.0019 < map.state(0).me!!.lat); assertTrue("no place called" in agent.handle("show Atlantis on the map").reply)
+        assertTrue("2 places" in map.press("search", "cafe", com.aurora.agent.sim.RealMap.Spot(51.0, 0.0), null).summary)
     }
 
     @Test fun `a failure is not remembered, so asking again tries again`() {

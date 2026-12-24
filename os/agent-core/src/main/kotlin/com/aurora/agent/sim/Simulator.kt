@@ -51,7 +51,7 @@ class AuroraSim(env: Map<String, String> = System.getenv(), dataDir: File = File
     val registry = CapabilityRegistry()
     val chrome = ChromeView(online = { device.online })
     private val eyes = MacEyes(File(dataDir, "tools"))
-    val apps = SimApps(dataDir = dataDir, web = { online(); PublicWeb().get(it) }, eyes = eyes, map = RealMap { online(); RealMap.download(it) }, chrome = chrome)
+    val apps = SimApps(dataDir = dataDir, web = { online(); PublicWeb().get(it) }, eyes = eyes, map = RealMap({ online(); RealMap.download(it) }, streets = env["AURORA_MAP"] != "practice", env = env), chrome = chrome)
     /** "No connection" in the simulator's settings cuts the apps off from the internet. */
     private fun online() { if (!device.online) throw java.io.IOException(ChromeView.NO_INTERNET) }
     /** Slow first steps, done before the first request: building the picture reader. */
@@ -174,6 +174,14 @@ private fun route(sim: AuroraSim, ex: HttpExchange) {
         path == "/api/location" && ex.requestMethod == "POST" -> {
             val o = Json.parseToJsonElement(body).jsonObject
             sim.apps.gps.real.move(o["lat"]?.let { RealMap.Spot(it.jsonPrimitive.double, o["lon"]!!.jsonPrimitive.double) }); send(ex, 200, "{}")
+        }
+        path == "/api/map" && ex.requestMethod == "GET" ->
+            send(ex, 200, json.encodeToString(RealMap.State.serializer(), sim.apps.gps.real.state(ex.requestURI.query.orEmpty().removePrefix("route=").toIntOrNull() ?: 0)))
+        path == "/api/map" && ex.requestMethod == "POST" -> {
+            val o = Json.parseToJsonElement(body).jsonObject
+            val r = sim.apps.gps.real.press(o["do"]!!.jsonPrimitive.content, o["q"]?.jsonPrimitive?.content.orEmpty(),
+                o["near"]?.let { json.decodeFromJsonElement(RealMap.Spot.serializer(), it) }, o["pin"]?.let { json.decodeFromJsonElement(RealMap.Pin.serializer(), it) })
+            send(ex, 200, Json.encodeToString(kotlinx.serialization.serializer<Map<String, String>>(), mapOf("say" to r.summary)))
         }
         path == "/api/web/picture" -> {
             val f = sim.chrome.picture(ex.requestURI.query.orEmpty().removePrefix("after=").toIntOrNull() ?: 0)

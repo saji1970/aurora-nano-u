@@ -40,6 +40,10 @@ sealed class Card {
     @Serializable @SerialName("web")
     data class Web(val title: String, val site: String, override val source: String? = null) : Card()
 
+    /** The live street map: the shell draws it, with the wearer, the places found and the route. */
+    @Serializable @SerialName("map")
+    data class StreetMap(val caption: String, override val source: String? = null) : Card()
+
     /**
      * The agent needs a yes/no before a sensitive action. The shell shows it with
      * the two choices focusable; voice "yes"/"no" also answers it.

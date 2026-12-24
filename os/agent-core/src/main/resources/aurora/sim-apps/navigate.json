@@ -15,14 +15,29 @@
     {
       "id": "com.aurora.navigate.where",
       "title": "Where am I",
-      "description": "Shows the current GPS location on a map, with the street and the place next to the user.",
+      "description": "Opens GPS and tells where the user is now: which street or town they are on or in, shown on the map.",
       "permissions": ["android.permission.ACCESS_FINE_LOCATION"],
-      "examples": ["where am i", "show the map", "open gps", "open map", "my location", "show map", "show my location", "open maps", "open the map", "open the gps", "what's my location", "where am i now", "what street is this", "gps"]
+      "examples": ["where am i", "show the map", "open gps", "open map", "my location", "show map", "show my location", "open maps", "open the map", "open the gps", "what's my location", "where am i now", "what street is this", "which street am i on", "what street am i on", "gps"]
+    },
+    {
+      "id": "com.aurora.navigate.show",
+      "title": "Show a place on the map",
+      "description": "Finds a town, address or named place anywhere in the world and shows it on the street map, without directions.",
+      "params": [{"name": "place", "type": "string", "description": "town, address or name of a place"}],
+      "examples": ["show {place} on the map", "find {place} on the map", "where is {place} on the map", "map of {place}", "show me a map of {place}", "show a map of {place}"]
+    },
+    {
+      "id": "com.aurora.navigate.pretend",
+      "title": "Pretend to be somewhere",
+      "description": "Tries GPS out from a place the user names, as if they were there, without using their real location.",
+      "params": [{"name": "place", "type": "string", "description": "town, address or name of a place"}],
+      "risk": "act",
+      "examples": ["pretend i'm in {place}", "pretend i am in {place}", "pretend i'm at {place}", "pretend to be in {place}", "put me in {place}"]
     },
     {
       "id": "com.aurora.navigate.facing",
       "title": "Which way am I facing",
-      "description": "Tells the compass direction the user is looking in, from the glasses' head tracking.",
+      "description": "Tells only the compass direction (north, east...) the user is looking in. Not for streets or places.",
       "examples": ["which way am i facing", "what direction am i facing", "which direction am i looking", "compass", "open compass", "show the compass"]
     },
     {

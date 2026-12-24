@@ -356,7 +356,7 @@ class GpsApp(private val clock: () -> Long, val real: RealMap = RealMap()) : Cap
     private fun map(caption: String) = Card.Image("/map.svg", caption)
     private fun minutes(t: Trip, m: Double) = ceil(m / t.speed / 60).toInt().coerceAtLeast(1)
 
-    fun svg() = if (real.on) real.svg() else synchronized(this) { PracticeTown.svg(me(), trip?.route, heading) }
+    fun svg() = synchronized(this) { PracticeTown.svg(me(), trip?.route, heading) }
 
     /** The turn ahead: arrow, metres until it, and what to do. */
     private fun ahead(t: Trip): String {
@@ -394,6 +394,7 @@ class GpsApp(private val clock: () -> Long, val real: RealMap = RealMap()) : Cap
         }
         "next" -> trip?.let { t -> val left = t.route.metres - done(t); ToolResult.ok("${ahead(t)}. ${left.roundToInt()} metres left.", cards = listOf(Card.Glance("${left.roundToInt()} m", "left to ${t.to.name}"), map(ahead(t)))) }
             ?: ToolResult.ok("No route is running.")
+        "show", "pretend" -> ToolResult.ok("The practice town is the only map while the street map is off.", cards = listOf(map("Practice town")))
         "stop" -> if (trip == null) ToolResult.ok("No route is running.") else { node = nearestNode(); trip = null; ToolResult.ok("Directions stopped.") }
         "nearby" -> {
             val k = args.str("kind").orEmpty(); val from = nearestNode(); val hits = PracticeTown.find(k, from)
