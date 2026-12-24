@@ -102,8 +102,9 @@ fun main(args: Array<String>) {
     val port = System.getenv("PORT")?.toIntOrNull() ?: 8080
     val server = HttpServer.create(InetSocketAddress(System.getenv("AURORA_HOST") ?: "127.0.0.1", port), 0)
     server.createContext("/") { ex ->
-        try { route(sim, ex) } catch (e: Exception) {
-            e.printStackTrace(); send(ex, 500, """{"error":${Json.encodeToString(kotlinx.serialization.serializer<String>(), e.toString())}}""")
+        try { route(sim, ex) } catch (_: BrowserLeft) { ex.close() } catch (e: Exception) {
+            e.printStackTrace()
+            try { send(ex, 500, """{"error":${Json.encodeToString(kotlinx.serialization.serializer<String>(), e.toString())}}""") } catch (_: java.io.IOException) { ex.close() }
         }
     }
     server.executor = java.util.concurrent.Executors.newCachedThreadPool() // the page keeps polling while the model thinks
@@ -119,6 +120,12 @@ fun main(args: Array<String>) {
 
 /** Read once at start, so a rebuild on disk can't put a newer page in front of an older running program. */
 private val PAGE: ByteArray = AuroraSim::class.java.getResourceAsStream("/aurora/simulator/index.html")!!.readBytes()
+
+/** The browser hung up before the answer was sent, as it does when a page is closed or a newer picture is wanted. Nothing is wrong. */
+private class BrowserLeft(e: java.io.IOException) : java.io.IOException(e)
+
+/** Only failures while sending count as [BrowserLeft]; every other error is still reported. */
+private inline fun <T> sending(what: () -> T): T = try { what() } catch (e: java.io.IOException) { throw BrowserLeft(e) }
 
 private fun route(sim: AuroraSim, ex: HttpExchange) {
     val path = ex.requestURI.path
@@ -141,7 +148,7 @@ private fun route(sim: AuroraSim, ex: HttpExchange) {
         path == "/" || path == "/index.html" -> {
             val html = PAGE
             ex.responseHeaders.add("Content-Type", "text/html; charset=utf-8")
-            ex.sendResponseHeaders(200, html.size.toLong()); ex.responseBody.use { it.write(html) }
+            sending { ex.sendResponseHeaders(200, html.size.toLong()); ex.responseBody.use { it.write(html) } }
         }
         path == "/api/state" -> send(ex, 200, json.encodeToString(AuroraSim.State.serializer(), sim.state()))
         path == "/api/utter" && ex.requestMethod == "POST" -> {
@@ -171,7 +178,7 @@ private fun route(sim: AuroraSim, ex: HttpExchange) {
         path == "/api/web/picture" -> {
             val f = sim.chrome.picture(ex.requestURI.query.orEmpty().removePrefix("after=").toIntOrNull() ?: 0)
             ex.responseHeaders.add("X-Site", runCatching { java.net.URI(sim.chrome.at).host }.getOrNull().orEmpty())
-            if (f == null) { ex.sendResponseHeaders(204, -1); ex.close() } else { ex.responseHeaders.add("X-Number", f.number.toString()); sendImage(ex, "image/jpeg", f.jpeg) }
+            if (f == null) sending { ex.sendResponseHeaders(204, -1); ex.close() } else { ex.responseHeaders.add("X-Number", f.number.toString()); sendImage(ex, "image/jpeg", f.jpeg) }
         }
         path == "/api/web/input" && ex.requestMethod == "POST" -> { // what is typed here goes to the web page only; it is never logged or shown to the model
             val o = Json.parseToJsonElement(body).jsonObject; val c = sim.chrome
@@ -211,15 +218,14 @@ private fun sendVideo(ex: HttpExchange, f: java.io.File) {
     val to = if (a.isEmpty() || b.isEmpty()) size - 1 else minOf(b.toLong(), size - 1)
     ex.responseHeaders.add("Content-Type", VideosApp.TYPES.getValue(f.extension.lowercase()))
     ex.responseHeaders.add("Accept-Ranges", "bytes")
-    if (from > to) { ex.responseHeaders.add("Content-Range", "bytes */$size"); ex.sendResponseHeaders(416, -1); ex.close(); return }
+    if (from > to) { ex.responseHeaders.add("Content-Range", "bytes */$size"); sending { ex.sendResponseHeaders(416, -1) }; ex.close(); return }
     if (m != null) ex.responseHeaders.add("Content-Range", "bytes $from-$to/$size")
-    ex.sendResponseHeaders(if (m != null) 206 else 200, to - from + 1)
-    try {
-        java.io.RandomAccessFile(f, "r").use { file ->
-            file.seek(from); var left = to - from + 1; val buf = ByteArray(64 * 1024)
-            ex.responseBody.use { out -> while (left > 0) { val n = file.read(buf, 0, minOf(left, buf.size.toLong()).toInt()); if (n < 0) break; out.write(buf, 0, n); left -= n } }
-        }
-    } catch (_: java.io.IOException) { /* the browser stopped listening, e.g. to seek */ } finally { ex.close() }
+    sending { ex.sendResponseHeaders(if (m != null) 206 else 200, to - from + 1) }
+    java.io.RandomAccessFile(f, "r").use { file ->
+        file.seek(from); var left = to - from + 1; val buf = ByteArray(64 * 1024); val out = ex.responseBody
+        while (left > 0) { val n = file.read(buf, 0, minOf(left, buf.size.toLong()).toInt()); if (n < 0) break; sending { out.write(buf, 0, n) }; left -= n } // seeking makes the browser hang up
+        sending { out.close() }
+    }
 }
 
 private fun sendImage(ex: HttpExchange, type: String, bytes: ByteArray) {
@@ -227,15 +233,13 @@ private fun sendImage(ex: HttpExchange, type: String, bytes: ByteArray) {
     ex.responseHeaders.add("Cache-Control", "no-store")
     ex.responseHeaders.add("X-Content-Type-Options", "nosniff")
     ex.responseHeaders.add("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; img-src data:") // an SVG must not run scripts
-    ex.sendResponseHeaders(200, bytes.size.toLong())
-    ex.responseBody.use { it.write(bytes) }
+    sending { ex.sendResponseHeaders(200, bytes.size.toLong()); ex.responseBody.use { it.write(bytes) } }
 }
 
 private fun send(ex: HttpExchange, code: Int, text: String) {
     val b = text.toByteArray()
     ex.responseHeaders.add("Content-Type", "application/json")
-    ex.sendResponseHeaders(code, b.size.toLong())
-    ex.responseBody.use { it.write(b) }
+    sending { ex.sendResponseHeaders(code, b.size.toLong()); ex.responseBody.use { it.write(b) } }
 }
 
 private fun cli(sim: AuroraSim) {
