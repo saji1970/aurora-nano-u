@@ -1,19 +1,29 @@
 {
   "appId": "com.aurora.navigate",
-  "appName": "Navigate",
-  "versionName": "0.1.0",
+  "appName": "GPS",
+  "versionName": "0.2.0",
   "capabilities": [
     { "id": "com.aurora.navigate.route", "title": "Start walking directions",
-      "description": "Starts turn-by-turn walking or cycling directions with arrows in view.",
+      "description": "Starts turn-by-turn GPS walking or cycling directions to a place, with a map in view.",
       "params": [
-        { "name": "destination", "type": "string", "description": "place or address" },
+        { "name": "destination", "type": "string", "description": "place or kind of place, e.g. Central Station or pharmacy" },
         { "name": "mode", "type": "string", "description": "how to travel", "required": false, "enum": ["walk", "cycle"] }],
       "permissions": ["android.permission.ACCESS_FINE_LOCATION"], "risk": "act",
       "examples": ["navigate to {destination}", "directions to {destination}", "take me to {destination}", "how do i get to {destination}"] },
+    { "id": "com.aurora.navigate.where", "title": "Where am I",
+      "description": "Shows the current GPS location on a map, with the street and the place next to the user.",
+      "permissions": ["android.permission.ACCESS_FINE_LOCATION"],
+      "examples": ["where am i", "show the map", "open gps", "open map", "my location"] },
+    { "id": "com.aurora.navigate.next", "title": "Next direction",
+      "description": "Repeats the next turn and how far is left on the route that is running.",
+      "examples": ["what's my next turn", "next turn", "how far is it", "how far is left"] },
+    { "id": "com.aurora.navigate.stop", "title": "Stop directions",
+      "description": "Ends the route that is running.", "risk": "act",
+      "examples": ["stop navigation", "stop directions", "end route", "cancel navigation"] },
     { "id": "com.aurora.navigate.nearby", "title": "Find places nearby",
       "description": "Finds nearby places of a kind, such as coffee, pharmacy or train station.",
       "params": [{ "name": "kind", "type": "string", "description": "kind of place" }],
       "permissions": ["android.permission.ACCESS_FINE_LOCATION"],
-      "examples": ["find {kind} nearby", "where is the nearest {kind}", "{kind} near me"] }
+      "examples": ["find {kind} nearby", "find a {kind} nearby", "where is the nearest {kind}", "{kind} near me"] }
   ]
 }

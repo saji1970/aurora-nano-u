@@ -31,20 +31,25 @@ import java.net.InetSocketAddress
  *
  * Environment:
  *     AURORA_LLM_URL        OpenAI-compatible server for the main model (e.g. llama-server)
+ *     AURORA_LLM_MODEL      model name to ask that server for (Ollama needs it, e.g. qwen3:4b-instruct)
+ *     AURORA_DATA           folder for the apps' data and photos (default build/sim-data)
+ *     AURORA_HOST           address to listen on (default 127.0.0.1, this computer only)
  *     AURORA_LLM_SMALL_URL  optional second, smaller model
  *     AURORA_CLOUD_URL / AURORA_CLOUD_KEY / AURORA_CLOUD_MODEL   optional cloud tier
  *     AURORA_STORE_URL      Aurora Store server (default http://localhost:8787)
  *     PORT                  simulator port (default 8080)
  */
-class AuroraSim(env: Map<String, String> = System.getenv(), dataDir: File = File("build/sim-data")) {
+class AuroraSim(env: Map<String, String> = System.getenv(), dataDir: File = File(env["AURORA_DATA"] ?: "build/sim-data")) {
     @Volatile var device = DeviceState()
     @Volatile var brightness = 70
+    /** Developer switch: let the model handle every request, not only the ones that match no example phrase. */
+    @Volatile var modelFirst = true
     val registry = CapabilityRegistry()
-    val apps = SimApps()
+    val apps = SimApps(dataDir = dataDir)
     val storeUrl = env["AURORA_STORE_URL"] ?: "http://localhost:8787"
     val store = StoreClient(storeUrl)
     val memory = Memory(File(dataDir, "memory.json"))
-    private val large: LlmEngine? = env["AURORA_LLM_URL"]?.let { OpenAiCompatEngine(it) }
+    private val large: LlmEngine? = env["AURORA_LLM_URL"]?.let { OpenAiCompatEngine(it, env["AURORA_LLM_MODEL"] ?: "local") }
     private val small: LlmEngine? = env["AURORA_LLM_SMALL_URL"]?.let { OpenAiCompatEngine(it) }
     private val cloud: LlmEngine? = env["AURORA_CLOUD_URL"]?.let { OpenAiCompatEngine(it, env["AURORA_CLOUD_MODEL"] ?: "default", env["AURORA_CLOUD_KEY"]) }
     val models = ModelRouter(large, small, cloud)
@@ -53,7 +58,7 @@ class AuroraSim(env: Map<String, String> = System.getenv(), dataDir: File = File
     val agent = Agent(registry, models, Policy(), memory, { device }, log = { line ->
         synchronized(log) { log.addLast(line); while (log.size > 200) log.removeFirst() }
         println("[agent] $line")
-    })
+    }, preferFastPath = { !modelFirst })
 
     init {
         SystemCapabilities(registry, memory, object : SystemHooks {
@@ -66,7 +71,7 @@ class AuroraSim(env: Map<String, String> = System.getenv(), dataDir: File = File
     @Serializable
     data class State(
         val device: DeviceState, val brightness: Int, val tier: String, val models: List<String>,
-        val store: String, val apps: List<App>,
+        val store: String, val apps: List<App>, val modelFirst: Boolean,
     )
     @Serializable data class App(val id: String, val name: String, val capabilities: List<String>)
 
@@ -75,6 +80,7 @@ class AuroraSim(env: Map<String, String> = System.getenv(), dataDir: File = File
         listOfNotNull(large?.name?.let { "large: $it" }, small?.name?.let { "small: $it" }, cloud?.name?.let { "cloud: $it" }),
         storeUrl,
         registry.installedApps().map { (id, name) -> App(id, name, registry.all().filter { it.appId == id }.map { it.title }) },
+        modelFirst,
     )
 }
 
@@ -84,12 +90,13 @@ fun main(args: Array<String>) {
     val sim = AuroraSim()
     if ("--cli" in args) return cli(sim)
     val port = System.getenv("PORT")?.toIntOrNull() ?: 8080
-    val server = HttpServer.create(InetSocketAddress(port), 0)
+    val server = HttpServer.create(InetSocketAddress(System.getenv("AURORA_HOST") ?: "127.0.0.1", port), 0)
     server.createContext("/") { ex ->
         try { route(sim, ex) } catch (e: Exception) {
             e.printStackTrace(); send(ex, 500, """{"error":${Json.encodeToString(kotlinx.serialization.serializer<String>(), e.toString())}}""")
         }
     }
+    server.executor = java.util.concurrent.Executors.newCachedThreadPool() // the page keeps polling while the model thinks
     server.start()
     println("Aurora OS simulator: http://localhost:$port  (model tier now: ${sim.models.choose(sim.device).tier}, store: ${sim.storeUrl})")
 }
@@ -117,9 +124,28 @@ private fun route(sim: AuroraSim, ex: HttpExchange) {
             sim.device = json.decodeFromString(DeviceState.serializer(), body)
             send(ex, 200, json.encodeToString(AuroraSim.State.serializer(), sim.state()))
         }
+        path == "/api/model-first" && ex.requestMethod == "POST" -> {
+            sim.modelFirst = Json.parseToJsonElement(body).jsonObject["on"]!!.jsonPrimitive.boolean
+            send(ex, 200, json.encodeToString(AuroraSim.State.serializer(), sim.state()))
+        }
+        path == "/api/live" -> send(ex, 200, json.encodeToString(Live.serializer(), sim.apps.live()))
+        path == "/map.svg" -> sendImage(ex, "image/svg+xml", sim.apps.gps.svg().toByteArray())
+        path.startsWith("/photo/") -> {
+            val f = sim.apps.photos.file(path.removePrefix("/photo/"))
+            if (f == null) send(ex, 404, """{"error":"no such photo"}""") else sendImage(ex, PhotosApp.TYPES.getValue(f.extension.lowercase()), f.readBytes())
+        }
         path == "/api/log" -> send(ex, 200, Json.encodeToString(kotlinx.serialization.serializer<List<String>>(), synchronized(sim.log) { sim.log.toList() }))
         else -> send(ex, 404, """{"error":"not found"}""")
     }
+}
+
+private fun sendImage(ex: HttpExchange, type: String, bytes: ByteArray) {
+    ex.responseHeaders.add("Content-Type", type)
+    ex.responseHeaders.add("Cache-Control", "no-store")
+    ex.responseHeaders.add("X-Content-Type-Options", "nosniff")
+    ex.responseHeaders.add("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'") // an SVG must not run scripts
+    ex.sendResponseHeaders(200, bytes.size.toLong())
+    ex.responseBody.use { it.write(bytes) }
 }
 
 private fun send(ex: HttpExchange, code: Int, text: String) {

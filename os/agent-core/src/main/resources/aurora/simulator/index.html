@@ -11,19 +11,30 @@
   header { padding:14px 22px; border-bottom:1px solid var(--line); display:flex; gap:16px; align-items:baseline; }
   header h1 { margin:0; font-size:18px; font-weight:600; letter-spacing:.02em; }
   header span { color:var(--dim); font-size:13px; }
-  main { display:grid; grid-template-columns: 700px 1fr; gap:22px; padding:22px; max-width:1240px; }
-  .lens-wrap { position:relative; }
+  main { display:grid; grid-template-columns: minmax(320px, 5fr) minmax(480px, 7fr); gap:28px; padding:20px 24px; max-width:1500px; margin:0 auto; align-items:start; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; padding:14px; } main .glasses { order:-1; } }
+  h2.side { margin:0 0 10px; font-size:15px; font-weight:600; }
+  .chat { height:min(52vh, 480px); overflow:auto; display:flex; flex-direction:column; gap:8px; padding:14px; background:var(--panel); border:1px solid var(--line); border-radius:14px; }
+  .msg { max-width:86%; padding:8px 12px; border-radius:12px; background:#1b2633; align-self:flex-start; overflow-wrap:anywhere; }
+  .msg.me { align-self:flex-end; background:#12495a; }
+  .msg small { display:block; color:var(--dim); font-size:12px; margin-top:3px; }
+  .glasses { position:sticky; top:14px; }
+  /* One lens of the glasses, with the start of the bridge and the arm. */
+  .lens-wrap { position:relative; margin:0 30px; }
+  .lens-wrap::before, .lens-wrap::after { content:""; position:absolute; top:24%; width:32px; height:26px; background:#05070a; border:1px solid #33465a; }
+  .lens-wrap::before { left:-30px; border-radius:16px 0 0 4px; } .lens-wrap::after { right:-30px; border-radius:0 8px 8px 0; height:44px; }
   /* The world behind the lens: the display only adds light, so black shows this through. */
-  .world { width:680px; height:510px; border-radius:26px; overflow:hidden; position:relative;
+  .world { width:100%; aspect-ratio:4/3; border:11px solid #05070a; border-radius:52px 52px 84px 84px; overflow:hidden; position:relative;
            background: linear-gradient(180deg,#30424f 0%,#4b5d63 45%,#3a3f3c 46%,#2a2d2b 100%); box-shadow: 0 0 0 1px #2d3a48, 0 20px 50px #0008; }
   .world::before { content:""; position:absolute; left:40px; bottom:150px; width:170px; height:210px; background:#5a4a3c; border-radius:4px;
                    box-shadow: 230px 30px 0 -10px #4c5660, 430px -20px 0 0 #574e46; }
   .world::after  { content:"RUA DAS FLORES — SAÍDA"; position:absolute; left:250px; top:120px; padding:6px 10px; background:#1d5a3a; color:#dfe; font: 600 12px/1 sans-serif; letter-spacing:.08em; border-radius:3px; }
-  .display { position:absolute; inset:15px; border-radius:18px; padding:20px 22px; display:flex; flex-direction:column; gap:10px;
+  .display { z-index:1; position:absolute; inset:12px; border-radius:36px 36px 66px 66px; padding:18px 30px 26px; display:flex; flex-direction:column; gap:10px;
              background: rgba(0,0,0,.55); backdrop-filter: blur(1px); overflow:hidden; }
   .display.dim { background: rgba(0,0,0,.25); }
   .status { display:flex; justify-content:space-between; color:var(--dim); font-size:13px; font-variant-numeric: tabular-nums; }
   .status b { color:var(--ink); font-weight:600; }
+  .status, .live, .you, .reply { flex-shrink:0; }
   .reply { font-size:21px; line-height:1.35; color:#fff; min-height:30px; text-shadow: 0 0 8px #000; }
   .you { color:var(--accent); font-size:14px; }
   .cards { display:flex; flex-direction:column; gap:9px; overflow:auto; }
@@ -36,7 +47,11 @@
   .glance { display:flex; align-items:baseline; gap:14px; }
   .glance .v { font-size:40px; font-weight:700; color:#fff; font-variant-numeric: tabular-nums; }
   .glance .l { color:var(--ink); }
-  .img { height:90px; border-radius:8px; background: linear-gradient(135deg,#2c3e50,#4ca1af); display:flex; align-items:end; padding:8px; color:#fff; font-size:13px; }
+  .img img { display:block; width:100%; max-height:min(210px, 17vw); object-fit:contain; border-radius:8px; } .img p { color:var(--dim); font-size:14px; margin-top:5px; }
+  .live { display:flex; flex-wrap:wrap; gap:8px; } .live:empty { display:none; }
+  .live span { border:1.5px solid var(--accent); border-radius:20px; padding:2px 11px; font-size:14px; font-variant-numeric:tabular-nums; }
+  details { margin-top:14px; } summary { cursor:pointer; color:var(--dim); margin-bottom:10px; }
+  .notice { color:var(--warn); font-size:14px; margin:10px 0 0; } .notice:empty { display:none; }
   .row { display:flex; gap:10px; margin-top:8px; }
   button { font:inherit; color:var(--ink); background:#1b2633; border:1px solid #2f4256; border-radius:9px; padding:7px 13px; cursor:pointer; }
   button:hover { border-color:var(--accent); }
@@ -59,53 +74,57 @@
 </style>
 </head>
 <body>
-<header><h1>Aurora OS</h1><span>simulator · the agent is the interface · lens display 640 × 480, black is see-through</span></header>
+<header><h1>Aurora OS</h1><span>glasses simulator</span></header>
 <main>
-  <div class="lens-wrap">
-    <div class="world">
+  <div>
+    <h2 class="side">Talk to Aurora</h2>
+    <div class="chat" id="chat" aria-live="polite"></div>
+    <form class="ask" id="ask">
+      <input id="text" autocomplete="off" aria-label="Ask Aurora" placeholder="Ask Aurora…">
+      <button type="button" id="mic" title="Speak (uses the browser's speech recognition)">🎤</button>
+      <button id="send">Send</button>
+    </form>
+    <p class="notice" id="notice"></p>
+    <div class="chips" id="chips"></div>
+    <details>
+      <summary>Settings and details</summary>
+      <aside>
+        <section>
+          <h2>Model</h2>
+          <div>Answering with: <span class="tier" id="tier">—</span></div>
+          <div class="meta" id="models"></div>
+          <label><input type="checkbox" id="modelFirst"> Let the AI model handle every request</label>
+        </section>
+        <section>
+          <h2>Device</h2>
+          <label>Battery <input type="range" min="1" max="100" id="battery"><span id="battVal"></span></label>
+          <label>Arm temperature <select id="thermal"><option>NORMAL</option><option>WARM</option><option>HOT</option></select></label>
+          <label><input type="checkbox" id="charging"> Charging</label>
+          <label><input type="checkbox" id="cloud"> Allow cloud AI for hard questions</label>
+          <label><input type="checkbox" id="speak"> Speak replies</label>
+        </section>
+        <section><h2>Installed apps</h2><ul class="apps" id="apps"></ul></section>
+        <section><h2>Agent log</h2><pre id="log"></pre></section>
+      </aside>
+    </details>
+  </div>
+  <div class="glasses">
+    <h2 class="side">What the glasses show</h2>
+    <div class="lens-wrap"><div class="world">
       <div class="display" id="display">
-        <div class="status"><span id="clock">--:--</span><span><b id="tierBadge">—</b> · <span id="batt">--%</span></span></div>
+        <div class="status"><span id="clock">--:--</span><span id="batt">--%</span></div>
+        <div class="live" id="live"></div>
         <div class="you" id="you"></div>
-        <div class="reply" id="reply">Say "Hey Aurora", or type below.</div>
+        <div class="reply" id="reply">Say “Hey Aurora”, or type a request.</div>
         <div class="cards" id="cards"></div>
       </div>
-    </div>
-    <form class="ask" id="ask">
-      <input id="text" autocomplete="off" placeholder="Ask Aurora… (Enter to send, or press the mic)">
-      <button type="button" id="mic" title="Speak (uses the browser's speech recognition)">🎤</button>
-      <button>Send</button>
-    </form>
-    <div class="chips" id="chips"></div>
-    <p class="meta" id="meta"></p>
+    </div></div>
   </div>
-  <aside>
-    <section>
-      <h2>Model</h2>
-      <div>Answering with: <span class="tier" id="tier">—</span></div>
-      <div class="meta" id="models"></div>
-    </section>
-    <section>
-      <h2>Device</h2>
-      <label>Battery <input type="range" min="1" max="100" id="battery"><span id="battVal"></span></label>
-      <label>Arm temperature <select id="thermal"><option>NORMAL</option><option>WARM</option><option>HOT</option></select></label>
-      <label><input type="checkbox" id="charging"> Charging</label>
-      <label><input type="checkbox" id="cloud"> Allow cloud AI for hard questions</label>
-      <label><input type="checkbox" id="speak" checked> Speak replies</label>
-    </section>
-    <section>
-      <h2>Installed apps</h2>
-      <ul class="apps" id="apps"></ul>
-    </section>
-    <section>
-      <h2>Agent log</h2>
-      <pre id="log"></pre>
-    </section>
-  </aside>
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
-const SUGGEST = ["take a photo", "set a timer for 5 minutes", "remember that I parked on level 3", "where did I park",
-  "text Sam running late", "translate this sign", "install Lingua Translate", "what's the weather in Lisbon", "what apps do I have", "battery"];
+const SUGGEST = ["where am I", "take me to Central Station", "set a timer for 5 minutes", "what time is it in Tokyo", "what's on my calendar",
+  "add dentist to my calendar tomorrow at 3 pm", "show my notes", "take a note call the plumber", "show my photos", "take a photo", "open phone book", "call Priya"];
 let state = null;
 
 function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
@@ -116,7 +135,10 @@ function renderCard(c) {
     case "text": return `<div class="card" tabindex="0">${c.title ? `<h3>${esc(c.title)}</h3>` : ""}<p>${esc(c.body)}</p>${src}</div>`;
     case "list": return `<div class="card" tabindex="0"><h3>${esc(c.title)}</h3><ul>${c.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>${src}</div>`;
     case "glance": return `<div class="card glance" tabindex="0"><span class="v">${esc(c.value)}</span><span class="l">${esc(c.label)}</span></div>`;
-    case "image": return `<div class="card" tabindex="0"><div class="img">📷 ${esc(c.caption || "")}</div>${src}</div>`;
+    case "image": {
+      const ok = /^\/(photo\/|map\.svg)/.test(c.uri);
+      return `<div class="card img" tabindex="0">${ok ? `<img ${c.uri === "/map.svg" ? "data-map" : ""} src="${esc(c.uri)}?t=${Date.now()}" alt="${esc(c.caption || "photo")}">` : ""}<p>${esc(c.caption || "")}</p>${src}</div>`;
+    }
     case "confirm": return `<div class="card" tabindex="0"><h3>${esc(c.prompt)}</h3><p>${esc(c.detail)}</p>
         <div class="row"><button class="yes" data-token="${esc(c.token)}" data-yes="1">Yes</button><button class="no" data-token="${esc(c.token)}" data-yes="0">No</button></div></div>`;
     case "action": return `<div class="card action" tabindex="0" data-utter="${esc(c.utterance || "")}" data-opens="${esc(c.opens || "")}"><h3>→ ${esc(c.label)}</h3>${src}</div>`;
@@ -124,26 +146,42 @@ function renderCard(c) {
   return "";
 }
 
+function say(text) { if ($("speak").checked && "speechSynthesis" in window) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(text)); } }
+function bubble(text, me, note) {
+  const d = document.createElement("div"); d.className = "msg" + (me ? " me" : ""); d.textContent = text;
+  if (note) { const n = document.createElement("small"); n.textContent = note; d.append(n); }
+  $("chat").append(d); $("chat").scrollTop = $("chat").scrollHeight; return d;
+}
+const appOf = (id) => state?.apps.find(a => id.startsWith(a.id + "."))?.name ?? id;
 function show(turn, said) {
   $("you").textContent = said ? `“${said}”` : "";
   $("reply").textContent = turn.reply;
-  $("cards").innerHTML = (turn.cards || []).map(renderCard).join("");
+  $("cards").innerHTML = (turn.cards || []).map(renderCard).join(""); $("cards").scrollTop = 0;
   $("display").classList.remove("dim");
-  $("meta").textContent = `${turn.tier || ""} · ${turn.millis} ms` + (turn.calls?.length ? ` · ran ${turn.calls.join(", ")}` : "");
-  if ($("speak").checked && "speechSynthesis" in window) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(turn.reply)); }
-  refresh();
+  const apps = [...new Set((turn.calls || []).map(appOf))].join(", ");
+  const how = turn.tier === "fast-path" ? "set phrase" : "AI model";
+  bubble(turn.reply, false, [apps && `opened ${apps}`, how, turn.millis >= 1000 ? `${(turn.millis / 1000).toFixed(1)} s` : `${turn.millis ?? 0} ms`].filter(Boolean).join(" · "));
+  say(turn.reply); refresh();
 }
 
 async function post(url, body) {
   const r = await fetch(url, { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body) });
   return r.json();
 }
-async function utter(text) { if (!text.trim()) return; show(await post("/api/utter", { text }), text); }
+let busy = false;
+async function run(said, url, body) {
+  if (busy) return;
+  busy = true; $("send").disabled = true; bubble(said, true); $("you").textContent = `“${said}”`; $("reply").textContent = "Thinking…"; $("cards").innerHTML = "";
+  try { const t = await post(url, body); if (t.error) throw new Error(t.error); show(t, said); }
+  catch (e) { $("reply").textContent = "Something went wrong."; bubble("Something went wrong: " + e.message); }
+  finally { busy = false; $("send").disabled = false; }
+}
+function utter(text) { if (text.trim()) run(text, "/api/utter", { text }); }
 
-$("ask").onsubmit = (e) => { e.preventDefault(); const t = $("text").value; $("text").value = ""; utter(t); };
+$("ask").onsubmit = (e) => { e.preventDefault(); if (busy) return; const t = $("text").value; $("text").value = ""; utter(t); };
 $("cards").onclick = async (e) => {
   const b = e.target.closest("button[data-token]");
-  if (b) return show(await post("/api/confirm", { token: b.dataset.token, yes: b.dataset.yes === "1" }), b.dataset.yes === "1" ? "yes" : "no");
+  if (b) return run(b.dataset.yes === "1" ? "yes" : "no", "/api/confirm", { token: b.dataset.token, yes: b.dataset.yes === "1" });
   const a = e.target.closest(".action");
   if (a && a.dataset.utter) utter(a.dataset.utter);
   else if (a && a.dataset.opens) $("reply").textContent = `(would open ${a.dataset.opens})`;
@@ -163,14 +201,16 @@ async function pushDevice() {
               online: true, cloudAllowed: $("cloud").checked };
   state = await post("/api/device", d); paint();
 }
+$("modelFirst").onchange = async () => { state = await post("/api/model-first", { on: $("modelFirst").checked }); paint(); };
 ["battery","thermal","charging","cloud"].forEach(id => $(id).oninput = pushDevice);
 
 function paint() {
   const d = state.device;
   $("battery").value = d.batteryPercent; $("battVal").textContent = d.batteryPercent + "%"; $("batt").textContent = d.batteryPercent + "%";
   $("thermal").value = d.thermal; $("charging").checked = d.charging; $("cloud").checked = d.cloudAllowed;
-  $("tier").textContent = state.tier; $("tier").className = "tier " + state.tier; $("tierBadge").textContent = state.tier;
-  $("models").textContent = state.models.length ? state.models.join(" · ") : "No model server set (AURORA_LLM_URL), so only exact commands and store search work.";
+  $("tier").textContent = state.tier; $("tier").className = "tier " + state.tier; $("modelFirst").checked = state.modelFirst;
+  $("models").textContent = state.models.join(" · ");
+  $("notice").textContent = state.models.length ? "" : "No AI model is connected, so only set phrases like the ones below work.";
   $("apps").innerHTML = state.apps.map(a => `<li>${esc(a.name)} <small>${esc(a.capabilities.join(" · "))}</small></li>`).join("");
 }
 async function refresh() {
@@ -178,6 +218,16 @@ async function refresh() {
   $("log").textContent = (await (await fetch("/api/log")).json()).slice(-12).join("\n");
 }
 setInterval(() => { $("clock").textContent = new Date().toLocaleTimeString([], {hour: "numeric", minute: "2-digit"}); }, 1000);
+async function live() {
+  try {
+    const l = await (await fetch("/api/live")).json();
+    $("live").innerHTML = [l.nav && `${l.nav}`, l.timer && `⏱ ${l.timer}`, l.stopwatch && `Stopwatch ${l.stopwatch}`].filter(Boolean).map(t => `<span>${esc(t)}</span>`).join("");
+    if (l.nav || l.events.length) document.querySelectorAll("img[data-map]").forEach(i => i.src = "/map.svg?t=" + Date.now());
+    for (const e of l.events) { if (!busy) { $("you").textContent = ""; $("reply").textContent = e; } $("display").classList.remove("dim"); bubble(e, false, "alert"); say(e); }
+  } catch { /* the simulator was stopped; try again next second */ }
+  setTimeout(live, 1000);
+}
+live();
 let idle; document.addEventListener("input", () => { clearTimeout(idle); idle = setTimeout(() => $("display").classList.add("dim"), 15000); });
 refresh();
 </script>
