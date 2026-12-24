@@ -3,21 +3,40 @@
   "appName": "Video player",
   "versionName": "0.1.0",
   "capabilities": [
-    { "id": "com.aurora.videos.list", "title": "Show my videos",
+    {
+      "id": "com.aurora.videos.list",
+      "title": "Show my videos",
       "description": "Opens the video player and lists the videos, movies and clips saved on the glasses.",
-      "examples": ["show my videos", "open video player", "open the video player", "list my videos"] },
-    { "id": "com.aurora.videos.play", "title": "Play a video",
+      "examples": ["show my videos", "open video player", "open the video player", "list my videos", "show videos", "open videos", "open my videos", "open the videos", "what videos do i have", "video player", "show the videos", "videos"]
+    },
+    {
+      "id": "com.aurora.videos.play",
+      "title": "Play a video",
       "description": "Plays or watches a video, movie or clip on the lenses, by words in its name, or the newest one. Also resumes a paused video.",
-      "params": [{ "name": "query", "type": "string", "description": "words in the video's name; leave out for the newest or to resume", "required": false }], "risk": "act",
-      "examples": ["play the {query} video", "play a video", "play my videos", "watch the {query} video", "resume the video", "continue the video", "play the video"] },
-    { "id": "com.aurora.videos.pause", "title": "Pause the video",
-      "description": "Pauses the video that is playing, keeping its place.", "risk": "act",
-      "examples": ["pause the video", "pause video"] },
-    { "id": "com.aurora.videos.next", "title": "Next video",
-      "description": "Plays the next video.", "risk": "act",
-      "examples": ["next video", "play the next video"] },
-    { "id": "com.aurora.videos.stop", "title": "Stop the video",
-      "description": "Stops and closes the video that is playing.", "risk": "act",
-      "examples": ["stop the video", "close the video", "stop video", "close the video player"] }
+      "params": [{"name": "query", "type": "string", "description": "words in the video's name; leave out for the newest or to resume", "required": false}],
+      "risk": "act",
+      "examples": ["play the {query} video", "play a video", "play my videos", "watch the {query} video", "resume the video", "continue the video", "play the video", "play video", "play my video", "watch a video", "watch video", "watch videos", "play a movie", "watch a movie", "play videos", "play a clip", "play the video of {query}", "play the video called {query}", "play video {query}", "play {query} video", "show the {query} video", "show a video", "unpause the video", "resume video", "keep playing the video", "start the video", "play the video again"]
+    },
+    {
+      "id": "com.aurora.videos.pause",
+      "title": "Pause the video",
+      "description": "Pauses the video that is playing, keeping its place.",
+      "risk": "act",
+      "examples": ["pause the video", "pause video", "pause my video", "pause the movie", "hold the video"]
+    },
+    {
+      "id": "com.aurora.videos.next",
+      "title": "Next video",
+      "description": "Plays the next video.",
+      "risk": "act",
+      "examples": ["next video", "play the next video", "show the next video", "skip the video", "skip this video"]
+    },
+    {
+      "id": "com.aurora.videos.stop",
+      "title": "Stop the video",
+      "description": "Stops and closes the video that is playing.",
+      "risk": "act",
+      "examples": ["stop the video", "close the video", "stop video", "close the video player", "stop playing the video", "stop the movie", "exit the video", "turn off the video"]
+    }
   ]
 }

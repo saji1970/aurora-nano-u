@@ -1,6 +1,7 @@
 package com.aurora.agent
 
 import com.aurora.agent.agent.Agent
+import com.aurora.agent.agent.FastPathRouter
 import com.aurora.agent.agent.Memory
 import com.aurora.agent.agent.ModelRouter
 import com.aurora.agent.capability.CapabilityRegistry
@@ -8,6 +9,7 @@ import com.aurora.agent.llm.ChatMessage
 import com.aurora.agent.llm.GenerateOptions
 import com.aurora.agent.llm.LlmEngine
 import com.aurora.agent.llm.ScriptedEngine
+import com.aurora.agent.sim.AuroraSim
 import com.aurora.agent.sim.PracticeTown
 import com.aurora.agent.sim.PublicWeb
 import com.aurora.agent.sim.SimApps
@@ -183,5 +185,80 @@ class BasicAppsTest {
     @Test fun `browser refuses this computer and the home network`() {
         for (bad in listOf("http://127.0.0.1/", "http://localhost/", "http://192.168.1.1/", "http://10.0.0.1/", "http://169.254.169.254/", "http://[::1]/", "file:///etc/passwd", "http://example.com:8080/", "http://100.64.0.1/"))
             assertTrue(runCatching { PublicWeb.check(java.net.URI(bad)) }.exceptionOrNull() is IllegalArgumentException, bad)
+    }
+
+    @Test fun `each app opens from many natural phrases without a model`() {
+        val reg = CapabilityRegistry().also { SimApps(dataDir = dir).registerBuiltIns(it) }
+        val router = FastPathRouter(reg)
+        val table = """
+            photos.show: show my photos|Show me my photos|show photos|open my pictures|can I see my pictures|let me see my photos|I want to see my photos please|view my pics|open the gallery|show me the beach picture|show my photos now
+            photos.next: next photo|show me the next picture
+            videos.list: show my videos|open video player|what videos do I have|show me my videos
+            videos.play: play a video|play the fractal zoom video|watch a movie|can you play a video for me|resume the video
+            videos.pause: pause the video
+            videos.stop: stop the video|close the video
+            browser.home: open the web browser|open chrome|open internet explorer|I want to browse the internet
+            browser.open: open website bbc.com|visit bbc.com|go to the website bbc.com/news|open the bbc.com website
+            browser.search: search the web for solar eclipse|google solar eclipse|look up solar eclipse|search for solar eclipse
+            browser.link: open link 2|click link two
+            browser.back: go back
+            browser.more: read more|scroll down
+            navigate.where: where am I|show me the map|open the map|open GPS|what's my location|what is my location
+            navigate.route: take me to Central Station|take me to the library|how do I get to the museum|I want to go to the bank|navigate to City Park
+            navigate.nearby: find a cafe near me|where’s the nearest pharmacy|where is the nearest pharmacy|is there a bank nearby
+            navigate.stop: stop navigation|cancel the route
+            clock.open: open clock|show me the clock
+            clock.timer: set a timer for 5 minutes|start a timer for ten minutes|5 minute timer|can you set a 3 minute timer
+            clock.timer_status: how much time is left|check the timer
+            clock.alarm: set an alarm for 7 am|wake me up at 6:30|set alarm for 7 pm
+            clock.alarms: show my alarms|do I have any alarms
+            clock.cancel: cancel the timer|cancel all alarms|turn off my alarms
+            clock.world: what time is it in Tokyo|what's the time in London|what is the time in Paris|time in Delhi
+            clock.stopwatch: start the stopwatch|stop stopwatch
+            calendar.show: show my calendar|open calendar|show me my calendar|what's on my calendar tomorrow|what is on my calendar|am I free on Friday|do I have any meetings tomorrow|what's my schedule
+            calendar.add: add dentist to my calendar tomorrow at 3 pm|schedule lunch with Sam on Friday at noon|put gym in my calendar tomorrow at 6 pm|add a haircut to my calendar on Monday at 10 am
+            calendar.delete: delete dentist from my calendar|cancel the dentist event
+            notes.list: show my notes|open textpad|open my notes|show me my notes|open notepad
+            notes.create: take a note call the plumber|make a note to buy milk|write down buy milk|I want to make a note that the car needs fuel|note down buy eggs
+            notes.search: find my note about milk|search my notes for milk
+            notes.delete: delete the note about milk
+            phonebook.list: open phone book|show my contacts|show me my contacts|open contacts
+            phonebook.find: what's Sam's number|what is Sam's phone number|find Sam's number|what’s Sam’s phone number
+            phonebook.add: add Alex to my contacts with number 555 0199|add contact Alex 555 0199|save Alex's number as 555 0199
+            phonebook.call: call Priya|can you call Priya|phone Mum please|I want to call Sam
+            camera.photo: take a photo|take a picture for me
+            music.play: play some jazz|play music
+        """.trimIndent()
+        val wrong = table.lines().flatMap { line ->
+            val (id, asks) = line.split(": ", limit = 2)
+            asks.split("|").map { it to router.match(it) }.filter { it.second?.capability?.id != "com.aurora.$id" }.map { "${it.first} -> ${it.second?.capability?.id} (wanted $id)" }
+        }
+        assertEquals(emptyList(), wrong)
+        fun arg(s: String, k: String) = router.match(s)!!.args[k].toString().trim('"')
+        assertEquals("the car needs fuel now", arg("note that the car needs fuel now", "text")) // slots keep the user's words
+        assertEquals("beach", arg("show me the beach picture", "query")); assertEquals("bbc.com/news", arg("open website bbc.com/news", "address"))
+        assertEquals("Alex", arg("add contact Alex 555 0199", "name"))
+        // Every phrase an app ships must reach that app, not another one.
+        val stolen = reg.all().filter { it.id.startsWith("com.aurora.") }.flatMap { c -> c.examples.filter { '{' !in it }.map { it to router.match(it)?.capability?.id }.filter { it.second != c.id }.map { "$it wanted ${c.id}" } }
+        assertEquals(emptyList(), stolen)
+    }
+
+    @Test fun `without a model the reply says so and offers phrases that work`() {
+        val t = phone().ask("I fancy flicking through some of those holiday photos")
+        assertTrue("No AI model is installed" in t.reply && "battery" !in t.reply, t.reply)
+        val tips = t.cards.filterIsInstance<Card.Action>()
+        assertTrue(tips.any { it.source == "Photos" }, tips.toString())
+        for (a in tips) assertTrue(phone().ask(a.utterance!!).calls.isNotEmpty() || a.source == "Aurora", a.label)
+    }
+
+    @Test fun `all apps are shown and each one opens`() {
+        val sim = AuroraSim(emptyMap(), dir)
+        for (q in listOf("show all apps", "show all the apps", "show me all my apps", "what apps do I have", "open apps", "go home")) assertEquals(listOf("aurora.system.apps"), sim.agent.handle(q).calls, q)
+        val tiles = sim.agent.handle("show all apps").cards.filterIsInstance<Card.Action>()
+        assertEquals(setOf("GPS", "Clock", "Calendar", "Textpad", "Photos", "Phone book", "Video player", "Web browser", "Camera", "Messages", "Music"), tiles.map { it.label }.toSet())
+        for (t in tiles) {
+            val id = sim.registry.installedApps().entries.first { it.value == t.label }.key
+            assertTrue(sim.agent.handle(t.utterance!!).calls.single().startsWith("$id."), "${t.label}: ${t.utterance}")
+        }
     }
 }

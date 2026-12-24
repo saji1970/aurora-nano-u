@@ -82,6 +82,10 @@ class ClockApp(private val store: AppStorage, private val clock: () -> Long, pri
     }
 
     @Synchronized override fun invoke(capabilityId: String, args: JsonObject): ToolResult = when (capabilityId.substringAfterLast('.')) {
+        "open" -> {
+            val now = at(clock()); val set = listOfNotNull(timerEndsAt?.takeIf { it > clock() }?.let { "Timer: ${mmss(it - clock())} left" }) + store.data.alarms.map { "Alarm: " + alarmText(it) }
+            ToolResult.ok("It's ${now.format(TIME)}.", cards = listOf(Card.Glance(now.format(TIME), now.format(DAY)), if (set.isEmpty()) Card.Text(null, "No timers or alarms are set.") else Card.ListCard("Timers and alarms", set)))
+        }
         "timer" -> {
             val m = args.num("minutes") ?: 1.0
             if (m <= 0 || m > 24 * 60) ToolResult.error("A timer must be between 1 second and 24 hours.")

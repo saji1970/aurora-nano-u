@@ -3,29 +3,45 @@
   "appName": "Phone book",
   "versionName": "0.1.0",
   "capabilities": [
-    { "id": "com.aurora.phonebook.list", "title": "Show my contacts",
+    {
+      "id": "com.aurora.phonebook.list",
+      "title": "Show my contacts",
       "description": "Opens the phone book and lists all contacts.",
-      "examples": ["show my contacts", "open phone book", "open phonebook", "list my contacts"] },
-    { "id": "com.aurora.phonebook.find", "title": "Look up a phone number",
+      "examples": ["show my contacts", "open phone book", "open phonebook", "list my contacts", "show contacts", "open contacts", "open my contacts", "open the phone book", "open the phonebook", "show my phone book", "show the phone book", "show phone book", "open my phone book", "who is in my phone book", "phone book", "contacts"]
+    },
+    {
+      "id": "com.aurora.phonebook.find",
+      "title": "Look up a phone number",
       "description": "Finds a contact's phone number by name.",
-      "params": [{ "name": "name", "type": "string", "description": "the person's name" }],
-      "examples": ["what's {name}'s number", "what is {name}'s phone number", "find {name} in my contacts", "look up {name}'s number"] },
-    { "id": "com.aurora.phonebook.add", "title": "Add a contact",
+      "params": [{"name": "name", "type": "string", "description": "the person's name"}],
+      "examples": ["what's {name}'s number", "what is {name}'s phone number", "find {name} in my contacts", "look up {name}'s number", "what's {name}'s phone number", "what's the number for {name}", "what's the phone number of {name}", "find {name}'s number", "find {name}'s phone number", "look up {name}'s phone number", "show {name}'s number", "find contact {name}", "find {name} in my phone book", "number for {name}"]
+    },
+    {
+      "id": "com.aurora.phonebook.add",
+      "title": "Add a contact",
       "description": "Saves a new person and their phone number in the phone book, or updates their number.",
-      "params": [
-        { "name": "name", "type": "string", "description": "the person's name" },
-        { "name": "number", "type": "string", "description": "phone number" }], "risk": "act",
-      "examples": ["add {name} to my contacts with number {number}", "save {name}'s number as {number}"] },
-    { "id": "com.aurora.phonebook.call", "title": "Call someone",
+      "params": [{"name": "name", "type": "string", "description": "the person's name"}, {"name": "number", "type": "string", "description": "phone number"}],
+      "risk": "act",
+      "examples": ["add {name} to my contacts with number {number}", "save {name}'s number as {number}", "add {name} to my phone book with number {number}", "add contact {name} {number}", "add a contact {name} with number {number}", "add contact {name} with number {number}", "add {name} {number} to my contacts", "add {name} {number} to my phone book", "save {name}'s number {number}", "new contact {name} {number}"]
+    },
+    {
+      "id": "com.aurora.phonebook.call",
+      "title": "Call someone",
       "description": "Phones a contact by name through the paired phone.",
-      "params": [{ "name": "name", "type": "string", "description": "the person's name" }],
-      "permissions": ["android.permission.CALL_PHONE"], "risk": "sensitive",
+      "params": [{"name": "name", "type": "string", "description": "the person's name"}],
+      "permissions": ["android.permission.CALL_PHONE"],
+      "risk": "sensitive",
       "confirm": "Call {name}",
-      "examples": ["call {name}", "phone {name}", "ring {name}"] },
-    { "id": "com.aurora.phonebook.delete", "title": "Delete a contact",
+      "examples": ["call {name}", "phone {name}", "ring {name}", "make a call to {name}", "give {name} a call", "dial {name}", "start a call with {name}"]
+    },
+    {
+      "id": "com.aurora.phonebook.delete",
+      "title": "Delete a contact",
       "description": "Removes a person from the phone book.",
-      "params": [{ "name": "name", "type": "string", "description": "the person's name" }], "risk": "sensitive",
+      "params": [{"name": "name", "type": "string", "description": "the person's name"}],
+      "risk": "sensitive",
       "confirm": "Delete {name} from your phone book",
-      "examples": ["delete {name} from my contacts", "remove {name} from my phone book"] }
+      "examples": ["delete {name} from my contacts", "remove {name} from my phone book", "delete contact {name}", "remove {name} from my contacts", "delete {name} from my phone book"]
+    }
   ]
 }

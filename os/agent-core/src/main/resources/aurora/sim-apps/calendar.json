@@ -3,21 +3,29 @@
   "appName": "Calendar",
   "versionName": "0.1.0",
   "capabilities": [
-    { "id": "com.aurora.calendar.add", "title": "Add a calendar event",
+    {
+      "id": "com.aurora.calendar.add",
+      "title": "Add a calendar event",
       "description": "Puts a meeting, appointment, lunch, dinner, birthday or other event in the calendar on a day such as tomorrow or Friday, at a time such as noon.",
-      "params": [
-        { "name": "title", "type": "string", "description": "what the event is, e.g. Dentist" },
-        { "name": "day", "type": "string", "description": "today, tomorrow, a weekday, or a date as YYYY-MM-DD" },
-        { "name": "time", "type": "string", "description": "start time, e.g. 3 pm; leave out for all day", "required": false }], "risk": "act",
-      "examples": ["add {title} to my calendar {day} at {time}", "add {title} to my calendar for {day} at {time}", "schedule {title} {day} at {time}", "schedule {title} on {day} at {time}", "add {title} to my calendar {day}"] },
-    { "id": "com.aurora.calendar.show", "title": "Show my calendar",
+      "params": [{"name": "title", "type": "string", "description": "what the event is, e.g. Dentist"}, {"name": "day", "type": "string", "description": "today, tomorrow, a weekday, or a date as YYYY-MM-DD"}, {"name": "time", "type": "string", "description": "start time, e.g. 3 pm; leave out for all day", "required": false}],
+      "risk": "act",
+      "examples": ["add {title} to my calendar {day} at {time}", "add {title} to my calendar for {day} at {time}", "schedule {title} {day} at {time}", "schedule {title} on {day} at {time}", "add {title} to my calendar {day}", "add {title} on {day} at {time}", "add {title} {day} at {time}", "put {title} in my calendar {day} at {time}", "put {title} on my calendar {day} at {time}", "add {title} to calendar {day} at {time}", "add {title} to my calendar on {day} at {time}", "add {title} to my calendar on {day}", "create an event {title} {day} at {time}", "schedule a {title} {day} at {time}", "schedule {title} {day}", "i have {title} {day} at {time}"]
+    },
+    {
+      "id": "com.aurora.calendar.show",
+      "title": "Show my calendar",
       "description": "Shows the events, meetings and appointments on a day, or what is coming up next when no day is given.",
-      "params": [{ "name": "day", "type": "string", "description": "today, tomorrow, a weekday, or YYYY-MM-DD", "required": false }],
-      "examples": ["what's on my calendar {day}", "show my calendar", "open calendar", "what's on my calendar", "what do i have {day}", "am i busy {day}"] },
-    { "id": "com.aurora.calendar.delete", "title": "Delete a calendar event",
+      "params": [{"name": "day", "type": "string", "description": "today, tomorrow, a weekday, or YYYY-MM-DD", "required": false}],
+      "examples": ["what's on my calendar {day}", "show my calendar", "open calendar", "what's on my calendar", "what do i have {day}", "am i busy {day}", "open my calendar", "open the calendar", "show calendar", "show my calendar for {day}", "show my calendar {day}", "what's on my calendar for {day}", "what's on {day}", "what's in my calendar", "what's coming up", "what's my schedule", "what's my schedule {day}", "show my schedule", "show my events", "show my appointments", "do i have anything {day}", "do i have any meetings {day}", "am i free {day}", "what am i doing {day}"]
+    },
+    {
+      "id": "com.aurora.calendar.delete",
+      "title": "Delete a calendar event",
       "description": "Removes an event from the calendar by its name.",
-      "params": [{ "name": "title", "type": "string", "description": "the event's name" }], "risk": "sensitive",
+      "params": [{"name": "title", "type": "string", "description": "the event's name"}],
+      "risk": "sensitive",
       "confirm": "Delete “{title}” from your calendar",
-      "examples": ["delete {title} from my calendar", "cancel my {title} appointment", "remove {title} from my calendar"] }
+      "examples": ["delete {title} from my calendar", "cancel my {title} appointment", "remove {title} from my calendar", "delete the {title} event", "remove the {title} event", "cancel the {title} event", "cancel my {title}"]
+    }
   ]
 }

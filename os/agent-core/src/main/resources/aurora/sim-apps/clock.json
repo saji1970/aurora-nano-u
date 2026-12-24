@@ -3,33 +3,62 @@
   "appName": "Clock",
   "versionName": "0.2.0",
   "capabilities": [
-    { "id": "com.aurora.clock.timer", "title": "Start a timer",
+    {
+      "id": "com.aurora.clock.open",
+      "title": "Open the clock",
+      "description": "Opens the clock app: the time now, with any timer and alarms that are set.",
+      "examples": ["open clock", "open the clock", "show the clock", "show clock", "clock", "open my clock"]
+    },
+    {
+      "id": "com.aurora.clock.timer",
+      "title": "Start a timer",
       "description": "Starts a countdown timer for a length of time. Use an alarm instead for a time of day.",
-      "params": [{ "name": "minutes", "type": "number", "description": "length in minutes; 30 seconds is 0.5" }], "risk": "act",
-      "examples": ["set a timer for {minutes} minutes", "timer {minutes} minutes", "set a {minutes} minute timer", "start a {minutes} minute timer", "set a timer for {minutes} minute"] },
-    { "id": "com.aurora.clock.timer_status", "title": "Time left on timer",
+      "params": [{"name": "minutes", "type": "number", "description": "length in minutes; 30 seconds is 0.5"}],
+      "risk": "act",
+      "examples": ["set a timer for {minutes} minutes", "timer {minutes} minutes", "set a {minutes} minute timer", "start a {minutes} minute timer", "set a timer for {minutes} minute", "start a timer for {minutes} minutes", "timer for {minutes} minutes", "{minutes} minute timer", "{minutes} minutes timer", "count down {minutes} minutes", "start a {minutes} minutes timer"]
+    },
+    {
+      "id": "com.aurora.clock.timer_status",
+      "title": "Time left on timer",
       "description": "Says how long is left on the running timer.",
-      "examples": ["how long is left", "how much time is left on the timer", "timer status"] },
-    { "id": "com.aurora.clock.alarm", "title": "Set an alarm",
+      "examples": ["how long is left", "how much time is left on the timer", "timer status", "how much time is left", "how long is left on the timer", "check the timer", "show the timer", "show my timer"]
+    },
+    {
+      "id": "com.aurora.clock.alarm",
+      "title": "Set an alarm",
       "description": "Sets an alarm that rings at a time of day, for example to wake or get the user up at 7 am or half past six.",
-      "params": [
-        { "name": "time", "type": "string", "description": "time of day, e.g. 7:00 am or 18:30" },
-        { "name": "label", "type": "string", "description": "what it is for", "required": false }], "risk": "act",
-      "examples": ["set an alarm for {time}", "wake me up at {time}", "alarm at {time}"] },
-    { "id": "com.aurora.clock.alarms", "title": "Show my alarms",
+      "params": [{"name": "time", "type": "string", "description": "time of day, e.g. 7:00 am or 18:30"}, {"name": "label", "type": "string", "description": "what it is for", "required": false}],
+      "risk": "act",
+      "examples": ["set an alarm for {time}", "wake me up at {time}", "alarm at {time}", "set alarm for {time}", "set an alarm at {time}", "set alarm at {time}", "set the alarm for {time}", "wake me at {time}", "set a {time} alarm", "set an alarm for {time} for {label}"]
+    },
+    {
+      "id": "com.aurora.clock.alarms",
+      "title": "Show my alarms",
       "description": "Lists the alarms that are set.",
-      "examples": ["show my alarms", "what alarms do i have", "list alarms"] },
-    { "id": "com.aurora.clock.cancel", "title": "Cancel a timer or alarms",
+      "examples": ["show my alarms", "what alarms do i have", "list alarms", "show alarms", "show my alarm", "do i have any alarms", "list my alarms"]
+    },
+    {
+      "id": "com.aurora.clock.cancel",
+      "title": "Cancel a timer or alarms",
       "description": "Cancels the running timer, or cancels all alarms.",
-      "params": [{ "name": "what", "type": "string", "description": "what to cancel", "enum": ["timer", "alarms"] }], "risk": "act",
-      "examples": ["cancel the {what}", "cancel my {what}", "stop the {what}", "turn off my {what}"] },
-    { "id": "com.aurora.clock.stopwatch", "title": "Stopwatch",
+      "params": [{"name": "what", "type": "string", "description": "what to cancel", "enum": ["timer", "alarms"]}],
+      "risk": "act",
+      "examples": ["cancel the {what}", "cancel my {what}", "stop the {what}", "turn off my {what}", "delete my {what}", "delete the {what}", "stop my {what}", "turn off the {what}", "cancel {what}", "cancel all {what}"]
+    },
+    {
+      "id": "com.aurora.clock.stopwatch",
+      "title": "Stopwatch",
       "description": "Starts, stops or checks the stopwatch, which counts up.",
-      "params": [{ "name": "action", "type": "string", "description": "what to do", "enum": ["start", "stop", "check"] }], "risk": "act",
-      "examples": ["{action} the stopwatch", "{action} stopwatch"] },
-    { "id": "com.aurora.clock.world", "title": "Time in another city",
+      "params": [{"name": "action", "type": "string", "description": "what to do", "enum": ["start", "stop", "check"]}],
+      "risk": "act",
+      "examples": ["{action} the stopwatch", "{action} stopwatch"]
+    },
+    {
+      "id": "com.aurora.clock.world",
+      "title": "Time in another city",
       "description": "Tells the current time in another city of the world, and so whether it is late, early, day or night there right now.",
-      "params": [{ "name": "city", "type": "string", "description": "city name in English" }],
-      "examples": ["what time is it in {city}", "time in {city}", "what's the time in {city}"] }
+      "params": [{"name": "city", "type": "string", "description": "city name in English"}],
+      "examples": ["what time is it in {city}", "time in {city}", "what's the time in {city}", "what is the time in {city}", "current time in {city}", "time now in {city}", "show the time in {city}"]
+    }
   ]
 }

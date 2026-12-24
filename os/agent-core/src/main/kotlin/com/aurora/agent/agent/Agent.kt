@@ -2,6 +2,7 @@ package com.aurora.agent.agent
 
 import com.aurora.agent.capability.Capability
 import com.aurora.agent.capability.CapabilityRegistry
+import com.aurora.agent.capability.Risk
 import com.aurora.agent.capability.ToolResult
 import com.aurora.agent.llm.ChatMessage
 import com.aurora.agent.llm.GenerateOptions
@@ -237,11 +238,12 @@ class Agent(
             val r = execute(search, JsonObject(mapOf("need" to JsonPrimitive(utterance))))
             if (r.ok && r.cards.isNotEmpty()) return AgentTurn(r.summary, r.cards, "fast-path", listOf(search.id))
         }
-        return AgentTurn(
-            "I can only do simple commands right now, because the assistant model is paused to save battery and heat.",
-            listOf(Card.Text("Assistant paused", "Try: \"take a photo\", \"set a timer for 5 minutes\", \"what time is it\".")),
-            "fast-path",
-        )
+        val why = if (models.installed) "The AI model is paused to save battery and heat, so I only understand set phrases right now."
+            else "I didn't understand that. No AI model is installed yet, so I only understand set phrases."
+        // The closest things the installed apps can do, as phrases that are known to work.
+        val tips = registry.relevant(utterance, 8).filter { it.id != "aurora.system.store_search" && it.risk != Risk.SENSITIVE }
+            .mapNotNull { c -> c.examples.firstOrNull { '{' !in it }?.let { Card.Action(it, utterance = it, source = registry.appName(c.appId)) } }.take(3)
+        return AgentTurn("$why Try one of these.", tips.ifEmpty { listOf("show my photos", "what time is it", "what apps do i have").map { Card.Action(it, utterance = it) } }, "fast-path")
     }
 
     private fun yesNo(s: String): Boolean? = when (FastPathRouter.normalize(s).lowercase()) {

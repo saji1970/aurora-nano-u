@@ -73,13 +73,13 @@ class AuroraSim(env: Map<String, String> = System.getenv(), dataDir: File = File
         val device: DeviceState, val brightness: Int, val tier: String, val models: List<String>,
         val store: String, val apps: List<App>, val modelFirst: Boolean,
     )
-    @Serializable data class App(val id: String, val name: String, val capabilities: List<String>)
+    @Serializable data class App(val id: String, val name: String, val capabilities: List<String>, val open: String? = null)
 
     fun state() = State(
         device, brightness, models.choose(device).tier,
         listOfNotNull(large?.name?.let { "large: $it" }, small?.name?.let { "small: $it" }, cloud?.name?.let { "cloud: $it" }),
         storeUrl,
-        registry.installedApps().map { (id, name) -> App(id, name, registry.all().filter { it.appId == id }.map { it.title }) },
+        registry.installedApps().map { (id, name) -> App(id, name, registry.all().filter { it.appId == id }.map { it.title }, registry.launchPhrase(id)) },
         modelFirst,
     )
 }
@@ -97,16 +97,20 @@ fun main(args: Array<String>) {
         }
     }
     server.executor = java.util.concurrent.Executors.newCachedThreadPool() // the page keeps polling while the model thinks
+    check(PAGE.isNotEmpty())
     server.start()
     println("Aurora OS simulator: http://localhost:$port  (model tier now: ${sim.models.choose(sim.device).tier}, store: ${sim.storeUrl})")
 }
+
+/** Read once at start, so a rebuild on disk can't put a newer page in front of an older running program. */
+private val PAGE: ByteArray = AuroraSim::class.java.getResourceAsStream("/aurora/simulator/index.html")!!.readBytes()
 
 private fun route(sim: AuroraSim, ex: HttpExchange) {
     val path = ex.requestURI.path
     val body = if (ex.requestMethod == "POST") ex.requestBody.bufferedReader().readText() else ""
     when {
         path == "/" || path == "/index.html" -> {
-            val html = AuroraSim::class.java.getResourceAsStream("/aurora/simulator/index.html")!!.readBytes()
+            val html = PAGE
             ex.responseHeaders.add("Content-Type", "text/html; charset=utf-8")
             ex.sendResponseHeaders(200, html.size.toLong()); ex.responseBody.use { it.write(html) }
         }

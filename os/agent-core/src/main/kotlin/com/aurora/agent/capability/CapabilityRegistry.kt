@@ -43,6 +43,13 @@ class CapabilityRegistry {
     @Synchronized fun appName(appId: String): String = apps[appId] ?: appId
     @Synchronized fun installedApps(): Map<String, String> = LinkedHashMap(apps)
 
+    /** A phrase that opens an app: an example with nothing to fill in, preferring "open ...". */
+    @Synchronized
+    fun launchPhrase(appId: String): String? {
+        val ready = entries.values.filter { it.cap.appId == appId && it.cap.risk != Risk.SENSITIVE }.flatMap { it.cap.examples }.filter { '{' !in it }
+        return ready.firstOrNull { it.startsWith("open ") } ?: ready.firstOrNull()
+    }
+
     /** The [k] capabilities that best match [query], best first. Capabilities with no overlap are left out. */
     @Synchronized
     fun relevant(query: String, k: Int = 6): List<Capability> {

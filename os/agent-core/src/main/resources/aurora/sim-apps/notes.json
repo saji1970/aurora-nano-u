@@ -3,27 +3,43 @@
   "appName": "Textpad",
   "versionName": "0.2.0",
   "capabilities": [
-    { "id": "com.aurora.notes.create", "title": "Create a note",
+    {
+      "id": "com.aurora.notes.create",
+      "title": "Create a note",
       "description": "Saves a short text note or list item.",
-      "params": [{ "name": "text", "type": "string", "description": "the note text" }], "risk": "act",
-      "examples": ["take a note {text}", "note {text}", "add {text} to my notes", "write down {text}"] },
-    { "id": "com.aurora.notes.append", "title": "Add to a note",
+      "params": [{"name": "text", "type": "string", "description": "the note text"}],
+      "risk": "act",
+      "examples": ["take a note {text}", "note {text}", "add {text} to my notes", "write down {text}", "take a note that {text}", "make a note {text}", "make a note that {text}", "make a note to {text}", "write a note {text}", "new note {text}", "add a note {text}", "create a note {text}", "save a note {text}", "note that {text}", "note down {text}", "write down that {text}", "jot down {text}"]
+    },
+    {
+      "id": "com.aurora.notes.append",
+      "title": "Add to a note",
       "description": "Adds more text to the end of a note that already exists.",
-      "params": [
-        { "name": "text", "type": "string", "description": "the text to add" },
-        { "name": "note", "type": "string", "description": "words from the existing note; leave out for the newest", "required": false }], "risk": "act",
-      "examples": ["add {text} to the note about {note}", "add {text} to my last note"] },
-    { "id": "com.aurora.notes.list", "title": "Show my notes",
+      "params": [{"name": "text", "type": "string", "description": "the text to add"}, {"name": "note", "type": "string", "description": "words from the existing note; leave out for the newest", "required": false}],
+      "risk": "act",
+      "examples": ["add {text} to the note about {note}", "add {text} to my last note"]
+    },
+    {
+      "id": "com.aurora.notes.list",
+      "title": "Show my notes",
       "description": "Opens the text pad and shows the user's most recent notes.",
-      "examples": ["show my notes", "read my notes", "what are my notes", "open textpad", "open text pad"] },
-    { "id": "com.aurora.notes.search", "title": "Search notes",
+      "examples": ["show my notes", "read my notes", "what are my notes", "open textpad", "open text pad", "show notes", "open my notes", "open notes", "open the textpad", "open the text pad", "open notepad", "open the notepad", "read notes", "read me my notes", "list my notes", "what's in my notes", "textpad", "show my list"]
+    },
+    {
+      "id": "com.aurora.notes.search",
+      "title": "Search notes",
       "description": "Finds notes containing some words.",
-      "params": [{ "name": "query", "type": "string", "description": "words to look for" }],
-      "examples": ["find my note about {query}", "search notes for {query}"] },
-    { "id": "com.aurora.notes.delete", "title": "Delete a note",
+      "params": [{"name": "query", "type": "string", "description": "words to look for"}],
+      "examples": ["find my note about {query}", "search notes for {query}", "find the note about {query}", "find notes about {query}", "show my note about {query}", "show my notes about {query}", "search my notes for {query}"]
+    },
+    {
+      "id": "com.aurora.notes.delete",
+      "title": "Delete a note",
       "description": "Deletes one note, found by words in it.",
-      "params": [{ "name": "note", "type": "string", "description": "words from the note" }], "risk": "sensitive",
+      "params": [{"name": "note", "type": "string", "description": "words from the note"}],
+      "risk": "sensitive",
       "confirm": "Delete the note about “{note}”",
-      "examples": ["delete the note about {note}", "delete my note about {note}"] }
+      "examples": ["delete the note about {note}", "delete my note about {note}", "remove the note about {note}", "delete the {note} note"]
+    }
   ]
 }

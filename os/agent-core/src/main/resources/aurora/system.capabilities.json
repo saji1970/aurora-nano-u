@@ -44,8 +44,8 @@
     {
       "id": "aurora.system.apps",
       "title": "List installed apps",
-      "description": "Lists the apps installed on the glasses and what each can do.",
-      "examples": ["what apps do i have", "list my apps", "which apps are installed"]
+      "description": "Shows all the apps installed on the glasses, as on a home screen.",
+      "examples": ["what apps do i have", "list my apps", "which apps are installed", "show all apps", "show all my apps", "show all the apps", "show my apps", "show apps", "show the apps", "open apps", "all apps", "apps", "list all apps", "list apps", "home", "home screen", "go home", "open the home screen", "show the home screen", "what can you do", "menu", "open the menu"]
     },
     {
       "id": "aurora.system.store_search",

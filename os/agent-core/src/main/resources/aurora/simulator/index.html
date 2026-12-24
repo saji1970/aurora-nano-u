@@ -57,6 +57,9 @@
   button:hover { border-color:var(--accent); }
   button.yes { background:#12452f; border-color:#2a8a5b; } button.no { background:#3a1c1c; border-color:#7a3a3a; }
   .action h3 { margin:0; }
+  .tiles { display:grid; grid-template-columns:repeat(4, 1fr); gap:9px; }
+  .app { display:flex; flex-direction:column; align-items:center; gap:4px; background:#00000088; border:1.5px solid #9fd8ff55; border-radius:14px; padding:9px 4px; font-size:14px; overflow-wrap:anywhere; }
+  .app span { font-size:26px; line-height:1.2; }
   .action { cursor:pointer; } .action:hover { border-color:var(--accent); }
   .ask { display:flex; gap:8px; margin-top:16px; }
   .ask input { flex:1; font:inherit; font-size:16px; padding:11px 14px; border-radius:11px; border:1px solid #2f4256; background:#0f151c; color:var(--ink); }
@@ -124,7 +127,7 @@
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
-const SUGGEST = ["where am I", "take me to Central Station", "set a timer for 5 minutes", "what time is it in Tokyo", "what's on my calendar",
+const SUGGEST = ["show all apps", "where am I", "take me to Central Station", "set a timer for 5 minutes", "what time is it in Tokyo", "what's on my calendar",
   "add dentist to my calendar tomorrow at 3 pm", "show my notes", "take a note call the plumber", "show my photos", "take a photo", "open phone book", "call Priya", "play a video", "pause the video", "search the web for solar eclipse", "open website bbc.com"];
 let state = null;
 
@@ -155,11 +158,18 @@ function bubble(text, me, note) {
   if (note) { const n = document.createElement("small"); n.textContent = note; d.append(n); }
   $("chat").append(d); $("chat").scrollTop = $("chat").scrollHeight; return d;
 }
+const ICON = { Camera: "📷", Messages: "💬", Music: "🎵", GPS: "🧭", Clock: "⏰", Calendar: "📅", Textpad: "📝", Photos: "🖼️", "Phone book": "📇", "Video player": "🎬", "Web browser": "🌐" };
+const isApp = (c) => c.type === "action" && c.source === "Apps";
+function renderCards(cards) {
+  const apps = cards.filter(isApp);
+  const tiles = apps.map(c => `<button type="button" class="action app" data-utter="${esc(c.utterance || "")}"><span>${ICON[c.label] || "🧩"}</span>${esc(c.label)}</button>`).join("");
+  return (tiles && `<div class="tiles">${tiles}</div>`) + cards.filter(c => !isApp(c)).map(renderCard).join("");
+}
 const appOf = (id) => state?.apps.find(a => id.startsWith(a.id + "."))?.name ?? id;
 function show(turn, said) {
   $("you").textContent = said ? `“${said}”` : "";
   $("reply").textContent = turn.reply;
-  $("cards").innerHTML = (turn.cards || []).map(renderCard).join(""); $("cards").scrollTop = 0;
+  $("cards").innerHTML = renderCards(turn.cards || []); $("cards").scrollTop = 0;
   const v = $("cards").querySelector("video");
   if (v) {
     if (lastVideo?.file === v.dataset.file) v.currentTime = lastVideo.at; // pause and resume keep the place
@@ -239,7 +249,13 @@ async function live() {
 }
 live();
 let idle; document.addEventListener("input", () => { clearTimeout(idle); idle = setTimeout(() => $("display").classList.add("dim"), 15000); });
-refresh();
+async function start() { // the home screen: every app, before the first request
+  await refresh();
+  if ($("cards").innerHTML || busy) return;
+  $("reply").textContent = "Say “Hey Aurora”, or pick an app.";
+  $("cards").innerHTML = renderCards(state.apps.filter(a => a.id !== "aurora.system").map(a => ({ type: "action", label: a.name, utterance: a.open, source: "Apps" })));
+}
+start();
 </script>
 </body>
 </html>
