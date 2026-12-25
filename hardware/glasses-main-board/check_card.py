@@ -23,6 +23,10 @@ BUTTON = 0.8                                              # G: Panasonic EVPAN, 
 CARDS = {"our card": MATED + 0.8 + 1.2, "Qualcomm card": 3.27 + 0.23}
 CARD_TOP = max(CARDS.values())
 
+# Modems that are not Chinese: Trasna LEXI-R10 (16 x 16 x 2.0) and Telit LE310Q1 (18 x 15 x 2.6). Room is kept for either.
+MODEMS = {"LEXI-R10": (16.0, 16.0, 2.0), "LE310Q1": (18.0, 15.0, 2.6)}
+MODEM = tuple(max(m[i] for m in MODEMS.values()) for i in range(3))
+
 # base board: name, side, x, y, length, height, thickness (F = outer wall, B = head)
 BLOCKS = [
     ("compute card", "F", *CARD, CARD_TOP),
@@ -31,7 +35,7 @@ BLOCKS = [
     ("right-arm flex", "F", 33.0, 1.0, 9.4, 4.2, 1.5),
     ("coils, large capacitors", "F", 43.0, 1.0, 9.3, 7.0, 1.6),
     ("speaker amp, camera supply", "F", 43.0, 9.0, 9.3, 5.0, 0.9),
-    ("LTE modem", "F", 52.9, 0.6, 17.7, 15.8, 2.4),
+    ("LTE modem", "F", 52.9, 0.6, *MODEM),
     ("power chip", "B", 25.0, 6.0, 5.6, 5.6, 0.85),
     ("eSIM", "B", 17.0, 5.0, 6.6, 5.6, 0.9),
     ("gyro", "B", 12.0, 6.0, 3.4, 3.0, 0.83),
@@ -41,7 +45,8 @@ BLOCKS = [
 # our card, 27 x 15 mm: outer face, then the face between the two 100-pin connectors
 OURS = [
     ("chip 13 x 13", "top", 0.5, 1.0, 13.0, 13.0, 1.2),
-    ("eMMC 11.5 x 13", "top", 14.6, 1.0, 11.5, 13.0, 0.8),
+    ("eMMC 9 x 7.5", "top", 14.6, 0.8, 9.0, 7.5, 0.8),
+    ("camera bridge 4.5 x 4.5", "top", 14.6, 9.4, 4.5, 4.5, 1.0),
     ("connector, 100 pins", "under", 2.0, 0.1, 20.8, 3.6, MATED),
     ("connector, 100 pins", "under", 2.0, 11.3, 20.8, 3.6, MATED),
     ("memory 8 x 6", "under", 0.6, 4.5, 8.0, 6.0, 1.0),

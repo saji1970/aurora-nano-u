@@ -8,7 +8,7 @@ The left-arm board is fully wired in KiCad, but **it cannot be ordered yet**: th
 
 ![The wired board](wiring.png)
 
-**Next step:** a plug-in chip card, so the chip can be swapped for a Qualcomm one. It fits on paper: [SWAP.md](SWAP.md).
+**Next step:** a plug-in chip card, so the chip can be swapped for a Qualcomm one. It fits on paper: [SWAP.md](SWAP.md). The redraw also replaces the parts from Chinese companies: [SUPPLY.md](SUPPLY.md).
 
 ## What was checked
 

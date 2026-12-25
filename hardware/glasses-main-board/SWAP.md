@@ -8,7 +8,7 @@
 
 | | Our card | Qualcomm card |
 | --- | --- | --- |
-| What it is | our RISC-V chip, 2 × 64 MB memory, 8 GB storage, 1.2 V supply, clock | [Beacon W5+ module](https://beaconembedded.com/project/w5som/): Snapdragon W5+ (SW5100P), 2 GB memory, 32 GB storage, Wi-Fi, Bluetooth |
+| What it is | our RISC-V chip, 2 × 64 MB memory, 8 GB storage, camera bridge, 1.2 V supply, clock | [Beacon W5+ module](https://beaconembedded.com/project/w5som/): Snapdragon W5+ (SW5100P), 2 GB memory, 32 GB storage, Wi-Fi, Bluetooth |
 | Size | 27 × 15 × 3.5 mm plugged in (our estimate) | 27 × 15 × 3.27 mm (maker). We allow 3.5 mm plugged in |
 | Can be bought | no, we have to build it | yes: [DigiKey Canada](https://www.digikey.ca/en/products/detail/beacon-embeddedworks/SOMW5P-10-1AE4APCR/28377155) showed C$686 each and 79 in stock |
 | Software | Aurora OS as built for our chip | its own build: Linux or Android from Beacon, then our apps moved over |
@@ -26,9 +26,9 @@ Everything else stays on the main board: battery and charging, camera and displa
 
 | Signal | Our chip | Snapdragon W5+ | One set of wires? |
 | --- | --- | --- | --- |
-| Camera | 8-bit parallel | MIPI | yes, with an OV5640: [its datasheet](https://www.acmesystems.it/www/roadrunner_isc/OV5640.pdf) puts the MIPI lanes on the same pins as six of the parallel data lines. Those need paired, controlled-impedance tracks |
+| Camera | 8-bit parallel | MIPI | yes. The main board carries MIPI only, and our card turns it into parallel with a small bridge chip. See [SUPPLY.md](SUPPLY.md) |
 | Display (JBD microLED) | QSPI | MIPI DSI | the projector takes both. Whether on the same pins is not known |
-| LTE modem | USB full speed | USB 2.0 | yes |
+| LTE modem (a non-Chinese one, see [SUPPLY.md](SUPPLY.md)) | USB full speed | USB 2.0 | yes |
 | Sound, sensors, buttons | I2S, I2C, 1.8 V inputs | the same kinds | yes, if the module's pins are 1.8 V (not confirmed) |
 
 ## How the board knows which chip is in
