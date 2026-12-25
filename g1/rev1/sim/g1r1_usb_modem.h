@@ -20,7 +20,7 @@ struct UsbModem {
     enum { SE0 = 0, K = 1, J = 2 };                       // {dp, dm}
     enum { OUT = 0xE1, IN = 0x69, SOF = 0xA5, SETUP = 0x2D, DATA0 = 0xC3, DATA1 = 0x4B, ACK = 0xD2, NAK = 0x5A, STALL = 0x1E };
     bool on = true, trace = false;
-    uint64_t rx_frames = 0, tx_frames = 0, resets = 0, crc_errors = 0;
+    uint64_t rx_frames = 0, tx_frames = 0, resets = 0, crc_errors = 0, rx_bytes = 0, repeats = 0;
 
     // ---- what the rest of the test bench calls
     int  dp() const { return on ? line >> 1 : 0; }
@@ -140,7 +140,8 @@ private:
         if (tok_ep == 0) { handshake(stall0 ? STALL : ACK); return; }        // status stage, or data we do not need
         if (tok_ep != 2) { handshake(STALL); return; }
         handshake(ACK);
-        if ((pid == DATA1) != out_tog) return;                               // a repeat: our ACK was lost
+        if ((pid == DATA1) != out_tog) { repeats++; return; }
+        rx_bytes += n;                               // a repeat: our ACK was lost
         out_tog = !out_tog;
         frame.insert(frame.end(), pkt.begin() + 1, pkt.begin() + 1 + n);
         if (n < 64) { if (linked && slirp && !frame.empty()) { rx_frames++; slirp_input(slirp, frame.data(), (int)frame.size()); } frame.clear(); }

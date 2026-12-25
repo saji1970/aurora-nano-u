@@ -44,11 +44,11 @@ static uint32_t panel_init(void)
 	return panel_id();
 }
 
-/* 640 x 480 RGB565; quad: pixels on four lines */
-static void panel_show(uint32_t fb, int quad, int irq)
+/* the first rows of a 640 x 480 RGB565 picture; quad: pixels on four lines */
+static void panel_show(uint32_t fb, int rows, int quad, int irq)
 {
 	panel_wait();
-	R32(PANEL + 0x08) = fb; R32(PANEL + 0x0C) = 1280; R32(PANEL + 0x10) = 480 << 16 | 640; R32(PANEL + 0x14) = 0;
+	R32(PANEL + 0x08) = fb; R32(PANEL + 0x0C) = 1280; R32(PANEL + 0x10) = rows << 16 | 640; R32(PANEL + 0x14) = 0;
 	R32(PANEL + 0x18) = 0x9700 | (quad ? 0x62 : 0x02); R32(PANEL + 0x04) = 2;
 	R32(PANEL) = 8 | (quad ? 4 : 0) | (irq ? 2 : 0) | 1;  /* SCK 25 MHz, brightest colour */
 }

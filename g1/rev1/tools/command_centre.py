@@ -3,7 +3,7 @@
 
   command_centre.py [--port 8080] [--dir DIR] [--listen 127.0.0.1] [--say TEXT]
 
-POST /report  text from the wearer       POST /photo  a BMP picture
+POST /report  text from the wearer       POST /photo  a JPEG picture
 GET /         a page with everything received, and a box to send an order.
 An order waits here and goes back as the answer to the next contact.
 
@@ -44,8 +44,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self.reply(303, "", Location="/")
             if self.path == "/report":
                 events.append((now, "report", body.decode("utf-8", "replace")))
-            elif self.path == "/photo" and body[:2] == b"BM":
-                name = f"photo{sum(e[1] == 'photo' for e in events) + 1:03d}.bmp"
+            elif self.path == "/photo" and body[:3] == b"\xff\xd8\xff":
+                name = f"photo{sum(e[1] == 'photo' for e in events) + 1:03d}.jpg"
                 (opt.dir / name).write_bytes(body); events.append((now, "photo", name))
             else:
                 return self.reply(404, "unknown")
@@ -56,7 +56,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         name = self.path.lstrip("/")
         with lock:
             if name in [e[2] for e in events if e[1] == "photo"]:
-                return self.reply(200, (opt.dir / name).read_bytes(), "image/bmp")
+                return self.reply(200, (opt.dir / name).read_bytes(), "image/jpeg")
             if name:
                 return self.reply(404, "unknown")
             rows = "".join(f"<li>{t} " + (f"<br><img src='/{v}' width=640>" if k == "photo" else html.escape(v)) for t, k, v in reversed(events))

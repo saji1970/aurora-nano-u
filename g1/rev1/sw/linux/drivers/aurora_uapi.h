@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0 WITH Linux-syscall-note */
-/* User-space interface of the Aurora NPU driver (/dev/aurora-npu). */
+/* User-space interface of the Aurora NPU and image drivers. */
 #ifndef AURORA_UAPI_H
 #define AURORA_UAPI_H
 #include <linux/ioctl.h>
@@ -17,4 +17,17 @@ struct aurora_npu_job {
 	__s8  y[32];		/* out: shifted, saturated */
 };
 #define AURORA_NPU_RUN _IOWR('N', 1, struct aurora_npu_job)
+
+/* /dev/aurora-image: shrink an RGB565 picture; the result is RGB565 or a JPEG file. */
+struct aurora_image_job {
+	__u64 src;		/* RGB565 rows without gaps */
+	__u64 dst;
+	__u32 width;		/* multiple of 16 x shrink, up to 4096 */
+	__u32 height;		/* multiple of shrink, up to 4096 */
+	__u32 shrink;		/* 1, 2, 4 or 8 */
+	__u32 quality;		/* 0: RGB565; 1..100: JPEG */
+	__u32 dst_size;		/* room at dst, bytes; ENOSPC if it is too little */
+	__u32 length;		/* out: bytes written */
+};
+#define AURORA_IMAGE_RUN _IOWR('I', 1, struct aurora_image_job)
 #endif

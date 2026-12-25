@@ -24,6 +24,7 @@
 
 static struct hud hud;
 static uint16_t photo[CAM_W * CAM_H];
+static uint8_t jpeg[CAM_W * CAM_H * 2];
 
 static void say(const char *fmt, ...)
 {
@@ -123,31 +124,24 @@ static void c_photo(char *arg)
 {
 	char path[64]; int n = 1, f = -1; (void)arg;
 	if (look()) return;
-	do snprintf(path, sizeof path, "/data/photos/photo%03d.ppm", n);
+	int len = image_jpeg(photo, CAM_W, CAM_H, 85, jpeg, sizeof jpeg);
+	if (len < 0) { fail("Image block", len); return; }
+	do snprintf(path, sizeof path, "/data/photos/photo%03d.jpg", n);
 	while ((f = open(path, O_WRONLY | O_CREAT | O_EXCL, 0644)) < 0 && errno == EEXIST && ++n < 1000);
 	if (f < 0) { fail("Could not save", -errno); return; }
-	static uint8_t rgb[CAM_W * CAM_H * 3];
-	for (int i = 0; i < CAM_W * CAM_H; i++) {
-		uint16_t p = photo[i];
-		rgb[3 * i] = (p >> 11) * 255 / 31; rgb[3 * i + 1] = (p >> 5 & 63) * 255 / 63; rgb[3 * i + 2] = (p & 31) * 255 / 31;
-	}
-	int ok = dprintf(f, "P6\n%d %d\n255\n", CAM_W, CAM_H) > 0 && write(f, rgb, sizeof rgb) == (ssize_t)sizeof rgb && !fsync(f);
+	int ok = write(f, jpeg, len) == (ssize_t)len && !fsync(f);
 	int e = errno;
 	close(f);
-	if (ok) say("Saved %s", path); else { unlink(path); fail("Could not save", -e); }
+	if (ok) say("Saved %s, %d KB", path, (len + 1023) / 1024); else { unlink(path); fail("Could not save", -e); }
 }
 static void c_send(char *arg)
 {
-	/* a BMP file: 14 + 40 bytes of header, three colour masks, RGB565 rows from the top */
-	static struct __attribute__((packed)) {
-		uint16_t magic; uint32_t size, zero, start, hsize; int32_t w, h; uint16_t planes, bits;
-		uint32_t comp, isize, ppm[2], colours[2], mask[3]; uint16_t px[CAM_W * CAM_H];
-	} f = { 0x4D42, sizeof f, 0, 66, 40, CAM_W, -CAM_H, 1, 16, 3, sizeof f.px, { 0 }, { 0 }, { 0xF800, 0x7E0, 0x1F }, { 0 } };
 	char r[120]; (void)arg;
 
 	if (look()) return;
-	memcpy(f.px, photo, sizeof f.px);
-	centre_answer(centre_post("/photo", "image/bmp", &f, sizeof f, r, sizeof r), r);
+	int len = image_jpeg(photo, CAM_W, CAM_H, 85, jpeg, sizeof jpeg);
+	if (len < 0) { fail("Image block", len); return; }
+	centre_answer(centre_post("/photo", "image/jpeg", jpeg, len, r, sizeof r), r);
 }
 static void c_note(char *arg)
 {

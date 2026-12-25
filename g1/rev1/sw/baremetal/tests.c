@@ -2,6 +2,7 @@
  * writing 0x3333 (pass) or 0xFAnn (nn failures) to the system controller. */
 #include "../emmc.h"
 #include "../panel.h"
+#include "../jpeg.h"
 
 static int fails, checks;
 static void puts_(const char *s) { while (*s) { if (*s == '\n') uart_putc(UART0, '\r'); uart_putc(UART0, *s++); } }
@@ -33,6 +34,7 @@ uint64_t trap(uint64_t cause, uint64_t epc)
 			t_claim = R32(PLIC + 0x200004);
 			if (t_claim == 2) R32(NPU + 0xF08) = 0;                  /* drop the level at its source */
 			if (t_claim == 6) R32(DISPLAY + 4) = 1;
+			if (t_claim == 12) R32(IMAGE) = 0;
 			if (t_claim == 11) R32(PANEL) &= ~3u;
 			if (t_claim == 7) R32(CAMERA + 4) = 7;
 			if (t_claim == 10) R32(EMMC + 0x1C) = 0;
@@ -223,18 +225,18 @@ static void t_panel(void)
 	uint16_t *px = (uint16_t *)UNCACHED(0x82400000ul);
 	eq("panel port id", R32(PANEL + 0x24), 0x504E4C31);
 	eq("projector identity", panel_init(), 0x4010);
-	for (int y = 0; y < 480; y++) for (int x = 0; x < 640; x++) {
-		unsigned g = x / 40;                      /* 16 bars; the upper half in green, the lower in red */
-		px[y * 640 + x] = y < 240 ? (g << 2 | g >> 2) << 5 : (g << 1 | g >> 3) << 11;
+	for (int x = 0; x < 640; x += 4) {                /* 16 bars; the upper half in green, the lower in red */
+		uint64_t g = x / 40, hi = (g << 2 | g >> 2) << 5, lo = (g << 1 | g >> 3) << 11;
+		for (int y = 0; y < 480; y++) *(uint64_t *)&px[y * 640 + x] = (y < 240 ? hi : lo) * 0x0001000100010001ull;
 	}
 	asm volatile("fence");
 	plic_on(11);
 	for (int quad = 0; quad < 2; quad++) {
 		uint64_t b = irq_seen[11], t = cycles();
-		panel_show(0x82400000u, quad, 1);
+		panel_show(0x82400000u, quad ? 480 : 32, quad, 1);
 		if (quad) for (int i = 0; i < 8192; i += 64) big[i]++;
 		eq("panel irq", wait_irq(11, b, 8000000), 1); eq("panel irq source", t_claim, 11);
-		puts_(quad ? "  picture on four lines, clocks " : "  picture on one line, clocks "); dec(cycles() - t); puts_("\n");
+		puts_(quad ? "  picture on four lines, clocks " : "  32 rows on one line, clocks "); dec(cycles() - t); puts_("\n");
 	}
 	eq("pictures sent", R32(PANEL + 0x20), 2);
 }
@@ -316,7 +318,48 @@ static void t_usb(void)
 	eq("USB irq", wait_irq(11, b, 1000000), 1); eq("USB irq source", t_claim, 9);
 	eq("USB transfer done, no error", (m[68] | m[72] | m[76]) >> 28, 0);
 	eq("USB device descriptor", m[88], 0x01100112); eq("USB modem id", m[90], 0x00011209);
+
+	/* how fast is it really: 16 KB to the modem's data endpoint, in 64-byte packets */
+	m[65] = td + 32; m[66] = td; m[67] = 0; m[64] = 64 << 16 | 1 << 11 | 2 << 7;
+	m[68] = 0xF2E00000; m[69] = 0x82210000; m[70] = td + 16; m[71] = 0x82211FFF;    /* 8192 bytes, DATA0 */
+	m[72] = 0xF0E00000; m[73] = 0x82212000; m[74] = td + 32; m[75] = 0x82213FFE;    /* 8191 bytes, toggle carried */
+	asm volatile("fence");
+	R32(USB + 0x04) = 2 << 6;
+	R32(USB + 0x0C) = ~0u; R32(USB + 0x28) = ed; R32(USB + 0x04) = 2 << 6 | 1 << 5;
+	uint64_t t = cycles(); R32(USB + 0x08) = 4;
+	while ((m[66] & ~15u) != td + 32 && cycles() - t < 3000000) ;     /* the list is empty */
+	t = cycles() - t;
+	eq("USB bulk, no error", (m[68] | m[72]) >> 28, 0);
+	puts_("  to the modem, kbit/s "); dec(16383ull * 8 * (CPU_HZ / 1000) / t); puts_("\n");
 	R32(USB + 0x04) = 0;
+}
+
+/* Image block: a 128 x 96 picture shrunk to half as JPEG and to a quarter as RGB565.
+ * The expected values come from the stand-alone test, whose output Pillow has read. */
+static uint32_t fnv(volatile uint8_t *p, unsigned n) { uint32_t h = 0x811C9DC5; while (n--) h = (h ^ *p++) * 0x01000193; return h; }
+static void t_image(void)
+{
+	const uint32_t a = 0x82500000u, d = 0x82510000u;
+	uint16_t *px = (uint16_t *)UNCACHED(a);
+	for (uint32_t y = 0; y < 96; y++) for (uint32_t x = 0; x < 128; x++)
+		px[y * 128 + x] = (((x * x >> 4) + y * 3) & 31) << 11 | ((x + y * y / 8) & 63) << 5 | (x * y >> 5 & 31);
+	asm volatile("fence");
+	eq("image block id", R32(IMAGE + 0x20), 0x494D4731);
+	for (int i = 0; i < 128; i++) R32(IMAGE + 0x200 + 4 * i) = jpeg_recip(jpeg_step(i / 64, i % 64, 85));
+	plic_on(12);
+	uint64_t b = irq_seen[11];
+	R32(IMAGE + 0x08) = a; R32(IMAGE + 0x0C) = 256; R32(IMAGE + 0x10) = 96 << 16 | 128;
+	R32(IMAGE + 0x14) = d; R32(IMAGE + 0x18) = 0x10000;
+	uint64_t t = cycles();
+	R32(IMAGE) = 1 << 4 | 4 | 2 | 1;
+	eq("image irq", wait_irq(11, b, 1000000), 1); eq("image irq source", t_claim, 12);
+	puts_("  JPEG, clocks "); dec(cycles() - t); puts_("\n");
+	eq("JPEG status", R32(IMAGE + 4), 2); eq("JPEG length", R32(IMAGE + 0x1C), 1813);
+	eq("JPEG data", fnv((uint8_t *)UNCACHED(d), 1813), 0x9D346251);
+	R32(IMAGE + 0x18) = 64;
+	b = irq_seen[11]; R32(IMAGE) = 2 << 4 | 2 | 1;
+	eq("shrink irq", wait_irq(11, b, 1000000), 1);
+	eq("shrunk picture", fnv((uint8_t *)UNCACHED(d), 1536), 0x832AAD86);
 }
 
 int main(void)
@@ -334,6 +377,7 @@ int main(void)
 	puts_("modem port\n"); t_modem();
 	puts_("built-in storage\n"); t_emmc();
 	puts_("usb\n");      t_usb();
+	puts_("image block\n"); t_image();
 	puts_("projector\n"); t_panel();
 	puts_("camera\n"); t_camera_display();
 	puts_(fails ? "RESULT: FAIL\n" : "RESULT: PASS\n");

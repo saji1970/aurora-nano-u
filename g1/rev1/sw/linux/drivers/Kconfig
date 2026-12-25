@@ -27,6 +27,10 @@ config AURORA_PANEL
 	depends on OF && FB
 	select FB_DMAMEM_HELPERS
 
+config AURORA_IMAGE
+	bool "Aurora G1 image block (shrink, JPEG)"
+	depends on OF
+
 config AURORA_CAM
 	bool "Aurora G1 camera capture"
 	depends on OF && VIDEO_DEV

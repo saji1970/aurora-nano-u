@@ -9,6 +9,9 @@
 #define CAM_H 240
 int camera_grab(uint16_t *px);			/* 0, or -errno */
 
+/* image.c: a JPEG file from an RGB565 picture; its length, or -errno */
+int image_jpeg(const uint16_t *px, int w, int h, int quality, void *out, size_t room);
+
 /* npu.c: find the largest patch of a colour in a camera frame */
 struct box { int x0, y0, x1, y1; };
 int npu_find_colour(const uint16_t *px, const char *colour, struct box *b);	/* 1 found, 0 not, -errno */

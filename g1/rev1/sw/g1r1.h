@@ -16,6 +16,7 @@
 #define DISPLAY  0x43000000ul
 #define CAMERA   0x43010000ul
 #define PANEL    0x43020000ul
+#define IMAGE    0x43030000ul
 #define RAMCTL   0x10600000ul
 #define DRAM     0x80000000ul
 #define DTB_ADDR 0x87000000ul

@@ -374,8 +374,8 @@ int main(int argc, char **argv) {
     }
     if (!emmc.img.empty()) fprintf(stderr, "g1r1sim: eMMC %llu blocks read, %llu written, %llu CRC errors\n",
             (unsigned long long)emmc.reads, (unsigned long long)emmc.writes, (unsigned long long)emmc.crc_errors);
-    if (usb.on) fprintf(stderr, "g1r1sim: USB modem: %llu frames from the chip, %llu to the chip, %llu CRC errors\n",
-            (unsigned long long)usb.rx_frames, (unsigned long long)usb.tx_frames, (unsigned long long)usb.crc_errors);
+    if (usb.on) fprintf(stderr, "g1r1sim: USB modem: %llu frames from the chip, %llu to the chip, %llu CRC errors; %llu bytes from the chip, %llu packets sent twice\n",
+            (unsigned long long)usb.rx_frames, (unsigned long long)usb.tx_frames, (unsigned long long)usb.crc_errors, (unsigned long long)usb.rx_bytes, (unsigned long long)usb.repeats);
     top->final(); delete top;
     return rc;
 }

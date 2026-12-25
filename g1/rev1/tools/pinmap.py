@@ -25,14 +25,13 @@ def pin(name, d, bank, to, rtl="", state=TODO, note=""):
     S[name] = (d, bank, to, rtl, state, note)
 
 # memory: one bus, both chips on it, one select each
-M = "controller for the RAM chips is not written"
-for i in range(8): pin(f"MEM_DQ{i}", "IO", "VDDIO_MEM", f"RAM 1 and 2 DQ{i}", note=M)
-pin("MEM_RWDS", "IO", "VDDIO_MEM", "RAM 1 and 2 RWDS", note=M)
-pin("MEM_CK", "O", "VDDIO_MEM", "RAM 1 and 2 CK", note=M)
-pin("MEM_CK_N", "O", "VDDIO_MEM", "RAM 1 and 2 CK#", note=M + "; optional on the RAM side")
-pin("MEM_CS0_N", "O", "VDDIO_MEM", "RAM 1 CS#", note=M)
-pin("MEM_CS1_N", "O", "VDDIO_MEM", "RAM 2 CS#", note=M)
-pin("MEM_RST_N", "O", "VDDIO_MEM", "RAM 1 and 2 RESET#", note=M)
+for i in range(8): pin(f"MEM_DQ{i}", "IO", "VDDIO_MEM", f"RAM 1 and 2 DQ{i}", f"ram_dq_o[{i}] ram_dq_oe ram_dq_i[{i}]", RTL)
+pin("MEM_RWDS", "IO", "VDDIO_MEM", "RAM 1 and 2 RWDS", "ram_rwds_o ram_rwds_oe ram_rwds_i", RTL)
+pin("MEM_CK", "O", "VDDIO_MEM", "RAM 1 and 2 CK", "ram_ck", RTL)
+pin("MEM_CK_N", "O", "VDDIO_MEM", "RAM 1 and 2 CK#", "ram_ck_n", RTL, "optional on the RAM side")
+pin("MEM_CS0_N", "O", "VDDIO_MEM", "RAM 1 CS#", "ram_cs_n[0]", RTL)
+pin("MEM_CS1_N", "O", "VDDIO_MEM", "RAM 2 CS#", "ram_cs_n[1]", RTL)
+pin("MEM_RST_N", "O", "VDDIO_MEM", "RAM 1 and 2 RESET#", "ram_rst_n", RTL)
 # built-in storage
 pin("EMMC_CLK", "O", "VDDIO_EMMC", "eMMC CLK", "emmc_clk", RTL)
 pin("EMMC_CMD", "IO", "VDDIO_EMMC", "eMMC CMD", "emmc_cmd_i emmc_cmd_o emmc_cmd_oe", RTL, "pull-up on the board")
@@ -64,10 +63,9 @@ pin("CAM_PWR_EN", "O", "VDDIO_FRONT", "switch for the camera supply", "gpio_out[
     "wire the privacy light to the switched supply, so software cannot run the camera with the light off; low at reset")
 pin("CAM_SCL", "OD", "VDDIO_FRONT", "camera SIOC", "gpio_out[21] gpio_in[21]", PART, "GPIO has no direction control yet; pull-up on the board")
 pin("CAM_SDA", "OD", "VDDIO_FRONT", "camera SIOD", "gpio_out[22] gpio_in[22]", PART, "GPIO has no direction control yet; pull-up on the board")
-Q = "the design puts out parallel RGB; the QSPI port is not written"
-pin("DISP_SCK", "O", "VDDIO_FRONT", "projector QSPI clock", note=Q)
-pin("DISP_CS_N", "O", "VDDIO_FRONT", "projector QSPI select", note=Q)
-for i in range(4): pin(f"DISP_D{i}", "IO", "VDDIO_FRONT", f"projector QSPI data {i}", note=Q)
+pin("DISP_SCK", "O", "VDDIO_FRONT", "projector QSPI clock", "disp_sck", RTL)
+pin("DISP_CS_N", "O", "VDDIO_FRONT", "projector QSPI select", "disp_cs_n", RTL)
+for i in range(4): pin(f"DISP_D{i}", "IO", "VDDIO_FRONT", f"projector QSPI data {i}", f"disp_d_o[{i}] disp_d_oe[{i}] disp_d_i[{i}]", RTL)
 pin("DISP_RST_N", "O", "VDDIO_FRONT", "projector reset", "gpio_out[19]", RTL)
 pin("DISP_TE", "I", "VDDIO_FRONT", "projector frame sync, if it has one", "gpio_in[20]", RTL)
 pin("MIC_CLK", "O", "VDDIO_FRONT", "both microphones, clock", "pdm_clk", RTL)
@@ -96,12 +94,14 @@ pin("I2C_SDA", "OD", "VDDIO_SYS", "touchpad, gyro, power chip", "gpio_out[24] gp
 for n, b, t in (("TOUCH_INT", 8, "touchpad ready"), ("GYRO_INT", 9, "gyro INT1"), ("POWER_INT", 10, "power chip interrupt")):
     pin(n, "I", "VDDIO_SYS", t, f"gpio_in[{b}]", PART, "no interrupt yet, must be polled")
 for i in range(25, 31):
-    pin(f"GPIO{i}", "IO", "VDDIO_SYS", "spare", f"gpio_out[{i}] gpio_in[{i}]", PART, "GPIO has no direction control yet")
+    card = i in (26, 27)      # two links on the compute card say which chip it carries
+    pin(f"GPIO{i}", "IO", "VDDIO_SYS", f"compute card ID link {i - 26}" if card else "spare", f"gpio_out[{i}] gpio_in[{i}]", PART,
+        "GPIO has no direction control yet" + ("; use as an input only" if card else ""))
 
 # ports of the chip design that do not reach a ball, and why
 INSIDE = {
-    "mem_": "goes to the RAM controller (to build)",
-    "pix_": "goes to the QSPI display port (to build); no parallel RGB on the package",
+    "mem_": "FPGA and fast simulation only (HYPERRAM=0)", "ram_phase": "FPGA and simulation only; delay cells on the chip",
+    "pix_": "parallel RGB, FPGA and simulation only (RGB=1)",
     "reboot": "resets the chip inside", "sys_code": "simulation only",
 }
 
@@ -183,7 +183,7 @@ def check(b):
             base, bit = re.fullmatch(r"(\w+)(?:\[(\d+)\])?", p).groups()
             if base not in ports: err.append(f"{n}: the design has no port {base}"); continue
             if bit and int(bit) >= ports[base]: err.append(f"{n}: {p} is out of range")
-            if p in used and p != "emmc_dat_oe": err.append(f"{p} is on {used[p]} and {n}")
+            if p in used and p not in ("emmc_dat_oe", "ram_dq_oe"): err.append(f"{p} is on {used[p]} and {n}")
             used[p] = n
     for p, width in ports.items():
         if p in ("gpio_in", "gpio_out") or any(p.startswith(i) for i in INSIDE): continue

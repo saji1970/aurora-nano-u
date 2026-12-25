@@ -46,6 +46,7 @@ for a in $(cat "$OUT/busybox/applets.txt"); do echo "slink /bin/$a busybox 777 0
 
 # 4. kernel, with the Aurora drivers copied into drivers/aurora
 rm -rf "$SRC/linux/drivers/aurora"; cp -r "$HERE/drivers" "$SRC/linux/drivers/aurora"
+cp "$REV1/sw/jpeg.h" "$SRC/linux/drivers/aurora/"
 grep -q drivers/aurora "$SRC/linux/drivers/Kconfig" || sed -i 's|^endmenu|source "drivers/aurora/Kconfig"\n\nendmenu|' "$SRC/linux/drivers/Kconfig"
 grep -q aurora/ "$SRC/linux/drivers/Makefile" || echo 'obj-y += aurora/' >> "$SRC/linux/drivers/Makefile"
 # Uncached DMA memory comes from a fixed pool (our core has no page-based memory
