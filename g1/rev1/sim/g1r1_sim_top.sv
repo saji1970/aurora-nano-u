@@ -1,7 +1,7 @@
 // Simulation top: the SoC plus the DRAM model. Everything else outside the
 // chip (console, modem, SD card, camera, screen) is modelled in g1r1_tb.cpp.
 `default_nettype none
-module g1r1_sim_top (
+module g1r1_sim_top #(parameter bit HYPERRAM = 1) (
     input  wire         clk,
     input  wire         rst_n,
     output wire         uart_tx_valid,  output wire [7:0]  uart_tx_data,
@@ -15,6 +15,9 @@ module g1r1_sim_top (
     output wire         usb_dp_o, output wire usb_dm_o, output wire usb_oe,
     output wire         emmc_clk, output wire emmc_rst_n, input wire emmc_cmd_i, output wire emmc_cmd_o, output wire emmc_cmd_oe,
     input  wire  [7:0]  emmc_dat_i, output wire [7:0] emmc_dat_o, output wire emmc_dat_oe,
+    input  wire         ram_phase, output wire ram_rst_n, output wire [1:0] ram_cs_n, output wire ram_ck,
+    output wire  [7:0]  ram_dq_o, output wire ram_dq_oe, input wire [7:0] ram_dq_i,
+    output wire         ram_rwds_o, output wire ram_rwds_oe, input wire ram_rwds_i,
     output wire         poweroff, output wire reboot, output wire [15:0] sys_code,
     output wire  [31:0] gpio_out, input wire [31:0] gpio_in
 );
@@ -36,8 +39,10 @@ module g1r1_sim_top (
         else if (mtx && mready) mbaud <= 13'd4339;
         else if (!mready) mbaud <= mbaud - 13'd1;
 
-    aurora_g1r1_soc #(.BOOTROM_FILE("bootrom.hex"), .TICK_DIV(50)) u_soc (
+    aurora_g1r1_soc #(.BOOTROM_FILE("bootrom.hex"), .TICK_DIV(50), .HYPERRAM(HYPERRAM)) u_soc (
         .clk, .rst_n,
+        .ram_phase, .ram_rst_n, .ram_cs_n, .ram_ck, .ram_ck_n(), .ram_dq_o, .ram_dq_oe, .ram_dq_i,
+        .ram_rwds_o, .ram_rwds_oe, .ram_rwds_i,
         .mem_req(mreq), .mem_addr(maddr), .mem_we(mwe), .mem_be(mbe), .mem_wdata(mwd),
         .mem_gnt(mgnt), .mem_rvalid(mrv), .mem_rdata(mrd),
         .uart_tx_valid, .uart_tx_data, .uart_tx_ready(1'b1), .uart_rx_valid, .uart_rx_data, .uart_divisor(div0),

@@ -3,7 +3,9 @@
 //   g1r1sim [--load ADDR FILE]... [--emmc IMAGE | --emmc-blank KB] [--sd IMAGE] [--max-cycles N] [--strap N]
 //           [--shot-after TEXT] [--send-after PROMPT LINE]... [--script PROMPT FILE] [--ppm PREFIX] [--no-modem] [--trace-modem] [--no-usb] [--trace-usb]
 //
-// * DRAM: 128 MB at 0x8000_0000.
+// * DRAM: 128 MB at 0x8000_0000: the two RAM chips of the glasses board at pin
+//   level (g1r1_hyperram.h; --ram-delay 1 makes them answer 5 ns later), or a
+//   fast stand-in behind the 64-bit port (g1r1sim-fast).
 // * Console: UART0 prints to stdout; --send-after types LINE the next time
 //   PROMPT appears (one entry per prompt); --script does it for each line of FILE.
 // * Built-in storage: an eMMC chip backed by IMAGE, see g1r1_emmc.h.
@@ -29,6 +31,7 @@
 #include <vector>
 #include "Vg1r1_sim_top.h"
 #include "g1r1_emmc.h"
+#include "g1r1_hyperram.h"
 #include "g1r1_usb_modem.h"
 #include "svdpi.h"
 #include "verilated.h"
@@ -244,12 +247,18 @@ struct Screen {
     }
 };
 
+#ifdef FAST_RAM
+static const bool HYPER = false;
+#else
+static const bool HYPER = true;
+#endif
+
 int main(int argc, char **argv) {
     Verilated::commandArgs(argc, argv);
     uint64_t max_cycles = 20000000000ull;
     std::deque<std::pair<std::string, std::string>> sends;
     std::string ppm; uint32_t strap = 0;
-    SdCard sd; Emmc emmc; Modem modem; Camera cam; Screen scr; UsbModem usb;
+    SdCard sd; Emmc emmc; Modem modem; Camera cam; Screen scr; UsbModem usb; HyperRam ram(dram);
     for (int i = 1; i < argc; i++) {
         std::string a = argv[i];
         auto need = [&](int n) { if (i + n >= argc) { fprintf(stderr, "g1r1sim: %s needs %d argument(s)\n", a.c_str(), n); exit(2); } };
@@ -271,6 +280,7 @@ int main(int argc, char **argv) {
         else if (a == "--ppm") { need(1); ppm = argv[++i]; }
         else if (a == "--no-modem") modem.on = false;
         else if (a == "--trace-modem") modem.trace = true;
+        else if (a == "--ram-delay") { need(1); ram.delay = atoi(argv[++i]); }
         else if (a == "--no-usb") usb.on = false;
         else if (a == "--trace-usb") usb.trace = true;
         else { fprintf(stderr, "g1r1sim: unknown option %s\n", a.c_str()); return 2; }
@@ -281,11 +291,17 @@ int main(int argc, char **argv) {
     top->cam_vsync = 1; top->cam_href = 0; top->cam_pclk = 0; top->gpio_in = strap;
     top->emmc_cmd_i = 1; top->emmc_dat_i = 0xFF;
     top->usb_clk = 0; top->usb_dp_i = usb.dp(); top->usb_dm_i = usb.dm();
+    top->ram_phase = 0; top->ram_dq_i = 0; top->ram_rwds_i = 0;
     for (int i = 0; i < 20; i++) { top->clk = !top->clk; top->eval(); }
     top->rst_n = 1;
 
     std::string tail, typing; uint64_t next_type = 0, cyc = 0; int rc = 3, shots = 0; uint64_t shot_at = 0;
     int usb_phase = 0;
+    auto ram_step = [&] {                    // once per quarter clock
+        ram.step(top->ram_rst_n, top->ram_cs_n, top->ram_ck, top->ram_dq_oe, top->ram_dq_o, top->ram_rwds_oe, top->ram_rwds_o);
+        top->ram_dq_i = ram.dq_i; top->ram_rwds_i = ram.rwds_i;
+    };
+    auto quarter = [&](int level) { if (HYPER) { ram_step(); top->ram_phase = level; top->eval(); ram_step(); } };
     auto t0 = std::chrono::steady_clock::now();
     for (cyc = 0; cyc < max_cycles; cyc++) {
         // inputs settle while the clock is low, then the rising edge
@@ -294,7 +310,9 @@ int main(int argc, char **argv) {
         if (usb_edge) usb_phase -= 25;
         top->clk = 0; top->usb_clk = usb_edge; top->eval();
         if (usb_edge) { usb.step(top->usb_oe, top->usb_dp_o, top->usb_dm_o); top->usb_dp_i = usb.dp(); top->usb_dm_i = usb.dm(); }
+        quarter(0);
         top->clk = 1; top->usb_clk = 0; top->eval();
+        quarter(1);
         if (usb.on && cyc % 5000 == 0) { usb.link(modem.data); usb.network(cyc * 20); }
 
         if (top->uart_tx_valid) {
@@ -342,6 +360,11 @@ int main(int argc, char **argv) {
     fprintf(stderr, "g1r1sim: %llu cycles, %.1f s, %.0f kcycles/s; %llu frames shown, %d camera frames, SD %llu reads %llu writes, %llu bad DRAM accesses\n",
             (unsigned long long)cyc, secs, cyc / secs / 1e3, (unsigned long long)scr.frames, cam.frame,
             (unsigned long long)sd.reads, (unsigned long long)sd.writes, (unsigned long long)bad_mem);
+    if (HYPER) {
+        fprintf(stderr, "g1r1sim: RAM %llu bursts, %.1f bytes each, longest %llu ns, %llu rules broken\n", (unsigned long long)ram.bursts,
+                ram.bursts ? (double)ram.bytes / ram.bursts : 0.0, (unsigned long long)ram.longest * 5, (unsigned long long)ram.errors);
+        if (ram.errors) rc = 1;
+    }
     if (!emmc.img.empty()) fprintf(stderr, "g1r1sim: eMMC %llu blocks read, %llu written, %llu CRC errors\n",
             (unsigned long long)emmc.reads, (unsigned long long)emmc.writes, (unsigned long long)emmc.crc_errors);
     if (usb.on) fprintf(stderr, "g1r1sim: USB modem: %llu frames from the chip, %llu to the chip, %llu CRC errors\n",

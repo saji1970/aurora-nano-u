@@ -22,13 +22,28 @@
 
 module aurora_g1r1_soc #(
     parameter BOOTROM_FILE = "bootrom.hex",
-    parameter TICK_DIV     = 50               // clocks per timer tick (50 MHz -> 1 MHz)
+    parameter TICK_DIV     = 50,              // clocks per timer tick (50 MHz -> 1 MHz)
+    parameter bit HYPERRAM = 1                // 1: HyperBus RAM chips; 0: the 64-bit port, for a board's own DRAM controller
 ) (
     input  wire         clk,
     input  wire         rst_n,
 
-    // DRAM port, see g1r1_mem_arb.sv for the protocol. Bit 30 of the address
-    // only selects the uncached alias and is already removed here.
+    // RAM chips, see g1r1_hyperram.sv
+    input  wire         ram_phase,            // clk, a quarter period late; FPGA and simulation only
+    output wire         ram_rst_n,
+    output wire  [1:0]  ram_cs_n,
+    output wire         ram_ck,
+    output wire         ram_ck_n,
+    output wire  [7:0]  ram_dq_o,
+    output wire         ram_dq_oe,
+    input  wire  [7:0]  ram_dq_i,
+    output wire         ram_rwds_o,
+    output wire         ram_rwds_oe,
+    input  wire         ram_rwds_i,
+
+    // DRAM port instead of the RAM chips (HYPERRAM = 0), see g1r1_mem_arb.sv for
+    // the protocol. Bit 30 of the address only selects the uncached alias and is
+    // already removed here.
     output wire         mem_req,
     output wire  [31:0] mem_addr,
     output wire         mem_we,
@@ -140,14 +155,37 @@ module aurora_g1r1_soc #(
     wire  [NC-1:0][63:0] c_wdata;
     wire  [63:0]         c_rdata;
     wire  [31:0]         arb_addr;
+    wire                 arb_req, arb_gnt, arb_rvalid;
+    wire  [63:0]         arb_rdata;
+    localparam int NS = 15;                   // devices on the device bus
+    wire [NS-1:0]       s_req, s_ack;
+    wire [NS-1:0][31:0] s_rdata;
+    wire [31:0]         s_addr, s_wdata;
+    wire                s_we;
+    wire [3:0]          s_be;
 
     g1r1_mem_arb #(.NC(NC)) u_arb (
         .clk, .rst_n(sys_rst_n),
         .c_req, .c_addr, .c_we, .c_be, .c_wdata, .c_gnt, .c_rvalid, .c_rdata,
-        .m_req(mem_req), .m_addr(arb_addr), .m_we(mem_we), .m_be(mem_be), .m_wdata(mem_wdata),
-        .m_gnt(mem_gnt), .m_rvalid(mem_rvalid), .m_rdata(mem_rdata)
+        .m_req(arb_req), .m_addr(arb_addr), .m_we(mem_we), .m_be(mem_be), .m_wdata(mem_wdata),
+        .m_gnt(arb_gnt), .m_rvalid(arb_rvalid), .m_rdata(arb_rdata)
     );
     assign mem_addr   = {arb_addr[31], 1'b0, arb_addr[29:0]};
+    if (HYPERRAM) begin : g_ram
+        assign mem_req = 1'b0;
+        g1r1_hyperram u_ram (
+            .clk, .rst_n, .flush(!sys_rst_n), .phase(ram_phase),
+            .req(s_req[14]), .addr(s_addr), .we(s_we), .wdata(s_wdata), .ack(s_ack[14]), .rdata(s_rdata[14]),
+            .m_req(arb_req), .m_addr(mem_addr), .m_we(mem_we), .m_be(mem_be), .m_wdata(mem_wdata),
+            .m_gnt(arb_gnt), .m_rvalid(arb_rvalid), .m_rdata(arb_rdata),
+            .ram_rst_n, .ram_cs_n, .ram_ck, .ram_ck_n, .ram_dq_o, .ram_dq_oe, .ram_dq_i,
+            .ram_rwds_o, .ram_rwds_oe, .ram_rwds_i);
+    end else begin : g_port
+        assign mem_req = arb_req; assign arb_gnt = mem_gnt; assign arb_rvalid = mem_rvalid; assign arb_rdata = mem_rdata;
+        assign s_ack[14] = s_req[14]; assign s_rdata[14] = 32'd0;
+        assign ram_rst_n = 1'b0; assign ram_cs_n = 2'b11; assign ram_ck = 1'b0; assign ram_ck_n = 1'b1;
+        assign ram_dq_o = 8'd0; assign ram_dq_oe = 1'b0; assign ram_rwds_o = 1'b0; assign ram_rwds_oe = 1'b0;
+    end
     assign c_we[0]    = 1'b0;
     assign c_be[0]    = 8'hFF;
     assign c_wdata[0] = 64'd0;
@@ -177,8 +215,8 @@ module aurora_g1r1_soc #(
     );
 
     // ------------------------------------------------------------ device bus
-    localparam int NS = 14;
     localparam logic [32*NS-1:0] BASE = {
+        32'h1060_0000,   // 14 RAM controller
         32'h1050_0000,   // 13 eMMC
         32'h1040_0000,   // 12 USB
         32'h4301_0000,   // 11 camera
@@ -197,17 +235,13 @@ module aurora_g1r1_soc #(
     localparam logic [32*NS-1:0] MASK = {
         32'hFFFF_F000,
         32'hFFFF_F000,
+        32'hFFFF_F000,
         32'hFFFF_F000, 32'hFFFF_F000, 32'hFFFF_F000, 32'hFFFF_F000, 32'hFFFF_F000,
         32'hFC00_0000,
         32'hFFFF_F000, 32'hFFFF_F000, 32'hFFFF_F000, 32'hFFFF_F000,
         32'hFFFF_0000,
         32'hFFFF_E000
     };
-    wire [NS-1:0]       s_req, s_ack;
-    wire [NS-1:0][31:0] s_rdata;
-    wire [31:0]         s_addr, s_wdata;
-    wire                s_we;
-    wire [3:0]          s_be;
 
     g1_bus_decoder #(.NS(NS), .BASE(BASE), .MASK(MASK)) u_bus (
         .clk, .rst_n(sys_rst_n),

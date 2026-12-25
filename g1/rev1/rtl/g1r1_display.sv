@@ -135,7 +135,10 @@ module g1r1_display #(
     logic [12:0] wleft;                       // 64-bit words left in the line
     wire  [12:0] wpl  = fmt ? (13'(ha) + 13'd1) >> 1 : (13'(ha) + 13'd3) >> 2;
     wire         room = (resv != (FIFO_AW+1)'(1 << FIFO_AW));
-    assign m_req  = en && fetching && room;
+    // Ask for at least a quarter of the FIFO in a row, not for a word each time
+    // one is used up: the RAM is only fast in bursts.
+    logic        filling;
+    assign m_req  = en && fetching && room && filling;
     assign m_addr = fa;
     wire   issue  = m_req && m_gnt;
 
@@ -148,7 +151,7 @@ module g1r1_display #(
         if (!rst_n || !en) begin
             dcnt <= '0; x <= '0; y <= 13'(va) + 13'(vf); sub <= '0;
             wp <= '0; rp <= '0; cnt <= '0; resv <= '0; fetching <= 1'b0;
-            la <= '0; fa <= '0; fy <= '0; wleft <= '0;
+            la <= '0; fa <= '0; fy <= '0; wleft <= '0; filling <= 1'b0;
             pix_valid <= 1'b0; pix_de <= 1'b0; pix_hsync <= 1'b0; pix_vsync <= 1'b0; pix_rgb <= '0;
             if (!rst_n) begin flight <= '0; drop <= '0; end
             else begin
@@ -169,6 +172,9 @@ module g1r1_display #(
                              {p16[15:11], p16[15:13], p16[10:5], p16[10:9], p16[4:0], p16[4:2]};
                 if (de) sub <= (last_in_word || x + 13'd1 == 13'(ha)) ? 2'd0 : sub + 2'd1;
             end
+
+            if (!room) filling <= 1'b0;
+            else if (resv <= (FIFO_AW+1)'(3 << (FIFO_AW-2))) filling <= 1'b1;
 
             flight <= flight + (FIFO_AW+1)'(issue) - (FIFO_AW+1)'(m_rvalid);
             if (m_rvalid && drop != '0) drop <= drop - 1'b1;
