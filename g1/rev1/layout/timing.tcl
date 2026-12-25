@@ -33,3 +33,4 @@ set h [lindex [find_timing_paths -path_delay min] 0]
 puts "HOLD  $c [get_property $h slack]"
 report_checks -path_delay max -from [all_registers -clock_pins] -to [all_registers -data_pins] -format full_clock_expanded -fields {slew cap fanout}
 report_design_area
+report_power

@@ -26,7 +26,8 @@ export SYNTH_MEMORY_MAX_BITS = 70000
 
 export CORE_UTILIZATION = 55
 export PLACE_DENSITY    = 0.60
-export MACRO_PLACE_HALO = 20 20
+# Lanes of 90 um between the memory blocks: with 40 um their wires did not fit
+export MACRO_PLACE_HALO = 45 45
 export PDN_TCL          = $(REV1)/layout/pdn.tcl
 export GLOBAL_CONNECT_TCL = $(REV1)/layout/global_connect.tcl
 export GND_NETS_VOLTAGES = VSS 0
@@ -35,8 +36,11 @@ export SKIP_FLOORPLAN_REPAIR_TIMING = 1
 # Most flip-flops have no reset and tie that pin high: share the tie cells through
 # buffers instead of one tie cell for each of the 57,000
 export SKIP_REPAIR_TIE_FANOUT = 1
-export TNS_END_PERCENT  = 100
+export TNS_END_PERCENT  = 0
 # Aim at 50 MHz in the slow corner (1.08 V, 125 C), check hold times in the fast one
 export CORNERS          = slow fast
 export ADDITIONAL_SLOW_LIBS = $(foreach m,$(SRAMS),$(SRAMDIR)/lib/$(m)_slow_1p08V_125C.lib)
 export ADDITIONAL_FAST_LIBS = $(foreach m,$(SRAMS),$(SRAMDIR)/lib/$(m)_fast_1p32V_m55C.lib)
+# The flow's own equivalence check does not know the SRAM blocks. layout/same.py
+# compares the netlists instead (see docs/layout.md)
+export LEC_CHECK        = 0
