@@ -26,8 +26,8 @@ export SYNTH_MEMORY_MAX_BITS = 70000
 
 export CORE_UTILIZATION = 55
 export PLACE_DENSITY    = 0.60
-# Lanes of 90 um between the memory blocks: with 40 um their wires did not fit
-export MACRO_PLACE_HALO = 45 45
+export MACRO_PLACE_HALO = 10 10
+export MACRO_PLACEMENT_TCL = $(REV1)/layout/macros.tcl
 export PDN_TCL          = $(REV1)/layout/pdn.tcl
 export GLOBAL_CONNECT_TCL = $(REV1)/layout/global_connect.tcl
 export GND_NETS_VOLTAGES = VSS 0
