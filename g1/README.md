@@ -10,7 +10,7 @@ The Aurora glasses SoC, designed from the ground up with no Qualcomm design.
   with MMU. It boots standard Linux 6.12 and our own Aurora OS (no Android), with display, camera, SD card and a separate
   5G modem. This is where current work happens.
 * **NPU2 (runs in simulation)**: [npu2/](npu2/README.md), the next AI engine: 64 multiply-accumulates per clock, runs a
-  person detector by itself in 6.4 ms at 50 MHz. Not connected to revision 1 yet.
+  person detector by itself in 6.4 ms at 50 MHz. A copy of revision 1 with it inside runs Aurora OS in simulation; the chip being laid out does not have it.
 * **Revision 0**: our own RV32IMA core (R1), bus, CLINT timer, PLIC interrupt controller, 16550 UART,
   audio (I2S out, PDM microphones), system controller, the Aurora-Nano NPU on the bus, a GPU slot and a DRAM port. It boots
   **Linux 6.8** in Verilator simulation, and Linux user space drives the NPU
