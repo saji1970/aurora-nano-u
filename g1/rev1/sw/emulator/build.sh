@@ -16,7 +16,7 @@ O="$REV1/sw/os"
   "$O"/{main,hud,modem,npu,net}.c "$HERE/blocks.c" -lm
 sed "s|^file /bin/aurora .*|file /bin/aurora $B/aurora 755 0 0|" "$L/initramfs.list" > "$B/initramfs.list"
 
-{ grep -v AURORA_ "$REV1/sw/linux/aurora_g1r1.config"; cat "$HERE/virt.config"; } > "$B/all.config"
+{ grep -vE 'AURORA_|_USB' "$REV1/sw/linux/aurora_g1r1.config"; cat "$HERE/virt.config"; } > "$B/all.config"
 KCONFIG_ALLCONFIG="$B/all.config" make -s -C "$SRC/linux" O="$B/kbuild" allnoconfig
 "$SRC/linux/scripts/config" --file "$B/kbuild/.config" --set-str INITRAMFS_SOURCE "$B/initramfs.list"
 make -s -C "$SRC/linux" O="$B/kbuild" olddefconfig

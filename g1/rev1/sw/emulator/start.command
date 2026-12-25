@@ -18,6 +18,6 @@ qemu-system-riscv64 -machine virt -cpu rv64 -smp 1 -m 128M -bios fw_jump.bin -ke
   -append "console=ttyS0 quiet riscv_isa_fallback video=640x480" \
   -device bochs-display,xres=640,yres=480 \
   -device sdhci-pci -device sd-card,drive=s -drive id=s,if=none,format=raw,file=storage.img \
-  -netdev user,id=n -device pci-ohci,id=u -device usb-net,bus=u.0,netdev=n \
+  -netdev user,id=n -device virtio-net-pci,netdev=n,romfile= \
   -chardev socket,id=m,host=127.0.0.1,port="$M" -device pci-serial,chardev=m \
   -serial mon:stdio -name "Aurora OS" "$@"

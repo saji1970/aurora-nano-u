@@ -35,7 +35,18 @@ module g1r1_quarter_delay #(
     input  wire  i,
     output logic o
 );
-`ifdef SYNTHESIS
+`ifdef AURORA_IHP130
+    // IHP SG13G2 delay cells. Fixed, so only right near one temperature and
+    // voltage: a chip to be made needs an adjustable delay here.
+    localparam int N = 12;
+    wire [N:0] d;
+    assign d[0] = i;
+    assign o = d[N];
+    for (genvar k = 0; k < N; k++) begin : g_delay
+        (* keep *) sg13g2_dlygate4sd3_1 u_d (.A(d[k]), .X(d[k+1]));
+    end
+    wire unused = &{1'b0, clk, phase, INPUT};
+`elsif SYNTHESIS
     assign o = i;                             // to be replaced by the delay cell
     wire unused = &{1'b0, clk, phase, INPUT};
 `else
