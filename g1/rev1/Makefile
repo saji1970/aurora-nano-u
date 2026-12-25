@@ -17,7 +17,7 @@ THREADS ?= 1
 HOSTCXX := $(shell command -v clang++ || echo g++)
 
 RTL := $(addprefix rtl/,g1r1_cpu.sv g1r1_axi_bridge.sv g1r1_mem_arb.sv g1r1_plic.sv g1r1_display.sv \
-         g1r1_camera.sv g1r1_spi.sv g1r1_bootrom.sv g1r1_uart16550.v g1r1_usb.sv g1r1_emmc.sv g1r1_hyperram.sv aurora_g1r1_soc.sv) \
+         g1r1_camera.sv g1r1_spi.sv g1r1_bootrom.sv g1r1_uart16550.v g1r1_usb.sv g1r1_emmc.sv g1r1_hyperram.sv g1r1_panel.sv aurora_g1r1_soc.sv) \
        $(addprefix $(R0)/,bus/g1_bus_decoder.v periph/g1_clint.v periph/g1_syscon.v \
          periph/g1_audio.v npu/g1_npu.v gpu/g1_gpu_slot.v) ../../rtl/an_mv_engine.v $(USBV)
 SIM := sim/g1r1_mem_dpi.sv sim/g1r1_sim_top.sv
@@ -37,8 +37,8 @@ $(USBV): scripts/fetch_usb.sh
 
 # g1r1sim has the two RAM chips of the glasses board at pin level; g1r1sim-fast
 # has a fast stand-in for them, for work on software
-$(B)/g1r1sim-fast: VARIANT := -GHYPERRAM=0 -CFLAGS -DFAST_RAM
-$(B)/g1r1sim $(B)/g1r1sim-fast: $(B)/cva6.f $(RTL) $(SIM) sim/g1r1_tb.cpp sim/g1r1_usb_modem.h sim/g1r1_emmc.h sim/g1r1_hyperram.h
+$(B)/g1r1sim-fast: VARIANT := -GHYPERRAM=0 -GRGB=1 -CFLAGS -DFAST_RAM
+$(B)/g1r1sim $(B)/g1r1sim-fast: $(B)/cva6.f $(RTL) $(SIM) sim/g1r1_tb.cpp sim/g1r1_usb_modem.h sim/g1r1_emmc.h sim/g1r1_hyperram.h sim/g1r1_panel.h
 	verilator --cc --exe --build -j 4 -O3 --threads $(THREADS) --x-assign fast --x-initial fast --noassert \
 	  -Wno-fatal -Wno-lint -Wno-style -Wno-UNOPTFLAT -Wno-BLKANDNBLK \
 	  --top-module g1r1_sim_top --Mdir $@.obj -o ../$(@F) $(VARIANT) -CFLAGS -march=native \
@@ -47,14 +47,14 @@ $(B)/g1r1sim $(B)/g1r1sim-fast: $(B)/cva6.f $(RTL) $(SIM) sim/g1r1_tb.cpp sim/g1
 	  $(CVA6)/verilator_config.vlt -f $(B)/cva6.f $(RTL) $(SIM) $(CURDIR)/sim/g1r1_tb.cpp > $@.log 2>&1 \
 	  || { grep -E 'rror' $@.log | head -30; exit 1; }
 
-$(B)/bootrom.hex: sw/bootrom/start.S sw/bootrom/bootrom.c sw/bootrom/bootrom.ld sw/g1r1.h sw/emmc.h
+$(B)/bootrom.hex: sw/bootrom/start.S sw/bootrom/bootrom.c sw/bootrom/bootrom.ld sw/g1r1.h sw/emmc.h sw/panel.h
 	@mkdir -p $(B)
 	$(CROSS)gcc $(MARCH) -Os -ffreestanding -fno-builtin -nostdlib -T sw/bootrom/bootrom.ld -o $(B)/bootrom.elf \
 	  sw/bootrom/start.S sw/bootrom/bootrom.c
 	$(CROSS)objcopy -O binary $(B)/bootrom.elf $(B)/bootrom.bin
 	python3 ../scripts/bin2hex.py $(B)/bootrom.bin > $@
 
-$(B)/tests.bin: sw/baremetal/start.S sw/baremetal/tests.c sw/baremetal/link.ld sw/g1r1.h sw/emmc.h
+$(B)/tests.bin: sw/baremetal/start.S sw/baremetal/tests.c sw/baremetal/link.ld sw/g1r1.h sw/emmc.h sw/panel.h
 	@mkdir -p $(B)
 	$(CROSS)gcc $(MARCH) -O2 -ffreestanding -fno-builtin -nostdlib -T sw/baremetal/link.ld -o $(B)/tests.elf \
 	  sw/baremetal/start.S sw/baremetal/tests.c -lgcc

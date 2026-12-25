@@ -1,6 +1,7 @@
 /* Aurora G1 rev 1 self test: every block on the chip, without an OS. Ends by
  * writing 0x3333 (pass) or 0xFAnn (nn failures) to the system controller. */
 #include "../emmc.h"
+#include "../panel.h"
 
 static int fails, checks;
 static void puts_(const char *s) { while (*s) { if (*s == '\n') uart_putc(UART0, '\r'); uart_putc(UART0, *s++); } }
@@ -32,6 +33,7 @@ uint64_t trap(uint64_t cause, uint64_t epc)
 			t_claim = R32(PLIC + 0x200004);
 			if (t_claim == 2) R32(NPU + 0xF08) = 0;                  /* drop the level at its source */
 			if (t_claim == 6) R32(DISPLAY + 4) = 1;
+			if (t_claim == 11) R32(PANEL) &= ~3u;
 			if (t_claim == 7) R32(CAMERA + 4) = 7;
 			if (t_claim == 10) R32(EMMC + 0x1C) = 0;
 			if (t_claim == 9) R32(USB + 0x14) = 1u << 31;            /* HcInterruptDisable, all */
@@ -179,7 +181,8 @@ static void t_camera_display(void)
 	eq("road pixel", px[239 * 320 + 319], (102 >> 3) << 11 | (102 >> 2) << 5 | 102 >> 3);
 	R32(CAMERA) = 0;
 
-	eq("display id", R32(DISPLAY + 0x28), 0x44535031);
+	if (R32(DISPLAY + 0x28) != 0x44535031) return;        /* no parallel RGB on the glasses' chip */
+	puts_("  with parallel RGB\n");
 	R32(DISPLAY + 0x08) = fb; R32(DISPLAY + 0x0C) = 640;
 	R32(DISPLAY + 0x10) = 8 << 16 | 320; R32(DISPLAY + 0x14) = 24 << 16 | 48;
 	R32(DISPLAY + 0x18) = 3 << 16 | 240; R32(DISPLAY + 0x1C) = 8 << 16 | 4;
@@ -192,6 +195,48 @@ static void t_camera_display(void)
 	eq("frames shown", R32(DISPLAY + 0x24) >= 4, 1);
 	eq("no display underflow", R32(DISPLAY + 4) & 2, 0);
 	R32(DISPLAY) = 0;
+}
+
+/* RAM chips at pin level: identities, and a word at both ends of each die. */
+static void t_ram(void)
+{
+	if (R32(RAMCTL + 8) != 0x48524D31) return;            /* not in the fast model */
+	puts_("RAM chips\n");
+	eq("RAM ready, no missing answer", R32(RAMCTL), 1);
+	eq("RAM chips", R32(RAMCTL + 4), 0x0F860F86);
+	volatile uint64_t *m = (uint64_t *)UNCACHED(DRAM);
+	unsigned bad = 0; uint64_t keep[8];
+	static const uint32_t at[8] = { 0x1FFFFF8, 0x2000000, 0x3FFFFF8, 0x4000000, 0x5FFFFF8, 0x6000000, 0x7FFFFF8, 0x7FFFFF0 };
+	for (int i = 0; i < 8; i++) { keep[i] = m[at[i] / 8]; m[at[i] / 8] = ~(uint64_t)at[i] * 0x100000001ull; }
+	for (int i = 0; i < 8; i++) bad += m[at[i] / 8] != ~(uint64_t)at[i] * 0x100000001ull;
+	for (int i = 0; i < 8; i++) m[at[i] / 8] = keep[i];
+	eq("RAM across dies and chips", bad, 0);
+	/* one byte at a time through the byte mask */
+	volatile uint8_t *b = (uint8_t *)UNCACHED(0x82400000ul);
+	*(volatile uint64_t *)b = 0; for (int i = 0; i < 8; i++) b[7 - i] = 0x11 * (i + 1);
+	eq("RAM byte mask", *(volatile uint64_t *)b, 0x1122334455667788ull);
+}
+
+/* Projector: identity, a picture over one line and one over four, while the CPU uses the RAM. */
+static void t_panel(void)
+{
+	uint16_t *px = (uint16_t *)UNCACHED(0x82400000ul);
+	eq("panel port id", R32(PANEL + 0x24), 0x504E4C31);
+	eq("projector identity", panel_init(), 0x4010);
+	for (int y = 0; y < 480; y++) for (int x = 0; x < 640; x++) {
+		unsigned g = x / 40;                      /* 16 bars; the upper half in green, the lower in red */
+		px[y * 640 + x] = y < 240 ? (g << 2 | g >> 2) << 5 : (g << 1 | g >> 3) << 11;
+	}
+	asm volatile("fence");
+	plic_on(11);
+	for (int quad = 0; quad < 2; quad++) {
+		uint64_t b = irq_seen[11], t = cycles();
+		panel_show(0x82400000u, quad, 1);
+		if (quad) for (int i = 0; i < 8192; i += 64) big[i]++;
+		eq("panel irq", wait_irq(11, b, 8000000), 1); eq("panel irq source", t_claim, 11);
+		puts_(quad ? "  picture on four lines, clocks " : "  picture on one line, clocks "); dec(cycles() - t); puts_("\n");
+	}
+	eq("pictures sent", R32(PANEL + 0x20), 2);
 }
 
 static void t_modem(void)
@@ -283,12 +328,14 @@ int main(void)
 	puts_("atomics, uncached\n"); asm volatile("fence"); t_atomics((uint64_t *)UNCACHED(0x82100000ul));
 	puts_("memory\n");   t_memory();
 	t_speed();
+	t_ram();
 	puts_("interrupts\n"); t_irq();
 	puts_("npu\n");      t_npu();
 	puts_("modem port\n"); t_modem();
 	puts_("built-in storage\n"); t_emmc();
 	puts_("usb\n");      t_usb();
-	puts_("camera and display\n"); t_camera_display();
+	puts_("projector\n"); t_panel();
+	puts_("camera\n"); t_camera_display();
 	puts_(fails ? "RESULT: FAIL\n" : "RESULT: PASS\n");
 	puts_("checks "); hex(checks); puts_("\n");
 	R32(SYSCON) = fails ? 0xFA00 | (fails & 0xFF) : 0x3333;

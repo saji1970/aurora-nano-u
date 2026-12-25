@@ -15,6 +15,8 @@
 #define NPU      0x40000000ul
 #define DISPLAY  0x43000000ul
 #define CAMERA   0x43010000ul
+#define PANEL    0x43020000ul
+#define RAMCTL   0x10600000ul
 #define DRAM     0x80000000ul
 #define DTB_ADDR 0x87000000ul
 #define SPLASH   0x87F00000ul          /* start-up picture, 640 x 480 RGB565 */

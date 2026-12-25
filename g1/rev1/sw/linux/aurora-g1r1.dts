@@ -1,5 +1,5 @@
 /dts-v1/;
-/* Aurora G1 SoC, revision 1: simulation board (128 MB DRAM, eMMC, SD slot, 640x480 screen, 320x240 camera, USB modem). */
+/* Aurora G1 SoC, revision 1: simulation board (128 MB RAM, eMMC, SD slot, 640x480 projector, 320x240 camera, USB modem). */
 / {
 	#address-cells = <1>;
 	#size-cells = <1>;
@@ -138,11 +138,18 @@
 		};
 		display@43000000 {
 			compatible = "aurora,g1-display";
+			status = "disabled";		/* parallel RGB, for an FPGA board's HDMI */
 			reg = <0x43000000 0x1000>;
 			interrupts = <6>;
 			memory-region = <&dma_pool>;
 			/* 640x480 at 25 MHz, 59.5 Hz */
 			aurora,timing = <640 16 96 48  480 10 2 33  2>;
+		};
+		panel@43020000 {
+			compatible = "aurora,g1-panel";
+			reg = <0x43020000 0x1000>;
+			interrupts = <11>;
+			memory-region = <&dma_pool>;
 		};
 		camera@43010000 {
 			compatible = "aurora,g1-camera";

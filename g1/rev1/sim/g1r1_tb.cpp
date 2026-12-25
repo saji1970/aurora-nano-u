@@ -17,9 +17,10 @@
 //   It is a model: no radio. Its data link is on USB, see g1r1_usb_modem.h.
 // * Camera: a 320 x 240 RGB565 DVP sensor showing a street scene with a moving
 //   figure, pixel clock = clk / 4.
-// * Screen: every finished frame is kept; with --ppm the frame on screen when
-//   each --send-after line is about to be typed, or --shot-after TEXT has appeared, is written to PREFIX<n>.ppm, and
-//   the last one to PREFIXlast.ppm.
+// * Projector: see g1r1_panel.h. The fast model also has the parallel RGB screen.
+//   With --ppm the picture shown when each --send-after line is about to be typed,
+//   or --shot-after TEXT has appeared, is written to PREFIX<n>.ppm, and the last
+//   one to PREFIXlast.ppm.
 // The run ends when software writes the system controller (power off / result).
 #include <chrono>
 #include <cstdint>
@@ -32,6 +33,7 @@
 #include "Vg1r1_sim_top.h"
 #include "g1r1_emmc.h"
 #include "g1r1_hyperram.h"
+#include "g1r1_panel.h"
 #include "g1r1_usb_modem.h"
 #include "svdpi.h"
 #include "verilated.h"
@@ -258,7 +260,7 @@ int main(int argc, char **argv) {
     uint64_t max_cycles = 20000000000ull;
     std::deque<std::pair<std::string, std::string>> sends;
     std::string ppm; uint32_t strap = 0;
-    SdCard sd; Emmc emmc; Modem modem; Camera cam; Screen scr; UsbModem usb; HyperRam ram(dram);
+    SdCard sd; Emmc emmc; Modem modem; Camera cam; Screen scr; UsbModem usb; HyperRam ram(dram); Panel panel;
     for (int i = 1; i < argc; i++) {
         std::string a = argv[i];
         auto need = [&](int n) { if (i + n >= argc) { fprintf(stderr, "g1r1sim: %s needs %d argument(s)\n", a.c_str(), n); exit(2); } };
@@ -289,13 +291,13 @@ int main(int argc, char **argv) {
     auto *top = new Vg1r1_sim_top;
     top->clk = 0; top->rst_n = 0; top->uart_rx_valid = 0; top->modem_rx_valid = 0; top->sd_miso = 1;
     top->cam_vsync = 1; top->cam_href = 0; top->cam_pclk = 0; top->gpio_in = strap;
-    top->emmc_cmd_i = 1; top->emmc_dat_i = 0xFF;
+    top->emmc_cmd_i = 1; top->emmc_dat_i = 0xFF; top->disp_d_i = 0;
     top->usb_clk = 0; top->usb_dp_i = usb.dp(); top->usb_dm_i = usb.dm();
     top->ram_phase = 0; top->ram_dq_i = 0; top->ram_rwds_i = 0;
     for (int i = 0; i < 20; i++) { top->clk = !top->clk; top->eval(); }
     top->rst_n = 1;
 
-    std::string tail, typing; uint64_t next_type = 0, cyc = 0; int rc = 3, shots = 0; uint64_t shot_at = 0;
+    std::string tail, typing; uint64_t next_type = 0, cyc = 0; int rc = 3, shots = 0; uint64_t shot_at = 0;      // shot_at: clock
     int usb_phase = 0;
     auto ram_step = [&] {                    // once per quarter clock
         ram.step(top->ram_rst_n, top->ram_cs_n, top->ram_ck, top->ram_dq_oe, top->ram_dq_o, top->ram_rwds_oe, top->ram_rwds_o);
@@ -323,8 +325,8 @@ int main(int argc, char **argv) {
                 const std::string &p = sends.front().first;
                 if (tail.size() >= p.size() && tail.compare(tail.size() - p.size(), p.size(), p) == 0) {
                     typing = sends.front().second; sends.pop_front(); tail.clear(); next_type = cyc + 100000;
-                    // the screen first: wait for two whole frames that started after the prompt
-                    if (!ppm.empty() && scr.frames) { shot_at = scr.frames + 2; next_type = UINT64_MAX; }
+                    // the screen first, 40 ms later: time enough for two whole pictures
+                    if (!ppm.empty() && (panel.frames || scr.frames)) { shot_at = cyc + 2000000; next_type = UINT64_MAX; }
                 }
             }
         }
@@ -342,9 +344,12 @@ int main(int argc, char **argv) {
         emmc.step(top->emmc_clk, top->emmc_rst_n, top->emmc_cmd_oe, top->emmc_cmd_o, top->emmc_dat_oe, top->emmc_dat_o);
         top->emmc_cmd_i = emmc.cmd_i; top->emmc_dat_i = emmc.dat_i;
         cam.step(top);
-        if (top->pix_valid) {
-            scr.pixel(top->pix_de, top->pix_vsync, top->pix_rgb);
-            if (shot_at && scr.frames >= shot_at) { shot_at = 0; next_type = cyc; scr.save(ppm + std::to_string(shots++) + ".ppm"); }
+        if (top->pix_valid) scr.pixel(top->pix_de, top->pix_vsync, top->pix_rgb);
+        panel.step(top->disp_cs_n, top->disp_sck, top->disp_d_o, top->disp_d_oe); top->disp_d_i = panel.d_i;
+        if (shot_at && cyc >= shot_at) {
+            shot_at = 0; next_type = cyc;
+            std::string name = ppm + std::to_string(shots++) + ".ppm";
+            if (panel.frames) panel.save(name); else scr.save(name);
         }
         if (top->poweroff) {
             uint16_t code = top->sys_code; rc = (code == 0x5555 || code == 0x3333) ? 0 : 1;
@@ -355,7 +360,9 @@ int main(int argc, char **argv) {
     }
     double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
     if (cyc >= max_cycles) fprintf(stderr, "\ng1r1sim: stopped at max cycles\n");
-    if (!ppm.empty()) scr.save(ppm + "last.ppm");
+    if (!ppm.empty()) { scr.save(ppm + "rgb-last.ppm"); if (panel.frames) panel.save(ppm + "last.ppm"); }
+    fprintf(stderr, "g1r1sim: projector %llu pictures, %llu errors\n", (unsigned long long)panel.frames, (unsigned long long)panel.errors);
+    if (panel.errors) rc = 1;
     sd.save(); emmc.save();
     fprintf(stderr, "g1r1sim: %llu cycles, %.1f s, %.0f kcycles/s; %llu frames shown, %d camera frames, SD %llu reads %llu writes, %llu bad DRAM accesses\n",
             (unsigned long long)cyc, secs, cyc / secs / 1e3, (unsigned long long)scr.frames, cam.frame,

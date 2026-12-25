@@ -12,6 +12,7 @@
  * The picture at SPLASH goes on the screen as soon as it is loaded.
  */
 #include "../emmc.h"
+#include "../panel.h"
 
 static void puts_(const char *s) { while (*s) { if (*s == '\n') uart_putc(UART0, '\r'); uart_putc(UART0, *s++); } }
 static void hex(unsigned long v) { for (int i = 28; i >= 0; i -= 4) uart_putc(UART0, "0123456789abcdef"[(v >> i) & 15]); }
@@ -97,6 +98,8 @@ static uint32_t sum(uint32_t addr, uint32_t bytes)
 
 static void splash(void)
 {
+	if (panel_init() == 0x4010) panel_show(SPLASH, 1, 0);
+	if (R32(DISPLAY + 0x28) != 0x44535031) return;                                   /* FPGA board: a screen too */
 	R32(DISPLAY + 0x08) = SPLASH; R32(DISPLAY + 0x0C) = 1280;
 	R32(DISPLAY + 0x10) = 16 << 16 | 640; R32(DISPLAY + 0x14) = 48 << 16 | 96;       /* 640 x 480, 59.5 Hz */
 	R32(DISPLAY + 0x18) = 10 << 16 | 480; R32(DISPLAY + 0x1C) = 33 << 16 | 2;
