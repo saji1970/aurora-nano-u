@@ -11,6 +11,7 @@ the memory map and what is still missing. [docs/package.md](docs/package.md) has
 ```
 make test      # self test of every block, no OS (about 1 minute)
 make pins      # check the pin map against the design
+make image-test # the image block against a standard JPEG program
 make bootsrc   # the same test, started from built-in storage, then from the SD card
 make linux     # build OpenSBI, Linux 6.12, the drivers and the Aurora OS user space
 make boot      # power on, start Aurora OS from built-in storage, talk to it (see docs/boot-log.txt)
@@ -25,9 +26,9 @@ OpenSBI, Linux and BusyBox.
 | Directory | Contents |
 | --- | --- |
 | `rtl/` | the chip: `aurora_g1r1_soc.sv` is the top; NPU, audio, CLINT, system control and bus decoder are shared with revision 0 in `../rtl` |
-| `sim/` | test bench with models of DRAM, built-in storage, SD card, 5G modem (serial and USB), camera and screen |
+| `sim/` | test bench with pin-level models of the RAM chips and the projector, and models of built-in storage, SD card, modem (serial and USB) and camera |
 | `sw/bootrom`, `sw/baremetal` | boot ROM and self test |
-| `sw/linux` | device tree, kernel configuration, drivers for display, camera, built-in storage and NPU |
+| `sw/linux` | device tree, kernel configuration, drivers for projector, camera, image block, built-in storage and NPU |
 | `sw/os` | Aurora OS: init, assistant, HUD, modem, network, camera and NPU code |
 | `tools/command_centre.py` | a very small command centre to try the data link; `make boot` starts it |
 | `syn/` | FPGA size |
@@ -40,7 +41,8 @@ a trained detector.
 
 [docs/boot-log.txt](docs/boot-log.txt) is a complete `make boot`: power on, start
 from built-in storage, fifteen typed lines, clean power off. It took
-1 hour 46 minutes for 284 million clocks, which is under 6 seconds on a 50 MHz chip.
+2 hours 16 minutes for 447 million clocks, which is about 9 seconds on a 50 MHz chip. With
+the ideal memory used before the RAM controller it was 284 million.
 These screens were read back from the chip's display output:
 
 | | |
@@ -51,7 +53,7 @@ These screens were read back from the chip's display output:
 
 The photo as the command centre received it, over the chip's USB port:
 
-![photo received](docs/img/photo-received.png)
+![photo received](docs/img/photo-received.jpg)
 
 Known limits:
 

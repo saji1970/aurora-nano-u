@@ -15,7 +15,8 @@ spec stays as the long-term target.
 | --- | --- | --- |
 | CPU: CVA6, RV64GC, Sv39 MMU, 16 KB + 32 KB caches | open source, OpenHW Group, Solderpad 2.0 | yes, all of it; today only the configuration is ours (`rtl/g1r1_cva6_config_pkg.sv`) |
 | AXI bridge, atomics, memory arbiter | ours | yes |
-| Display controller, camera capture, SD/SPI, UART, PLIC, CLINT, audio, system control | ours | yes |
+| HyperBus RAM controller, projector port, image block (shrink, JPEG) | ours | yes |
+| Parallel display controller (FPGA only), camera capture, SD/SPI, UART, PLIC, CLINT, audio, system control | ours | yes |
 | AI engine: Aurora-Nano NPU | ours, same engine as the IHP test chip | yes |
 | GPU | empty slot | Vortex (open) on FPGA later |
 | 5G modem | separate certified module, bought | no, it is a sealed part |
@@ -49,11 +50,13 @@ every driver for our own blocks is ours.
    |   |  |  |                       |- SPI (SD slot), audio, GPIO        |
    |   |  |  |                       |- NPU, GPU slot                     |
    |   |  '--|--- camera capture ----|                                    |
-   |   '-----|--- display controller-|                                    |
+   |   |-----|--- projector port ----|                                    |
+   |   '-----|--- image block -------|                                    |
    |         |--- USB host ----------|                                    |
    |         |--- eMMC host ---------'                                    |
+   |     RAM controller                                                   |
    +---------|------------------------------------------------------------+
-     DRAM   eMMC   screen   camera   5G modem   SD slot   microphones, speaker
+     2 RAM chips   eMMC   projector   camera   modem   SD slot   microphones, speaker
 ```
 
 ## Memory map
@@ -70,10 +73,13 @@ every driver for our own blocks is ours.
 | `0x1030_0000` | SPI, SD card (SiFive register map) | 5 |
 | `0x1040_0000` | USB host (OHCI), 5G modem data | 9 |
 | `0x1050_0000` | eMMC host, built-in storage | 10 |
+| `0x1060_0000` | RAM controller status | |
 | `0x4000_0000` | NPU | 2 |
 | `0x4100_0000` | GPU slot | 4 |
-| `0x4300_0000` | display controller | 6 |
+| `0x4300_0000` | parallel display controller, FPGA only (`RGB=1`) | 6 |
 | `0x4301_0000` | camera capture | 7 |
+| `0x4302_0000` | projector port | 11 |
+| `0x4303_0000` | image block | 12 |
 | `0x8000_0000` | DRAM, cached | |
 | `0xC000_0000` | the same DRAM, uncached, for DMA buffers | |
 
@@ -107,7 +113,53 @@ from the card to a new board's storage is not written yet.
 The eMMC controller (`rtl/g1r1_emmc.sv`) and its Linux driver are ours. It uses
 8 data lines at 25 MHz, 25 MB/s at most; the faster eMMC modes are not there.
 
-## 5G modem
+## Memory
+
+`rtl/g1r1_hyperram.sv` drives two Infineon S80KS5122 RAM chips (64 MB each) on
+one 8-bit HyperBus. The bus runs at the chip clock with data on both edges:
+100 MB/s at most at 50 MHz, shared by everything on the chip. No PLL is
+needed; two quarter-period delays shift the clock and the RAM's strobe. They are
+simple cells in the design today and have to be set for the real process.
+
+In simulation the chips are a model at the pins (`sim/g1r1_hyperram.h`) that
+checks the main data sheet rules. The model is ours, not the maker's.
+`HYPERRAM=0` gives a plain 64-bit port instead, for an FPGA board's own memory.
+
+## Projector port
+
+`rtl/g1r1_panel.sv` reads the picture from RAM and sends it to a green 640 x 480
+micro-LED projector over four data lines. A full picture takes 12.3 ms at 50 MHz.
+The projector keeps the picture, so nothing is sent while it stays the same.
+
+- The commands follow public descriptions of the JBD 0.13 inch panel. The maker's
+  data sheet is not public, and the layout of pixels on four lines is our
+  assumption. It must be checked against the data sheet.
+- **JBD is a Chinese company**, and the glasses are to avoid Chinese suppliers. A
+  different projector needs different commands here, and possibly another port
+  altogether. Reading the picture from RAM stays the same.
+- The candidate is a Himax colour LCoS panel, 720 x 720; its interface is not
+  public. If it does not keep the picture itself, the chip must send every frame:
+  62 MB/s at 60 frames a second in 16-bit colour, most of what the RAM can give.
+
+## Image block
+
+`rtl/g1r1_image.sv` shrinks a picture by 1, 2, 4 or 8 and writes it as RGB565 or
+as JPEG. Compared with Pillow, the JPEG quality is the same to 0.1 dB
+(`make image-test`). A 1920 x 1080 test picture took 76 ms at 50 MHz and went
+from 4.1 MB to 121 KB. Aurora OS uses it for saved and sent photos through
+`/dev/aurora-image`.
+
+It takes RGB565. A sensor that gives raw data needs one more stage in front
+(colour from the raw pattern, white balance, exposure), which is not written.
+
+## Why one core
+
+A second to sixth core would share the same 100 MB/s of RAM, and each one adds
+about the size of the present core to a chip that already needs about 34 mm2 in
+130 nm. The work on large pictures is done by the image block instead, and
+recognition and stitching run on the command centre computer.
+
+## Modem
 
 The modem is a certified module next to the chip, with two connections.
 
@@ -116,8 +168,13 @@ The modem is a certified module next to the chip, with two connections.
 - USB carries mobile data. The chip has a USB 1.1 host (SpinalHDL's OHCI core,
   MIT licence, with our bus glue), run by the stock Linux driver. The modem shows
   up as a network adapter (CDC-ECM, a standard class; a module must offer it).
-  12 Mbit/s is the limit of USB 1.1. That is enough for messages and
-  pictures and for one compressed video stream, not for several.
+  12 Mbit/s is the limit of USB 1.1. We measured 8.7 Mbit/s of data towards the
+  modem in simulation, 6.7 before the port got a read-ahead buffer.
+- That is more than the LTE Cat 1 modem planned for the slim arms can upload
+  (5 Mbit/s), so the modem is the limit, not USB. High-speed USB would need an
+  outside PHY chip with 12 more pins, for which the routed board has no room, and
+  a host controller we have not found as open source. It becomes worth it
+  with a faster modem.
 
 `report` and `send photo` post to a command centre over plain HTTP. There is **no
 encryption and no login**, so this is a test of the link and nothing more.
@@ -127,15 +184,15 @@ In simulation the network behind the modem is libslirp, and the command centre i
 ## Size, and the steps to hardware
 
 Logic size from Yosys for a Xilinx 7-series FPGA (`make fpga-size`, synthesis
-only, no place and route): about 107,500 LUTs, 38 DSP blocks and 25 block RAMs.
-Most of it is the CPU core with its floating-point unit. USB and built-in storage added about 5,500 LUTs.
+only, no place and route): about 109,000 LUTs, 61 DSP blocks and 25 block RAMs.
+Most of it is the CPU core with its floating-point unit. The image block itself is about 2,200 LUTs without its DCT parts.
 Yosys is usually larger than the vendor tool, so treat it as an upper estimate.
 
 | Step | What it gives | Cost and state |
 | --- | --- | --- |
 | 1. Simulation | everything works, very slowly: one second on the chip takes about 10 to 15 minutes | free, **done** |
-| 2. FPGA board | the same chip in real time, around 50 MHz, with a real screen, camera and modem | a board with at least 135,000 LUTs. The Arty A7-100T (63,400 LUTs) is too small. The Digilent Nexys Video (134,600 LUTs, HDMI, 512 MB DDR3) should fit, but tightly; Farnell UK lists it at GBP 535. The Genesys 2 (203,800 LUTs) has room, and upstream CVA6 already runs Linux on it. Still to do: DRAM controller, HDMI output, timing closure |
-| 3. 130 nm test chip | our own silicon that boots Linux | Basilisk needed 34 mm2. At the EUR 1,000 to 1,500 per mm2 IHP quotes for open-source designs, that is roughly EUR 34,000 to 51,000 for the run, before package and board. Needs HyperRAM instead of DDR |
+| 2. FPGA board | the same chip in real time, around 50 MHz, with a real screen, camera and modem | a board with at least 135,000 LUTs. The Arty A7-100T (63,400 LUTs) is too small. The Digilent Nexys Video (134,600 LUTs, HDMI, 512 MB DDR3) should fit, but tightly; Farnell UK lists it at GBP 535. The Genesys 2 (203,800 LUTs) has room, and upstream CVA6 already runs Linux on it. Still to do: DRAM controller for the board's memory, HDMI output, timing closure |
+| 3. 130 nm test chip | our own silicon that boots Linux | Basilisk needed 34 mm2. At the EUR 1,000 to 1,500 per mm2 IHP quotes for open-source designs, that is roughly EUR 34,000 to 51,000 for the run, before package and board. |
 | 4. Product chip | phone-class speed, low power | a newer process and licensed memory, camera and display interfaces: millions, see the [6 nm spec](../../docs/aurora-g1-soc-spec.md) |
 
 ## What a real product still needs
@@ -143,8 +200,10 @@ Yosys is usually larger than the vendor tool, so treat it as an upper estimate.
 | Missing | Why it matters | Way forward |
 | --- | --- | --- |
 | Speed | one simple core at tens of MHz (FPGA, 130 nm). A Raspberry Pi 4 has four faster cores at 1.5 GHz | more cores and a newer process, or keep the heavy work on the command-centre server |
-| DRAM interface | the chip has a memory port, not a DRAM controller | LiteDRAM on FPGA; HyperRAM on a 130 nm chip (as Basilisk does); licensed LPDDR at newer nodes |
-| Fast USB | live video over 5G needs more than 12 Mbit/s | USB 2.0 host with an external PHY chip |
+| Faster memory | 100 MB/s limits everything on the chip, and more cores would not help | wider or faster RAM bus; LiteDRAM on FPGA; licensed LPDDR at newer nodes |
+| Raw camera data | the likely sensors give raw data, not finished colour | a raw-to-colour stage in front of the image block |
+| Live video | the image block makes single JPEG pictures, not a video stream | motion JPEG at a low rate first |
+| Fast USB | only with a modem faster than LTE Cat 1 | USB 2.0 host with an external PHY chip |
 | Several cameras, video decoding | the 360 degree view | stitch on the server, send one stream; hardware decoder is licensed IP |
 | MIPI camera and display links | small sensors and micro-displays | bridge chips on the board first |
 | GPU | 3D graphics | the HUD is drawn by the CPU; Vortex later |

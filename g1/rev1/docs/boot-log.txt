@@ -5,8 +5,8 @@ Aurora G1 rev 1 boot ROM
 boot: built-in storage
   87f00000, bytes 00096000
   80000000, bytes 00042c28
-  80200000, bytes 006df430
-  87000000, bytes 00000f59
+  80200000, bytes 006bb5c8
+  87000000, bytes 00001048
 
 OpenSBI v1.6
    ____                    _____ ____ _____
@@ -69,7 +69,7 @@ Boot HART MHPM Info         : 6 (0x000001f8)
 Boot HART Debug Triggers    : 0 triggers
 Boot HART MIDELEG           : 0x0000000000000222
 Boot HART MEDELEG           : 0x000000000000b109
-Linux version 6.12.0-aurora (root@vm) (riscv64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.42) #7 Thu Dec 24 21:54:47 UTC 2026
+Linux version 6.12.0-aurora (root@vm) (riscv64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.42) #9 Fri Dec 25 11:18:04 UTC 2026
 Machine model: Aurora G1 rev 1
 SBI specification v2.0 detected
 SBI implementation ID=0x1 Version=0x10006
@@ -90,7 +90,7 @@ Reserved memory: created DMA memory pool at 0x00000000c7200000, size 13 MiB
 OF: reserved mem: initialized node dma@c7200000, compatible id shared-dma-pool
 OF: reserved mem: 0x00000000c7200000..0x00000000c7efffff (13312 KiB) nomap non-reusable dma@c7200000
 
-g1r1sim: screen 640x480 -> screen0.ppm
+g1r1sim: projector -> screen0.ppm
 Zone ranges:
   DMA32    [mem 0x0000000080000000-0x0000000086ffffff]
   Normal   empty
@@ -120,7 +120,7 @@ pid_max: default: 32768 minimum: 301
 Mount-cache hash table entries: 512 (order: 0, 4096 bytes, linear)
 Mountpoint-cache hash table entries: 512 (order: 0, 4096 bytes, linear)
 ASID allocator using 16 bits (65536 entries)
-Memory: 103904K/114688K available (3016K kernel code, 691K rwdata, 904K rodata, 2419K init, 335K bss, 9860K reserved, 0K cma-reserved)
+Memory: 104048K/114688K available (3020K kernel code, 693K rwdata, 907K rodata, 2268K init, 335K bss, 9716K reserved, 0K cma-reserved)
 devtmpfs: initialized
 DMA: default coherent area is set
 clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns
@@ -128,7 +128,7 @@ futex hash table entries: 256 (order: 0, 6144 bytes, linear)
 NET: Registered PF_NETLINK/PF_ROUTE protocol family
 DMA: preallocated 128 KiB GFP_KERNEL pool for atomic allocations
 DMA: preallocated 128 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
-cpu0: Ratio of byte access time to unaligned word access is 0.01, unaligned accesses are slow
+cpu0: Ratio of byte access time to unaligned word access is 0.02, unaligned accesses are slow
 platform soc: Fixed dependency cycle(s) with /soc/interrupt-controller@c000000
 platform soc: Fixed dependency cycle(s) with /soc/interrupt-controller@c000000
 usbcore: registered new interface driver usbfs
@@ -165,7 +165,7 @@ ohci-platform 10400000.usb: new USB bus registered, assigned bus number 1
 ohci-platform 10400000.usb: irq 4, io mem 0x10400000
 mmc_spi spi0.0: SD/MMC host mmc1, no WP, no poweroff, cd polling
 aurora-npu 40000000.npu: Aurora-Nano NPU ready
-aurora-fb 43000000.display: assigned reserved memory node dma@c7200000
+aurora-panel 43020000.panel: assigned reserved memory node dma@c7200000
 usb usb1: New USB device found, idVendor=1d6b, idProduct=0001, bcdDevice= 6.12
 usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1
 usb usb1: Product: Generic Platform OHCI controller
@@ -173,106 +173,111 @@ usb usb1: Manufacturer: Linux 6.12.0-aurora ohci_hcd
 usb usb1: SerialNumber: 10400000.usb
 hub 1-0:1.0: USB hub found
 hub 1-0:1.0: 1 port detected
-aurora-fb 43000000.display: fb0: 640x480 RGB565
+aurora-panel 43020000.panel: fb0: 640x480 micro-LED projector, keeping the start-up picture
+aurora-image 43030000.image: assigned reserved memory node dma@c7200000
+aurora-image 43030000.image: image block ready
 aurora-cam 43010000.camera: assigned reserved memory node dma@c7200000
 aurora-cam 43010000.camera: video0: 320x240 RGB565
 NET: Registered PF_PACKET protocol family
 clk: Disabling unused clocks
-Freeing unused kernel image (initmem) memory: 2416K
+Freeing unused kernel image (initmem) memory: 2264K
 Kernel memory protection not selected by kernel config.
 Run /init as init process
 aurora-init: Aurora OS starting
 mmc0: new MMC card at address 0001
 mmcblk0: mmc0:0001 AURG1E 48.0 MiB
- mmcblk0: p1
 usb 1-1: new full-speed USB device number 2 using ohci-platform
-EXT4-fs (mmcblk0p1): mounted filesystem 9e2909dc-07e8-4a08-9532-778739f638c8 r/w with ordered data mode. Quota mode: disabled.
+ mmcblk0: p1
+EXT4-fs (mmcblk0p1): mounted filesystem 9b9be47e-107f-41ec-859e-0b3572d849a2 r/w with ordered data mode. Quota mode: disabled.
 aurora-init: storage mounted on /data
 
 Aurora OS on the Aurora G1 (RISC-V)
-5G: searching for a network.
-Hello. Say "help" for what I can do.
 usb 1-1: New USB device found, idVendor=1209, idProduct=0001, bcdDevice= 1.00
 usb 1-1: New USB device strings: Mfr=1, Product=2, SerialNumber=0
 usb 1-1: Product: 5G modem model
 usb 1-1: Manufacturer: Aurora
 cdc_ether 1-1:1.0 eth0: register 'cdc_ether' at usb-10400000.usb-1, CDC Ethernet Device, 02:00:5e:10:5a:01
+5G: searching for a network.
+Hello. Say "help" for what I can do.
 aurora> 
-g1r1sim: screen 640x480 -> screen1.ppm
+g1r1sim: projector -> screen1.ppm
 status
 Aurora OS, Linux 6.12.0-aurora on riscv64
-Up 1.9 s, 93 MB of memory free
+Up 3.2 s, 94 MB of memory free
 Storage: 10072 KB free
 NPU: self test passed
 aurora> 
-g1r1sim: screen 640x480 -> screen2.ppm
+g1r1sim: projector -> screen2.ppm
 find red
-Found something red, on the right.
+Found something red, ahead.
 aurora> 
-g1r1sim: screen 640x480 -> screen3.ppm
+g1r1sim: projector -> screen3.ppm
 take a photo
-Saved /data/photos/photo001.ppm
+Saved /data/photos/photo001.jpg, 8 KB
 aurora> 
-g1r1sim: screen 640x480 -> screen4.ppm
+g1r1sim: projector -> screen4.ppm
 note check the north gate
 Noted: check the north gate
 aurora> 
-g1r1sim: screen 640x480 -> screen5.ppm
+g1r1sim: projector -> screen5.ppm
 text +15550100 all clear at gate 2
 Send this: "+15550100 all clear at gate 2"? Say yes or no.
 aurora> 
-g1r1sim: screen 640x480 -> screen6.ppm
+g1r1sim: projector -> screen6.ppm
 yes
 
 [modem model: SMS to "+15550100": "all clear at gate 2"]
 Sent to +15550100.
 aurora> 
-g1r1sim: screen 640x480 -> screen7.ppm
+g1r1sim: projector -> screen7.ppm
 signal
 5G: TEST NETWORK, 4 of 4 bars.
 Mobile data: connected, address 10.0.2.15.
 aurora> 
-g1r1sim: screen 640x480 -> screen8.ppm
+g1r1sim: projector -> screen8.ppm
 report all quiet at gate 2
 Send this: "all quiet at gate 2"? Say yes or no.
 aurora> 
-g1r1sim: screen 640x480 -> screen9.ppm
+g1r1sim: projector -> screen9.ppm
 yes
-23:25:06 report all quiet at gate 2
+13:13:32 report all quiet at gate 2
 Command centre: Unit 2 is at the north gate.
 aurora> 
-g1r1sim: screen 640x480 -> screen10.ppm
+g1r1sim: projector -> screen10.ppm
 send photo
 send photo? Say yes or no.
 aurora> 
-g1r1sim: screen 640x480 -> screen11.ppm
+g1r1sim: projector -> screen11.ppm
 yes
-23:32:40 photo photo001.bmp
+13:19:19 photo photo001.jpg
 Command centre: received.
 aurora> 
-g1r1sim: screen 640x480 -> screen12.ppm
+g1r1sim: projector -> screen12.ppm
 what time is it
 It is 2026-12-24 18:30.
 aurora> 
-g1r1sim: screen 640x480 -> screen13.ppm
+g1r1sim: projector -> screen13.ppm
 notes
 1. check the north gate
 aurora> 
-g1r1sim: screen 640x480 -> screen14.ppm
+g1r1sim: projector -> screen14.ppm
 power off
 power off? Say yes or no.
 aurora> 
-g1r1sim: screen 640x480 -> screen15.ppm
+g1r1sim: projector -> screen15.ppm
 yes
 Goodbye.
-EXT4-fs (mmcblk0p1): unmounting filesystem 9e2909dc-07e8-4a08-9532-778739f638c8.
+EXT4-fs (mmcblk0p1): unmounting filesystem 9b9be47e-107f-41ec-859e-0b3572d849a2.
 aurora-init: power off
 mmc0: unspecified timeout for CMD6 - use generic
 reboot: Power down
 
 g1r1sim: syscon code 0x5555 -> PASS / power off
 
-g1r1sim: screen 640x480 -> screenlast.ppm
-g1r1sim: 283813362 cycles, 6344.7 s, 45 kcycles/s; 334 frames shown, 373 camera frames, SD 0 reads 0 writes, 0 bad DRAM accesses
-g1r1sim: eMMC 15901 blocks read, 688 written, 0 CRC errors
-g1r1sim: USB modem: 120 frames from the chip, 120 to the chip, 0 CRC errors
+g1r1sim: projector -> screenlast.ppm
+g1r1sim: projector 20 pictures, 0 errors
+g1r1sim: 446657970 cycles, 8142.7 s, 55 kcycles/s; 0 frames shown, 587 camera frames, SD 0 reads 0 writes, 0 bad DRAM accesses
+g1r1sim: RAM 15270549 bursts, 16.5 bytes each, longest 2860 ns, 0 rules broken
+g1r1sim: eMMC 15614 blocks read, 248 written, 0 CRC errors
+g1r1sim: USB modem: 18 frames from the chip, 20 to the chip, 0 CRC errors; 9675 bytes from the chip, 0 packets sent twice
+exit 0
