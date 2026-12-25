@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: GPL-2.0
+menu "Aurora G1 SoC"
+
+config AURORA_G1
+	bool "Aurora G1 SoC"
+	depends on OF && RISCV
+	select DMA_GLOBAL_POOL
+	help
+	  Drivers without a memory region of their own, such as the USB host,
+	  take uncached memory from the pool marked linux,dma-default.
+
+config AURORA_MMC
+	bool "Aurora G1 built-in storage (eMMC)"
+	depends on OF && MMC
+
+config AURORA_NPU
+	bool "Aurora-Nano NPU"
+	depends on OF
+
+config AURORA_FB
+	bool "Aurora G1 parallel RGB display (FPGA board)"
+	depends on OF && FB
+	select FB_DMAMEM_HELPERS
+
+config AURORA_PANEL
+	bool "Aurora G1 projector port"
+	depends on OF && FB
+	select FB_DMAMEM_HELPERS
+
+config AURORA_IMAGE
+	bool "Aurora G1 image block (shrink, JPEG)"
+	depends on OF
+
+config AURORA_CAM
+	bool "Aurora G1 camera capture"
+	depends on OF && VIDEO_DEV
+	select VIDEOBUF2_DMA_CONTIG
+
+endmenu

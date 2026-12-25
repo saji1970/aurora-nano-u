@@ -1,0 +1,242 @@
+#!/usr/bin/env python3
+"""Package and pin map of the Aurora G1 rev 1 chip. The one place to change it.
+
+    python3 tools/pinmap.py          write docs/pins.csv and docs/img/pinmap.png, then check
+    python3 tools/pinmap.py --check  only check, also that docs/pins.csv is up to date
+
+Package: 256 balls, 16 x 16, 0.8 mm pitch, 13 x 13 mm (KiCad footprint
+TFBGA-256_13x13mm_Layout16x16_P0.8mm). Seen from above: A1 is top left, columns
+run right, rows run down. Coordinates in the CSV are from the package centre,
+x right and y down, in mm, as in KiCad.
+"""
+import csv, io, os, re, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+CSV, PNG = os.path.join(ROOT, "docs/pins.csv"), os.path.join(ROOT, "docs/img/pinmap.png")
+ROWS, N, PITCH = "ABCDEFGHJKLMNPRT", 16, 0.8
+
+RTL, PART, TODO = "in the design", "partly", "to build"
+
+# name, direction (I, O, IO, OD = open drain), bank, connects to, port in aurora_g1r1_soc.sv, state, note
+S = {}
+def pin(name, d, bank, to, rtl="", state=TODO, note=""):
+    assert name not in S, name
+    S[name] = (d, bank, to, rtl, state, note)
+
+# memory: one bus, both chips on it, one select each
+for i in range(8): pin(f"MEM_DQ{i}", "IO", "VDDIO_MEM", f"RAM 1 and 2 DQ{i}", f"ram_dq_o[{i}] ram_dq_oe ram_dq_i[{i}]", RTL)
+pin("MEM_RWDS", "IO", "VDDIO_MEM", "RAM 1 and 2 RWDS", "ram_rwds_o ram_rwds_oe ram_rwds_i", RTL)
+pin("MEM_CK", "O", "VDDIO_MEM", "RAM 1 and 2 CK", "ram_ck", RTL)
+pin("MEM_CK_N", "O", "VDDIO_MEM", "RAM 1 and 2 CK#", "ram_ck_n", RTL, "optional on the RAM side")
+pin("MEM_CS0_N", "O", "VDDIO_MEM", "RAM 1 CS#", "ram_cs_n[0]", RTL)
+pin("MEM_CS1_N", "O", "VDDIO_MEM", "RAM 2 CS#", "ram_cs_n[1]", RTL)
+pin("MEM_RST_N", "O", "VDDIO_MEM", "RAM 1 and 2 RESET#", "ram_rst_n", RTL)
+# built-in storage
+pin("EMMC_CLK", "O", "VDDIO_EMMC", "eMMC CLK", "emmc_clk", RTL)
+pin("EMMC_CMD", "IO", "VDDIO_EMMC", "eMMC CMD", "emmc_cmd_i emmc_cmd_o emmc_cmd_oe", RTL, "pull-up on the board")
+for i in range(8): pin(f"EMMC_D{i}", "IO", "VDDIO_EMMC", f"eMMC DAT{i}", f"emmc_dat_i[{i}] emmc_dat_o[{i}] emmc_dat_oe", RTL, "pull-up on the board")
+pin("EMMC_RST_N", "O", "VDDIO_EMMC", "eMMC RST_n", "emmc_rst_n", RTL)
+# modem
+U = "the design has the UART's byte side; the serial line logic goes in the pad ring"
+pin("MODEM_TX", "O", "VDDIO_MODEM", "modem MAIN_RXD", "modem_tx_valid modem_tx_data modem_tx_ready modem_divisor", PART, U)
+pin("MODEM_RX", "I", "VDDIO_MODEM", "modem MAIN_TXD", "modem_rx_valid modem_rx_data", PART, U)
+pin("MODEM_RTS_N", "O", "VDDIO_MODEM", "modem MAIN_RTS", note="flow control is not in the design")
+pin("MODEM_CTS_N", "I", "VDDIO_MODEM", "modem MAIN_CTS", note="flow control is not in the design")
+pin("MODEM_DTR_N", "O", "VDDIO_MODEM", "modem MAIN_DTR", "gpio_out[13]", RTL)
+pin("MODEM_RI_N", "I", "VDDIO_MODEM", "modem MAIN_RI", "gpio_in[12]", PART, "no interrupt yet, must be polled")
+pin("MODEM_STATUS", "I", "VDDIO_MODEM", "modem STATUS", "gpio_in[11]", RTL)
+pin("MODEM_PWRKEY", "O", "VDDIO_MODEM", "transistor that pulls modem PWRKEY low", "gpio_out[14]", RTL, "high = key pressed; low at reset")
+pin("MODEM_RESET", "O", "VDDIO_MODEM", "transistor that pulls modem RESET_N low", "gpio_out[15]", RTL, "high = reset; low at reset")
+H = "3.3 V only; 90 ohm pair, 15 k pull-down each, common-mode choke as in the modem's guide"
+pin("USB_DP", "IO", "VDD_USB", "modem USB_DP", "usb_dp_i usb_dp_o usb_dp_oe", RTL, H)
+pin("USB_DM", "IO", "VDD_USB", "modem USB_DM", "usb_dm_i usb_dm_o usb_dm_oe", RTL, H)
+# front: camera, projector, microphones
+C = "needs two flip-flops in the pad ring"
+pin("CAM_PCLK", "I", "VDDIO_FRONT", "camera PCLK", "cam_pclk", RTL, C + "; at most a quarter of the chip clock, 12 MHz")
+pin("CAM_VSYNC", "I", "VDDIO_FRONT", "camera VSYNC", "cam_vsync", RTL, C)
+pin("CAM_HREF", "I", "VDDIO_FRONT", "camera HREF", "cam_href", RTL, C)
+for i in range(8): pin(f"CAM_D{i}", "I", "VDDIO_FRONT", f"camera D{i} (the upper 8 of a 10-bit sensor)", f"cam_data[{i}]", RTL, C)
+pin("CAM_XCLK", "O", "VDDIO_FRONT", "camera XCLK", note="24 MHz, half the chip clock")
+pin("CAM_RST_N", "O", "VDDIO_FRONT", "camera RESETB", "gpio_out[18]", RTL)
+pin("CAM_PWR_EN", "O", "VDDIO_FRONT", "switch for the camera supply", "gpio_out[17]", RTL,
+    "wire the privacy light to the switched supply, so software cannot run the camera with the light off; low at reset")
+pin("CAM_SCL", "OD", "VDDIO_FRONT", "camera SIOC", "gpio_out[21] gpio_in[21]", PART, "GPIO has no direction control yet; pull-up on the board")
+pin("CAM_SDA", "OD", "VDDIO_FRONT", "camera SIOD", "gpio_out[22] gpio_in[22]", PART, "GPIO has no direction control yet; pull-up on the board")
+pin("DISP_SCK", "O", "VDDIO_FRONT", "projector QSPI clock", "disp_sck", RTL)
+pin("DISP_CS_N", "O", "VDDIO_FRONT", "projector QSPI select", "disp_cs_n", RTL)
+for i in range(4): pin(f"DISP_D{i}", "IO", "VDDIO_FRONT", f"projector QSPI data {i}", f"disp_d_o[{i}] disp_d_oe[{i}] disp_d_i[{i}]", RTL)
+pin("DISP_RST_N", "O", "VDDIO_FRONT", "projector reset", "gpio_out[19]", RTL)
+pin("DISP_TE", "I", "VDDIO_FRONT", "projector frame sync, if it has one", "gpio_in[20]", RTL)
+pin("MIC_CLK", "O", "VDDIO_FRONT", "both microphones, clock", "pdm_clk", RTL)
+pin("MIC_DAT", "I", "VDDIO_FRONT", "both microphones, data", "pdm_dat", PART, "the design reads one microphone; the second shares the line on the other clock edge")
+# everything else
+pin("CLK48", "I", "VDDIO_SYS", "48 MHz oscillator, 500 ppm or better", "clk usb_clk", PART, "one clock for chip and USB, so no PLL; the design is tested at 50 MHz")
+pin("RST_N", "I", "VDDIO_SYS", "reset from the power chip", "rst_n", RTL)
+pin("POWER_OFF", "O", "VDDIO_SYS", "power chip, switch everything off", "poweroff", RTL)
+for i in range(2): pin(f"BOOT{i}", "I", "VDDIO_SYS", "test point, pull-down", f"gpio_in[{i}]", RTL, "00 = start from built-in storage, 01 = SD card")
+for i, b in enumerate(("POWER", "VOL_UP", "VOL_DOWN", "HOME", "BACK", "ENTER")):
+    pin(f"KEY_{b}_N", "I", "VDDIO_SYS", "button to ground, pull-up", f"gpio_in[{i+2}]", PART, "no interrupt and no Linux key driver yet")
+pin("SD_SCK", "O", "VDDIO_SYS", "SD card pads for the first installation, CLK", "sd_sck", RTL)
+pin("SD_MOSI", "O", "VDDIO_SYS", "SD CMD", "sd_mosi", RTL)
+pin("SD_MISO", "I", "VDDIO_SYS", "SD DAT0", "sd_miso", RTL)
+pin("SD_CS_N", "O", "VDDIO_SYS", "SD DAT3", "sd_cs_n", RTL)
+pin("CON_TX", "O", "VDDIO_SYS", "test point, console", "uart_tx_valid uart_tx_data uart_tx_ready uart_divisor", PART, U)
+pin("CON_RX", "I", "VDDIO_SYS", "test point, console", "uart_rx_valid uart_rx_data", PART, U)
+for n, d in (("TCK", "I"), ("TMS", "I"), ("TDI", "I"), ("TDO", "O"), ("TRST_N", "I")):
+    pin("JTAG_" + n, d, "VDDIO_SYS", "test point", note="the CPU's debug input is tied off today")
+pin("SPK_BCLK", "O", "VDDIO_SYS", "speaker amplifier BCLK", "i2s_bclk", RTL)
+pin("SPK_LRCLK", "O", "VDDIO_SYS", "speaker amplifier LRCLK", "i2s_lrclk", RTL)
+pin("SPK_DAT", "O", "VDDIO_SYS", "speaker amplifier DIN", "i2s_sdo", RTL)
+pin("SPK_EN", "O", "VDDIO_SYS", "speaker amplifier SD_MODE", "gpio_out[16]", RTL)
+pin("I2C_SCL", "OD", "VDDIO_SYS", "touchpad, gyro, power chip", "gpio_out[23] gpio_in[23]", PART, "GPIO has no direction control yet; pull-up on the board")
+pin("I2C_SDA", "OD", "VDDIO_SYS", "touchpad, gyro, power chip", "gpio_out[24] gpio_in[24]", PART, "GPIO has no direction control yet; pull-up on the board")
+for n, b, t in (("TOUCH_INT", 8, "touchpad ready"), ("GYRO_INT", 9, "gyro INT1"), ("POWER_INT", 10, "power chip interrupt")):
+    pin(n, "I", "VDDIO_SYS", t, f"gpio_in[{b}]", PART, "no interrupt yet, must be polled")
+for i in range(25, 31):
+    card = i in (26, 27)      # two links on the compute card say which chip it carries
+    pin(f"GPIO{i}", "IO", "VDDIO_SYS", f"compute card ID link {i - 26}" if card else "spare", f"gpio_out[{i}] gpio_in[{i}]", PART,
+        "GPIO has no direction control yet" + ("; use as an input only" if card else ""))
+
+# ports of the chip design that do not reach a ball, and why
+INSIDE = {
+    "mem_": "FPGA and fast simulation only (HYPERRAM=0)", "ram_phase": "FPGA and simulation only; delay cells on the chip",
+    "pix_": "parallel RGB, FPGA and simulation only (RGB=1)",
+    "reboot": "resets the chip inside", "sys_code": "simulation only",
+}
+
+# Ball order per side, two rows deep, outermost ball first. Each side faces the parts it serves on the
+# glasses board: west the front flex, east the memory, storage and modem, south the arm flex and modem.
+WEST = ("DISP_SCK DISP_CS_N DISP_D0 DISP_D1 DISP_D2 DISP_D3 DISP_RST_N DISP_TE MIC_CLK MIC_DAT CAM_PWR_EN CAM_RST_N "
+        "CAM_SCL CAM_SDA CAM_XCLK - CAM_PCLK - CAM_VSYNC CAM_HREF CAM_D7 CAM_D6 CAM_D5 CAM_D4 CAM_D3 CAM_D2 CAM_D1 CAM_D0 - - - -").split()
+EAST = ("MEM_RST_N MEM_CS0_N MEM_DQ0 MEM_DQ1 MEM_DQ2 MEM_DQ3 MEM_CK MEM_CK_N MEM_RWDS MEM_CS1_N MEM_DQ4 MEM_DQ5 MEM_DQ6 MEM_DQ7 "
+        "EMMC_D0 EMMC_D1 EMMC_D2 EMMC_D3 EMMC_CLK - EMMC_CMD EMMC_RST_N EMMC_D4 EMMC_D5 EMMC_D6 EMMC_D7 "
+        "MODEM_TX MODEM_RX MODEM_RTS_N MODEM_CTS_N MODEM_DTR_N MODEM_RI_N").split()
+NORTH = ("KEY_POWER_N KEY_VOL_UP_N KEY_VOL_DOWN_N KEY_HOME_N KEY_BACK_N KEY_ENTER_N BOOT0 BOOT1 CON_TX CON_RX SD_SCK SD_MOSI "
+         "SD_MISO SD_CS_N JTAG_TCK JTAG_TMS JTAG_TDI JTAG_TDO JTAG_TRST_N POWER_OFF RST_N - CLK48 -").split()
+SOUTH = ("I2C_SCL I2C_SDA TOUCH_INT SPK_EN SPK_BCLK SPK_LRCLK SPK_DAT GYRO_INT POWER_INT GPIO25 GPIO26 GPIO27 GPIO28 GPIO29 GPIO30 - "
+         "MODEM_STATUS MODEM_PWRKEY MODEM_RESET - USB_DP USB_DM - -").split()           # "-" is ground
+
+SUPPLY = {
+    "VDD": "core supply, 1.2 V on a 130 nm chip", "VSS": "ground",
+    "VDDIO_MEM": "pads of the RAM bus", "VDDIO_EMMC": "pads of the eMMC", "VDDIO_MODEM": "pads of the modem's signals",
+    "VDDIO_FRONT": "pads of camera, projector and microphones", "VDDIO_SYS": "pads of everything else", "VDD_USB": "USB pads, always 3.3 V",
+}
+FAST = re.compile(r"MEM_|EMMC_(CLK|CMD|D)|CAM_(PCLK|XCLK|D)|DISP_(SCK|D)|USB_|CLK48|SPK_BCLK")
+
+def balls():
+    """{(row, column) from 0: name}"""
+    b = {}
+    def put(cells, names):
+        assert len(cells) == len(names), (len(cells), len(names))
+        for c, n in zip(cells, names):
+            assert c not in b; b[c] = "VSS" if n == "-" else n
+    put([(r, c) for r in range(N) for c in (0, 1)], WEST)
+    put([(r, c) for r in range(N) for c in (15, 14)], EAST)
+    put([(r, c) for c in range(2, 14) for r in (0, 1)], NORTH)
+    put([(r, c) for c in range(2, 14) for r in (15, 14)], SOUTH)
+    for r in range(2, 14):
+        for c in range(2, 14):
+            ring3 = r in (2, 13) or c in (2, 13)
+            if ring3 and (r + c) % 2:
+                if c == 13 and r != 13: n = "VDDIO_MEM" if r < 7 else "VDDIO_EMMC"
+                elif c == 2: n = "VDDIO_FRONT"
+                elif r == 13: n = "VDD_USB" if c == 12 else "VDDIO_MODEM" if c >= 9 else "VDDIO_SYS"
+                else: n = "VDDIO_SYS"
+            else:
+                n = "VDD" if 5 <= r <= 10 and 5 <= c <= 10 and (r + c) % 2 == 0 else "VSS"
+            b[r, c] = n
+    return b
+
+def table(b):
+    out = io.StringIO()
+    w = csv.writer(out, lineterminator="\n")
+    w.writerow("ball x_mm y_mm name direction supply connects_to state rtl_port note".split())
+    for (r, c), n in sorted(b.items()):
+        xy = [f"{(c - 7.5) * PITCH:.1f}", f"{(r - 7.5) * PITCH:.1f}"]
+        if n in SUPPLY: w.writerow([f"{ROWS[r]}{c+1}", *xy, n, "power", n, SUPPLY[n], "", "", ""])
+        else:
+            d, bank, to, rtl, state, note = S[n]
+            w.writerow([f"{ROWS[r]}{c+1}", *xy, n, d, bank, to, state, rtl, note])
+    return out.getvalue()
+
+def soc_ports():
+    """every port bit of the SoC, e.g. cam_data[3]"""
+    src = re.sub(r"//.*", "", open(os.path.join(ROOT, "rtl/aurora_g1r1_soc.sv")).read())
+    head = src[src.index("module aurora_g1r1_soc"):]; head = head[:head.index(");")]
+    return {n: (int(m) + 1 if m else 1) for m, n in re.findall(r"(?:input|output)\s+wire\s+(?:\[(\d+):0\]\s+)?(\w+)", head)}
+
+def check(b):
+    err = []
+    names = list(b.values())
+    if len(b) != 256: err.append(f"{len(b)} balls instead of 256")
+    for n in S:
+        if names.count(n) != 1: err.append(f"{n} is on {names.count(n)} balls")
+    for n in set(names) - set(S) - set(SUPPLY): err.append(f"{n} has no definition")
+    for s in SUPPLY:
+        if s not in names: err.append(f"no ball for {s}")
+    # against the design: every port is on a pin or listed as inside, and no port bit drives two pins
+    ports, used = soc_ports(), {}
+    for n, (d, _, _, rtl, state, _) in S.items():
+        if (state == TODO) != (not rtl): err.append(f"{n}: state and port do not agree")
+        for p in rtl.split():
+            base, bit = re.fullmatch(r"(\w+)(?:\[(\d+)\])?", p).groups()
+            if base not in ports: err.append(f"{n}: the design has no port {base}"); continue
+            if bit and int(bit) >= ports[base]: err.append(f"{n}: {p} is out of range")
+            if p in used and p not in ("emmc_dat_oe", "ram_dq_oe"): err.append(f"{p} is on {used[p]} and {n}")
+            used[p] = n
+    for p, width in ports.items():
+        if p in ("gpio_in", "gpio_out") or any(p.startswith(i) for i in INSIDE): continue
+        bits = {u for u in used if u.split("[")[0] == p}
+        if not bits: err.append(f"port {p} is not on any pin")
+        elif any("[" in u for u in bits) and len(bits) != width: err.append(f"port {p}: only {len(bits)} of {width} bits")
+    # fast signals need ground close by; each pad supply must be next to its own signals
+    for (r, c), n in b.items():
+        if FAST.match(n) and not any(b.get((r + i, c + j)) == "VSS" for i in range(-2, 3) for j in range(-2, 3)):
+            err.append(f"{n}: no ground within two balls")
+        if n in S and not any(b.get((r + i, c + j)) == S[n][1] for i in range(-5, 6) for j in range(-5, 6)):
+            err.append(f"{n}: no {S[n][1]} ball within five balls")
+    return err
+
+COLOUR = {"VSS": "#d9dbdf", "VDD": "#e34948", "VDDIO_MEM": "#4a3aa7", "VDDIO_EMMC": "#1baf7a", "VDDIO_MODEM": "#eb6834",
+          "VDDIO_FRONT": "#2a78d6", "VDDIO_SYS": "#8a6d3b", "VDD_USB": "#c2307d"}
+def picture(b):
+    from PIL import Image, ImageDraw, ImageFont
+    D, P, X, Y = "/usr/share/fonts/truetype/dejavu/DejaVuSans", 104, 120, 190
+    f = lambda s, bold="": ImageFont.truetype(f"{D}{bold}.ttf", s)
+    im = Image.new("RGB", (X + N * P + 60, Y + N * P + 230), "white"); d = ImageDraw.Draw(im)
+    d.text((40, 30), "Aurora G1 rev 1: ball map, seen from above", "#1c1d20", f(38, "-Bold"))
+    d.text((40, 88), "256 balls, 0.8 mm apart, 13 x 13 mm. Filled = supply, outlined = signal in that supply's colour.", "#55585f", f(24))
+    for i in range(N):
+        d.text((X + i * P + P // 2, Y - 22), str(i + 1), "#55585f", f(24), anchor="mm")
+        d.text((X - 30, Y + i * P + P // 2), ROWS[i], "#55585f", f(24), anchor="mm")
+    for (r, c), n in b.items():
+        x, y = X + c * P + P // 2, Y + r * P + P // 2
+        col = COLOUR[n if n in SUPPLY else S[n][1]]
+        box = (x - 47, y - 47, x + 47, y + 47)
+        if n in SUPPLY: d.ellipse(box, fill=col)
+        else: d.ellipse(box, fill="white", outline=col, width=5)
+        ink = "#1c1d20" if n not in SUPPLY or n == "VSS" else "white"
+        text = n.replace("VDDIO_", "IO_").split("_", 1)
+        for k, t in enumerate(text):
+            s = 19
+            while f(s, "-Bold").getlength(t) > 80: s -= 1
+            d.text((x, y + (k - (len(text) - 1) / 2) * 21), t, ink, f(s, "-Bold"), anchor="mm")
+    x, y = X, Y + N * P + 40
+    for s in COLOUR:
+        w = 60 + f(24).getlength(s) + 40
+        if x + w > im.width - 40: x, y = X, y + 60
+        d.ellipse((x, y, x + 34, y + 34), fill=COLOUR[s]); d.text((x + 46, y + 17), s, "#1c1d20", f(24), anchor="lm"); x += w
+    im.save(PNG)
+
+if __name__ == "__main__":
+    b = balls(); text = table(b); err = check(b)
+    if "--check" in sys.argv:
+        if open(CSV).read() != text: err.append("docs/pins.csv is out of date, run tools/pinmap.py")
+    else:
+        open(CSV, "w").write(text); picture(b)
+    for e in err: print("ERROR", e)
+    count = lambda st: sum(v[4] == st for v in S.values())
+    print(f"{len(S)} signals: {count(RTL)} {RTL}, {count(PART)} {PART}, {count(TODO)} {TODO}; "
+          + ", ".join(f"{s} {list(b.values()).count(s)}" for s in SUPPLY))
+    print("FAIL" if err else "PASS"); sys.exit(bool(err))

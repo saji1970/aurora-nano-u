@@ -1,0 +1,43 @@
+/* Aurora OS for the Aurora G1 rev 1: shared declarations. */
+#ifndef AURORA_H
+#define AURORA_H
+#include <stddef.h>
+#include <stdint.h>
+
+/* camera.c: one RGB565 frame from /dev/video0 */
+#define CAM_W 320
+#define CAM_H 240
+int camera_grab(uint16_t *px);			/* 0, or -errno */
+
+/* image.c: a JPEG file from an RGB565 picture; its length, or -errno */
+int image_jpeg(const uint16_t *px, int w, int h, int quality, void *out, size_t room);
+
+/* npu.c: find the largest patch of a colour in a camera frame */
+struct box { int x0, y0, x1, y1; };
+int npu_find_colour(const uint16_t *px, const char *colour, struct box *b);	/* 1 found, 0 not, -errno */
+int npu_colour_known(const char *word);
+int npu_selftest(void);				/* wrong results, or -errno */
+
+/* modem.c: the 5G modem on /dev/ttyS1 */
+struct modem_info { int registered; int bars; char oper[32]; };
+int modem_open(void);				/* 0, or -errno */
+int modem_info(struct modem_info *m);
+int modem_time(char *out, size_t n);		/* network time, "2026-12-24 18:30" */
+int modem_sms(const char *number, const char *text);
+int modem_data(const char *apn);		/* open the mobile data link */
+
+/* net.c: mobile data and the command centre */
+int net_address(char *out, size_t n);		/* 0, or -errno while there is no link */
+int centre_post(const char *path, const char *type, const void *body, size_t len, char *reply, size_t rn);
+
+/* hud.c: the see-through display. Black is transparent on the glasses. */
+struct hud {
+	char left[40], right[40];		/* top line */
+	const uint16_t *photo;			/* CAM_W x CAM_H, or NULL */
+	int have_box; struct box box; char tag[24];
+	char you[80];				/* what the wearer said */
+	char say[8][64]; int lines;		/* the answer */
+};
+int hud_open(void);
+void hud_draw(const struct hud *h);
+#endif

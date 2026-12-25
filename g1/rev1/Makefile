@@ -1,0 +1,105 @@
+# Aurora G1 SoC, revision 1.
+#   make sim       fetch CVA6 and build the Verilator model (build/g1r1sim)
+#   make test      bare-metal test of every block on the simulated SoC
+#   make bootsrc   the same test, started by the boot ROM from built-in storage and from the SD card
+#   make linux     build OpenSBI, Linux and the Aurora OS user space
+#   make boot      power on, start Aurora OS from built-in storage, run a scripted session
+#   make fpga-size logic size on a Xilinx 7-series FPGA
+CROSS   ?= riscv64-unknown-elf-
+B       := build
+CVA6    ?= $(B)/cva6
+USBDIR  ?= $(B)/usb_ohci
+USBV    := $(USBDIR)/pythondata_misc_usb_ohci/verilog/UsbOhciWishbone_Dw32_Pc1_Pf48000000.v
+R0      := ../rtl
+MARCH   := -march=rv64imafdc_zicsr_zifencei -mabi=lp64d -mcmodel=medany
+THREADS ?= 1
+# clang gives about twice the simulation speed of gcc on this model
+HOSTCXX := $(shell command -v clang++ || echo g++)
+
+RTL := $(addprefix rtl/,g1r1_cpu.sv g1r1_axi_bridge.sv g1r1_mem_arb.sv g1r1_plic.sv g1r1_display.sv \
+         g1r1_camera.sv g1r1_spi.sv g1r1_bootrom.sv g1r1_uart16550.v g1r1_usb.sv g1r1_emmc.sv g1r1_hyperram.sv g1r1_panel.sv g1r1_image.sv g1r1_jpeg_huff.sv aurora_g1r1_soc.sv) \
+       $(addprefix $(R0)/,bus/g1_bus_decoder.v periph/g1_clint.v periph/g1_syscon.v \
+         periph/g1_audio.v npu/g1_npu.v gpu/g1_gpu_slot.v) ../../rtl/an_mv_engine.v $(USBV)
+SIM := sim/g1r1_mem_dpi.sv sim/g1r1_sim_top.sv
+
+.PHONY: sim image-test sim-fast test pins bootsrc linux boot fpga-size print-rtl clean
+sim: $(B)/g1r1sim $(B)/bootrom.hex
+sim-fast: $(B)/g1r1sim-fast $(B)/bootrom.hex
+
+$(B)/cva6.f: scripts/fetch_cva6.sh scripts/cva6_flist.py rtl/g1r1_cva6_config_pkg.sv
+	@mkdir -p $(B)
+	scripts/fetch_cva6.sh $(CVA6)
+	python3 scripts/cva6_flist.py $(CVA6) rtl/g1r1_cva6_config_pkg.sv > $@
+
+$(USBV): scripts/fetch_usb.sh
+	scripts/fetch_usb.sh $(USBDIR)
+	@touch $@
+
+# g1r1sim has the two RAM chips of the glasses board at pin level; g1r1sim-fast
+# has a fast stand-in for them, for work on software
+$(B)/g1r1sim-fast: VARIANT := -GHYPERRAM=0 -GRGB=1 -CFLAGS -DFAST_RAM
+$(B)/g1r1sim $(B)/g1r1sim-fast: $(B)/cva6.f $(RTL) $(SIM) sim/g1r1_tb.cpp sim/g1r1_usb_modem.h sim/g1r1_emmc.h sim/g1r1_hyperram.h sim/g1r1_panel.h
+	verilator --cc --exe --build -j 4 -O3 --threads $(THREADS) --x-assign fast --x-initial fast --noassert \
+	  -Wno-fatal -Wno-lint -Wno-style -Wno-UNOPTFLAT -Wno-BLKANDNBLK \
+	  --top-module g1r1_sim_top --Mdir $@.obj -o ../$(@F) $(VARIANT) -CFLAGS -march=native \
+	  -CFLAGS "$(shell pkg-config --cflags slirp)" -LDFLAGS "$(shell pkg-config --libs slirp)" \
+	  $(if $(findstring clang,$(HOSTCXX)),--compiler clang) -MAKEFLAGS "CXX=$(HOSTCXX) LINK=$(HOSTCXX) OPT_FAST=-O3 OPT_SLOW=-O1" \
+	  $(CVA6)/verilator_config.vlt -f $(B)/cva6.f $(RTL) $(SIM) $(CURDIR)/sim/g1r1_tb.cpp > $@.log 2>&1 \
+	  || { grep -E 'rror' $@.log | head -30; exit 1; }
+
+$(B)/bootrom.hex: sw/bootrom/start.S sw/bootrom/bootrom.c sw/bootrom/bootrom.ld sw/g1r1.h sw/emmc.h sw/panel.h
+	@mkdir -p $(B)
+	$(CROSS)gcc $(MARCH) -Os -ffreestanding -fno-builtin -nostdlib -T sw/bootrom/bootrom.ld -o $(B)/bootrom.elf \
+	  sw/bootrom/start.S sw/bootrom/bootrom.c
+	$(CROSS)objcopy -O binary $(B)/bootrom.elf $(B)/bootrom.bin
+	python3 ../scripts/bin2hex.py $(B)/bootrom.bin > $@
+
+$(B)/tests.bin: sw/baremetal/start.S sw/baremetal/tests.c sw/baremetal/link.ld sw/g1r1.h sw/emmc.h sw/panel.h sw/jpeg.h
+	@mkdir -p $(B)
+	$(CROSS)gcc $(MARCH) -O2 -ffreestanding -fno-builtin -nostdlib -T sw/baremetal/link.ld -o $(B)/tests.elf \
+	  sw/baremetal/start.S sw/baremetal/tests.c -lgcc
+	$(CROSS)objcopy -O binary $(B)/tests.elf $@
+
+# package and pin map: docs/pins.csv against the design
+pins:
+	python3 tools/pinmap.py --check
+
+# image block alone, against Pillow
+image-test: $(B)/image_tb
+	python3 tools/image_test.py
+$(B)/image_tb: rtl/g1r1_image.sv rtl/g1r1_jpeg_huff.sv sim/image_tb.cpp sw/jpeg.h
+	verilator --cc --exe --build -j 4 -O3 --x-assign unique --x-initial unique -Wno-fatal -Wno-lint --top-module g1r1_image --Mdir $(B)/image_tb.obj \
+	  -o ../image_tb rtl/g1r1_image.sv rtl/g1r1_jpeg_huff.sv $(CURDIR)/sim/image_tb.cpp > $(B)/image_tb.log 2>&1 || { grep -E 'rror' $(B)/image_tb.log | head -30; exit 1; }
+
+test: sim $(B)/tests.bin
+	cd $(B) && ./g1r1sim --strap 2 --load 0x80000000 tests.bin --emmc-blank 1024 --ppm test- --max-cycles 60000000
+
+# built-in storage with a system on it; then blank, so that the SD card is tried
+bootsrc: sim $(B)/tests.bin
+	python3 scripts/mkboot.py $(B)/boot-test.img 0x80000000:$(B)/tests.bin --size 1M
+	cd $(B) && ./g1r1sim --emmc boot-test.img --max-cycles 60000000
+	cd $(B) && ./g1r1sim --emmc-blank 1024 --sd boot-test.img --max-cycles 120000000
+
+linux:
+	sw/linux/build.sh
+
+# Power on with Aurora OS on the built-in storage; nothing is preloaded. One line
+# of sim/session.txt is typed at each prompt; screens are saved as
+# build/screen<n>.ppm (0 = start-up picture). A small command centre runs on this
+# computer; the chip reaches it through its USB modem.
+SESSION ?= ../sim/session.txt
+boot: sim
+	scripts/mkstorage.sh $(B) $(B)/emmc.img
+	python3 tools/command_centre.py --dir $(B)/command-centre --say "Unit 2 is at the north gate." & c=$$!; \
+	(cd $(B) && ./g1r1sim --emmc emmc.img --ppm screen --max-cycles 1000000000 \
+	  --shot-after "Linux version" --script "aurora> " $(SESSION)); r=$$?; kill $$c; exit $$r
+
+# needs Yosys with the slang front end, see syn/fpga.sh
+fpga-size: $(B)/cva6.f $(B)/bootrom.hex
+	syn/fpga.sh
+
+clean:
+	rm -rf $(B)
+
+print-rtl:
+	@echo $(RTL)
