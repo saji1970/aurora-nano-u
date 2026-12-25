@@ -4,7 +4,7 @@ A Raspberry Pi style RISC-V computer chip: a 64-bit core that runs standard
 Linux, with our own memory system, display, camera, AI engine and I/O around
 it, a separate 5G modem, and our own Linux-based Aurora OS. No Android and no
 Qualcomm parts. [docs/architecture.md](docs/architecture.md) has the decisions,
-the memory map and what is still missing. [docs/package.md](docs/package.md) has the package and pin map for the board.
+the memory map and what is still missing. [docs/package.md](docs/package.md) has the package and pin map for the board. [docs/layout.md](docs/layout.md) has the trial layout in 130 nm: size, speed, price.
 
 **Status: works in simulation (Verilator). It has not run on an FPGA board and is not a finished chip layout.**
 

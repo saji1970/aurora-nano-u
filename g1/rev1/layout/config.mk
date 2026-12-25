@@ -44,3 +44,5 @@ export ADDITIONAL_FAST_LIBS = $(foreach m,$(SRAMS),$(SRAMDIR)/lib/$(m)_fast_1p32
 # The flow's own equivalence check does not know the SRAM blocks. layout/same.py
 # compares the netlists instead (see docs/layout.md)
 export LEC_CHECK        = 0
+# The flow's statistics after each step take longer than the step; layout/timing.tcl measures
+export SKIP_REPORT_METRICS = 1
