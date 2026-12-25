@@ -10,7 +10,7 @@ SRAMS = RM_IHPSG13_1P_512x64_c2_bm_bist RM_IHPSG13_1P_256x48_c2_bm_bist
 export SYNTH_HDL_FRONTEND = slang
 export VERILOG_FILES    = $(addprefix $(REV1)/,layout/ihp130_cells.v $(shell cat $(REV1)/build/layout/rtl.txt))
 export SYNTH_SLANG_ARGS = -f $(REV1)/build/layout/cva6.f -D AURORA_IHP130 --allow-use-before-declare --ignore-initial
-export VERILOG_TOP_PARAMS = BOOTROM_FILE "$(REV1)/build/bootrom.hex"
+export VERILOG_TOP_PARAMS = BOOTROM_FILE {"$(REV1)/build/bootrom.hex"}
 export SDC_FILE         = $(REV1)/layout/constraint.sdc
 
 export ADDITIONAL_LEFS  = $(foreach m,$(SRAMS),$(PLATFORM_DIR)/lef/$(m).lef)
