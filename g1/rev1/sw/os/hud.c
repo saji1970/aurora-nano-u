@@ -1,4 +1,4 @@
-/* Heads-up display on /dev/fb0 (640 x 480 RGB565), drawn in ordinary memory and
+/* Heads-up display on /dev/fb0 (640 x 480; RGB565, or XRGB8888 in the emulator), drawn in ordinary memory and
  * copied to the hidden buffer, which is then shown at the next frame. */
 #include <errno.h>
 #include <fcntl.h>
@@ -33,7 +33,7 @@ int hud_open(void)
 		return -errno;
 	if (ioctl(fd, FBIOGET_VSCREENINFO, &var) || ioctl(fd, FBIOGET_FSCREENINFO, &fix))
 		return -errno;
-	if (var.xres != W || var.yres != H || var.yres_virtual < 2 * H || var.bits_per_pixel != 16)
+	if (var.xres != W || var.yres != H || (var.bits_per_pixel != 16 && var.bits_per_pixel != 32))
 		return -EINVAL;
 	stride = fix.line_length;
 	fb = mmap(NULL, fix.smem_len, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
@@ -103,9 +103,14 @@ void hud_draw(const struct hud *h)
 		text(&font_small, x, 438, h->you, WHITE);
 	}
 
-	page ^= 1;
+	if (var.yres_virtual >= 2 * H) page ^= 1;		/* else there is only one buffer */
 	uint8_t *d = fb + page * H * stride;
-	for (int y = 0; y < H; y++) memcpy(d + y * stride, s[y], W * 2);
+	for (int y = 0; y < H; y++)
+		if (var.bits_per_pixel == 16) memcpy(d + y * stride, s[y], W * 2);
+		else for (int x = 0; x < W; x++) {
+			unsigned p = s[y][x], r = p >> 11, g = p >> 5 & 63, b = p & 31;
+			((uint32_t *)(d + y * stride))[x] = (r << 3 | r >> 2) << 16 | (g << 2 | g >> 4) << 8 | (b << 3 | b >> 2);
+		}
 	var.yoffset = page * H;
 	ioctl(fd, FBIOPAN_DISPLAY, &var);
 	int zero = 0;

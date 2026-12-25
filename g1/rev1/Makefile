@@ -22,7 +22,7 @@ RTL := $(addprefix rtl/,g1r1_cpu.sv g1r1_axi_bridge.sv g1r1_mem_arb.sv g1r1_plic
          periph/g1_audio.v npu/g1_npu.v gpu/g1_gpu_slot.v) ../../rtl/an_mv_engine.v $(USBV)
 SIM := sim/g1r1_mem_dpi.sv sim/g1r1_sim_top.sv
 
-.PHONY: sim image-test sim-fast test pins bootsrc linux boot fpga-size print-rtl clean
+.PHONY: sim image-test sim-fast test pins bootsrc linux emulator boot fpga-size print-rtl clean
 sim: $(B)/g1r1sim $(B)/bootrom.hex
 sim-fast: $(B)/g1r1sim-fast $(B)/bootrom.hex
 
@@ -93,6 +93,10 @@ boot: sim
 	python3 tools/command_centre.py --dir $(B)/command-centre --say "Unit 2 is at the north gate." & c=$$!; \
 	(cd $(B) && ./g1r1sim --emmc emmc.img --ppm screen --max-cycles 1000000000 \
 	  --shot-after "Linux version" --script "aurora> " $(SESSION)); r=$$?; kill $$c; exit $$r
+
+# Aurora OS for QEMU, in build/emulator/aurora-os
+emulator:
+	sw/emulator/build.sh
 
 # needs Yosys with the slang front end, see syn/fpga.sh
 fpga-size: $(B)/cva6.f $(B)/bootrom.hex

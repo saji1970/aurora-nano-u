@@ -252,7 +252,11 @@ int main(void)
 	int e = hud_open();
 	if (e) printf("HUD: %s, console only\n", strerror(-e));
 	strcpy(hud.left, "AURORA");
+#ifdef AURORA_EMULATOR
+	printf("\nAurora OS in the emulator (RISC-V). Camera, NPU, JPEG and modem are software stand-ins.\n");
+#else
 	printf("\nAurora OS on the Aurora G1 (RISC-V)\n");
+#endif
 	c_signal(NULL);
 	say("Hello. Say \"help\" for what I can do.");
 	hud_draw(&hud);

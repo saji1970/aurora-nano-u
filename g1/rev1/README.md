@@ -15,6 +15,7 @@ make image-test # the image block against a standard JPEG program
 make bootsrc   # the same test, started from built-in storage, then from the SD card
 make linux     # build OpenSBI, Linux 6.12, the drivers and the Aurora OS user space
 make boot      # power on, start Aurora OS from built-in storage, talk to it (see docs/boot-log.txt)
+make emulator  # Aurora OS for QEMU, to try it at normal speed (after make linux)
 make fpga-size # logic size on a Xilinx 7-series FPGA (Yosys)
 ```
 
@@ -30,6 +31,7 @@ OpenSBI, Linux and BusyBox.
 | `sw/bootrom`, `sw/baremetal` | boot ROM and self test |
 | `sw/linux` | device tree, kernel configuration, drivers for projector, camera, image block, built-in storage and NPU |
 | `sw/os` | Aurora OS: init, assistant, HUD, modem, network, camera and NPU code |
+| `sw/emulator` | Aurora OS on an ordinary computer: QEMU stands in for the chip, software for our own blocks |
 | `tools/command_centre.py` | a very small command centre to try the data link; `make boot` starts it |
 | `syn/` | FPGA size |
 
