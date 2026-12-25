@@ -44,7 +44,7 @@ u0, y0 = BOARD_U, BOARD_Y
 report("main board", block(1, face - bt, face, u0, u0 + bw, y0, y0 + bh), 1)
 arm, lid, _ = F.temple(1)
 for ref, side, cy, body, h in d["boxes"]:
-    if ref[0] == "C" and ref[1] != "B" or " " in ref:
+    if ref[0] in "CR" or ref[:2] == "TP" or " " in ref:
         continue
     y_top, y_bot = body[1], body[3]
     if ref.startswith("SW"):

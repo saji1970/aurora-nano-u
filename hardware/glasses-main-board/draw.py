@@ -69,7 +69,7 @@ def board(arm, side):
         name = ref.split()[0]
         if ref == "J3 notch":
             b = [22.6, 9.3, 31.4, 18.2]
-        fill = COLOUR.get(name, "#8a8d93" if not name.startswith("C") else "#b98a63")
+        fill = COLOUR.get(name, "#b98a63" if name[0] in "CR" else "#c9a24a" if name[:2] == "TP" else "#8a8d93")
         if name.startswith("SW"):
             fill = "#e34948"
         arm.rect(u0 + b[0], v0 + b[1], b[2] - b[0], b[3] - b[1], fill, r=1.5)
@@ -177,7 +177,7 @@ for t, col, lab in layers:
     x += t * g
 text(x + 16, gy + 22, "8 mm in all. Parts and board take", 14, SOFT)
 text(x + 16, gy + 42, "%.1f of the 5.6 mm inside." % d["depth"], 14, SOFT)
-text(b.p(75, 0)[0], b.p(0, 6)[1], "Next to “enter”: gyro,", 14, SOFT)
-text(b.p(75, 0)[0], b.p(0, 8.2)[1], "speaker amplifier.", 14, SOFT)
+text(b.p(75, 0)[0], b.p(0, 6)[1], "Right of the eSIM: gyro.", 14, SOFT)
+text(b.p(75, 0)[0], b.p(0, 8.2)[1], "Speaker amp: left end, by the flex.", 14, SOFT)
 add("</svg>")
 open(os.path.join(HERE, "layout.svg"), "w").write("\n".join(o))
