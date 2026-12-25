@@ -18,7 +18,7 @@ add_pdn_connect -grid {grid} -layers {Metal1 TopMetal1}
 add_pdn_connect -grid {grid} -layers {TopMetal1 TopMetal2}
 ####################################
 # SRAM blocks: vertical Metal4 power strips inside, reached from TopMetal1 above
-define_pdn_grid -name {sram} -voltage_domains {CORE} -macro -default -starts_with POWER -halo {5 5}
+define_pdn_grid -name {sram} -voltage_domains {CORE} -macro -default -starts_with POWER -halo {1 1}
 add_pdn_stripe -grid {sram} -layer {Metal5} -width {2.0} -pitch {30} -offset {8}
 add_pdn_connect -grid {sram} -layers {Metal4 Metal5}
 add_pdn_connect -grid {sram} -layers {Metal5 TopMetal1}

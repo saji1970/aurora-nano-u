@@ -32,11 +32,26 @@ Each group of pads has its own supply, so a group can match the part it talks to
 | `VDDIO_SYS` | buttons, sound, I2C, SD, console | 1.8 V or 3.3 V |
 | `VDD_USB` | USB | 3.3 V |
 
-**1.8 V is not certain.** The open pad library for the 130 nm process
+**1.8 V looks possible, but only in simulation so far.** The open pad library for
+the 130 nm process
 ([sg13g2_io](https://github.com/IHP-GmbH/IHP-Open-PDK/tree/main/ihp-sg13g2/libs.ref/sg13g2_io))
-is modelled at 3.3 V (3.0 to 3.6 V), and we found no 1.8 V models. With those pads
-the board needs 3 V RAM and level shifters for the modem, or we need our own
-1.8 V pads. Keep the level shifters on the board until this is settled.
+is characterised by IHP for 3.0 to 3.6 V only. We simulated the pads transistor by
+transistor at 1.8 V with a 20 pF load (`layout/pads.sh`, results in
+`layout/pads.csv`):
+
+| Signals | Pad | Result at 1.8 V |
+| --- | --- | --- |
+| all inputs | any | work in every corner, below 1 ns of delay |
+| RAM bus, 10 ns per bit (50 MHz, both clock edges) | one 30 mA pad | works in typical and cold chips; at 85 C and above with slow transistors the high level only reaches 75 to 80 % |
+| the same | two 30 mA pads side by side | works in every corner |
+| the same, 12.5 ns per bit (40 MHz) | one 30 mA pad | works in every corner |
+| projector and built-in storage, 20 ns per bit | 16 mA | works in every corner |
+| slow signals, 100 ns per bit | 4 mA | works at slow transistors and 125 C, the worst case |
+
+A signal rises up to 4.4 ns later than it falls, which eats into the time window
+of the RAM bus. Before a production run IHP has to confirm that its pads may be
+used at 1.8 V, and a test chip should prove it. Until then the board keeps room for
+level shifters.
 
 ## Choices the board should know about
 
