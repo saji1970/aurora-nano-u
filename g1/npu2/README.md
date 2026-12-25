@@ -4,9 +4,9 @@ The second-generation Aurora AI engine, for the chips after G1 rev 1. It runs a
 whole convolutional network by itself from a command list in RAM: 64 INT8
 multiply-accumulates per clock, 64 KB of picture memory, one 64-bit memory port.
 
-It is **not connected to the G1 rev 1 chip yet**. It uses the same memory port as
-rev 1's image block and 32-bit registers, so it can take one arbiter input and the
-address window of the present NPU. No pins change.
+It is not in the G1 rev 1 chip that is being laid out. [`chip/`](chip) builds a
+copy of rev 1 with the engine inside, for simulation: see "Inside the full chip".
+No pins change.
 
 ## Results
 
@@ -67,9 +67,50 @@ $D -e VCD=build/activity.vcd ... syn/power.tcl
 $D syn/layout.sh
 ```
 
+## Inside the full chip
+
+`chip/` holds only the differences from rev 1: `rev1.patch` for existing files and
+`new/` for new ones. `tree.sh` puts the copy together in `build/chip/g1/rev1`,
+`save.sh` writes changes made there back to the patch.
+
+* The engine is one more device on the bus (0x4304_0000, interrupt 13) and one more
+  client of the RAM, with the lowest priority, so the display and the camera go first.
+  The small NPU of rev 1 stays: the self test and "find red" use it.
+* `new/sw/linux/drivers/aurora_npu2.c` (`/dev/aurora-npu2`) loads a network once and then
+  runs it. The engine reads and writes RAM by itself, so the driver checks every
+  command and refuses lists that point outside their own buffer.
+* Aurora OS answers "is there a person in view?": camera picture, shrunk to 96 x 96
+  by the CPU, engine, answer.
+
+| Check, in simulation | Result |
+| --- | --- |
+| Engine in the chip, no OS, pin-level RAM model, 6 photos | scores identical to TensorFlow Lite, 320,441 clocks each |
+| Rev 1's own self test on the changed chip | 123 of 123 checks pass |
+| Aurora OS on Linux, quick RAM model: 6 photos in front of the camera, 6 questions | scores identical, 262,400 to 264,000 clocks |
+| The same with the pin-level RAM model | scores identical, 368,768 to 580,223 clocks |
+| `npu2-check`: 11 command lists or buffers that would be unsafe | all refused |
+
+* **The shared RAM costs time.** Alone the engine needs 6.4 ms per picture; with Linux,
+  the projector and the camera using the same RAM it took
+  7.4 to 11.6 ms.
+* Shrinking the picture on the CPU takes another 24 ms (1.2 million clocks), longer than the
+  network itself. The image block or the engine should do it before live video.
+* The answers are the network's. It missed the people in 2 of the 3 photos that show some
+  (a small one in a room, for example), so Aurora OS says that it can miss someone.
+  Over 400 photos through the camera's 4:3 crop and this shrinking, TensorFlow Lite is right on
+  79.8 % (154 of 223 people found, 12 false alarms in 177).
+* Linux was put into RAM directly here, not started from the eMMC.
+
+```
+cd chip
+make test  PY=python PHOTOS=DIR     # the engine inside the chip, without an OS
+make linux PY=python PHOTOS=DIR     # SRC=... for existing linux, opensbi, busybox sources
+make boot  PY=python PHOTOS=DIR SIM=g1r1sim-fast   # or without SIM for the pin-level RAM model
+```
+
 ## Not done
 
-* Connection to the rev 1 chip, Linux driver, use from Aurora OS.
+* Live use: one picture per question for now, no video.
 * Layers that do not fit in 64 KB (larger pictures), residual additions, attention
   layers (language models), INT4 weights. Only kernels of 1 x 1 and 3 x 3 have been tested.
 * Clock gating: the engine should cost almost nothing between pictures, and does not yet.
