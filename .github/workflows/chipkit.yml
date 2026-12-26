@@ -1,0 +1,80 @@
+# ChipKit in the cloud: free on public repositories (4 cores, 16 GB, up to 6 h a job).
+# Runs every stage for each changed chip and uploads the dashboard, logs and the
+# IHP package. Start it by hand (Actions tab > ChipKit > Run workflow) or push a
+# change under chips/ or chipkit/.
+name: ChipKit
+on:
+  workflow_dispatch:
+    inputs:
+      chip:
+        description: "chip.yaml to build (e.g. chips/pwm4/chip.yaml)"
+        required: true
+        default: chips/pwm4/chip.yaml
+      stages:
+        description: "stages (empty = all; e.g. 'check sim' or 'synth-')"
+        required: false
+        default: ""
+  push:
+    paths: ["chips/**", "chipkit/**", ".github/workflows/chipkit.yml"]
+
+concurrency:
+  group: chipkit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    outputs:
+      chips: ${{ steps.f.outputs.chips }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 2}
+      - id: f
+        run: |
+          if [ "${{ github.event_name }}" = workflow_dispatch ]; then
+            list='["${{ inputs.chip }}"]'
+          elif git diff --name-only HEAD~1 HEAD | grep -qE '^(chipkit/|\.github/)'; then
+            list=$(ls chips/*/chip.yaml | jq -R . | jq -cs .)
+          else
+            list=$(git diff --name-only HEAD~1 HEAD | grep '^chips/' | cut -d/ -f1-2 | sort -u | \
+                   sed 's|$|/chip.yaml|' | while read f; do [ -f "$f" ] && echo "$f"; done | jq -R . | jq -cs .)
+          fi
+          echo "chips=${list:-[]}" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: find
+    if: needs.find.outputs.chips != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        chip: ${{ fromJson(needs.find.outputs.chips) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build the ChipKit image (cached between runs)
+        uses: docker/build-push-action@v6
+        with:
+          context: chipkit/docker
+          tags: chipkit:dev
+          load: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Run ChipKit
+        id: run
+        run: |
+          echo "dir=$(dirname ${{ matrix.chip }})" >> "$GITHUB_OUTPUT"
+          python3 -m pip install -q pyyaml
+          python3 chipkit/chipkit.py run ${{ matrix.chip }} ${{ inputs.stages }}
+      - name: Upload dashboard, logs and package
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chipkit-${{ strategy.job-index }}
+          path: |
+            ${{ steps.run.outputs.dir }}/build/report
+            ${{ steps.run.outputs.dir }}/build/logs
+            ${{ steps.run.outputs.dir }}/build/status.json
+            ${{ steps.run.outputs.dir }}/build/package/*.zip
+            ${{ steps.run.outputs.dir }}/build/signoff/*.rpt
