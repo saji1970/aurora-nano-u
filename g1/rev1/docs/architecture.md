@@ -179,7 +179,7 @@ It takes RGB565. A sensor that gives raw data needs one more stage in front
 ## Why one core
 
 A second to sixth core would share the same 100 MB/s of RAM, and each one adds
-about the size of the present core (8 mm2 with its caches) to a chip that already needs about 30 mm2 in
+about the size of the present core (8 mm2 with its caches) to a chip that already needs about 32 mm2 in
 130 nm. The work on large pictures is done by the image block instead, and
 recognition and stitching run on the command centre computer.
 
@@ -216,7 +216,7 @@ Yosys is usually larger than the vendor tool, so treat it as an upper estimate.
 | --- | --- | --- |
 | 1. Simulation | everything works, very slowly: one second on the chip takes about 10 to 15 minutes | free, **done** |
 | 2. FPGA board | the same chip in real time, around 50 MHz, with a real screen, camera and modem | a board with at least 135,000 LUTs. The Arty A7-100T (63,400 LUTs) is too small. The Digilent Nexys Video (134,600 LUTs, HDMI, 512 MB DDR3) should fit, but tightly; Farnell UK lists it at GBP 535. The Genesys 2 (203,800 LUTs) has room, and upstream CVA6 already runs Linux on it. Still to do: DRAM controller for the board's memory, HDMI output, timing closure |
-| 3. 130 nm test chip | our own silicon that boots Linux | [trial layout](layout.md) done: about 30 mm2 with pads, 8.9 million transistors, 72 MHz typical, 46 MHz slow and 0.12 W. At the EUR 1,000 to 1,500 per mm2 IHP quotes for open-source designs, roughly EUR 30,000 to 45,000 for 20 bare chips, before package and board. Pads and debug port are designed. Still to do: test access, fine wiring and checks. |
+| 3. 130 nm test chip | our own silicon that boots Linux | [trial layout](layout.md) done, with pads and the AI engine NPU2: 32.3 mm2, 13.3 million transistors, 72 MHz typical, 47.2 MHz slow (48 needed) and 0.13 W inside. At the EUR 1,000 to 1,500 per mm2 IHP quotes for open-source designs, roughly EUR 32,000 to 48,000 for 20 bare chips, before package and board. Pads and debug port are designed. Still to do: test access, fine wiring and checks. |
 | 4. Product chip | phone-class speed, low power | a newer process and licensed memory, camera and display interfaces: millions, see the [6 nm spec](../../docs/aurora-g1-soc-spec.md) |
 
 ## What a real product still needs
