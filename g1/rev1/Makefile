@@ -76,6 +76,11 @@ $(B)/tests.bin: sw/baremetal/start.S sw/baremetal/tests.c sw/baremetal/link.ld s
 	$(CROSS)gcc $(MARCH) -O2 -ffreestanding -fno-builtin -nostdlib -T sw/baremetal/link.ld -o $(B)/tests.elf \
 	  sw/baremetal/start.S sw/baremetal/tests.c -lgcc
 	$(CROSS)objcopy -O binary $(B)/tests.elf $@
+# one of three parts of the tests: 1, 2 or 4
+$(B)/tests-%.bin: $(B)/tests.bin
+	$(CROSS)gcc $(MARCH) -O2 -DPARTS=$* -ffreestanding -fno-builtin -nostdlib -T sw/baremetal/link.ld -o $(B)/tests-$*.elf \
+	  sw/baremetal/start.S sw/baremetal/tests.c -lgcc
+	$(CROSS)objcopy -O binary $(B)/tests-$*.elf $@
 
 # package and pin map: docs/pins.csv against the design
 pins:

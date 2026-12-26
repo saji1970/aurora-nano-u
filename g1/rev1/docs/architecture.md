@@ -192,7 +192,7 @@ Yosys is usually larger than the vendor tool, so treat it as an upper estimate.
 | --- | --- | --- |
 | 1. Simulation | everything works, very slowly: one second on the chip takes about 10 to 15 minutes | free, **done** |
 | 2. FPGA board | the same chip in real time, around 50 MHz, with a real screen, camera and modem | a board with at least 135,000 LUTs. The Arty A7-100T (63,400 LUTs) is too small. The Digilent Nexys Video (134,600 LUTs, HDMI, 512 MB DDR3) should fit, but tightly; Farnell UK lists it at GBP 535. The Genesys 2 (203,800 LUTs) has room, and upstream CVA6 already runs Linux on it. Still to do: DRAM controller for the board's memory, HDMI output, timing closure |
-| 3. 130 nm test chip | our own silicon that boots Linux | [trial layout](layout.md) done: about 30 mm2 with pads, 9.4 million transistors, 70 MHz typical and 46 MHz slow. At the EUR 1,000 to 1,500 per mm2 IHP quotes for open-source designs, roughly EUR 30,000 to 45,000 for 20 bare chips, before package and board. Still to do: pads, clock generator, test access, fine wiring and checks. |
+| 3. 130 nm test chip | our own silicon that boots Linux | [trial layout](layout.md) done: about 30 mm2 with pads, 8.9 million transistors, 72 MHz typical, 46 MHz slow and 0.12 W. At the EUR 1,000 to 1,500 per mm2 IHP quotes for open-source designs, roughly EUR 30,000 to 45,000 for 20 bare chips, before package and board. Still to do: pads, clock generator, test access, fine wiring and checks. |
 | 4. Product chip | phone-class speed, low power | a newer process and licensed memory, camera and display interfaces: millions, see the [6 nm spec](../../docs/aurora-g1-soc-spec.md) |
 
 ## What a real product still needs

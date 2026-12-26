@@ -24,7 +24,7 @@ export ADDITIONAL_LIBS  = $(foreach m,$(SRAMS),$(SRAMDIR)/lib/$(m)_typ_1p20V_25C
 export SYNTH_HIERARCHICAL = 1
 export SYNTH_MEMORY_MAX_BITS = 70000
 
-export CORE_UTILIZATION = 55
+export CORE_UTILIZATION = 49
 export PLACE_DENSITY    = 0.60
 export MACRO_PLACE_HALO = 10 10
 export MACRO_PLACEMENT_TCL = $(REV1)/layout/macros.tcl
@@ -46,3 +46,7 @@ export ADDITIONAL_FAST_LIBS = $(foreach m,$(SRAMS),$(SRAMDIR)/lib/$(m)_fast_1p32
 export LEC_CHECK        = 0
 # The flow's statistics after each step take longer than the step; layout/timing.tcl measures
 export SKIP_REPORT_METRICS = 1
+# Switch the clock off for every group of 8 or more flip-flops that keeps its value
+export INFER_CLKGATES   = 1
+export INFER_CLKGATES_MIN_NET_SIZE = 8
+export POS_CLKGATE_AND_PORTS = sg13g2_lgcp_1 GATE:CLK:GCLK
