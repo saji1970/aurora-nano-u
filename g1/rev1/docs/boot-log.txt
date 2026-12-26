@@ -5,8 +5,8 @@ Aurora G1 rev 1 boot ROM
 boot: built-in storage
   87f00000, bytes 00096000
   80000000, bytes 00042c28
-  80200000, bytes 006bb5c8
-  87000000, bytes 00001048
+  80200000, bytes 006d3ea0
+  87000000, bytes 0000158f
 
 OpenSBI v1.6
    ____                    _____ ____ _____
@@ -69,7 +69,7 @@ Boot HART MHPM Info         : 6 (0x000001f8)
 Boot HART Debug Triggers    : 0 triggers
 Boot HART MIDELEG           : 0x0000000000000222
 Boot HART MEDELEG           : 0x000000000000b109
-Linux version 6.12.0-aurora (root@vm) (riscv64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.42) #9 Fri Dec 25 11:18:04 UTC 2026
+Linux version 6.12.0-aurora (root@vm) (riscv64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.42) #11 Sat Dec 26 12:20:24 UTC 2026
 Machine model: Aurora G1 rev 1
 SBI specification v2.0 detected
 SBI implementation ID=0x1 Version=0x10006
@@ -101,26 +101,26 @@ Early memory node ranges
 Initmem setup node 0 [mem 0x0000000080000000-0x0000000086ffffff]
 riscv: base ISA extensions acdfim
 riscv: ELF capabilities acdfim
-Kernel command line: console=ttyS0,115200 earlycon=sbi lpj=250000
+Kernel command line: console=ttyS0,115200 earlycon=sbi lpj=240000
 Dentry cache hash table entries: 16384 (order: 5, 131072 bytes, linear)
 Inode-cache hash table entries: 8192 (order: 4, 65536 bytes, linear)
 Built 1 zonelists, mobility grouping on.  Total pages: 28672
 mem auto-init: stack:all(zero), heap alloc:off, heap free:off
 software IO TLB: SWIOTLB bounce buffer size adjusted to 0MB
 software IO TLB: area num 1.
-software IO TLB: mapped [mem 0x0000000086df5000-0x0000000086e35000] (0MB)
+software IO TLB: mapped [mem 0x0000000086df2000-0x0000000086e32000] (0MB)
 SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=1, Nodes=1
 NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
 riscv-intc: 64 local interrupts mapped
 clocksource: riscv_clocksource: mask: 0xffffffffffffffff max_cycles: 0x1d854df40, max_idle_ns: 3526361616960 ns
 sched_clock: 64 bits at 1000kHz, resolution 1000ns, wraps every 2199023255500ns
 Console: colour dummy device 80x25
-Calibrating delay loop (skipped) preset value.. 50.00 BogoMIPS (lpj=250000)
+Calibrating delay loop (skipped) preset value.. 48.00 BogoMIPS (lpj=240000)
 pid_max: default: 32768 minimum: 301
 Mount-cache hash table entries: 512 (order: 0, 4096 bytes, linear)
 Mountpoint-cache hash table entries: 512 (order: 0, 4096 bytes, linear)
 ASID allocator using 16 bits (65536 entries)
-Memory: 104048K/114688K available (3020K kernel code, 693K rwdata, 907K rodata, 2268K init, 335K bss, 9716K reserved, 0K cma-reserved)
+Memory: 103940K/114688K available (3086K kernel code, 702K rwdata, 932K rodata, 2265K init, 335K bss, 9824K reserved, 0K cma-reserved)
 devtmpfs: initialized
 DMA: default coherent area is set
 clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns
@@ -151,18 +151,19 @@ workingset: timestamp_bits=62 max_order=15 bucket_order=0
 riscv-plic: interrupt-controller@c000000: mapped 31 interrupts with 1 handlers for 2 contexts.
 Serial: 8250/16550 driver, 2 ports, IRQ sharing disabled
 printk: legacy console [ttyS0] disabled
-10000000.serial: ttyS0 at MMIO 0x10000000 (irq = 1, base_baud = 3125000) is a 16550A
+10000000.serial: ttyS0 at MMIO 0x10000000 (irq = 2, base_baud = 3000000) is a 16550A
 printk: legacy console [ttyS0] enabled
 printk: legacy console [ttyS0] enabled
 printk: legacy bootconsole [sbi0] disabled
 printk: legacy bootconsole [sbi0] disabled
-10010000.serial: ttyS1 at MMIO 0x10010000 (irq = 2, base_baud = 3125000) is a 16550A
-sifive_spi 10300000.spi: mapped; irq=3, cs=1
+10010000.serial: ttyS1 at MMIO 0x10010000 (irq = 3, base_baud = 3000000) is a 16550A
+sifive_spi 10300000.spi: mapped; irq=4, cs=1
 usbcore: registered new interface driver cdc_ether
 usbcore: registered new interface driver r8153_ecm
+i2c_dev: i2c /dev entries driver
 ohci-platform 10400000.usb: Generic Platform OHCI controller
 ohci-platform 10400000.usb: new USB bus registered, assigned bus number 1
-ohci-platform 10400000.usb: irq 4, io mem 0x10400000
+ohci-platform 10400000.usb: irq 6, io mem 0x10400000
 mmc_spi spi0.0: SD/MMC host mmc1, no WP, no poweroff, cd polling
 aurora-npu 40000000.npu: Aurora-Nano NPU ready
 aurora-panel 43020000.panel: assigned reserved memory node dma@c7200000
@@ -172,48 +173,52 @@ usb usb1: Product: Generic Platform OHCI controller
 usb usb1: Manufacturer: Linux 6.12.0-aurora ohci_hcd
 usb usb1: SerialNumber: 10400000.usb
 hub 1-0:1.0: USB hub found
-hub 1-0:1.0: 1 port detected
 aurora-panel 43020000.panel: fb0: 640x480 micro-LED projector, keeping the start-up picture
 aurora-image 43030000.image: assigned reserved memory node dma@c7200000
+hub 1-0:1.0: 1 port detected
 aurora-image 43030000.image: image block ready
 aurora-cam 43010000.camera: assigned reserved memory node dma@c7200000
 aurora-cam 43010000.camera: video0: 320x240 RGB565
 NET: Registered PF_PACKET protocol family
+i2c-gpio i2c-camera: using lines 534 (SDA) and 533 (SCL)
+i2c-gpio i2c-system: using lines 536 (SDA) and 535 (SCL)
+input: Aurora buttons as /devices/platform/buttons/input/input0
 clk: Disabling unused clocks
 Freeing unused kernel image (initmem) memory: 2264K
 Kernel memory protection not selected by kernel config.
 Run /init as init process
-aurora-init: Aurora OS starting
+usb 1-1: new full-speed USB device number 2 using ohci-platform
 mmc0: new MMC card at address 0001
 mmcblk0: mmc0:0001 AURG1E 48.0 MiB
-usb 1-1: new full-speed USB device number 2 using ohci-platform
+aurora-init: Aurora OS starting
  mmcblk0: p1
-EXT4-fs (mmcblk0p1): mounted filesystem 9b9be47e-107f-41ec-859e-0b3572d849a2 r/w with ordered data mode. Quota mode: disabled.
-aurora-init: storage mounted on /data
-
-Aurora OS on the Aurora G1 (RISC-V)
 usb 1-1: New USB device found, idVendor=1209, idProduct=0001, bcdDevice= 1.00
 usb 1-1: New USB device strings: Mfr=1, Product=2, SerialNumber=0
 usb 1-1: Product: 5G modem model
 usb 1-1: Manufacturer: Aurora
+EXT4-fs (mmcblk0p1): mounted filesystem c2dbd894-0705-4006-a600-5e6369956021 r/w with ordered data mode. Quota mode: disabled.
 cdc_ether 1-1:1.0 eth0: register 'cdc_ether' at usb-10400000.usb-1, CDC Ethernet Device, 02:00:5e:10:5a:01
+aurora-init: storage mounted on /data
+
+Aurora OS on the Aurora G1 (RISC-V)
 5G: searching for a network.
 Hello. Say "help" for what I can do.
 aurora> 
 g1r1sim: projector -> screen1.ppm
-status
-Aurora OS, Linux 6.12.0-aurora on riscv64
-Up 3.2 s, 94 MB of memory free
-Storage: 10072 KB free
-NPU: self test passed
+find red
+Found something red, on the left.
 aurora> 
 g1r1sim: projector -> screen2.ppm
-find red
-Found something red, ahead.
+[button] take a photo
+Saved /data/photos/photo001.jpg, 8 KB
 aurora> 
 g1r1sim: projector -> screen3.ppm
-take a photo
-Saved /data/photos/photo001.jpg, 8 KB
+[button] status
+Aurora OS, Linux 6.12.0-aurora on riscv64
+Up 5.0 s, 94 MB of memory free
+Storage: 10064 KB free
+Motion sensor: answers
+NPU: self test passed
 aurora> 
 g1r1sim: projector -> screen4.ppm
 note check the north gate
@@ -240,7 +245,7 @@ Send this: "all quiet at gate 2"? Say yes or no.
 aurora> 
 g1r1sim: projector -> screen9.ppm
 yes
-13:13:32 report all quiet at gate 2
+15:04:29 report all quiet at gate 2
 Command centre: Unit 2 is at the north gate.
 aurora> 
 g1r1sim: projector -> screen10.ppm
@@ -249,7 +254,7 @@ send photo? Say yes or no.
 aurora> 
 g1r1sim: projector -> screen11.ppm
 yes
-13:19:19 photo photo001.jpg
+15:13:53 photo photo001.jpg
 Command centre: received.
 aurora> 
 g1r1sim: projector -> screen12.ppm
@@ -261,13 +266,13 @@ notes
 1. check the north gate
 aurora> 
 g1r1sim: projector -> screen14.ppm
-power off
+[button] power off
 power off? Say yes or no.
 aurora> 
 g1r1sim: projector -> screen15.ppm
-yes
+[button] yes
 Goodbye.
-EXT4-fs (mmcblk0p1): unmounting filesystem 9b9be47e-107f-41ec-859e-0b3572d849a2.
+EXT4-fs (mmcblk0p1): unmounting filesystem c2dbd894-0705-4006-a600-5e6369956021.
 aurora-init: power off
 mmc0: unspecified timeout for CMD6 - use generic
 reboot: Power down
@@ -276,8 +281,7 @@ g1r1sim: syscon code 0x5555 -> PASS / power off
 
 g1r1sim: projector -> screenlast.ppm
 g1r1sim: projector 20 pictures, 0 errors
-g1r1sim: 446657970 cycles, 8142.7 s, 55 kcycles/s; 0 frames shown, 587 camera frames, SD 0 reads 0 writes, 0 bad DRAM accesses
-g1r1sim: RAM 15270549 bursts, 16.5 bytes each, longest 2860 ns, 0 rules broken
-g1r1sim: eMMC 15614 blocks read, 248 written, 0 CRC errors
-g1r1sim: USB modem: 18 frames from the chip, 20 to the chip, 0 CRC errors; 9675 bytes from the chip, 0 packets sent twice
-exit 0
+g1r1sim: 456217690 cycles, 11357.6 s, 40 kcycles/s; 0 frames shown, 15 camera frames, SD 0 reads 0 writes, 0 bad DRAM accesses
+g1r1sim: RAM 15987290 bursts, 15.7 bytes each, longest 2860 ns, 0 rules broken
+g1r1sim: eMMC 15813 blocks read, 248 written, 0 CRC errors
+g1r1sim: USB modem: 19 frames from the chip, 20 to the chip, 0 CRC errors; 9497 bytes from the chip, 0 packets sent twice

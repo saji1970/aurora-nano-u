@@ -17,7 +17,8 @@ spec stays as the long-term target.
 | AXI bridge, atomics, memory arbiter | ours | yes |
 | HyperBus RAM controller, projector port, image block (shrink, JPEG) | ours | yes |
 | Parallel display controller (FPGA only), camera capture, SD/SPI, UART, PLIC, CLINT, audio, system control | ours | yes |
-| AI engine: Aurora-Nano NPU | ours, same engine as the IHP test chip | yes |
+| AI engine: [NPU2](../../npu2), runs whole networks from RAM, 64 multipliers | ours | yes |
+| Small NPU: Aurora-Nano | ours, same engine as the IHP test chip | yes |
 | GPU | empty slot | Vortex (open) on FPGA later |
 | 5G modem | separate certified module, bought | no, it is a sealed part |
 | USB 1.1 host | open source, SpinalHDL (MIT); bus glue ours | yes |
@@ -48,12 +49,13 @@ every driver for our own blocks is ours.
    |   ^  ^  |                       |- boot ROM, CLINT, PLIC             |
    |   |  |  |                       |- UART0 console, UART1 modem        |
    |   |  |  |                       |- SPI (SD slot), audio, GPIO, debug |
-   |   |  |  |                       |- NPU, GPU slot                     |
+   |   |  |  |                       |- small NPU, GPU slot               |
    |   |  '--|--- camera capture ----|                                    |
    |   |-----|--- projector port ----|                                    |
    |   '-----|--- image block -------|                                    |
    |         |--- USB host ----------|                                    |
-   |         |--- eMMC host ---------'                                    |
+   |         |--- eMMC host ---------|                                    |
+   |         |--- NPU2 --------------'                                    |
    |     RAM controller                                                   |
    +---------|------------------------------------------------------------+
      2 RAM chips   eMMC   projector   camera   modem   SD slot   microphones, speaker
@@ -76,12 +78,13 @@ every driver for our own blocks is ours.
 | `0x1040_0000` | USB host (OHCI), 5G modem data | 9 |
 | `0x1050_0000` | eMMC host, built-in storage | 10 |
 | `0x1060_0000` | RAM controller status | |
-| `0x4000_0000` | NPU | 2 |
+| `0x4000_0000` | small NPU | 2 |
 | `0x4100_0000` | GPU slot | 4 |
 | `0x4300_0000` | parallel display controller, FPGA only (`RGB=1`) | 6 |
 | `0x4301_0000` | camera capture | 7 |
 | `0x4302_0000` | projector port | 11 |
 | `0x4303_0000` | image block | 12 |
+| `0x4304_0000` | NPU2 | 13 |
 | `0x8000_0000` | DRAM, cached | |
 | `0xC000_0000` | the same DRAM, uncached, for DMA buffers | |
 

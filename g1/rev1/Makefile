@@ -69,7 +69,7 @@ $(B)/layout/rtl.txt: $(B)/cva6.f $(B)/bootrom.hex $(RTL) layout/files.sh layout/
 $(B)/g1r1sim-ihp: $(B)/layout/rtl.txt $(SIM)
 	verilator --cc --exe --build -j 4 -O3 --no-timing --x-assign fast --x-initial fast --noassert \
 	  -Wno-fatal -Wno-lint -Wno-style -Wno-UNOPTFLAT -Wno-BLKANDNBLK -Wno-MULTIDRIVEN \
-	  --top-module g1r1_sim_top --Mdir $@.obj -o ../$(@F) -CFLAGS -march=native -DAURORA_IHP130_SRAM -DFUNCTIONAL \
+	  --top-module g1r1_sim_top --Mdir $@.obj -o ../$(@F) -CFLAGS -march=native -DAURORA_IHP130_SRAM -DIHP_SRAM -DFUNCTIONAL \
 	  -CFLAGS "$(shell pkg-config --cflags slirp)" -LDFLAGS "$(shell pkg-config --libs slirp)" \
 	  $(if $(findstring clang,$(HOSTCXX)),--compiler clang) -MAKEFLAGS "CXX=$(HOSTCXX) LINK=$(HOSTCXX) OPT_FAST=-O3 OPT_SLOW=-O1" \
 	  $(CVA6)/verilator_config.vlt -f $(B)/layout/cva6.f $(shell cat $(B)/layout/rtl.txt 2>/dev/null) \
