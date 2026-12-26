@@ -48,13 +48,19 @@ set big [pick {u_npu2.*u_fmem}]; set flat [pick {u_npu2.*g_wb}]
 if {[llength $big]} {
     set facing 240; set y0n [expr {$y + 60}]
     foreach col {0 1} {
-        set x [expr {$x1 - $edge - ($col + 1) * [w [lindex $big 0]] - $col * 60}]
+        set x [expr {$x1 - $edge - ($col + 1) * [w [lindex $big 0]] - $col * 90}]
         set y $y0n
         put [lindex $big [expr {2 * $col}]] $x $y MX
         set y [expr {$y + [h [lindex $big 0]] + $facing}]
         put [lindex $big [expr {2 * $col + 1}]] $x $y R0
         set y [expr {$y + [h [lindex $big 0]] + 40}]
-        foreach i [lrange $flat [expr {4 * $col}] [expr {4 * $col + 3}]] { put $i $x $y MX; set y [expr {$y + [h $i] + 110}] }
+        foreach i [lrange $flat [expr {4 * $col}] [expr {4 * $col + 3}]] { put $i $x $y MX; set y [expr {$y + [h $i] + 170}] }
     }
     puts "NPU2: from [format %.0f $y0n] to [format %.0f $y] um, top row starts at [format %.0f [expr {$y1 - $edge - 191.34}]]"
 }
+
+# The delay cells of the RAM bus are there for their delay. Placement starts with removing
+# buffers, and took them for some: keep them
+set n 0
+foreach i [$block getInsts] { if {[string match "*g_delay*" [$i getName]]} { $i setDoNotTouch 1; incr n } }
+if {$n != 24} { error "RAM bus: $n delay cells instead of 24" }

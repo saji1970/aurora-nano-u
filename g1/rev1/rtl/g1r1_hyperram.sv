@@ -89,10 +89,10 @@ module g1r1_hyperram #(
     output wire         ram_ck,
     output wire         ram_ck_n,
     output wire  [7:0]  ram_dq_o,
-    output logic        ram_dq_oe,
+    output wire         ram_dq_oe,
     input  wire  [7:0]  ram_dq_i,
     output wire         ram_rwds_o,
-    output logic        ram_rwds_oe,
+    output wire         ram_rwds_oe,
     input  wire         ram_rwds_i
 );
     localparam int          LAT = 3;          // clocks; the RAM always takes it twice
@@ -260,23 +260,29 @@ module g1r1_hyperram #(
     end
 
     // ------------------------------------------------ output registers
-    // Second register stage: first byte while clk is high, second while it is low.
-    logic [7:0] dq_h, dq_l, dq_ln;
-    logic       rw_h, rw_l, rw_ln, ck_en;
+    // The first byte goes out while clk is high, the second while it is low. Each register
+    // changes half a clock before its byte is chosen, so only `clk` at the last gate decides
+    // when a pin changes, the same way as for CK: they stay together whatever the registers do.
+    // The pins are driven from half a clock before the first byte.
+    logic [7:0] dq_h, dq_l;
+    logic       rw_h, rw_l, ck_en, dqoe_p, dqoe_n, rwoe_p, rwoe_n;
     always_ff @(posedge clk) begin
         if (!rst_n) begin
-            {dq_h, dq_l, rw_h, rw_l} <= '0; ram_cs_n <= 2'b11; ram_dq_oe <= 1'b0; ram_rwds_oe <= 1'b0;
+            dq_l <= '0; rw_l <= 1'b0; ram_cs_n <= 2'b11; dqoe_p <= 1'b0; rwoe_p <= 1'b0;
         end else begin
-            {dq_l, dq_h} <= o_dq; {rw_l, rw_h} <= o_mask;
-            ram_cs_n <= o_cs; ram_dq_oe <= o_dqoe; ram_rwds_oe <= o_rwoe;
+            dq_l <= o_dq[15:8]; rw_l <= o_mask[1];
+            ram_cs_n <= o_cs; dqoe_p <= o_dqoe; rwoe_p <= o_rwoe;
         end
     end
     always_ff @(negedge clk) begin
-        dq_ln <= dq_l; rw_ln <= rw_l;
+        dq_h <= o_dq[7:0]; rw_h <= o_mask[0];
+        dqoe_n <= rst_n && o_dqoe; rwoe_n <= rst_n && o_rwoe;
         ck_en <= rst_n && o_ck;               // changes while clk is low, so CK has no short pulses
     end
-    assign ram_dq_o   = clk ? dq_h : dq_ln;
-    assign ram_rwds_o = clk ? rw_h : rw_ln;
+    assign ram_dq_oe   = dqoe_p | dqoe_n;
+    assign ram_rwds_oe = rwoe_p | rwoe_n;
+    assign ram_dq_o   = clk ? dq_h : dq_l;
+    assign ram_rwds_o = clk ? rw_h : rw_l;
     wire   ck_raw     = clk & ck_en;
     g1r1_quarter_delay u_ck (.clk, .phase, .i(ck_raw), .o(ram_ck));
     assign ram_ck_n   = ~ram_ck;

@@ -40,19 +40,38 @@ puts "HOLD  $c [get_property $h slack]"
 report_checks -path_delay max -from [all_registers -clock_pins] -to [all_registers -data_pins] -format full_clock_expanded -fields {slew cap fanout}
 report_design_area
 
-# The RAM bus of the whole chip: its clock must change in the middle of the data. Times are
-# after the edge of the chip's clock; the RAM needs 0.5 ns on both sides, the board takes some
+# The RAM bus of the whole chip, both ways: how long the data is steady at the RAM before and
+# after its clock edge, and at our registers before and after the delayed RWDS edge. The RAM
+# needs 0.5 ns on both sides and its data may be 0.45 ns early or late against RWDS; the
+# board's wires take a part of the rest.
+proc arrivals {delay ports args} {
+    set t {}
+    foreach p [find_timing_paths -path_delay $delay -to [get_ports $ports] -group_path_count 200 -endpoint_path_count 1 {*}$args] {
+        lappend t [get_property [lindex [get_property $p points] end] arrival]
+    }
+    return [lsort -real $t]
+}
 if {[get_ports -quiet MEM_CK] ne ""} {
-    set bus [get_ports {MEM_CK MEM_CK_N MEM_DQ? MEM_RWDS}]
-    unset_path_exceptions -to [get_ports {MEM_CK* MEM_DQ* MEM_RWDS* MEM_CS*}]
-    set_output_delay 0 -clock clk $bus
-    foreach {what ports} {CK {MEM_CK MEM_CK_N} DQ {MEM_DQ? MEM_RWDS}} {
-        foreach d {min max} {
-            set t {}
-            foreach p [find_timing_paths -path_delay $d -to [get_ports $ports] -group_path_count 200 -endpoint_path_count 2] {
-                lappend t [get_property [lindex [get_property $p points] end] arrival]
-            }
-            puts "RAMBUS $c $what $d [lsort -real $t]"
+    unset_path_exceptions -to [get_ports MEM_CK*]
+    set_output_delay 0 -clock clk [get_ports {MEM_CK MEM_CK_N MEM_CK_B MEM_CK_N_B}]
+    set half [expr {[get_property [get_clocks clk] period] / 2.0}]
+    set in [get_ports CLK48]; set dq {MEM_DQ? MEM_RWDS}
+    foreach {edge from other} {first rise fall second fall rise} {
+        set ck [concat [arrivals min {MEM_CK MEM_CK_N} -${from}_from $in] [arrivals max {MEM_CK MEM_CK_N} -${from}_from $in]]
+        set ck [lsort -real $ck]
+        set steady [lindex [arrivals max $dq -${from}_from $in] end]
+        set change [expr {[lindex [arrivals min $dq -${other}_from $in] 0] + ($from eq "rise" ? 0 : 2 * $half)}]
+        puts [format "RAMBUS $c write, $edge byte: steady %.2f ns before the clock and %.2f ns after it" \
+            [expr {[lindex $ck 0] - $steady}] [expr {$change - [lindex $ck end]}]]
+    }
+    set late [lindex [arrivals max $dq -from [all_registers -clock_pins]] end]
+    puts [format "RAMBUS $c slowest data register seen at a pin at %.2f ns, chosen at %.2f ns" $late [expr {2 * $half + [lindex [arrivals min $dq -rise_from $in] 0]}]]
+    foreach d {max min} {
+        foreach p [find_timing_paths -path_delay $d -from [get_ports {MEM_DQ?}] -group_path_count 500] {
+            set fall [string match "*rx_mem*" [get_property [get_property $p endpoint] full_name]]
+            set s [get_property $p slack]
+            lappend rx($d) [expr {$d eq "max" ? $s - ($fall ? 1 : 2) * $half + 2 - 0.45 : $s - 2 + ($fall ? 0 : $half) - 0.45}]
         }
     }
+    puts [format "RAMBUS $c read: spare %.2f ns before the delayed RWDS edge and %.2f ns after it" [lindex [lsort -real $rx(max)] 0] [lindex [lsort -real $rx(min)] 0]]
 }

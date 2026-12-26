@@ -22,9 +22,12 @@ set beside [get_ports {EMMC_CMD EMMC_D* EMMC_CLK DISP_D* DISP_SCK DISP_CS_N SD_*
 set_output_delay 14 -clock clk $beside
 set_multicycle_path 2 -setup -to $beside
 set_multicycle_path 1 -hold -to $beside
-# The RAM's data leaves together with the clock that the chip sends beside it, so only the
-# difference between the two counts, not the time since CLK48: layout/timing.tcl measures it
-set_false_path -to [get_ports {MEM_CK* MEM_DQ* MEM_RWDS* MEM_CS*}]
+# The RAM's data leaves with the clock that the chip sends beside it. What counts is the
+# difference between the two, which layout/timing.tcl measures. Here: the data registers must be
+# ready before the clock chooses them at the last gate, which is seen at the pin about 8 ns later
+set_output_delay -max -8 -clock clk [get_ports {MEM_DQ* MEM_RWDS* MEM_CS*}]
+set_output_delay -min 0 -clock clk [get_ports {MEM_DQ* MEM_RWDS* MEM_CS*}]
+set_false_path -to [get_ports MEM_CK*]
 set_output_delay 20 -clock tck [get_ports JTAG_TDO]
 set_false_path -to [get_ports {POWER_OFF CON_TX MODEM_* CAM_RST_N CAM_PWR_EN CAM_S* I2C_* GPIO* DISP_RST_N SPK_EN MEM_RST_N EMMC_RST_N}]
 set_load 15 [all_outputs]
