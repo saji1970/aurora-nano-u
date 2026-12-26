@@ -132,6 +132,8 @@ Results of 26 December 2026, 12 COCO test photos, rev 1 at 50 MHz, everything in
 * The chip runs the network exactly, and the network itself is still wrong on 4 of these
   12 photos: three people missed, and one photo without a labelled person, of a dressed-up
   figure in a chair, taken for a person.
+* A place is not a person: in photo 9378 one man gets two boxes and Aurora OS says
+  "people on the left and ahead". Do not use the number of boxes to count people.
 
 * Linux was put into RAM directly here, not started from the eMMC.
 
