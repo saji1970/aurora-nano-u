@@ -1,0 +1,3 @@
+   Chip area for top module '\g1r1_cpu': 4763523.151800
+     of which used for sequential elements: 1788924.009600 (37.55%)
+

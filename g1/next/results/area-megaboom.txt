@@ -1,0 +1,3 @@
+   Chip area for top module '\BoomTile': 29178745.873193
+     of which used for sequential elements: 12069566.611199 (41.36%)
+

@@ -1,0 +1,17 @@
+g1r1sim: loaded /work/bench/r1.bin (293920 bytes) at 0x80000000
+
+Aurora G1 rev 1 boot ROM
+boot: DRAM
+start
+RESULT shrink cycles 951746 instr 798425 ok
+check 3845507875
+RESULT nn7-12 cycles 10758508 instr 8918067 ok
+RESULT coremark iterations 4 cycles 1728883 instr 1371662 ok
+RESULT chase3000 cycles 54113 instr 9785 ok
+RESULT read512K cycles 387295 instr 135202 ok
+RESULT copy256K cycles 262179 instr 68639 ok
+end
+
+g1r1sim: syscon code 0x3333 -> PASS / power off
+g1r1sim: projector 0 pictures, 0 errors
+g1r1sim: 16114215 cycles, 299.3 s, 54 kcycles/s; 0 frames shown, 21 camera frames, SD 0 reads 0 writes, 0 bad DRAM accesses

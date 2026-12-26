@@ -1,0 +1,7 @@
+start
+RESULT shrink cycles 242491 instr 798425 ok
+check 3845507875
+RESULT nn7-12 cycles 3490295 instr 8918067 ok
+RESULT coremark iterations 4 cycles 670700 instr 1371662 ok
+RESULT chase3000 cycles 289794 instr 9785 ok
+exit 0

@@ -1,0 +1,8 @@
+start
+RESULT shrink cycles 128011 instr 204273 ok
+check 305341010
+RESULT shrink_all cycles 124003 instr 204458 ok
+RESULT read128K cycles 120864 instr 33827 ok
+RESULT read128K_all cycles 431882 instr 34525 ok
+end
+exit 0
