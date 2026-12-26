@@ -3,7 +3,7 @@
 // OV2640/OV5640) and writes frames to DRAM. Bytes are stored as they arrive,
 // so the pixel format (RGB565, YUV422, JPEG) is up to the sensor.
 //
-//   0x00 CTRL    bit0 enable, bit1 irq enable
+//   0x00 CTRL    bit0 enable, bit1 irq enable, bit2 clock for the sensor (clk / 2)
 //   0x04 STATUS  bit0 frame done, bit1 overflow, bit2 frame dropped (write 1 to
 //                clear); bit8 a next buffer is queued, bit9 capturing
 //   0x08 NEXT    address of the next frame buffer (8-byte aligned); writing
@@ -34,12 +34,13 @@ module g1r1_camera (
     output wire  [63:0] m_wdata,
     input  wire         m_gnt,
     // sensor
+    output logic        cam_xclk,
     input  wire         cam_pclk,
     input  wire         cam_vsync,            // high between frames
     input  wire         cam_href,
     input  wire  [7:0]  cam_data
 );
-    logic        en, ie, st_done, st_ovf, st_drop, queued, active;
+    logic        xen, en, ie, st_done, st_ovf, st_drop, queued, active;
     logic [31:0] nxt, cur, limit, done_a, done_n, bytes;
     logic [15:0] lines, done_l;
     assign irq = ie && (st_done || st_ovf);
@@ -74,18 +75,20 @@ module g1r1_camera (
     always_ff @(posedge clk) begin
         if (!rst_n) begin
             ack <= 1'b0; rdata <= '0;
-            {en, ie, st_done, st_ovf, st_drop, queued, active, ending} <= '0;
+            {cam_xclk, xen, en, ie, st_done, st_ovf, st_drop, queued, active, ending} <= '0;
             {nxt, cur, limit, done_a, done_n, bytes, wa} <= '0;
             {lines, done_l} <= '0; {wp, rp, cnt} <= '0; sh <= '0;
             {pclk_d, vs_d, href_d} <= '0;
         end else begin
             pclk_d <= cam_pclk; vs_d <= cam_vsync; href_d <= cam_href;
 
+            cam_xclk <= xen && !cam_xclk;
+
             // registers
             ack <= acc;
             if (acc) begin
                 case (addr[4:2])
-                    3'd0: rdata <= {30'd0, ie, en};
+                    3'd0: rdata <= {29'd0, xen, ie, en};
                     3'd1: rdata <= {22'd0, active, queued, 5'd0, st_drop, st_ovf, st_done};
                     3'd2: rdata <= nxt;
                     3'd3: rdata <= limit;
@@ -95,7 +98,7 @@ module g1r1_camera (
                     default: rdata <= 32'h4341_4D31;
                 endcase
                 if (we) case (addr[4:2])
-                    3'd0: {ie, en} <= wdata[1:0];
+                    3'd0: {xen, ie, en} <= wdata[2:0];
                     3'd1: begin
                         if (wdata[0]) st_done <= 1'b0;
                         if (wdata[1]) st_ovf  <= 1'b0;

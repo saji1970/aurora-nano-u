@@ -173,6 +173,10 @@ static void c_status(char *arg)
 	if (!stat("/", &a) && !stat("/data", &b) && a.st_dev != b.st_dev && !statvfs("/data", &v))
 		say("Storage: %lu KB free", (unsigned long)(v.f_bavail * v.f_frsize / 1024));
 	else say("Storage: none");
+#ifndef AURORA_EMULATOR
+	int s = motion_sensor();
+	if (s) fail("Motion sensor", s); else say("Motion sensor: answers");
+#endif
 	int e = npu_selftest();
 	if (e < 0) fail("NPU", e); else say(e ? "NPU: %d wrong results" : "NPU: self test passed", e);
 }
@@ -261,13 +265,19 @@ int main(void)
 	say("Hello. Say \"help\" for what I can do.");
 	hud_draw(&hud);
 
+	int keys = buttons_open();		/* -1 without buttons: poll() passes over it */
 	for (;;) {
-		struct pollfd in = { 0, POLLIN, 0 };
+		struct pollfd in[2] = { { 0, POLLIN, 0 }, { keys, POLLIN, 0 } };
+		const char *press = NULL;
 		struct modem_info m;
 		if (radio(&m)) hud_draw(&hud);
 		printf("aurora> "); fflush(stdout);
-		while (!poll(&in, 1, 2000)) if (radio(&m)) hud_draw(&hud);
-		if (!fgets(line, sizeof line, stdin)) return 0;		/* init starts a new one */
+		do {
+			if (!poll(in, 2, 2000)) { if (radio(&m)) hud_draw(&hud); }
+			else if (in[1].revents) press = button_line(keys, waiting != NULL);
+		} while (!press && !in[0].revents);
+		if (press) { snprintf(line, sizeof line, "%s", press); printf("[button] %s\n", line); }
+		else if (!fgets(line, sizeof line, stdin)) return 0;	/* init starts a new one */
 		line[strcspn(line, "\r\n")] = 0;
 		if (!line[0]) continue;
 		snprintf(hud.you, sizeof hud.you, "%.79s", line);

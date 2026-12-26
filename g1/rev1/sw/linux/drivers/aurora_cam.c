@@ -19,6 +19,7 @@
 #define CAM_CTRL	0x00
 #define  CTRL_ENABLE	BIT(0)
 #define  CTRL_IRQ	BIT(1)
+#define  CTRL_XCLK	BIT(2)	/* clock for the sensor */
 #define CAM_STATUS	0x04
 #define  STATUS_DONE	BIT(0)
 #define  STATUS_OVERFLOW BIT(1)
@@ -139,7 +140,7 @@ static int cam_start_streaming(struct vb2_queue *q, unsigned int count)
 	writel(cam_size(cam), cam->regs + CAM_LIMIT);
 	writel(STATUS_DONE | STATUS_OVERFLOW | STATUS_DROP, cam->regs + CAM_STATUS);
 	/* NEXT only queues while the capture engine is enabled */
-	writel(CTRL_ENABLE | CTRL_IRQ, cam->regs + CAM_CTRL);
+	writel(CTRL_ENABLE | CTRL_IRQ | CTRL_XCLK, cam->regs + CAM_CTRL);
 	cam_start_next(cam);
 	spin_unlock_irqrestore(&cam->qlock, flags);
 	return 0;

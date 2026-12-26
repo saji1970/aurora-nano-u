@@ -1,7 +1,7 @@
 // Aurora G1 rev 1: RAM controller for two HyperBus RAM chips on one bus
 // (Infineon S80KS5122, 64 MB each, two dies of 32 MB in a package).
 //
-// Bus clock = chip clock, data on both edges: 100 MB/s at 50 MHz. Requests go
+// Bus clock = chip clock, data on both edges: 96 MB/s at 48 MHz. Requests go
 // through a queue; neighbours in the queue become one burst of up to 256 bytes,
 // which keeps CS# low for less than the 4 us the RAM allows for its refresh.
 //

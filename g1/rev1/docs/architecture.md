@@ -47,7 +47,7 @@ every driver for our own blocks is ours.
    |  memory arbiter                device bus, 32 bit                    |
    |   ^  ^  |                       |- boot ROM, CLINT, PLIC             |
    |   |  |  |                       |- UART0 console, UART1 modem        |
-   |   |  |  |                       |- SPI (SD slot), audio, GPIO        |
+   |   |  |  |                       |- SPI (SD slot), audio, GPIO, debug |
    |   |  |  |                       |- NPU, GPU slot                     |
    |   |  '--|--- camera capture ----|                                    |
    |   |-----|--- projector port ----|                                    |
@@ -63,12 +63,14 @@ every driver for our own blocks is ours.
 
 | Address | Block | PLIC interrupt |
 | --- | --- | --- |
+| `0x0000_0000` | debug module's own program, 4 KB, used while the CPU is stopped | |
 | `0x0001_0000` | boot ROM, 8 KB | |
 | `0x0200_0000` | CLINT (timer, software interrupt) | |
 | `0x0C00_0000` | PLIC, contexts: 0 machine, 1 supervisor | |
 | `0x1000_0000` | UART0, console (16550A) | 1 |
 | `0x1001_0000` | UART1, 5G modem (16550A) | 8 |
-| `0x1010_0000` | system control and GPIO | |
+| `0x1010_0000` | system control | |
+| `0x1011_0000` | GPIO, 32 pins with direction, interrupts and debounce (DesignWare register map) | 14 |
 | `0x1020_0000` | audio | 3 |
 | `0x1030_0000` | SPI, SD card (SiFive register map) | 5 |
 | `0x1040_0000` | USB host (OHCI), 5G modem data | 9 |
@@ -83,7 +85,7 @@ every driver for our own blocks is ours.
 | `0x8000_0000` | DRAM, cached | |
 | `0xC000_0000` | the same DRAM, uncached, for DMA buffers | |
 
-UART, PLIC, CLINT, SPI and USB use register maps that Linux already knows, so the
+UART, PLIC, CLINT, SPI, GPIO and USB use register maps that Linux already knows, so the
 stock drivers run them. Registers of our own blocks are described at the top of
 each file in `rtl/`.
 
@@ -113,11 +115,30 @@ from the card to a new board's storage is not written yet.
 The eMMC controller (`rtl/g1r1_emmc.sv`) and its Linux driver are ours. It uses
 8 data lines at 25 MHz, 25 MB/s at most; the faster eMMC modes are not there.
 
+## Buttons, sensors and debugging
+
+- **Buttons and interrupt pins** hang on `rtl/g1r1_gpio.sv` and Linux's own drivers
+  (`gpio-dwapb`, `gpio-keys`). In Aurora OS a button says a line, as if it was spoken: Enter
+  takes a photo or answers "yes", Back answers "no", Home gives the status, Power asks
+  whether to power off. The volume buttons reach Linux but do nothing yet.
+- **I2C** for the camera and for touchpad, motion sensor and power chip is done in software
+  on two pins each (`i2c-gpio`), about 100 kbit/s.
+- **Modem port:** the UART stops sending by itself when the modem says so (CTS) and holds the
+  modem back when its own buffer fills (RTS).
+- **Debug port:** a standard RISC-V debug module
+  ([riscv-dbg](https://github.com/pulp-platform/riscv-dbg)) behind JTAG. OpenOCD and GDB stop
+  the CPU, read and write registers and memory, load programs and set breakpoints
+  (`tools/openocd.cfg`). `make jtag-test` tries all that on the simulated chip.
+
+## Clock
+
+One 48 MHz clock from the board runs the chip and its USB port. There is no PLL.
+
 ## Memory
 
 `rtl/g1r1_hyperram.sv` drives two Infineon S80KS5122 RAM chips (64 MB each) on
 one 8-bit HyperBus. The bus runs at the chip clock with data on both edges:
-100 MB/s at most at 50 MHz, shared by everything on the chip. No PLL is
+96 MB/s at most, shared by everything on the chip. No PLL is
 needed; two quarter-period delays shift the clock and the RAM's strobe. They are
 simple cells in the design today and have to be set for the real process.
 
@@ -192,7 +213,7 @@ Yosys is usually larger than the vendor tool, so treat it as an upper estimate.
 | --- | --- | --- |
 | 1. Simulation | everything works, very slowly: one second on the chip takes about 10 to 15 minutes | free, **done** |
 | 2. FPGA board | the same chip in real time, around 50 MHz, with a real screen, camera and modem | a board with at least 135,000 LUTs. The Arty A7-100T (63,400 LUTs) is too small. The Digilent Nexys Video (134,600 LUTs, HDMI, 512 MB DDR3) should fit, but tightly; Farnell UK lists it at GBP 535. The Genesys 2 (203,800 LUTs) has room, and upstream CVA6 already runs Linux on it. Still to do: DRAM controller for the board's memory, HDMI output, timing closure |
-| 3. 130 nm test chip | our own silicon that boots Linux | [trial layout](layout.md) done: about 30 mm2 with pads, 8.9 million transistors, 72 MHz typical, 46 MHz slow and 0.12 W. At the EUR 1,000 to 1,500 per mm2 IHP quotes for open-source designs, roughly EUR 30,000 to 45,000 for 20 bare chips, before package and board. Still to do: pads, clock generator, test access, fine wiring and checks. |
+| 3. 130 nm test chip | our own silicon that boots Linux | [trial layout](layout.md) done: about 30 mm2 with pads, 8.9 million transistors, 72 MHz typical, 46 MHz slow and 0.12 W. At the EUR 1,000 to 1,500 per mm2 IHP quotes for open-source designs, roughly EUR 30,000 to 45,000 for 20 bare chips, before package and board. Pads and debug port are designed. Still to do: test access, fine wiring and checks. |
 | 4. Product chip | phone-class speed, low power | a newer process and licensed memory, camera and display interfaces: millions, see the [6 nm spec](../../docs/aurora-g1-soc-spec.md) |
 
 ## What a real product still needs

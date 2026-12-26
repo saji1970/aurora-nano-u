@@ -22,6 +22,11 @@ int npu_run(int fd, struct aurora_npu_job *job);
 void npu_close(int fd);
 int npu_selftest(void);				/* wrong results, or -errno */
 
+/* pins.c: buttons, and the motion sensor on the I2C bus */
+int buttons_open(void);				/* a descriptor, or -1 */
+const char *button_line(int fd, int asked);	/* the line a press stands for, or NULL */
+int motion_sensor(void);			/* 0 = answers, or -errno */
+
 /* modem.c: the 5G modem on /dev/ttyS1 */
 struct modem_info { int registered; int bars; char oper[32]; };
 int modem_open(void);				/* 0, or -errno */

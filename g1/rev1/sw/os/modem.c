@@ -72,9 +72,13 @@ int modem_open(void)
 	cfmakeraw(&t);
 	cfsetspeed(&t, B115200);
 	t.c_cflag |= CLOCAL | CREAD;
+#ifndef AURORA_EMULATOR
+	t.c_cflag |= CRTSCTS;					/* RTS and CTS, done by the UART itself */
+#endif
 	t.c_cc[VMIN] = 1; t.c_cc[VTIME] = 0;
 	tcsetattr(fd, TCSANOW, &t);
 	int e = at("ATE0", 500);
+	if (!e) at("AT+IFC=2,2", 500);				/* the same at the modem's end; not every modem has it */
 	if (!e) e = at("AT+CPIN?", 500);
 	if (!e && !strstr(reply, "READY")) e = -EACCES;		/* SIM locked or missing */
 	if (!e) e = at("AT+CMGF=1", 500);			/* SMS in text mode */

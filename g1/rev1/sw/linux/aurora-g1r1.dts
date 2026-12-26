@@ -6,9 +6,9 @@
 	compatible = "aurora,g1-rev1";
 	model = "Aurora G1 rev 1";
 
-	aliases { serial0 = &uart0; serial1 = &uart1; mmc0 = &emmc; mmc1 = &sdslot; };
+	aliases { serial0 = &uart0; serial1 = &uart1; mmc0 = &emmc; mmc1 = &sdslot; i2c0 = &i2c_camera; i2c1 = &i2c_system; };
 	chosen {
-		bootargs = "console=ttyS0,115200 earlycon=sbi lpj=250000";
+		bootargs = "console=ttyS0,115200 earlycon=sbi lpj=240000";
 		stdout-path = "serial0:115200n8";
 	};
 
@@ -26,7 +26,7 @@
 					       "zifencei", "zihpm", "zba", "zbb", "zbs";
 			riscv,cbom-block-size = <16>;
 			mmu-type = "riscv,sv39";
-			clock-frequency = <50000000>;
+			clock-frequency = <48000000>;
 			i-cache-size = <16384>; i-cache-block-size = <16>; i-cache-sets = <256>;
 			d-cache-size = <32768>; d-cache-block-size = <16>; d-cache-sets = <256>;
 			cpu0_intc: interrupt-controller {
@@ -57,9 +57,35 @@
 		splash@87f00000 { reg = <0x87f00000 0x00100000>; no-map; };
 	};
 
-	clk50: clock { compatible = "fixed-clock"; #clock-cells = <0>; clock-frequency = <50000000>; };
+	clk48: clock { compatible = "fixed-clock"; #clock-cells = <0>; clock-frequency = <48000000>; };
 	poweroff { compatible = "syscon-poweroff"; regmap = <&syscon>; offset = <0>; value = <0x5555>; };
 	reboot   { compatible = "syscon-reboot";   regmap = <&syscon>; offset = <0>; value = <0x7777>; };
+
+	buttons {				/* to ground, with pull-ups; the pins are in docs/pins.csv */
+		compatible = "gpio-keys";
+		label = "Aurora buttons";
+		power	{ label = "Power";	 linux,code = <116>; gpios = <&gpio 2 1>; debounce-interval = <8>; };
+		volup	{ label = "Volume up";	 linux,code = <115>; gpios = <&gpio 3 1>; debounce-interval = <8>; };
+		voldown	{ label = "Volume down"; linux,code = <114>; gpios = <&gpio 4 1>; debounce-interval = <8>; };
+		home	{ label = "Home";	 linux,code = <102>; gpios = <&gpio 5 1>; debounce-interval = <8>; };
+		back	{ label = "Back";	 linux,code = <158>; gpios = <&gpio 6 1>; debounce-interval = <8>; };
+		enter	{ label = "Enter";	 linux,code = <28>;  gpios = <&gpio 7 1>; debounce-interval = <8>; };
+	};
+	/* two-wire buses in software, open drain (6), pull-ups on the board */
+	i2c_camera: i2c-camera {
+		compatible = "i2c-gpio";
+		scl-gpios = <&gpio 21 6>;
+		sda-gpios = <&gpio 22 6>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+	};
+	i2c_system: i2c-system {		/* touchpad, motion sensor, power chip */
+		compatible = "i2c-gpio";
+		scl-gpios = <&gpio 23 6>;
+		sda-gpios = <&gpio 24 6>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+	};
 
 	soc {
 		#address-cells = <1>;
@@ -86,31 +112,48 @@
 		uart0: serial@10000000 {
 			compatible = "ns16550a";
 			reg = <0x10000000 0x100>;
-			clock-frequency = <50000000>;
+			clock-frequency = <48000000>;
 			current-speed = <115200>;
 			interrupts = <1>;
 		};
 		uart1: serial@10010000 {	/* 5G modem */
 			compatible = "ns16550a";
 			reg = <0x10010000 0x100>;
-			clock-frequency = <50000000>;
+			clock-frequency = <48000000>;
 			interrupts = <8>;
+			auto-flow-control;
 		};
 		syscon: syscon@10100000 {
 			compatible = "aurora,g1-syscon", "syscon";
 			reg = <0x10100000 0x1000>;
 		};
+		gpio@10110000 {
+			compatible = "snps,dw-apb-gpio";
+			reg = <0x10110000 0x100>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			gpio: gpio-port@0 {
+				compatible = "snps,dw-apb-gpio-port";
+				reg = <0>;
+				gpio-controller;
+				#gpio-cells = <2>;
+				snps,nr-gpios = <32>;
+				interrupt-controller;
+				#interrupt-cells = <2>;
+				interrupts = <14>;
+			};
+		};
 		spi@10300000 {
 			compatible = "sifive,spi0";
 			reg = <0x10300000 0x1000>;
 			interrupts = <5>;
-			clocks = <&clk50>;
+			clocks = <&clk48>;
 			#address-cells = <1>;
 			#size-cells = <0>;
 			sdslot: mmc@0 {		/* for installation and repair; looked at once, at start-up */
 				compatible = "mmc-spi-slot";
 				reg = <0>;
-				spi-max-frequency = <25000000>;
+				spi-max-frequency = <24000000>;
 				voltage-ranges = <3200 3400>;
 				disable-wp;
 				non-removable;
@@ -125,7 +168,7 @@
 			compatible = "aurora,g1-emmc";
 			reg = <0x10500000 0x1000>;
 			interrupts = <10>;
-			clock-frequency = <50000000>;
+			clock-frequency = <48000000>;
 			bus-width = <8>;
 			non-removable;
 			no-sd;
@@ -142,7 +185,7 @@
 			reg = <0x43000000 0x1000>;
 			interrupts = <6>;
 			memory-region = <&dma_pool>;
-			/* 640x480 at 25 MHz, 59.5 Hz */
+			/* 640x480 at 24 MHz, 57 Hz */
 			aurora,timing = <640 16 96 48  480 10 2 33  2>;
 		};
 		panel@43020000 {

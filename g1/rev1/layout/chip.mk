@@ -1,0 +1,12 @@
+# The whole chip with its pad ring, on top of layout/config.mk. Run with layout/run.sh.
+include $(REV1)/build/layout/config.mk
+export DESIGN_NAME      = g1r1_chip
+export DESIGN_NICKNAME  = g1chip
+export VERILOG_FILES   += $(REV1)/rtl/g1r1_uart_line.sv $(REV1)/rtl/g1r1_chip.sv
+export SDC_FILE         = $(REV1)/layout/chip.sdc
+export FOOTPRINT_TCL    = $(REV1)/layout/footprint.tcl
+export DONT_BUFFER_PORTS = 1
+# 70 um for the seal ring, 70 um bond pads, 180 um pads, 45 um for the core's supply ring
+export CORE_UTILIZATION =
+export DIE_AREA         = 0 0 5681.76 5685.12
+export CORE_AREA        = 365.76 366.66 5316.00 5318.46

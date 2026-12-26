@@ -21,7 +21,7 @@ static void eq(const char *what, uint64_t got, uint64_t want)
 static uint64_t cycles(void) { return csrr(mcycle); }
 
 /* ---------------------------------------------------------------- traps */
-static volatile uint64_t t_cause, t_count, t_claim, irq_seen[16];
+static volatile uint64_t t_cause, t_count, t_claim, irq_seen[16], gpio_seen;
 uint64_t trap(uint64_t cause, uint64_t epc)
 {
 	t_cause = cause; t_count++;
@@ -37,6 +37,7 @@ uint64_t trap(uint64_t cause, uint64_t epc)
 			if (t_claim == 12) R32(IMAGE) = 0;
 			if (t_claim == 11) R32(PANEL) &= ~3u;
 			if (t_claim == 7) R32(CAMERA + 4) = 7;
+			if (t_claim == 14) { gpio_seen = R32(GPIO + 0x40); R32(GPIO + 0x4C) = gpio_seen; R32(GPIO + 0x34) |= gpio_seen; }
 			if (t_claim == 10) R32(EMMC + 0x1C) = 0;
 			if (t_claim == 9) R32(USB + 0x14) = 1u << 31;            /* HcInterruptDisable, all */
 			R32(PLIC + 0x200004) = t_claim;
@@ -136,7 +137,8 @@ static void t_irq(void)
 	b = irq_seen[3]; csrs(mie, 1 << 3); R32(CLINT) = 1; eq("software irq", wait_irq(3, b, 10000), 1); csrc(mie, 1 << 3);
 	b = irq_seen[7]; *(volatile uint64_t *)(CLINT + 0x4000) = *(volatile uint64_t *)(CLINT + 0xBFF8) + 20;
 	csrs(mie, 1 << 7); eq("timer irq", wait_irq(7, b, 100000), 1); csrc(mie, 1 << 7);
-	/* PLIC context 1 raises the supervisor line, and only that */
+	/* PLIC context 1 raises the supervisor line, and only that; the console line must be done first */
+	while (!(R8(UART0 + 5) & 0x40)) ;
 	R32(PLIC + 4 * 1) = 1; R32(PLIC + 0x2080) = 1 << 1; R8(UART0 + 1) = 2;     /* UART "transmitter empty" */
 	for (volatile int i = 0; i < 50; i++) ;
 	eq("PLIC S context", (csrr(mip) >> 9) & 1, 1); eq("PLIC M context quiet", (csrr(mip) >> 11) & 1, 0);
@@ -174,7 +176,7 @@ static void t_camera_display(void)
 	eq("camera id", R32(CAMERA + 0x1C), 0x43414D31);
 	plic_on(7);
 	uint64_t b = irq_seen[11];
-	R32(CAMERA + 0x0C) = 320 * 240 * 2; R32(CAMERA) = 3; R32(CAMERA + 0x08) = fb;
+	R32(CAMERA + 0x0C) = 320 * 240 * 2; R32(CAMERA) = 7; R32(CAMERA + 0x08) = fb;
 	eq("camera irq", wait_irq(11, b, 12000000), 1); eq("camera irq source", t_claim, 7);
 	eq("camera bytes", R32(CAMERA + 0x14), 320 * 240 * 2); eq("camera lines", R32(CAMERA + 0x18), 240);
 	eq("camera buffer", R32(CAMERA + 0x10), fb);
@@ -251,6 +253,69 @@ static void t_modem(void)
 	buf[n] = 0;
 	int ok = 0; for (int i = 0; i + 1 < n; i++) ok += buf[i] == 'O' && buf[i + 1] == 'K';
 	eq("modem answers OK twice", ok, 2);
+}
+
+/* Pins with direction and interrupts, and the modem port's flow control. The simulated board
+ * connects GPIO30 to the modem port's CTS and its RTS to GPIO29. */
+static void i2c_pin(int pin, int level)
+{
+	uint32_t d = R32(GPIO + 4);
+	R32(GPIO + 4) = level ? d & ~(1u << pin) : d | 1u << pin;
+	for (volatile int i = 0; i < 20; i++) ;
+}
+/* -1 = start, -3 = stop, -2 = read a byte without acknowledge, else write one; returns the byte or the answer bit */
+static int i2c_byte(int v)
+{
+	const int SCL = 23, SDA = 24; int in = 0;
+	if (v == -1) { i2c_pin(SDA, 1); i2c_pin(SCL, 1); i2c_pin(SDA, 0); i2c_pin(SCL, 0); return 0; }
+	if (v == -3) { i2c_pin(SDA, 0); i2c_pin(SCL, 1); i2c_pin(SDA, 1); return 0; }
+	for (int i = 8; i >= 0; i--) {
+		i2c_pin(SDA, v == -2 || i == 0 || (v >> (i - 1) & 1)); i2c_pin(SCL, 1);
+		in = in << 1 | (R32(GPIO + 0x50) >> SDA & 1); i2c_pin(SCL, 0);
+	}
+	return v == -2 ? in >> 1 : in & 1;
+}
+static void t_gpio(void)
+{
+	const uint32_t P = 1u << 25, Q = 1u << 28, CTS = 1u << 30, RTS = 1u << 29, OUT0 = 0x000FE000;
+	uint64_t b; char c = 0; int n = 0;
+	eq("gpio outputs at reset", R32(GPIO + 4), OUT0); eq("gpio low at reset", R32(GPIO), 0);
+	R32(GPIO) = P | Q; for (volatile int i = 0; i < 5; i++) ;
+	eq("gpio input stays an input", R32(GPIO + 0x50) & (P | Q), 0);
+	R32(GPIO + 4) = OUT0 | P; for (volatile int i = 0; i < 5; i++) ;
+	eq("gpio output reads back", R32(GPIO + 0x50) & (P | Q), P);
+	/* falling edge on P, then a high level on Q; each masks itself in the handler */
+	plic_on(14);
+	R32(GPIO + 0x38) = P; R32(GPIO + 0x3C) = Q; R32(GPIO + 0x34) = 0; R32(GPIO + 0x30) = P;
+	b = irq_seen[11]; eq("gpio quiet", wait_irq(11, b, 300), 0);
+	R32(GPIO) = Q; eq("gpio edge irq", wait_irq(11, b, 1000), 1); eq("gpio irq source", t_claim, 14); eq("gpio irq pin", gpio_seen, P);
+	eq("gpio edge cleared", R32(GPIO + 0x44), 0);
+	b = irq_seen[11]; R32(GPIO + 0x30) = P | Q; R32(GPIO + 4) = OUT0 | P | Q;
+	eq("gpio level irq", wait_irq(11, b, 1000), 1); eq("gpio irq pin", gpio_seen, Q);
+	R32(GPIO + 0x30) = 0;
+	/* a debounced pin ignores a short pulse: 2^18 clocks are 5 ms */
+	R32(GPIO + 0x48) = P; R32(GPIO) = 0; b = cycles(); while (cycles() - b < 600000) ;
+	eq("debounced low", R32(GPIO + 0x50) & P, 0);
+	R32(GPIO) = P; b = cycles(); while (cycles() - b < 2000) n += (R32(GPIO + 0x50) & P) != 0;
+	eq("short pulse ignored", n, 0);
+	b = cycles(); while (cycles() - b < 600000) ;
+	eq("debounced high", (R32(GPIO + 0x50) & P) != 0, 1); R32(GPIO + 0x48) = 0;
+	/* the motion sensor on the I2C bus, driven by hand, open drain: a pin is an output only to pull low */
+	R32(GPIO) = 0; i2c_byte(-1); eq("i2c address answered", i2c_byte(0x6A << 1), 0); eq("i2c register answered", i2c_byte(0x0F), 0);
+	i2c_byte(-1); eq("i2c read answered", i2c_byte(0x6A << 1 | 1), 0); eq("motion sensor identity", i2c_byte(-2), 0x70);
+	i2c_byte(-3); i2c_byte(-1); eq("i2c nobody there", i2c_byte(0x22 << 1), 1); i2c_byte(-3);
+	/* flow control */
+	R32(GPIO + 4) = OUT0 | CTS; R32(GPIO) = CTS;
+	uart_init(UART1, 115200); eq("RTS off", (R32(GPIO + 0x50) & RTS) != 0, 1);
+	R8(UART1 + 4) = 0x22; for (volatile int i = 0; i < 5; i++) ;
+	eq("RTS on", R32(GPIO + 0x50) & RTS, 0); eq("CTS off", R8(UART1 + 6) & 0x10, 0);
+	for (const char *p = "ATE1\r"; *p; p++) R8(UART1) = *p;
+	b = cycles(); while (cycles() - b < 100000) ;
+	eq("held back by CTS", R8(UART1 + 5) & 0x60, 0);
+	R32(GPIO) = 0; b = cycles(); while (cycles() - b < 100000) ;
+	eq("sent after CTS", R8(UART1 + 5) & 0x60, 0x60); eq("CTS on", R8(UART1 + 6) & 0x10, 0x10);
+	while (R8(UART1 + 5) & 1) c = R8(UART1);
+	(void)c; R8(UART1 + 4) = 0; R32(GPIO + 4) = OUT0;
 }
 
 /* Built-in storage: write and read back blocks, 1 and 8 data lines, both polled and by interrupt. */
@@ -353,7 +418,7 @@ static void t_image(void)
 	uint64_t t = cycles();
 	R32(IMAGE) = 1 << 4 | 4 | 2 | 1;
 	eq("image irq", wait_irq(11, b, 1000000), 1); eq("image irq source", t_claim, 12);
-	puts_("  JPEG, clocks "); dec(cycles() - t); puts_("\n");
+	t = cycles() - t; puts_("  JPEG, clocks "); dec(t); puts_("\n");
 	eq("JPEG status", R32(IMAGE + 4), 2); eq("JPEG length", R32(IMAGE + 0x1C), 1813);
 	eq("JPEG data", fnv((uint8_t *)UNCACHED(d), 1813), 0x9D346251);
 	R32(IMAGE + 0x18) = 64;
@@ -385,6 +450,7 @@ int main(void)
 	}
 	if (PARTS & 2) {
 	puts_("modem port\n"); t_modem();
+	puts_("pins\n"); t_gpio();
 	puts_("built-in storage\n"); t_emmc();
 	puts_("image block\n"); t_image();
 	puts_("projector\n"); t_panel();

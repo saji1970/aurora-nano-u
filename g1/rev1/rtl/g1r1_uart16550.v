@@ -4,6 +4,8 @@
 // single holding register of revision 0 loses on a real serial line.
 //   0 RBR/THR (DLL when LCR.DLAB)   1 IER (DLM when DLAB)   2 IIR/FCR
 //   3 LCR   4 MCR   5 LSR   6 MSR   7 SCR
+// Hardware flow control as in a 16750: with MCR bit 5 set, sending waits for CTS and
+// RTS goes away while the receive FIFO is three quarters full.
 // The byte side connects to the simulation or to g1_uart_phy (serialiser).
 `default_nettype none
 
@@ -23,6 +25,8 @@ module g1r1_uart16550 (
     input  wire        tx_ready,
     input  wire        rx_valid,
     input  wire [7:0]  rx_data,
+    input  wire        cts_n,           // may change at any time
+    output wire        rts_n,
     output wire        irq,
     output wire [15:0] divisor
 );
@@ -33,14 +37,20 @@ module g1r1_uart16550 (
     reg [7:0] txf [0:15];
     reg [3:0] tx_wp, tx_rp;
     reg [4:0] tx_cnt;
-    assign tx_valid = (tx_cnt != 5'd0);
+    reg  [1:0] cts_s;
+    reg        cts_d, dcts;
+    wire cts = !cts_s[1];
+    wire afe = mcr[5];
+    wire tx_some = (tx_cnt != 5'd0);
+    assign tx_valid = tx_some && (cts || !afe);
+    assign rts_n    = !(mcr[1] && (!afe || rx_cnt < 5'd12));
     assign tx_data  = txf[tx_rp];
     assign divisor = {dlm, dll};
 
     wire dlab     = lcr[7];
     wire rx_avail = (rx_cnt != 5'd0);
-    wire thr_empty = !tx_valid;              // whole FIFO empty, as in a 16550A
-    assign irq = (ier[0] && rx_avail) || (ier[1] && thr_empty);
+    wire thr_empty = !tx_some;              // whole FIFO empty, as in a 16550A
+    assign irq = (ier[0] && rx_avail) || (ier[1] && thr_empty) || (ier[3] && dcts);
 
     // which byte lane is addressed (the bus is 32-bit, registers are bytes)
     wire [2:0] reg_a = addr[2:0];
@@ -51,11 +61,11 @@ module g1r1_uart16550 (
         case (reg_a)
             3'd0: rv = dlab ? dll : rxf[rx_rp];
             3'd1: rv = dlab ? dlm : ier;
-            3'd2: rv = 8'hC0 | ((rx_avail && ier[0]) ? 8'h04 : (thr_empty && ier[1]) ? 8'h02 : 8'h01);
+            3'd2: rv = 8'hC0 | ((rx_avail && ier[0]) ? 8'h04 : (thr_empty && ier[1]) ? 8'h02 : (dcts && ier[3]) ? 8'h00 : 8'h01);
             3'd3: rv = lcr;
             3'd4: rv = mcr;
             3'd5: rv = {1'b0, thr_empty, thr_empty, 4'b0000, rx_avail};
-            3'd6: rv = 8'hB0;   // CTS, DSR, DCD asserted
+            3'd6: rv = {3'b101, cts, 3'b000, dcts};   // DSR and DCD asserted
             default: rv = scr;
         endcase
     end
@@ -71,7 +81,11 @@ module g1r1_uart16550 (
             ack <= 1'b0; rdata <= 32'd0; ier <= 8'd0; lcr <= 8'd3; mcr <= 8'd0; scr <= 8'd0;
             dll <= 8'd1; dlm <= 8'd0; tx_wp <= 4'd0; tx_rp <= 4'd0; tx_cnt <= 5'd0;
             rx_wp <= 4'd0; rx_rp <= 4'd0; rx_cnt <= 5'd0;
+            cts_s <= 2'b00; cts_d <= 1'b1; dcts <= 1'b0;
         end else begin
+            cts_s <= {cts_s[0], cts_n}; cts_d <= cts;
+            if (cts != cts_d) dcts <= 1'b1;
+            else if (acc && !we && reg_a == 3'd6) dcts <= 1'b0;
             ack <= acc;
             if (tx_push) begin txf[tx_wp] <= wbyte; tx_wp <= tx_wp + 4'd1; end
             if (tx_pop)  tx_rp <= tx_rp + 4'd1;

@@ -10,6 +10,8 @@ the memory map and what is still missing. [docs/package.md](docs/package.md) has
 
 ```
 make test      # self test of every block, no OS (about 1 minute)
+make chip-test # the same, on the whole chip with its pads, driven at the pins
+make jtag-test # stop, inspect and load the chip through its debug port (OpenOCD, GDB)
 make pins      # check the pin map against the design
 make image-test # the image block against a standard JPEG program
 make bootsrc   # the same test, started from built-in storage, then from the SD card
@@ -20,13 +22,13 @@ make fpga-size # logic size on a Xilinx 7-series FPGA (Yosys)
 ```
 
 Tools on Ubuntu 24.04: `verilator clang pkg-config libslirp-dev gcc-riscv64-unknown-elf gcc-riscv64-linux-gnu
-device-tree-compiler flex bison bc libssl-dev libelf-dev python3-pil fonts-dejavu-core e2fsprogs`.
+device-tree-compiler flex bison bc libssl-dev libelf-dev python3-pil fonts-dejavu-core e2fsprogs openocd gdb-multiarch`.
 The first `make` downloads CVA6 and the USB host at pinned commits; `make linux` downloads
 OpenSBI, Linux and BusyBox.
 
 | Directory | Contents |
 | --- | --- |
-| `rtl/` | the chip: `aurora_g1r1_soc.sv` is the top; NPU, audio, CLINT, system control and bus decoder are shared with revision 0 in `../rtl` |
+| `rtl/` | the chip: `g1r1_chip.sv` is the whole chip with its pads, `aurora_g1r1_soc.sv` the design inside; NPU, audio, CLINT, system control and bus decoder are shared with revision 0 in `../rtl` |
 | `sim/` | test bench with pin-level models of the RAM chips and the projector, and models of built-in storage, SD card, modem (serial and USB) and camera |
 | `sw/bootrom`, `sw/baremetal` | boot ROM and self test |
 | `sw/linux` | device tree, kernel configuration, drivers for projector, camera, image block, built-in storage and NPU |

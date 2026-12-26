@@ -5,8 +5,9 @@ so that it can be wired. Made by `tools/pinmap.py`, which is the one place to
 change it. [pins.csv](pins.csv) lists every ball with its position, direction,
 supply and what it connects to.
 
-**This is a plan for the board, not a finished package.** The 8 pins marked
-"to build" have no logic behind them yet, and no chip or package has been ordered.
+**This is a plan for the board, not a finished package.** All pins have their logic
+now, except that only one of the two microphones is read. No chip or package has been
+ordered.
 
 ![Ball map](img/pinmap.png)
 
@@ -16,7 +17,7 @@ supply and what it connects to.
 | Height | 1.2 mm, assumed |
 | Signals | 99, all on the outer two rings, so they escape on few layers |
 | Sides | left: front flex (camera, projector, microphones). Right: memory, storage, modem. Bottom: arm flex, sound, modem power and USB. Top: buttons, SD pads, console, clock |
-| Clock | one 48 MHz oscillator for the chip and USB, no PLL. The design is tested at 50 MHz, so the clock settings in the software change with it |
+| Clock | one 48 MHz oscillator for the chip and USB, no PLL |
 
 ## Supplies
 
@@ -42,7 +43,7 @@ transistor at 1.8 V with a 20 pF load (`layout/pads.sh`, results in
 | Signals | Pad | Result at 1.8 V |
 | --- | --- | --- |
 | all inputs | any | work in every corner, below 1 ns of delay |
-| RAM bus, 10 ns per bit (50 MHz, both clock edges) | one 30 mA pad | works in typical and cold chips; at 85 C and above with slow transistors the high level only reaches 75 to 80 % |
+| RAM bus, 10 ns per bit (50 MHz, both clock edges; the chip runs at 48) | one 30 mA pad | works in typical and cold chips; at 85 C and above with slow transistors the high level only reaches 75 to 80 % |
 | the same | two 30 mA pads side by side | works in every corner |
 | the same, 12.5 ns per bit (40 MHz) | one 30 mA pad | works in every corner |
 | projector and built-in storage, 20 ns per bit | 16 mA | works in every corner |
@@ -69,19 +70,31 @@ level shifters.
   that software cannot run the camera with the light off.
 - **Modem power key and reset:** through a transistor each, high = active.
 
-## What the chip still has to get
+## The pads
 
-| | Pins waiting for it |
-| --- | --- |
-| Debug port | 5 |
-| Modem flow control, camera clock | 3 |
-| GPIO with direction and interrupts | I2C (4), buttons (6), interrupts (4), spare (6, of which GPIO26 and GPIO27 read the compute card's ID links). Today GPIO has 32 inputs and 32 outputs, no direction and no interrupt |
-| Pad ring: UART serial lines, input synchronisers, tri-state pads | most of the rest |
+`rtl/g1r1_chip.sv` is the whole chip from pad to pad, with IHP's open pads; its self test
+passes when driven at the pins (`make chip-test`). What the board should know:
+
+- **No pad has a pull-up or pull-down.** Buttons, both I2C buses, the eMMC and `JTAG_TMS`
+  and `JTAG_TDI` need pull-ups on the board; `BOOT0`, `BOOT1`, `JTAG_TCK` and `JTAG_TRST_N`
+  need pull-downs. An input left open can burn current and give random edges.
+- During and after reset the power and reset lines (`MODEM_PWRKEY`, `MODEM_RESET`,
+  `CAM_PWR_EN`, `CAM_RST_N`, `DISP_RST_N`, `SPK_EN`, `MODEM_DTR_N`) are outputs and low.
+  `GPIO25` to `GPIO30` and the I2C lines are inputs.
+- Any of the buttons, the interrupt lines and the spare pins can interrupt the CPU, with
+  5.5 ms debounce where wanted.
+- The RAM bus has two pads per signal, for 1.8 V (table above). Both go to the same ball.
+- The pad ring is cut into seven parts, one for each group with its own supply; IHP has no
+  cell for that, so the parts are simply separated. The protection against static
+  electricity between two parts then runs only through the ground of the package. IHP has
+  to look at this.
+- **Debug port:** the five `JTAG_` pins give full control over the chip. A product needs a
+  lock there; this chip has none.
 
 ## Checks
 
 `python3 tools/pinmap.py --check` (or `make pins`) fails if a signal is missing or on
-two balls, if a port of `rtl/aurora_g1r1_soc.sv` reaches no pin and is not listed
+two balls, if its pad in `rtl/g1r1_chip.sv` is missing or points the wrong way, if a port of `rtl/aurora_g1r1_soc.sv` reaches no pin and is not listed
 as internal, if two pins use the same port bit, if a fast signal has no ground
 within two balls, or if a signal is far from its own supply. It does not check
 signal quality, supply current or whether a package maker can bond it.

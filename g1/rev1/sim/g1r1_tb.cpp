@@ -9,6 +9,7 @@
 // * Console: UART0 prints to stdout; --send-after types LINE the next time
 //   PROMPT appears (one entry per prompt); --script does it for each line of FILE.
 // * Built-in storage: an eMMC chip backed by IMAGE, see g1r1_emmc.h.
+// * a --script line "!key N" presses the button on GPIO N (low for 30 ms) instead of typing.
 // * --strap sets GPIO_IN; bits 1:0 choose the boot source: 0 built-in storage,
 //   1 SD card, 2 DRAM (what --load put there).
 // * SD card: an SDHC card in SPI mode backed by the file IMAGE; writes go back
@@ -31,6 +32,7 @@
 #include <string>
 #include <vector>
 #include "Vg1r1_sim_top.h"
+#include "g1r1_jtag.h"
 #include "g1r1_emmc.h"
 #include "g1r1_hyperram.h"
 #include "g1r1_panel.h"
@@ -203,7 +205,7 @@ struct Modem {
 // ------------------------------------------------------------------ camera: 320 x 240 RGB565
 struct Camera {
     static const int W = 320, H = 240, HB = 80, VB = 24;       // blanking in bytes / lines
-    std::vector<uint8_t> img; int x = 0, y = H, frame = 0, div = 0;
+    std::vector<uint8_t> img; int x = 0, y = H, frame = 0, div = 0, still = 99; bool xclk = false;
     static uint16_t rgb(int r, int g, int b) { return (uint16_t)((r >> 3) << 11 | (g >> 2) << 5 | (b >> 3)); }
     void render() {
         img.resize(W * H * 2);
@@ -222,7 +224,8 @@ struct Camera {
             img[2 * (j * W + i)] = p & 0xFF; img[2 * (j * W + i) + 1] = p >> 8;
         }
     }
-    template <class T> void step(T *t) {                       // pclk = clk / 4
+    template <class T> void step(T *t) {                       // pclk = clk / 4, half of the clock the chip gives
+        if (t->cam_xclk != xclk) { xclk = t->cam_xclk; still = 0; } else if (++still > 4) { still = 99; t->cam_pclk = 0; return; }
         if (++div < 4) { t->cam_pclk = div >= 2; return; }
         div = 0; t->cam_pclk = 0;
         if (++x == 2 * W + HB) { x = 0; if (++y == H + VB) { y = 0; } if (y == H) frame++; if (y == H + VB - 1) render(); }
@@ -255,12 +258,35 @@ static const bool HYPER = false;
 static const bool HYPER = true;
 #endif
 
+// A device on the board's I2C bus (GPIO23 clock, GPIO24 data): only the identity register of the motion
+// sensor LSM6DSV16X, address 0x6A, register 0x0F = 0x70. Everything else reads 0.
+struct I2cSensor {
+    bool scl = true, sda = true, low = false, on = false, read = false; int bit = 0, byte = 0; uint8_t in = 0, reg = 0, out = 0; unsigned done = 0;
+    void step(bool c, bool d) {                 // the lines as they are, our own pull included
+        if (c && scl && sda && !d) { on = true; bit = byte = 0; low = false; read = false; }        // start
+        else if (c && scl && !sda && d) { on = low = false; }                                       // stop
+        else if (on && c && !scl) { if (bit < 8) in = in << 1 | d; else if (read && byte && d) on = false; bit++; }
+        else if (on && !c && scl) {
+            if (bit == 8) {                     // the acknowledge bit comes next
+                if (!byte) { low = in >> 1 == 0x6A; if (!low) on = false; read = in & 1; }
+                else if (!read) { low = true; if (byte == 1) reg = in; }
+                else { low = false; done++; }
+            } else {
+                if (bit == 9) { bit = 0; byte++; out = reg == 0x0F ? 0x70 : 0; }
+                low = read && byte && !(out >> (7 - bit) & 1);
+            }
+        }
+        scl = c; sda = d;
+    }
+};
+
 int main(int argc, char **argv) {
     Verilated::commandArgs(argc, argv);
+    const uint32_t UP = 0x01E000FC;             // pull-ups on the board: six buttons, two I2C buses
     uint64_t max_cycles = 20000000000ull;
     std::deque<std::pair<std::string, std::string>> sends;
     std::string ppm; uint32_t strap = 0;
-    SdCard sd; Emmc emmc; Modem modem; Camera cam; Screen scr; UsbModem usb; HyperRam ram(dram); Panel panel;
+    SdCard sd; Emmc emmc; Modem modem; Camera cam; Screen scr; UsbModem usb; HyperRam ram(dram); Panel panel; Jtag jtag; I2cSensor sensor; uint32_t press = 0; uint64_t press_until = 0;
     for (int i = 1; i < argc; i++) {
         std::string a = argv[i];
         auto need = [&](int n) { if (i + n >= argc) { fprintf(stderr, "g1r1sim: %s needs %d argument(s)\n", a.c_str(), n); exit(2); } };
@@ -284,6 +310,7 @@ int main(int argc, char **argv) {
         else if (a == "--trace-modem") modem.trace = true;
         else if (a == "--ram-delay") { need(1); ram.delay = atoi(argv[++i]); }
         else if (a == "--no-usb") usb.on = false;
+        else if (a == "--jtag") { need(1); jtag.listen_on(atoi(argv[++i])); }
         else if (a == "--trace-usb") usb.trace = true;
         else if (a[0] == '+') continue;            // for the Verilog side ($value$plusargs)
         else { fprintf(stderr, "g1r1sim: unknown option %s\n", a.c_str()); return 2; }
@@ -291,15 +318,15 @@ int main(int argc, char **argv) {
 
     auto *top = new Vg1r1_sim_top;
     top->clk = 0; top->rst_n = 0; top->uart_rx_valid = 0; top->modem_rx_valid = 0; top->sd_miso = 1;
-    top->cam_vsync = 1; top->cam_href = 0; top->cam_pclk = 0; top->gpio_in = strap;
+    top->cam_vsync = 1; top->cam_href = 0; top->cam_pclk = 0; top->gpio_in = strap | UP;
     top->emmc_cmd_i = 1; top->emmc_dat_i = 0xFF; top->disp_d_i = 0;
+    top->jtag_tck = 0; top->jtag_tms = 1; top->jtag_tdi = 1; top->jtag_trst_n = 0; top->modem_cts_n = 0;
     top->usb_clk = 0; top->usb_dp_i = usb.dp(); top->usb_dm_i = usb.dm();
     top->ram_phase = 0; top->ram_dq_i = 0; top->ram_rwds_i = 0;
     for (int i = 0; i < 20; i++) { top->clk = !top->clk; top->eval(); }
     top->rst_n = 1;
 
     std::string tail, typing; uint64_t next_type = 0, cyc = 0; int rc = 3, shots = 0; uint64_t shot_at = 0;      // shot_at: clock
-    int usb_phase = 0;
     auto ram_step = [&] {                    // once per quarter clock
         ram.step(top->ram_rst_n, top->ram_cs_n, top->ram_ck, top->ram_dq_oe, top->ram_dq_o, top->ram_rwds_oe, top->ram_rwds_o);
         top->ram_dq_i = ram.dq_i; top->ram_rwds_i = ram.rwds_i;
@@ -308,15 +335,14 @@ int main(int argc, char **argv) {
     auto t0 = std::chrono::steady_clock::now();
     for (cyc = 0; cyc < max_cycles; cyc++) {
         // inputs settle while the clock is low, then the rising edge
-        // 48 MHz USB clock from 50 MHz: 24 rising edges in 25 clocks, away from the edges of clk
-        bool usb_edge = (usb_phase += 24) >= 25;
-        if (usb_edge) usb_phase -= 25;
+        // one 48 MHz clock for chip and USB; the USB edge comes half a clock later
+        const bool usb_edge = true;
         top->clk = 0; top->usb_clk = usb_edge; top->eval();
         if (usb_edge) { usb.step(top->usb_oe, top->usb_dp_o, top->usb_dm_o); top->usb_dp_i = usb.dp(); top->usb_dm_i = usb.dm(); }
         quarter(0);
         top->clk = 1; top->usb_clk = 0; top->eval();
         quarter(1);
-        if (usb.on && cyc % 5000 == 0) { usb.link(modem.data); usb.network(cyc * 20); }
+        if (usb.on && cyc % 5000 == 0) { usb.link(modem.data); usb.network(cyc * 125 / 6); }
 
         if (top->uart_tx_valid) {
             char ch = (char)top->uart_tx_data;
@@ -331,19 +357,32 @@ int main(int argc, char **argv) {
                 }
             }
         }
+        if (typing.compare(0, 5, "!key ") == 0 && cyc >= next_type) {      // a script line "!key N": GPIO N low for 30 ms
+            press = 1u << atoi(typing.c_str() + 5); press_until = cyc + 1500000; typing.clear();
+        }
+        if (press && cyc >= press_until) press = 0;
         top->uart_rx_valid = 0;
         if (!typing.empty() && cyc >= next_type) {
             top->uart_rx_valid = 1; top->uart_rx_data = (uint8_t)typing[0]; typing.erase(0, 1); next_type = cyc + 20000;
         }
-        // modem at 115200 baud: about 4340 clocks per character
+        // modem at 115200 baud: about 4167 clocks per character
         if (modem.on && top->modem_tx_valid) modem.in(top->modem_tx_data, cyc);
         top->modem_rx_valid = 0;
         if (!modem.tx.empty() && cyc >= modem.next) {
-            top->modem_rx_valid = 1; top->modem_rx_data = (uint8_t)modem.tx[0]; modem.tx.erase(0, 1); modem.next = cyc + 4340;
+            top->modem_rx_valid = 1; top->modem_rx_data = (uint8_t)modem.tx[0]; modem.tx.erase(0, 1); modem.next = cyc + 4167;
         }
         top->sd_miso = sd.step(top->sd_cs_n, top->sd_sck, top->sd_mosi);
         emmc.step(top->emmc_clk, top->emmc_rst_n, top->emmc_cmd_oe, top->emmc_cmd_o, top->emmc_dat_oe, top->emmc_dat_o);
         top->emmc_cmd_i = emmc.cmd_i; top->emmc_dat_i = emmc.dat_i;
+        // spare pins wired on the simulated board: GPIO30 holds back the modem port's sending, GPIO29 sees its RTS
+        top->modem_cts_n = top->gpio_oe >> 30 & top->gpio_out >> 30 & 1;
+        uint32_t pins = ((strap | UP) & ~(1u << 29) & ~press) | (uint32_t)top->modem_rts_n << 29;
+        uint32_t bus = (pins & ~top->gpio_oe) | (top->gpio_out & top->gpio_oe);
+        if (sensor.low) bus &= ~(1u << 24);
+        sensor.step(bus >> 23 & 1, bus >> 24 & 1);
+        top->gpio_in = sensor.low ? pins & ~(1u << 24) : pins;
+        jtag.step(top->jtag_tdo);
+        top->jtag_tck = jtag.tck; top->jtag_tms = jtag.tms; top->jtag_tdi = jtag.tdi; top->jtag_trst_n = jtag.trst_n;
         cam.step(top);
         if (top->pix_valid) scr.pixel(top->pix_de, top->pix_vsync, top->pix_rgb);
         panel.step(top->disp_cs_n, top->disp_sck, top->disp_d_o, top->disp_d_oe); top->disp_d_i = panel.d_i;

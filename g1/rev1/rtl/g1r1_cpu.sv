@@ -16,6 +16,7 @@ module g1r1_cpu #(
     input  logic        irq_s_ext,
     input  logic        irq_soft,
     input  logic        irq_timer,
+    input  logic        debug_req,
 
     output logic        awvalid,
     input  logic        awready,
@@ -82,7 +83,7 @@ module g1r1_cpu #(
         .irq_i         ({irq_s_ext, irq_m_ext}),
         .ipi_i         (irq_soft),
         .time_irq_i    (irq_timer),
-        .debug_req_i   (1'b0),
+        .debug_req_i   (debug_req),
         .rvfi_probes_o (),
         .cvxif_req_o   (),
         .cvxif_resp_i  ('0),

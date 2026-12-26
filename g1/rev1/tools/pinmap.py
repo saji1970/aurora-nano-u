@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Package and pin map of the Aurora G1 rev 1 chip. The one place to change it.
 
-    python3 tools/pinmap.py          write docs/pins.csv and docs/img/pinmap.png, then check
+    python3 tools/pinmap.py          write docs/pins.csv, docs/img/pinmap.png and layout/padring.tcl, then check
     python3 tools/pinmap.py --check  only check, also that docs/pins.csv is up to date
 
 Package: 256 balls, 16 x 16, 0.8 mm pitch, 13 x 13 mm (KiCad footprint
@@ -14,6 +14,7 @@ import csv, io, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CSV, PNG = os.path.join(ROOT, "docs/pins.csv"), os.path.join(ROOT, "docs/img/pinmap.png")
+RINGTCL = os.path.join(ROOT, "layout/padring.tcl")
 ROWS, N, PITCH = "ABCDEFGHJKLMNPRT", 16, 0.8
 
 RTL, PART, TODO = "in the design", "partly", "to build"
@@ -38,13 +39,13 @@ pin("EMMC_CMD", "IO", "VDDIO_EMMC", "eMMC CMD", "emmc_cmd_i emmc_cmd_o emmc_cmd_
 for i in range(8): pin(f"EMMC_D{i}", "IO", "VDDIO_EMMC", f"eMMC DAT{i}", f"emmc_dat_i[{i}] emmc_dat_o[{i}] emmc_dat_oe", RTL, "pull-up on the board")
 pin("EMMC_RST_N", "O", "VDDIO_EMMC", "eMMC RST_n", "emmc_rst_n", RTL)
 # modem
-U = "the design has the UART's byte side; the serial line logic goes in the pad ring"
-pin("MODEM_TX", "O", "VDDIO_MODEM", "modem MAIN_RXD", "modem_tx_valid modem_tx_data modem_tx_ready modem_divisor", PART, U)
-pin("MODEM_RX", "I", "VDDIO_MODEM", "modem MAIN_TXD", "modem_rx_valid modem_rx_data", PART, U)
-pin("MODEM_RTS_N", "O", "VDDIO_MODEM", "modem MAIN_RTS", note="flow control is not in the design")
-pin("MODEM_CTS_N", "I", "VDDIO_MODEM", "modem MAIN_CTS", note="flow control is not in the design")
+U = "serial line logic in rtl/g1r1_uart_line.sv"
+pin("MODEM_TX", "O", "VDDIO_MODEM", "modem MAIN_RXD", "modem_tx_valid modem_tx_data modem_tx_ready modem_divisor", RTL, U)
+pin("MODEM_RX", "I", "VDDIO_MODEM", "modem MAIN_TXD", "modem_rx_valid modem_rx_data", RTL, U)
+pin("MODEM_RTS_N", "O", "VDDIO_MODEM", "modem MAIN_RTS", "modem_rts_n", RTL, "driven by the UART itself")
+pin("MODEM_CTS_N", "I", "VDDIO_MODEM", "modem MAIN_CTS", "modem_cts_n", RTL, "obeyed by the UART itself")
 pin("MODEM_DTR_N", "O", "VDDIO_MODEM", "modem MAIN_DTR", "gpio_out[13]", RTL)
-pin("MODEM_RI_N", "I", "VDDIO_MODEM", "modem MAIN_RI", "gpio_in[12]", PART, "no interrupt yet, must be polled")
+pin("MODEM_RI_N", "I", "VDDIO_MODEM", "modem MAIN_RI", "gpio_in[12]", RTL, "can give an interrupt")
 pin("MODEM_STATUS", "I", "VDDIO_MODEM", "modem STATUS", "gpio_in[11]", RTL)
 pin("MODEM_PWRKEY", "O", "VDDIO_MODEM", "transistor that pulls modem PWRKEY low", "gpio_out[14]", RTL, "high = key pressed; low at reset")
 pin("MODEM_RESET", "O", "VDDIO_MODEM", "transistor that pulls modem RESET_N low", "gpio_out[15]", RTL, "high = reset; low at reset")
@@ -52,17 +53,17 @@ H = "3.3 V only; 90 ohm pair, 15 k pull-down each, common-mode choke as in the m
 pin("USB_DP", "IO", "VDD_USB", "modem USB_DP", "usb_dp_i usb_dp_o usb_dp_oe", RTL, H)
 pin("USB_DM", "IO", "VDD_USB", "modem USB_DM", "usb_dm_i usb_dm_o usb_dm_oe", RTL, H)
 # front: camera, projector, microphones
-C = "needs two flip-flops in the pad ring"
+C = "passes two flip-flops in rtl/g1r1_chip.sv"
 pin("CAM_PCLK", "I", "VDDIO_FRONT", "camera PCLK", "cam_pclk", RTL, C + "; at most a quarter of the chip clock, 12 MHz")
 pin("CAM_VSYNC", "I", "VDDIO_FRONT", "camera VSYNC", "cam_vsync", RTL, C)
 pin("CAM_HREF", "I", "VDDIO_FRONT", "camera HREF", "cam_href", RTL, C)
 for i in range(8): pin(f"CAM_D{i}", "I", "VDDIO_FRONT", f"camera D{i} (the upper 8 of a 10-bit sensor)", f"cam_data[{i}]", RTL, C)
-pin("CAM_XCLK", "O", "VDDIO_FRONT", "camera XCLK", note="24 MHz, half the chip clock")
+pin("CAM_XCLK", "O", "VDDIO_FRONT", "camera XCLK", "cam_xclk", RTL, "24 MHz, half the chip clock")
 pin("CAM_RST_N", "O", "VDDIO_FRONT", "camera RESETB", "gpio_out[18]", RTL)
 pin("CAM_PWR_EN", "O", "VDDIO_FRONT", "switch for the camera supply", "gpio_out[17]", RTL,
     "wire the privacy light to the switched supply, so software cannot run the camera with the light off; low at reset")
-pin("CAM_SCL", "OD", "VDDIO_FRONT", "camera SIOC", "gpio_out[21] gpio_in[21]", PART, "GPIO has no direction control yet; pull-up on the board")
-pin("CAM_SDA", "OD", "VDDIO_FRONT", "camera SIOD", "gpio_out[22] gpio_in[22]", PART, "GPIO has no direction control yet; pull-up on the board")
+pin("CAM_SCL", "OD", "VDDIO_FRONT", "camera SIOC", "gpio_out[21] gpio_in[21]", RTL, "I2C in software (Linux i2c-gpio); pull-up on the board")
+pin("CAM_SDA", "OD", "VDDIO_FRONT", "camera SIOD", "gpio_out[22] gpio_in[22]", RTL, "I2C in software (Linux i2c-gpio); pull-up on the board")
 pin("DISP_SCK", "O", "VDDIO_FRONT", "projector QSPI clock", "disp_sck", RTL)
 pin("DISP_CS_N", "O", "VDDIO_FRONT", "projector QSPI select", "disp_cs_n", RTL)
 for i in range(4): pin(f"DISP_D{i}", "IO", "VDDIO_FRONT", f"projector QSPI data {i}", f"disp_d_o[{i}] disp_d_oe[{i}] disp_d_i[{i}]", RTL)
@@ -71,38 +72,39 @@ pin("DISP_TE", "I", "VDDIO_FRONT", "projector frame sync, if it has one", "gpio_
 pin("MIC_CLK", "O", "VDDIO_FRONT", "both microphones, clock", "pdm_clk", RTL)
 pin("MIC_DAT", "I", "VDDIO_FRONT", "both microphones, data", "pdm_dat", PART, "the design reads one microphone; the second shares the line on the other clock edge")
 # everything else
-pin("CLK48", "I", "VDDIO_SYS", "48 MHz oscillator, 500 ppm or better", "clk usb_clk", PART, "one clock for chip and USB, so no PLL; the design is tested at 50 MHz")
+pin("CLK48", "I", "VDDIO_SYS", "48 MHz oscillator, 500 ppm or better", "clk usb_clk", RTL, "one clock for chip and USB, so no PLL")
 pin("RST_N", "I", "VDDIO_SYS", "reset from the power chip", "rst_n", RTL)
 pin("POWER_OFF", "O", "VDDIO_SYS", "power chip, switch everything off", "poweroff", RTL)
 for i in range(2): pin(f"BOOT{i}", "I", "VDDIO_SYS", "test point, pull-down", f"gpio_in[{i}]", RTL, "00 = start from built-in storage, 01 = SD card")
 for i, b in enumerate(("POWER", "VOL_UP", "VOL_DOWN", "HOME", "BACK", "ENTER")):
-    pin(f"KEY_{b}_N", "I", "VDDIO_SYS", "button to ground, pull-up", f"gpio_in[{i+2}]", PART, "no interrupt and no Linux key driver yet")
+    pin(f"KEY_{b}_N", "I", "VDDIO_SYS", "button to ground, pull-up", f"gpio_in[{i+2}]", RTL, "interrupt and 5.5 ms debounce in the chip")
 pin("SD_SCK", "O", "VDDIO_SYS", "SD card pads for the first installation, CLK", "sd_sck", RTL)
 pin("SD_MOSI", "O", "VDDIO_SYS", "SD CMD", "sd_mosi", RTL)
 pin("SD_MISO", "I", "VDDIO_SYS", "SD DAT0", "sd_miso", RTL)
 pin("SD_CS_N", "O", "VDDIO_SYS", "SD DAT3", "sd_cs_n", RTL)
-pin("CON_TX", "O", "VDDIO_SYS", "test point, console", "uart_tx_valid uart_tx_data uart_tx_ready uart_divisor", PART, U)
-pin("CON_RX", "I", "VDDIO_SYS", "test point, console", "uart_rx_valid uart_rx_data", PART, U)
+pin("CON_TX", "O", "VDDIO_SYS", "test point, console", "uart_tx_valid uart_tx_data uart_tx_ready uart_divisor", RTL, U)
+pin("CON_RX", "I", "VDDIO_SYS", "test point, console", "uart_rx_valid uart_rx_data", RTL, U)
 for n, d in (("TCK", "I"), ("TMS", "I"), ("TDI", "I"), ("TDO", "O"), ("TRST_N", "I")):
-    pin("JTAG_" + n, d, "VDDIO_SYS", "test point", note="the CPU's debug input is tied off today")
+    pin("JTAG_" + n, d, "VDDIO_SYS", "test point", f"jtag_{n.lower()}" + (" jtag_tdo_oe" if n == "TDO" else ""), RTL,
+        {"TDO": "", "TMS": "needs a pull-up on the board", "TDI": "needs a pull-up on the board"}.get(n, "needs a pull-down on the board"))
 pin("SPK_BCLK", "O", "VDDIO_SYS", "speaker amplifier BCLK", "i2s_bclk", RTL)
 pin("SPK_LRCLK", "O", "VDDIO_SYS", "speaker amplifier LRCLK", "i2s_lrclk", RTL)
 pin("SPK_DAT", "O", "VDDIO_SYS", "speaker amplifier DIN", "i2s_sdo", RTL)
 pin("SPK_EN", "O", "VDDIO_SYS", "speaker amplifier SD_MODE", "gpio_out[16]", RTL)
-pin("I2C_SCL", "OD", "VDDIO_SYS", "touchpad, gyro, power chip", "gpio_out[23] gpio_in[23]", PART, "GPIO has no direction control yet; pull-up on the board")
-pin("I2C_SDA", "OD", "VDDIO_SYS", "touchpad, gyro, power chip", "gpio_out[24] gpio_in[24]", PART, "GPIO has no direction control yet; pull-up on the board")
+pin("I2C_SCL", "OD", "VDDIO_SYS", "touchpad, gyro, power chip", "gpio_out[23] gpio_in[23]", RTL, "I2C in software (Linux i2c-gpio); pull-up on the board")
+pin("I2C_SDA", "OD", "VDDIO_SYS", "touchpad, gyro, power chip", "gpio_out[24] gpio_in[24]", RTL, "I2C in software (Linux i2c-gpio); pull-up on the board")
 for n, b, t in (("TOUCH_INT", 8, "touchpad ready"), ("GYRO_INT", 9, "gyro INT1"), ("POWER_INT", 10, "power chip interrupt")):
-    pin(n, "I", "VDDIO_SYS", t, f"gpio_in[{b}]", PART, "no interrupt yet, must be polled")
+    pin(n, "I", "VDDIO_SYS", t, f"gpio_in[{b}]", RTL, "can give an interrupt")
 for i in range(25, 31):
     card = i in (26, 27)      # two links on the compute card say which chip it carries
-    pin(f"GPIO{i}", "IO", "VDDIO_SYS", f"compute card ID link {i - 26}" if card else "spare", f"gpio_out[{i}] gpio_in[{i}]", PART,
-        "GPIO has no direction control yet" + ("; use as an input only" if card else ""))
+    pin(f"GPIO{i}", "IO", "VDDIO_SYS", f"compute card ID link {i - 26}" if card else "spare", f"gpio_out[{i}] gpio_in[{i}]", RTL,
+        "input after reset; can give an interrupt" + ("; use as an input only" if card else ""))
 
 # ports of the chip design that do not reach a ball, and why
 INSIDE = {
     "mem_": "FPGA and fast simulation only (HYPERRAM=0)", "ram_phase": "FPGA and simulation only; delay cells on the chip",
     "pix_": "parallel RGB, FPGA and simulation only (RGB=1)",
-    "reboot": "resets the chip inside", "sys_code": "simulation only",
+    "reboot": "resets the chip inside", "gpio_oe": "direction of the GPIO pads", "sys_code": "simulation only",
 }
 
 # Ball order per side, two rows deep, outermost ball first. Each side faces the parts it serves on the
@@ -160,6 +162,33 @@ def table(b):
             w.writerow([f"{ROWS[r]}{c+1}", *xy, n, d, bank, to, state, rtl, note])
     return out.getvalue()
 
+# The pads around the chip: parts of the ring with their own pad supply, per side, west and east from
+# bottom to top, north and south from left to right. The order follows the balls, so the wires in the
+# package do not cross, except that the modem's pads all sit at the south side.
+RING = {"FRONT": "VDDIO_FRONT", "MEM": "VDDIO_MEM", "EMMC": "VDDIO_EMMC", "SYSN": "VDDIO_SYS", "SYSS": "VDDIO_SYS",
+        "USB": "VDD_USB", "MODEM": "VDDIO_MODEM"}
+def ring(pads, chip):
+    """layout/padring.tcl: where every pad goes"""
+    bank = lambda names, b: [n for n in names if n != "-" and S[n][1] == b]
+    sides = {"WEST": [("FRONT", bank(WEST, "VDDIO_FRONT")[::-1])], "EAST": [("EMMC", bank(EAST, "VDDIO_EMMC")[::-1]), ("MEM", bank(EAST, "VDDIO_MEM")[::-1])],
+             "NORTH": [("SYSN", bank(NORTH, "VDDIO_SYS"))],
+             "SOUTH": [("SYSS", bank(SOUTH, "VDDIO_SYS")), ("USB", bank(SOUTH, "VDD_USB")), ("MODEM", bank(SOUTH, "VDDIO_MODEM") + bank(EAST, "VDDIO_MODEM")[::-1])]}
+    out = ["# Written by tools/pinmap.py. Pads per side, bottom to top or left to right; {part of the ring} {pads}"]
+    for side, parts in sides.items():
+        out.append(f"set ring_{side} {{")
+        for part, names in parts:
+            sig = [f"pad_{m}" for n in names for m in (n, n + "_B") if m in pads]
+            sup = re.findall(rf"pwr_{part}_\w+", chip)
+            # supply pads evenly between the signals, each supply next to its ground
+            sup = sorted(set(sup), key=lambda p: (p[-1], ("IOVdd0", "IOVss0", "Vdd0", "Vss0").index(p.split("_")[2][:-1] + "0")))
+            step, line = len(sig) / len(sup), []
+            for i, p in enumerate(sup): line += sig[round(i * step):round((i + 1) * step)] + [p] if i % 2 else [p] + sig[round(i * step):round((i + 1) * step)]
+            assert sorted(line) == sorted(sig + sup)
+            out.append(f"    {part} {{{' '.join(line)}}}")
+        out.append("}")
+    out += ["# supply of each part's pads"] + [f"set ring_supply({k}) {v}" for k, v in RING.items()]
+    return "\n".join(out) + "\n"
+
 def soc_ports():
     """every port bit of the SoC, e.g. cam_data[3]"""
     src = re.sub(r"//.*", "", open(os.path.join(ROOT, "rtl/aurora_g1r1_soc.sv")).read())
@@ -175,6 +204,18 @@ def check(b):
     for n in set(names) - set(S) - set(SUPPLY): err.append(f"{n} has no definition")
     for s in SUPPLY:
         if s not in names: err.append(f"no ball for {s}")
+    # the chip with its pads: one pad per signal ball, by the same name; the RAM bus has two
+    chip = open(os.path.join(ROOT, "rtl/g1r1_chip.sv")).read()
+    pads = dict(reversed(m) for m in re.findall(r"sg13g2_IOPad(\w+)\s+pad_(\w+) \(", chip))
+    for n, (d, *_) in S.items():
+        kind = "".join(k for k in ("InOut", "TriOut", "Out", "In") if pads.get(n, "").startswith(k))[:5]
+        if kind[:2] not in {"I": ("In",), "O": ("Ou", "Tr"), "IO": ("In",), "OD": ("In",)}[d] or (d != "I" and kind == "In"):
+            err.append(f"{n}: pad {pads.get(n)} in g1r1_chip.sv does not fit direction {d}")
+    for n in pads:
+        if n not in S and n.removesuffix("_B") not in S: err.append(f"pad {n} in g1r1_chip.sv has no ball")
+    for n in re.findall(r"pwr_(\w+)_IOVdd0", chip):
+        if n not in RING: err.append(f"supply part {n} is not in the ring")
+    if open(RINGTCL).read() != ring(pads, chip): err.append("layout/padring.tcl is out of date, run tools/pinmap.py")
     # against the design: every port is on a pin or listed as inside, and no port bit drives two pins
     ports, used = soc_ports(), {}
     for n, (d, _, _, rtl, state, _) in S.items():
@@ -230,7 +271,11 @@ def picture(b):
     im.save(PNG)
 
 if __name__ == "__main__":
-    b = balls(); text = table(b); err = check(b)
+    b = balls(); text = table(b)
+    if "--check" not in sys.argv:
+        chip = open(os.path.join(ROOT, "rtl/g1r1_chip.sv")).read()
+        open(RINGTCL, "w").write(ring(set(re.findall(r"\bpad_(\w+) \(", chip)), chip))
+    err = check(b)
     if "--check" in sys.argv:
         if open(CSV).read() != text: err.append("docs/pins.csv is out of date, run tools/pinmap.py")
     else:
