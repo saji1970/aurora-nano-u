@@ -1,0 +1,164 @@
+testing $random e23cbb39
+[UART] UART0 is here (stdin/stdout).
+
+OpenSBI v1.6
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name               : Aurora trial chip: BOOM with NPU2
+Platform Features           : medeleg
+Platform HART Count         : 1
+Platform IPI Device         : aclint-mswi
+Platform Timer Device       : aclint-mtimer @ 500000Hz
+Platform Console Device     : sifive_uart
+Platform HSM Device         : ---
+Platform PMU Device         : ---
+Platform Reboot Device      : htif
+Platform Shutdown Device    : htif
+Platform Suspend Device     : ---
+Platform CPPC Device        : ---
+Firmware Base               : 0x80000000
+Firmware Size               : 325 KB
+Firmware RW Offset          : 0x40000
+Firmware RW Size            : 69 KB
+Firmware Heap Offset        : 0x48000
+Firmware Heap Size          : 37 KB (total), 2 KB (reserved), 13 KB (used), 21 KB (free)
+Firmware Scratch Size       : 4096 B (total), 440 B (used), 3656 B (free)
+Runtime SBI Version         : 2.0
+Standard SBI Extensions     : ipi,pmu,srst,hsm,rfnc,time,base,legacy,dbcn
+Experimental SBI Extensions : sse,fwft
+
+Domain0 Name                : root
+Domain0 Boot HART           : 0
+Domain0 HARTs               : 0*
+Domain0 Region00            : 0x0000000002000000-0x000000000200ffff M: (I,R,W) S/U: ()
+Domain0 Region01            : 0x0000000080040000-0x000000008005ffff M: (R,W) S/U: ()
+Domain0 Region02            : 0x0000000080000000-0x000000008003ffff M: (R,X) S/U: ()
+Domain0 Region03            : 0x000000000c000000-0x000000000fffffff M: (I,R,W) S/U: (R,W)
+Domain0 Region04            : 0x0000000000000000-0xffffffffffffffff M: () S/U: (R,W,X)
+Domain0 Next Address        : 0x0000000080200000
+Domain0 Next Arg1           : 0x0000000082200000
+Domain0 Next Mode           : S-mode
+Domain0 SysReset            : yes
+Domain0 SysSuspend          : yes
+
+Boot HART ID                : 0
+Boot HART Domain            : root
+Boot HART Priv Version      : v1.12
+Boot HART Base ISA          : rv64imafdc
+Boot HART ISA Extensions    : zihpm,sdtrig
+Boot HART PMP Count         : 8
+Boot HART PMP Granularity   : 2 bits
+Boot HART PMP Address Bits  : 30
+Boot HART MHPM Info         : 6 (0x000001f8)
+Boot HART Debug Triggers    : 0 triggers
+Boot HART MIDELEG           : 0x0000000000000222
+Boot HART MEDELEG           : 0x000000000000b109
+Linux version 6.12.0-aurora-boom (root@vm) (riscv64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.42) #2 Sat Dec 26 14:51:04 UTC 2026
+random: crng init done
+Machine model: Aurora trial chip: BOOM with NPU2
+SBI specification v2.0 detected
+SBI implementation ID=0x1 Version=0x10006
+SBI TIME extension detected
+SBI IPI extension detected
+SBI RFENCE extension detected
+SBI SRST extension detected
+SBI DBCN extension detected
+earlycon: sbi0 at I/O port 0x0 (options '')
+printk: legacy bootconsole [sbi0] enabled
+OF: reserved mem: 0x0000000080000000..0x000000008003ffff (256 KiB) nomap non-reusable mmode_resv1@80000000
+OF: reserved mem: 0x0000000080040000..0x000000008005ffff (128 KiB) nomap non-reusable mmode_resv0@80040000
+Reserved memory: created DMA memory pool at 0x0000000083c00000, size 4 MiB
+OF: reserved mem: initialized node npu@83c00000, compatible id shared-dma-pool
+OF: reserved mem: 0x0000000083c00000..0x0000000083ffffff (4096 KiB) nomap non-reusable npu@83c00000
+Zone ranges:
+  DMA32    [mem 0x0000000080000000-0x0000000083ffffff]
+  Normal   empty
+Movable zone start for each node
+Early memory node ranges
+  node   0: [mem 0x0000000080000000-0x000000008005ffff]
+  node   0: [mem 0x0000000080060000-0x0000000083bfffff]
+  node   0: [mem 0x0000000083c00000-0x0000000083ffffff]
+Initmem setup node 0 [mem 0x0000000080000000-0x0000000083ffffff]
+riscv: base ISA extensions acdfim
+riscv: ELF capabilities acdfim
+Kernel command line: console=hvc0 earlycon=sbi lpj=5000000 random.trust_bootloader=on
+Dentry cache hash table entries: 8192 (order: 4, 65536 bytes, linear)
+Inode-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)
+Built 1 zonelists, mobility grouping on.  Total pages: 16384
+mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=1, Nodes=1
+NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+riscv-intc: 64 local interrupts mapped
+clocksource: riscv_clocksource: mask: 0xffffffffffffffff max_cycles: 0x1d854df40, max_idle_ns: 7052723233920 ns
+sched_clock: 64 bits at 500kHz, resolution 2000ns, wraps every 4398046511000ns
+Console: colour dummy device 80x25
+Calibrating delay loop (skipped) preset value.. 1000.00 BogoMIPS (lpj=5000000)
+pid_max: default: 32768 minimum: 301
+Mount-cache hash table entries: 512 (order: 0, 4096 bytes, linear)
+Mountpoint-cache hash table entries: 512 (order: 0, 4096 bytes, linear)
+ASID allocator disabled (0 bits)
+Memory: 54252K/65536K available (1522K kernel code, 625K rwdata, 463K rodata, 2033K init, 302K bss, 10496K reserved, 0K cma-reserved)
+devtmpfs: initialized
+clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns
+futex hash table entries: 256 (order: 0, 6144 bytes, linear)
+platform soc: Fixed dependency cycle(s) with /soc/interrupt-controller@c000000
+platform soc: Fixed dependency cycle(s) with /soc/interrupt-controller@c000000
+clocksource: Switched to clocksource riscv_clocksource
+workingset: timestamp_bits=62 max_order=14 bucket_order=0
+riscv-plic: interrupt-controller@c000000: mapped 2 interrupts with 1 handlers for 2 contexts.
+printk: legacy console [hvc0] enabled
+printk: legacy console [hvc0] enabled
+printk: legacy bootconsole [sbi0] disabled
+printk: legacy bootconsole [sbi0] disabled
+aurora-npu2 43040000.npu2: assigned reserved memory node npu@83c00000
+aurora-npu2 43040000.npu2: NPU2 ready
+clk: Disabling unused clocks
+Freeing unused kernel image (initmem) memory: 2032K
+Kernel memory protection not selected by kernel config.
+Run /init as init process
+
+Aurora trial system: Linux 6.12.0-aurora-boom on riscv64
+processor	: 0
+hart		: 0
+isa		: rv64imafdc_zicntr_zicsr_zifencei_zihpm_zca_zcd
+mmu		: sv39
+uarch		: ucb-bar,boom0
+mvendorid	: 0x0
+marchid		: 0x2
+mimpid		: 0x0
+hart isa	: rv64imafdc_zicntr_zicsr_zifencei_zihpm_zca_zcd
+
+ok  : a correct list, accepted
+ok  : its result
+ok  : store behind the output, Invalid argument
+ok  : store over the commands, Invalid argument
+ok  : store to a RAM address, Invalid argument
+ok  : store before the buffer, Invalid argument
+ok  : load from outside, Invalid argument
+ok  : weights behind the image, Invalid argument
+ok  : unknown command, Invalid argument
+ok  : list without an end, Invalid argument
+ok  : a buffer that is too large, Invalid argument
+ok  : output over the input, Invalid argument
+ok  : a bad pointer, Bad address
+npu2-check: all correct
+[dcache] 100 failed SCs in a row at 008086bb10
+000000000139.jpg: no person (51 -58), same as TensorFlow Lite; clocks: shrink 1024610, engine 313508, engine with driver 114975
+000000000285.jpg: no person (32 -40), same as TensorFlow Lite; clocks: shrink 983410, engine 309420, engine with driver 95718
+000000000785.jpg: person (-128 127), same as TensorFlow Lite; clocks: shrink 985474, engine 307994, engine with driver 96990
+000000000632.jpg: no person (31 -38), same as TensorFlow Lite; clocks: shrink 985080, engine 306306, engine with driver 70735
+           CPU0       
+  1:          5  SiFive PLIC   1 Edge      aurora-npu2
+  5:         10  RISC-V INTC   5 Edge      riscv-timer
+RESULT PASS
+reboot: Power down
+*** PASSED *** Completed after            119668030 simulation cycles
+- /work/chipyard/sims/verilator/generated-src/chipyard.harness.TestHarness.AuroraBoomNpu2Config/gen-collateral/TestDriver.v:158: Verilog $finish
+exit 0

@@ -50,7 +50,24 @@ would suit it better; that was not tested.
 One medium BOOM with NPU2 attached, in one Chipyard chip (`AuroraBoomNpu2Config`), with the LPDDR-like RAM model.
 `g1_npu2.sv` and `g1_npu2_sram.sv` are used unchanged; `AuroraNpu2.scala` connects them.
 
-Trial running, result to be filled in.
+Linux 6.12 starts, runs our programs and switches the chip off (`results/run-BoomNpu2-linux.txt`, 119.7 million clocks
+in all, about 35 minutes of simulation).
+
+| Check | Result |
+| --- | --- |
+| NPU2 without Linux, 2 photos | scores identical to TensorFlow Lite, 309,406 and 303,021 clocks |
+| Unchanged Linux driver, `npu2-check` | all 13 checks right, wrong command lists are refused |
+| Person detector from Linux, 4 photos | scores identical to TensorFlow Lite, 306,306 to 313,508 clocks |
+| Processor awake during one engine run, driver included | 70,735 to 114,975 clocks; it sleeps for the rest |
+
+"Identical" is about the arithmetic. The network itself is right on 3 of these 4 photos; it misses the person in one.
+Shrinking a picture took about 1.0 million clocks here (-O2, under Linux), against 0.49 million in the table above (-O3, no Linux).
+
+The first run was stopped by a debugging check inside BOOM's data cache ("failed too many SCs in a row"). It is a false
+alarm: Linux clears the load reservation at each return from a trap with a store that is meant to fail, and 100 traps
+at the same stack depth, for example page faults while a file is read, set the check off. With the check turned into a
+message, it was printed once and the run went on to a correct end; in a real lock-up it would have been printed again
+and again. That the address belongs to a kernel stack is concluded from this, not looked up.
 
 What was changed for this trial system, compared with Aurora OS: no storage, display, camera or modem. The four
 photos lie in the start image in the format of our camera. There is no Aurora OS shell, only `linux/sw/init.c`.
