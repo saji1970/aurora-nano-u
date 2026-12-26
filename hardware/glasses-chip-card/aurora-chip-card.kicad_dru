@@ -1,0 +1,2 @@
+(version 1)
+(rule "laser holes" (condition "A.Type == 'Via' && A.Via_Type == 'Micro'") (constraint hole_clearance (min 0.16mm)))
