@@ -1,0 +1,182 @@
+OpenROAD 26Q4-4490-g51b519df38
+Features included (+) or not (-): -GPU +GUI
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+SPEED slow  all     slack    0.166 ns, 48.4 MHz
+SPEED slow  inside  slack    0.168 ns, 48.4 MHz
+Startpoint: core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/in_in2[52]$_SDFFCE_PP0P_
+            (rising edge-triggered flip-flop clocked by clk)
+Endpoint: core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_postMul_io_mulAddResult_pipe_b[101]$_DFFE_PP_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout     Cap    Slew   Delay    Time   Description
+-----------------------------------------------------------------------------
+                          0.00    0.00   clock clk (rise edge)
+                          0.00    0.00   clock source latency
+     1    0.19    0.23    0.39    0.39 ^ clock (in)
+     1    0.18    0.08    0.29    0.69 ^ wire236300/X (sg13g2_buf_16)
+     1    0.22    0.08    0.46    1.15 ^ wire236299/X (sg13g2_buf_16)
+     2    0.23    0.08    0.61    1.76 ^ wire236298/X (sg13g2_buf_16)
+     2    0.14    0.09    0.64    2.40 ^ clkbuf_0_clock/X (sg13g2_buf_16)
+     1    0.05    0.04    0.18    2.57 ^ delaybuf_277_clk/X (sg13g2_buf_16)
+     1    0.11    0.05    0.14    2.71 ^ clkbuf_1_1_0_clock/X (sg13g2_buf_16)
+     2    0.15    0.06    0.26    2.97 ^ clkbuf_1_1_1_clock/X (sg13g2_buf_16)
+     1    0.11    0.05    0.23    3.20 ^ clkbuf_2_3_0_clock/X (sg13g2_buf_16)
+     2    0.09    0.05    0.26    3.46 ^ clkbuf_2_3_1_clock/X (sg13g2_buf_16)
+     1    0.04    0.05    0.16    3.62 ^ delaybuf_64_clk/X (sg13g2_buf_8)
+     1    0.04    0.05    0.14    3.76 ^ delaybuf_65_clk/X (sg13g2_buf_8)
+     2    0.11    0.05    0.14    3.89 ^ clkbuf_3_6_0_clock/X (sg13g2_buf_16)
+     2    0.08    0.05    0.21    4.11 ^ clkbuf_4_13_0_clock/X (sg13g2_buf_16)
+     2    0.11    0.06    0.16    4.27 ^ clkbuf_5_26_0_clock/X (sg13g2_buf_16)
+     1    0.02    0.03    0.18    4.45 ^ clkbuf_8_212_0_clock/X (sg13g2_buf_16)
+     2    0.05    0.04    0.11    4.56 ^ clkbuf_leaf_99_clock/X (sg13g2_buf_16)
+     1    0.02    0.14    0.22    4.78 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/_304_/GCLK (sg13g2_lgcp_1)
+    16    0.45    0.13    0.21    4.99 ^ clkbuf_0_core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/_151_/X (sg13g2_buf_16)
+     2    0.04    0.06    0.45    5.43 ^ clkbuf_4_1_0_core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/_151_/X (sg13g2_buf_16)
+     6    0.04    0.04    0.12    5.55 ^ clkbuf_5_3__f_core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/_151_/X (sg13g2_buf_16)
+                  0.04    0.00    5.55 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/in_in2[52]$_SDFFCE_PP0P_/CLK (sg13g2_dfrbpq_1)
+     8    0.03    0.22    0.40    5.95 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/in_in2[52]$_SDFFCE_PP0P_/Q (sg13g2_dfrbpq_1)
+     4    0.02    0.22    0.29    6.25 v core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_preMul/_1803_/Y (sg13g2_a22oi_1)
+     8    0.04    0.63    0.60    6.84 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_preMul/_1816_/Y (sg13g2_o21ai_1)
+     3    0.01    0.12    0.41    7.25 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_preMul/_1825_/X (sg13g2_and3_1)
+     5    0.02    0.16    0.19    7.44 v core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_preMul/_1827_/Y (sg13g2_nor2_1)
+     1    0.00    0.14    0.20    7.64 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_preMul/_1850_/Y (sg13g2_nor3_1)
+     8    0.03    0.34    0.36    8.00 v core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_preMul/_1866_/Y (sg13g2_a221oi_1)
+     3    0.02    0.17    0.32    8.32 v core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_preMul/_1940_/Y (sg13g2_nand2b_1)
+     6    0.03    0.63    0.61    8.92 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_preMul/_1945_/Y (sg13g2_a221oi_1)
+     5    0.02    0.16    0.36    9.28 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_preMul/place187159/X (sg13g2_buf_1)
+     1    0.00    0.18    0.16    9.44 v core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_preMul/_2211_/Y (sg13g2_a22oi_1)
+     1    0.01    0.08    0.38    9.82 v core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_preMul/_2216_/X (sg13g2_or4_1)
+     4    0.02    0.37    0.36   10.19 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_preMul/_2218_/Y (sg13g2_nor4_2)
+     1    0.00    0.14    0.19   10.37 v core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_preMul/_2375_/Y (sg13g2_nor4_1)
+     1    0.00    0.12    0.12   10.49 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_preMul/_2376_/Y (sg13g2_nand4_1)
+     8    0.09    0.58    0.51   11.00 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_preMul/place179313/X (sg13g2_buf_1)
+     8    0.05    0.33    0.49   11.49 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_preMul/place179312/X (sg13g2_buf_1)
+     7    0.03    0.22    0.34   11.83 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_preMul/place179310/X (sg13g2_buf_1)
+     6    0.03    0.19    0.28   12.11 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_preMul/place179309/X (sg13g2_buf_1)
+     8    0.03    0.22    0.30   12.41 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_preMul/place179308/X (sg13g2_buf_1)
+     3    0.01    0.18    0.22   12.62 v core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_preMul/_2796_/Y (sg13g2_o21ai_1)
+     2    0.01    0.16    0.19   12.82 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_preMul/_2798_/Y (sg13g2_a21oi_1)
+     1    0.00    0.10    0.09   12.91 v core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_preMul/_2799_/Y (sg13g2_nor3_1)
+     3    0.02    0.32    0.29   13.20 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_preMul/_2800_/Y (sg13g2_nor2_1)
+     3    0.02    0.16    0.47   13.67 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_preMul/_3130_/X (sg13g2_mux4_1)
+     1    0.00    0.05    0.18   13.85 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_preMul/_3131_/X (sg13g2_and2_1)
+     1    0.01    0.14    0.08   13.93 v core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_preMul/_3132_/Y (sg13g2_a21oi_1)
+     2    0.09    1.22    0.97   14.89 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_preMul/_3136_/Y (sg13g2_a21oi_1)
+     1    0.00    0.19    0.26   15.16 v core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_40068_/Y (sg13g2_inv_1)
+     2    0.01    0.22    0.27   15.43 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_40071_/Y (sg13g2_o21ai_1)
+     1    0.01    0.15    0.21   15.64 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_40073_/Y (sg13g2_xnor2_1)
+     5    0.02    0.31    0.29   15.93 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_40074_/Y (sg13g2_xnor2_1)
+     3    0.01    0.14    0.22   16.15 v core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_40081_/Y (sg13g2_nor3_1)
+     2    0.01    0.17    0.22   16.37 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_43548_/Y (sg13g2_o21ai_1)
+     2    0.01    0.25    0.26   16.64 v core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_43552_/Y (sg13g2_nand4_1)
+     2    0.01    0.05    0.25   16.89 v core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_43554_/X (sg13g2_and3_2)
+     7    0.03    0.87    0.74   17.63 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_43560_/Y (sg13g2_nor4_1)
+     2    0.01    0.19    0.24   17.87 v core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_43570_/Y (sg13g2_nor2_1)
+     1    0.00    0.07    0.36   18.23 v core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_43577_/X (sg13g2_mux4_1)
+     2    0.01    0.20    0.19   18.42 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_43578_/Y (sg13g2_nor3_1)
+     4    0.01    0.23    0.29   18.71 v core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_43584_/Y (sg13g2_nand3_1)
+     3    0.01    0.20    0.26   18.97 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_43782_/Y (sg13g2_a21oi_1)
+     5    0.02    0.16    0.28   19.25 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_43786_/X (sg13g2_or2_1)
+     2    0.01    0.21    0.24   19.49 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_43794_/Y (sg13g2_xnor2_1)
+     7    0.04    0.58    0.54   20.03 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_56234_/Y (sg13g2_xnor2_1)
+     1    0.00    0.06    0.40   20.43 v core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_56243_/X (sg13g2_mux2_1)
+     2    0.02    0.30    0.28   20.71 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_56252_/Y (sg13g2_o21ai_1)
+     1    0.00    0.10    0.24   20.95 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_56961_/Y (sg13g2_nor2b_1)
+     2    0.02    0.31    0.24   21.19 v core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_56970_/Y (sg13g2_a221oi_1)
+     1    0.01    0.22    0.28   21.47 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_56975_/Y (sg13g2_o21ai_1)
+     2    0.01    0.11    0.18   21.66 v core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_56977_/Y (sg13g2_a21oi_2)
+     3    0.06    0.98    0.79   22.45 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_56988_/Y (sg13g2_o21ai_1)
+     3    0.02    0.42    0.60   23.05 v core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_56999_/Y (sg13g2_a21oi_1)
+     1    0.00    0.15    0.25   23.30 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_57018_/Y (sg13g2_o21ai_1)
+     2    0.01    0.17    0.21   23.51 v core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_57021_/Y (sg13g2_a22oi_1)
+     1    0.03    0.43    0.43   23.94 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_57026_/Y (sg13g2_o21ai_1)
+     2    0.02    0.17    0.40   24.34 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_57032_/X (sg13g2_a21o_1)
+     2    0.02    0.14    0.20   24.54 v core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_57041_/Y (sg13g2_a21oi_2)
+     1    0.01    0.20    0.24   24.78 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_57063_/Y (sg13g2_o21ai_1)
+     2    0.01    0.09    0.26   25.04 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_57071_/X (sg13g2_a21o_1)
+     2    0.01    0.19    0.18   25.23 v core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_59512_/Y (sg13g2_a221oi_1)
+     1    0.01    0.17    0.22   25.45 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_59517_/Y (sg13g2_o21ai_1)
+     1    0.00    0.10    0.19   25.64 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_59518_/X (sg13g2_xor2_1)
+                  0.10    0.00   25.64 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_postMul_io_mulAddResult_pipe_b[101]$_DFFE_PP_/D (sg13g2_dfrbpq_1)
+                                 25.64   data arrival time
+
+                         20.83   20.83   clock clk (rise edge)
+                          0.00   20.83   clock source latency
+     1    0.18    0.23    0.39   21.22 ^ clock (in)
+     1    0.17    0.08    0.29   21.51 ^ wire236300/X (sg13g2_buf_16)
+     1    0.22    0.08    0.46   21.97 ^ wire236299/X (sg13g2_buf_16)
+     2    0.23    0.08    0.60   22.56 ^ wire236298/X (sg13g2_buf_16)
+     2    0.13    0.09    0.63   23.19 ^ clkbuf_0_clock/X (sg13g2_buf_16)
+     1    0.05    0.04    0.17   23.37 ^ delaybuf_277_clk/X (sg13g2_buf_16)
+     1    0.11    0.05    0.14   23.50 ^ clkbuf_1_1_0_clock/X (sg13g2_buf_16)
+     2    0.14    0.06    0.25   23.76 ^ clkbuf_1_1_1_clock/X (sg13g2_buf_16)
+     1    0.11    0.05    0.23   23.99 ^ clkbuf_2_3_0_clock/X (sg13g2_buf_16)
+     2    0.08    0.05    0.25   24.24 ^ clkbuf_2_3_1_clock/X (sg13g2_buf_16)
+     1    0.04    0.05    0.16   24.40 ^ delaybuf_64_clk/X (sg13g2_buf_8)
+     1    0.04    0.05    0.13   24.53 ^ delaybuf_65_clk/X (sg13g2_buf_8)
+     2    0.10    0.05    0.13   24.66 ^ clkbuf_3_6_0_clock/X (sg13g2_buf_16)
+     2    0.07    0.05    0.21   24.87 ^ clkbuf_4_13_0_clock/X (sg13g2_buf_16)
+     2    0.11    0.06    0.16   25.03 ^ clkbuf_5_26_0_clock/X (sg13g2_buf_16)
+     1    0.02    0.03    0.18   25.21 ^ clkbuf_8_212_0_clock/X (sg13g2_buf_16)
+     2    0.04    0.04    0.11   25.32 ^ clkbuf_leaf_99_clock/X (sg13g2_buf_16)
+     2    0.06    0.04    0.11   25.43 ^ delaybuf_54_clk/X (sg13g2_buf_16)
+     1    0.02    0.12    0.20   25.63 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_59778_/GCLK (sg13g2_lgcp_1)
+    16    0.43    0.18    0.22   25.85 ^ clkbuf_0_core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_29888_/X (sg13g2_buf_16)
+     2    0.04    0.05    0.24   26.09 ^ clkbuf_4_2_0_core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_29888_/X (sg13g2_buf_16)
+     7    0.03    0.03    0.11   26.20 ^ clkbuf_5_5__f_core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/_29888_/X (sg13g2_buf_16)
+                  0.03    0.00   26.20 ^ core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_postMul_io_mulAddResult_pipe_b[101]$_DFFE_PP_/CLK (sg13g2_dfrbpq_1)
+                         -0.25   25.95   clock uncertainty
+                          0.08   26.03   clock reconvergence pessimism
+                         -0.22   25.81   library setup time
+                                 25.81   data required time
+-----------------------------------------------------------------------------
+                                 25.81   data required time
+                                -25.64   data arrival time
+-----------------------------------------------------------------------------
+                                  0.17   slack (MET)
+
+
+PATH 0.167539 core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/in_in2[52]$_SDFFCE_PP0P_/Q -> core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_postMul_io_mulAddResult_pipe_b[101]$_DFFE_PP_/D
+PATH 0.173484 core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/in_in2[52]$_SDFFCE_PP0P_/Q -> core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_postMul_io_mulAddResult_pipe_b[105]$_DFFE_PP_/D
+PATH 0.195358 core/csr/io_status_prv[1]$_SDFF_PP1_/Q -> frontend/bpd/banked_predictors_0/btb/meta_0/meta_0_ext/u3/A_MEN
+PATH 0.213149 core/csr/io_status_prv[1]$_SDFF_PP1_/Q -> frontend/bpd/banked_predictors_0/btb/btb_0/btb_0_ext/u1/A_MEN
+PATH 0.232708 core/csr/io_status_prv[1]$_SDFF_PP1_/Q -> frontend/bpd/banked_predictors_0/btb/meta_1/meta_0_ext/u2/A_MEN
+PATH 0.250612 core/csr/io_status_prv[1]$_SDFF_PP1_/Q -> frontend/bpd/banked_predictors_0/btb/meta_1/meta_0_ext/u0/A_MEN
+PATH 0.376756 core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/in_in2[52]$_SDFFCE_PP0P_/Q -> core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_postMul_io_mulAddResult_pipe_b[93]$_DFFE_PP_/D
+PATH 0.399444 core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/in_in2[52]$_SDFFCE_PP0P_/Q -> core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_postMul_io_mulAddResult_pipe_b[100]$_DFFE_PP_/D
+PATH 0.462983 core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/in_in2[52]$_SDFFCE_PP0P_/Q -> core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_postMul_io_mulAddResult_pipe_b[77]$_DFFE_PP_/D
+PATH 0.496380 core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/in_in2[52]$_SDFFCE_PP0P_/Q -> core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_postMul_io_mulAddResult_pipe_b[104]$_DFFE_PP_/D
+PATH 0.510594 core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/in_in2[52]$_SDFFCE_PP0P_/Q -> core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_postMul_io_mulAddResult_pipe_b[97]$_DFFE_PP_/D
+PATH 0.514715 core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/in_in2[52]$_SDFFCE_PP0P_/Q -> core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_postMul_io_mulAddResult_pipe_b[103]$_DFFE_PP_/D
+PATH 0.564128 core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/in_in2[52]$_SDFFCE_PP0P_/Q -> core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_postMul_io_mulAddResult_pipe_b[99]$_DFFE_PP_/D
+PATH 0.578165 core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/in_in2[52]$_SDFFCE_PP0P_/Q -> core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_postMul_io_mulAddResult_pipe_b[85]$_DFFE_PP_/D
+PATH 0.620833 core/csr/io_status_prv[1]$_SDFF_PP1_/Q -> frontend/bpd/banked_predictors_0/btb/meta_1/meta_0_ext/u3/A_MEN
+PATH 0.630864 core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/in_in2[52]$_SDFFCE_PP0P_/Q -> core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_postMul_io_mulAddResult_pipe_b[102]$_DFFE_PP_/D
+PATH 0.672539 frontend/bpd/banked_predictors_0/btb/meta_0/meta_0_ext/u3/A_DOUT[15] -> frontend/bpd/banked_predictors_0/btb/io_resp_f2_3_predicted_pc_REG_bits[31]$_DFF_P_/D
+PATH 0.726104 core/csr/io_status_prv[1]$_SDFF_PP1_/Q -> frontend/bpd/banked_predictors_0/btb/ebtb/ebtb_ext/u1/A_MEN
+PATH 0.757181 core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/in_in2[52]$_SDFFCE_PP0P_/Q -> core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_postMul_io_mulAddResult_pipe_b[106]$_DFFE_PP_/D
+PATH 0.757549 core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/in_in2[52]$_SDFFCE_PP0P_/Q -> core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_postMul_io_mulAddResult_pipe_b[96]$_DFFE_PP_/D
+PATH 0.786262 core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/in_in2[52]$_SDFFCE_PP0P_/Q -> core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_postMul_io_mulAddResult_pipe_b[69]$_DFFE_PP_/D
+PATH 0.797190 core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/in_in2[52]$_SDFFCE_PP0P_/Q -> core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_postMul_io_mulAddResult_pipe_b[92]$_DFFE_PP_/D
+PATH 0.823103 dcache/mshrs/mshrs_1/state[0]$_SDFFE_PP0P_/Q -> core/iregfile/regfile_ext/Memory[72][16]$_DFFE_PP_/D
+PATH 0.823286 dcache/mshrs/mshrs_1/state[0]$_SDFFE_PP0P_/Q -> core/iregfile/regfile_ext/Memory[72][15]$_DFFE_PP_/D
+PATH 0.828941 dcache/mshrs/mshrs_1/state[0]$_SDFFE_PP0P_/Q -> core/iregfile/regfile_ext/Memory[72][31]$_DFFE_PP_/D
+PATH 0.839224 core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/in_in2[52]$_SDFFCE_PP0P_/Q -> core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_postMul_io_mulAddResult_pipe_b[95]$_DFFE_PP_/D
+PATH 0.840803 dcache/mshrs/mshrs_1/state[0]$_SDFFE_PP0P_/Q -> core/iregfile/regfile_ext/Memory[72][2]$_DFFE_PP_/D
+PATH 0.841318 dcache/mshrs/mshrs_1/state[0]$_SDFFE_PP0P_/Q -> core/iregfile/regfile_ext/Memory[72][60]$_DFFE_PP_/D
+PATH 0.844080 dcache/mshrs/mshrs_1/state[0]$_SDFFE_PP0P_/Q -> core/iregfile/regfile_ext/Memory[72][19]$_DFFE_PP_/D
+PATH 0.848377 dcache/mshrs/mshrs_1/state[0]$_SDFFE_PP0P_/Q -> core/iregfile/regfile_ext/Memory[72][51]$_DFFE_PP_/D
+PATH 0.852683 dcache/mshrs/mshrs_1/state[0]$_SDFFE_PP0P_/Q -> core/iregfile/regfile_ext/Memory[72][33]$_DFFE_PP_/D
+PATH 0.856550 dcache/mshrs/mshrs_1/state[0]$_SDFFE_PP0P_/Q -> core/iregfile/regfile_ext/Memory[72][20]$_DFFE_PP_/D
+PATH 0.858380 core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/in_in2[52]$_SDFFCE_PP0P_/Q -> core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_postMul_io_mulAddResult_pipe_b[91]$_DFFE_PP_/D
+PATH 0.860316 dcache/mshrs/mshrs_1/state[0]$_SDFFE_PP0P_/Q -> core/iregfile/regfile_ext/Memory[72][4]$_DFFE_PP_/D
+PATH 0.861986 core/csr/io_status_prv[1]$_SDFF_PP1_/Q -> frontend/bpd/banked_predictors_0/btb/meta_1/meta_0_ext/u1/A_MEN
+PATH 0.872056 dcache/mshrs/mshrs_1/state[0]$_SDFFE_PP0P_/Q -> core/iregfile/regfile_ext/Memory[72][62]$_DFFE_PP_/D
+PATH 0.873261 dcache/mshrs/mshrs_1/state[0]$_SDFFE_PP0P_/Q -> core/iregfile/regfile_ext/Memory[72][3]$_DFFE_PP_/D
+PATH 0.876330 core/csr/io_status_prv[1]$_SDFF_PP1_/Q -> frontend/bpd/banked_predictors_0/btb/btb_1/btb_0_ext/u1/A_MEN
+PATH 0.881515 dcache/mshrs/mshrs_1/state[0]$_SDFFE_PP0P_/Q -> core/iregfile/regfile_ext/Memory[40][34]$_DFFE_PP_/D
+PATH 0.882155 core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/in_in2[52]$_SDFFCE_PP0P_/Q -> core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_postMul_io_mulAddResult_pipe_b[81]$_DFFE_PP_/D
+Design area 15070422 um^2 54% utilization.

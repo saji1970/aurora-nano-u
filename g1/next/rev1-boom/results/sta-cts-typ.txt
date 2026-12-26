@@ -1,0 +1,158 @@
+OpenROAD 26Q4-4490-g51b519df38
+Features included (+) or not (-): -GPU +GUI
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+SPEED typ   all     slack    5.018 ns, 63.2 MHz
+SPEED typ   inside  slack    7.369 ns, 74.3 MHz
+Startpoint: frontend/tlb/special_entry_level[1]$_DFFE_PP_
+            (rising edge-triggered flip-flop clocked by clk)
+Endpoint: frontend/bpd/banked_predictors_0/btb/meta_0/meta_0_ext/u3
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout     Cap    Slew   Delay    Time   Description
+-----------------------------------------------------------------------------
+                          0.00    0.00   clock clk (rise edge)
+                          0.00    0.00   clock source latency
+     1    0.19    0.13    0.32    0.32 ^ clock (in)
+     1    0.18    0.06    0.20    0.53 ^ wire236300/X (sg13g2_buf_16)
+     1    0.22    0.05    0.38    0.91 ^ wire236299/X (sg13g2_buf_16)
+     2    0.23    0.06    0.51    1.42 ^ wire236298/X (sg13g2_buf_16)
+     2    0.14    0.06    0.54    1.97 ^ clkbuf_0_clock/X (sg13g2_buf_16)
+     1    0.05    0.03    0.13    2.09 ^ delaybuf_277_clk/X (sg13g2_buf_16)
+     1    0.11    0.03    0.10    2.19 ^ clkbuf_1_1_0_clock/X (sg13g2_buf_16)
+     2    0.15    0.04    0.21    2.40 ^ clkbuf_1_1_1_clock/X (sg13g2_buf_16)
+     1    0.11    0.03    0.18    2.57 ^ clkbuf_2_2_0_clock/X (sg13g2_buf_16)
+     2    0.12    0.03    0.20    2.77 ^ clkbuf_2_2_1_clock/X (sg13g2_buf_16)
+     1    0.06    0.03    0.15    2.92 ^ delaybuf_142_clk/X (sg13g2_buf_16)
+     2    0.11    0.03    0.10    3.02 ^ clkbuf_3_4_0_clock/X (sg13g2_buf_16)
+     1    0.05    0.07    0.16    3.19 ^ delaybuf_141_clk/X (sg13g2_buf_4)
+     2    0.13    0.03    0.12    3.30 ^ clkbuf_4_8_0_clock/X (sg13g2_buf_16)
+     3    0.15    0.04    0.18    3.48 ^ clkbuf_5_17_0_clock/X (sg13g2_buf_16)
+     6    0.26    0.05    0.10    3.59 ^ delaybuf_135_clk/X (sg13g2_buf_16)
+     1    0.03    0.03    0.22    3.80 ^ clkbuf_8_143_0_clock/X (sg13g2_buf_16)
+     2    0.05    0.03    0.07    3.87 ^ clkbuf_leaf_12_clock/X (sg13g2_buf_16)
+     1    0.02    0.09    0.14    4.02 ^ frontend/tlb/_3892_/GCLK (sg13g2_lgcp_1)
+     4    0.15    0.03    0.10    4.12 ^ clkbuf_0_frontend/tlb/_1802_/X (sg13g2_buf_16)
+     8    0.25    0.07    0.25    4.36 ^ clkbuf_2_1_0_frontend/tlb/_1802_/X (sg13g2_buf_16)
+     2    0.19    0.04    0.14    4.51 ^ clkbuf_5_13__f_frontend/tlb/_1802_/X (sg13g2_buf_16)
+                  0.31    0.15    4.66 ^ frontend/tlb/special_entry_level[1]$_DFFE_PP_/CLK (sg13g2_dfrbpq_1)
+     3    0.16    0.49    0.58    5.24 v frontend/tlb/special_entry_level[1]$_DFFE_PP_/Q (sg13g2_dfrbpq_1)
+     1    0.00    0.10    0.13    5.37 ^ frontend/tlb/_1992_/Y (sg13g2_nor2_1)
+     4    0.31    0.53    0.41    5.78 ^ frontend/tlb/place202003/X (sg13g2_buf_2)
+     8    0.04    0.15    0.28    6.06 ^ frontend/tlb/place202001/X (sg13g2_buf_1)
+     2    0.01    0.06    0.12    6.18 ^ frontend/tlb/_3192_/Y (sg13g2_nand2b_1)
+     2    0.02    0.27    0.14    6.32 v frontend/tlb/_3193_/Y (sg13g2_a221oi_1)
+     8    0.09    0.77    0.67    7.00 ^ frontend/tlb/_3194_/Y (sg13g2_nor2_1)
+     8    0.07    0.31    0.42    7.42 ^ frontend/tlb/place193017/X (sg13g2_buf_1)
+     5    0.04    0.17    0.25    7.67 ^ frontend/tlb/place193016/X (sg13g2_buf_1)
+     2    0.03    0.23    0.25    7.93 ^ frontend/tlb/pmp/_2497_/Y (sg13g2_xnor2_1)
+     1    0.00    0.05    0.22    8.14 ^ frontend/tlb/pmp/_2498_/X (sg13g2_and4_1)
+     2    0.01    0.18    0.13    8.27 v frontend/tlb/pmp/_2499_/Y (sg13g2_nand3_1)
+     3    0.05    0.43    0.39    8.66 ^ frontend/tlb/pmp/_2536_/Y (sg13g2_nor2_1)
+     1    0.04    0.29    0.36    9.02 v frontend/tlb/pmp/_2537_/Y (sg13g2_o21ai_1)
+     2    0.04    0.22    0.28    9.30 ^ frontend/tlb/pmp/_2538_/Y (sg13g2_nand4_1)
+     1    0.00    0.10    0.13    9.43 v frontend/tlb/pmp/_2734_/Y (sg13g2_a221oi_1)
+     2    0.01    0.08    0.13    9.56 v frontend/tlb/pmp/_2781_/Y (sg13g2_nand2b_1)
+     1    0.01    0.09    0.13    9.69 v frontend/tlb/pmp/_3219_/Y (sg13g2_nand3b_1)
+     1    0.01    0.06    0.12    9.81 v frontend/tlb/pmp/_3305_/Y (sg13g2_nand2b_1)
+     1    0.02    0.21    0.20   10.01 ^ frontend/tlb/pmp/_3316_/Y (sg13g2_o21ai_1)
+     1    0.01    0.09    0.14   10.14 v frontend/tlb/_3767_/Y (sg13g2_nand2_1)
+     1    0.15    0.62    0.46   10.60 ^ frontend/tlb/_3768_/Y (sg13g2_a21oi_2)
+     4    0.21    0.16    0.49   11.09 ^ frontend/tlb/place172719/X (sg13g2_buf_4)
+     1    0.00    0.04    0.42   11.51 ^ frontend/tlb/_3771_/X (sg13g2_a21o_1)
+     1    0.03    0.40    0.33   11.84 v frontend/tlb/_3803_/Y (sg13g2_nand4_1)
+     1    0.18    0.54    0.49   12.33 v frontend/place172534/X (sg13g2_buf_1)
+     2    0.01    0.07    0.45   12.78 v frontend/_11838_/X (sg13g2_mux2_1)
+     1    0.01    0.08    0.09   12.87 ^ frontend/_11845_/Y (sg13g2_nor2_1)
+     1    0.13    0.53    0.40   13.27 ^ frontend/place172454/X (sg13g2_buf_1)
+     1    0.01    0.05    0.30   13.56 ^ frontend/_11846_/X (sg13g2_and2_1)
+     2    0.01    0.20    0.06   13.62 v frontend/_11847_/Y (sg13g2_a221oi_1)
+     2    0.01    0.22    0.22   13.84 ^ frontend/_11850_/Y (sg13g2_a221oi_1)
+     4    0.19    0.77    0.54   14.38 ^ frontend/bpd/banked_predictors_0/place169144/X (sg13g2_buf_1)
+     1    0.31    0.48    0.72   15.10 ^ frontend/bpd/banked_predictors_0/btb/place169143/X (sg13g2_buf_2)
+     3    0.16    0.15    0.90   16.00 ^ frontend/bpd/banked_predictors_0/btb/place169142/X (sg13g2_buf_4)
+     1    0.03    0.05    0.31   16.31 ^ frontend/bpd/banked_predictors_0/btb/place169141/X (sg13g2_buf_4)
+     4    0.18    0.06    0.10   16.42 ^ frontend/bpd/banked_predictors_0/btb/wire233736/X (sg13g2_buf_8)
+     4    0.12    0.25    0.44   16.86 ^ frontend/bpd/banked_predictors_0/btb/place169139/X (sg13g2_buf_2)
+                  0.38    0.07   16.93 ^ frontend/bpd/banked_predictors_0/btb/meta_0/meta_0_ext/u3/A_MEN (RM_IHPSG13_2P_256x32_c2_bm_bist)
+                                 16.93   data arrival time
+
+                         20.83   20.83   clock clk (rise edge)
+                          0.00   20.83   clock source latency
+     1    0.19    0.13    0.32   21.15 ^ clock (in)
+     1    0.18    0.06    0.20   21.35 ^ wire236300/X (sg13g2_buf_16)
+     1    0.22    0.05    0.38   21.73 ^ wire236299/X (sg13g2_buf_16)
+     2    0.23    0.06    0.50   22.23 ^ wire236298/X (sg13g2_buf_16)
+     2    0.14    0.06    0.53   22.76 ^ clkbuf_0_clock/X (sg13g2_buf_16)
+     1    0.11    0.03    0.17   22.93 ^ clkbuf_1_0_0_clock/X (sg13g2_buf_16)
+     2    0.11    0.04    0.20   23.14 ^ clkbuf_1_0_1_clock/X (sg13g2_buf_16)
+     1    0.05    0.06    0.14   23.28 ^ delaybuf_276_clk/X (sg13g2_buf_4)
+     1    0.11    0.03    0.11   23.39 ^ clkbuf_2_1_0_clock/X (sg13g2_buf_16)
+     2    0.08    0.04    0.20   23.59 ^ clkbuf_2_1_1_clock/X (sg13g2_buf_16)
+     1    0.01    0.02    0.07   23.66 ^ delaybuf_200_clk/X (sg13g2_buf_16)
+     1    0.02    0.05    0.09   23.74 ^ delaybuf_201_clk/X (sg13g2_buf_2)
+     2    0.12    0.03    0.08   23.83 ^ clkbuf_3_2_0_clock/X (sg13g2_buf_16)
+     2    0.09    0.03    0.17   24.00 ^ clkbuf_4_5_0_clock/X (sg13g2_buf_16)
+     1    0.05    0.03    0.13   24.12 ^ delaybuf_185_clk/X (sg13g2_buf_16)
+     3    0.09    0.03    0.09   24.22 ^ clkbuf_5_10_0_clock/X (sg13g2_buf_16)
+     1    0.03    0.07    0.10   24.32 ^ delaybuf_181_clk/X (sg13g2_buf_2)
+     1    0.01    0.02    0.09   24.40 ^ delaybuf_182_clk/X (sg13g2_buf_16)
+     1    0.02    0.02    0.06   24.47 ^ delaybuf_183_clk/X (sg13g2_buf_8)
+     3    0.17    0.04    0.08   24.55 ^ delaybuf_184_clk/X (sg13g2_buf_16)
+     2    0.17    0.04    0.16   24.71 ^ clkbuf_8_84_0_clock/X (sg13g2_buf_16)
+     4    0.06    0.04    0.30   25.01 ^ clkbuf_leaf_165_clock/X (sg13g2_buf_16)
+                  0.05    0.00   25.01 ^ frontend/bpd/banked_predictors_0/btb/meta_0/meta_0_ext/u3/A_CLK (RM_IHPSG13_2P_256x32_c2_bm_bist)
+                         -0.25   24.76   clock uncertainty
+                          0.04   24.79   clock reconvergence pessimism
+                         -0.49   24.30   library setup time
+                                 24.30   data required time
+-----------------------------------------------------------------------------
+                                 24.30   data required time
+                                -16.93   data arrival time
+-----------------------------------------------------------------------------
+                                  7.37   slack (MET)
+
+
+PATH 7.368735 frontend/tlb/special_entry_level[1]$_DFFE_PP_/Q -> frontend/bpd/banked_predictors_0/btb/meta_0/meta_0_ext/u3/A_MEN
+PATH 7.382767 frontend/tlb/special_entry_level[1]$_DFFE_PP_/Q -> frontend/bpd/banked_predictors_0/btb/meta_1/meta_0_ext/u2/A_MEN
+PATH 7.388236 frontend/tlb/special_entry_level[1]$_DFFE_PP_/Q -> frontend/bpd/banked_predictors_0/btb/btb_0/btb_0_ext/u1/A_MEN
+PATH 7.403047 frontend/tlb/special_entry_level[1]$_DFFE_PP_/Q -> frontend/bpd/banked_predictors_0/btb/meta_1/meta_0_ext/u0/A_MEN
+PATH 7.488643 frontend/tlb/special_entry_level[1]$_DFFE_PP_/Q -> frontend/bpd/banked_predictors_0/btb/ebtb/ebtb_ext/u1/A_MEN
+PATH 7.518130 core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/in_in2[52]$_SDFFCE_PP0P_/Q -> core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_postMul_io_mulAddResult_pipe_b[101]$_DFFE_PP_/D
+PATH 7.529590 core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/in_in2[52]$_SDFFCE_PP0P_/Q -> core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_postMul_io_mulAddResult_pipe_b[105]$_DFFE_PP_/D
+PATH 7.631711 frontend/tlb/special_entry_level[1]$_DFFE_PP_/Q -> frontend/bpd/banked_predictors_0/btb/meta_1/meta_0_ext/u3/A_MEN
+PATH 7.645572 core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/in_in2[52]$_SDFFCE_PP0P_/Q -> core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_postMul_io_mulAddResult_pipe_b[93]$_DFFE_PP_/D
+PATH 7.677622 frontend/tlb/special_entry_level[1]$_DFFE_PP_/Q -> frontend/bpd/banked_predictors_0/btb/meta_1/meta_0_ext/u1/A_MEN
+PATH 7.690117 frontend/tlb/special_entry_level[1]$_DFFE_PP_/Q -> frontend/bpd/banked_predictors_0/btb/btb_1/btb_0_ext/u1/A_MEN
+PATH 7.703555 core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/in_in2[52]$_SDFFCE_PP0P_/Q -> core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_postMul_io_mulAddResult_pipe_b[100]$_DFFE_PP_/D
+PATH 7.709165 core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/in_in2[52]$_SDFFCE_PP0P_/Q -> core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_postMul_io_mulAddResult_pipe_b[77]$_DFFE_PP_/D
+PATH 7.747778 core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/in_in2[52]$_SDFFCE_PP0P_/Q -> core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_postMul_io_mulAddResult_pipe_b[97]$_DFFE_PP_/D
+PATH 7.770002 core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/in_in2[52]$_SDFFCE_PP0P_/Q -> core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_postMul_io_mulAddResult_pipe_b[103]$_DFFE_PP_/D
+PATH 7.776091 core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/in_in2[52]$_SDFFCE_PP0P_/Q -> core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_postMul_io_mulAddResult_pipe_b[104]$_DFFE_PP_/D
+PATH 7.779814 core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/in_in2[52]$_SDFFCE_PP0P_/Q -> core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_postMul_io_mulAddResult_pipe_b[85]$_DFFE_PP_/D
+PATH 7.798438 core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/in_in2[52]$_SDFFCE_PP0P_/Q -> core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_postMul_io_mulAddResult_pipe_b[99]$_DFFE_PP_/D
+PATH 7.825079 dcache/mshrs/mshrs_1/state[0]$_SDFFE_PP0P_/Q -> core/iregister_read/io_exe_reqs_1_bits_rs1_data[61]$_DFF_P_/D
+PATH 7.828126 core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/in_in2[52]$_SDFFCE_PP0P_/Q -> core/FpPipeline/fpu_exe_unit/FPUUnit/fpu/dfma/fma/mulAddRecFNToRaw_postMul_io_mulAddResult_pipe_b[102]$_DFFE_PP_/D
+PATH 7.837354 dcache/mshrs/mshrs_1/state[0]$_SDFFE_PP0P_/Q -> core/iregister_read/io_exe_reqs_1_bits_rs1_data[35]$_DFF_P_/D
+PATH 7.841665 dcache/mshrs/mshrs_1/state[0]$_SDFFE_PP0P_/Q -> core/iregister_read/io_exe_reqs_1_bits_rs1_data[40]$_DFF_P_/D
+PATH 7.845941 dcache/mshrs/mshrs_1/state[0]$_SDFFE_PP0P_/Q -> core/iregister_read/io_exe_reqs_1_bits_rs1_data[47]$_DFF_P_/D
+PATH 7.851984 dcache/mshrs/mshrs_1/state[0]$_SDFFE_PP0P_/Q -> core/iregister_read/io_exe_reqs_1_bits_rs1_data[63]$_DFF_P_/D
+PATH 7.863683 dcache/mshrs/mshrs_1/state[0]$_SDFFE_PP0P_/Q -> core/iregfile/regfile_ext/Memory[72][19]$_DFFE_PP_/D
+PATH 7.866913 dcache/mshrs/mshrs_1/state[0]$_SDFFE_PP0P_/Q -> core/iregfile/regfile_ext/Memory[72][51]$_DFFE_PP_/D
+PATH 7.868790 dcache/mshrs/mshrs_1/state[0]$_SDFFE_PP0P_/Q -> core/iregfile/regfile_ext/Memory[72][33]$_DFFE_PP_/D
+PATH 7.873409 dcache/mshrs/mshrs_1/state[0]$_SDFFE_PP0P_/Q -> core/iregister_read/io_exe_reqs_1_bits_rs1_data[45]$_DFF_P_/D
+PATH 7.873773 dcache/mshrs/mshrs_1/state[0]$_SDFFE_PP0P_/Q -> core/iregfile/regfile_ext/Memory[72][15]$_DFFE_PP_/D
+PATH 7.880283 dcache/mshrs/mshrs_1/state[0]$_SDFFE_PP0P_/Q -> core/iregfile/regfile_ext/Memory[72][16]$_DFFE_PP_/D
+PATH 7.881431 dcache/mshrs/mshrs_1/state[0]$_SDFFE_PP0P_/Q -> core/iregister_read/io_exe_reqs_1_bits_rs1_data[26]$_DFF_P_/D
+PATH 7.882513 dcache/mshrs/mshrs_1/state[0]$_SDFFE_PP0P_/Q -> core/iregfile/regfile_ext/Memory[72][31]$_DFFE_PP_/D
+PATH 7.884223 dcache/mshrs/mshrs_1/state[0]$_SDFFE_PP0P_/Q -> core/iregister_read/io_exe_reqs_1_bits_rs1_data[59]$_DFF_P_/D
+PATH 7.886458 dcache/mshrs/mshrs_1/state[0]$_SDFFE_PP0P_/Q -> core/iregfile/regfile_ext/Memory[72][60]$_DFFE_PP_/D
+PATH 7.887064 frontend/tlb/special_entry_level[1]$_DFFE_PP_/Q -> frontend/bpd/banked_predictors_0/btb/meta_0/meta_0_ext/u0/A_MEN
+PATH 7.889529 dcache/mshrs/mshrs_1/state[0]$_SDFFE_PP0P_/Q -> core/iregfile/regfile_ext/Memory[72][2]$_DFFE_PP_/D
+PATH 7.890504 dcache/mshrs/mshrs_1/state[0]$_SDFFE_PP0P_/Q -> core/iregfile/regfile_ext/Memory[40][34]$_DFFE_PP_/D
+PATH 7.891162 frontend/bpd/banked_predictors_0/btb/meta_0/meta_0_ext/u3/A_DOUT[15] -> frontend/bpd/banked_predictors_0/btb/io_resp_f2_3_predicted_pc_REG_bits[31]$_DFF_P_/D
+PATH 7.893558 dcache/mshrs/mshrs_1/state[0]$_SDFFE_PP0P_/Q -> core/iregfile/regfile_ext/Memory[40][49]$_DFFE_PP_/D
+PATH 7.896548 dcache/mshrs/mshrs_1/state[0]$_SDFFE_PP0P_/Q -> core/iregfile/regfile_ext/Memory[72][4]$_DFFE_PP_/D
+Design area 15070422 um^2 54% utilization.

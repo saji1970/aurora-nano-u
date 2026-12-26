@@ -1,0 +1,3 @@
+   869296 1.44E+07        -        - cells
+   117406 5.75E+06        -        -   sg13g2_dfrbpq_1
+   Chip area for top module '\BoomTile': 14355383.830196

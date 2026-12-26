@@ -1,0 +1,16 @@
+diff --git a/src/main/scala/v3/common/micro-op.scala b/src/main/scala/v3/common/micro-op.scala
+index 667a082c..40300db1 100644
+--- a/src/main/scala/v3/common/micro-op.scala
++++ b/src/main/scala/v3/common/micro-op.scala
+@@ -35,9 +35,9 @@ class MicroOp(implicit p: Parameters) extends BoomBundle
+ {
+   val uopc             = UInt(UOPC_SZ.W)       // micro-op code
+   val inst             = UInt(32.W)
+-  val debug_inst       = UInt(32.W)
++  val debug_inst       = UInt(0.W)
+   val is_rvc           = Bool()
+-  val debug_pc         = UInt(coreMaxAddrBits.W)
++  val debug_pc         = UInt(0.W)
+   val iq_type          = UInt(IQT_SZ.W)        // which issue unit do we use?
+   val fu_code          = UInt(FUConstants.FUC_SZ.W) // which functional unit do we use?
+   val ctrl             = new CtrlSignals

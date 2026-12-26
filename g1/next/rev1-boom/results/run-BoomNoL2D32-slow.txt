@@ -1,0 +1,14 @@
+testing $random e23cbb39
+[UART] UART0 is here (stdin/stdout).
+start
+RESULT shrink cycles 563462 instr 798425 ok
+check 3845507875
+RESULT nn7-12 cycles 6126432 instr 8918067 ok
+RESULT coremark iterations 4 cycles 923061 instr 1371662 ok
+RESULT chase3000 cycles 199255 instr 9785 ok
+RESULT read512K cycles 401933 instr 135202 ok
+RESULT copy256K cycles 587445 instr 68639 ok
+end
+*** PASSED *** Completed after             21620316 simulation cycles
+- /work/chipyard/sims/verilator/generated-src/chipyard.harness.TestHarness.AuroraBoomNoL2D32Config/gen-collateral/TestDriver.v:158: Verilog $finish
+exit 0

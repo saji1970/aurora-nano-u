@@ -50,3 +50,35 @@ class AuroraBoomNpu2Config extends Config(
   new chipyard.harness.WithHarnessBinderClockFreqMHz(500.0) ++
   new freechips.rocketchip.subsystem.WithoutTLMonitors ++
   new chipyard.config.AbstractConfig)
+
+// Medium BOOM in the first chip (g1/rev1), which has no second cache: study of December 2026.
+class WithBoomDCacheWays(ways: Int) extends Config((site, here, up) => {
+  case freechips.rocketchip.subsystem.TilesLocated(freechips.rocketchip.subsystem.InSubsystem) =>
+    up(freechips.rocketchip.subsystem.TilesLocated(freechips.rocketchip.subsystem.InSubsystem), site) map {
+      case tp: boom.v3.common.BoomTileAttachParams => tp.copy(tileParams = tp.tileParams.copy(
+        dcache = tp.tileParams.dcache.map(_.copy(nWays = ways))))
+      case t => t
+    }
+})
+
+// 16 KB instruction and 16 KB data cache, nothing else before the RAM
+class AuroraBoomNoL2Config extends Config(
+  new chipyard.config.WithBroadcastManager ++
+  new AuroraMediumBoomConfig)
+
+// the same with 32 KB of data cache, as much as CVA6 has in rev 1
+class AuroraBoomNoL2D32Config extends Config(
+  new WithBoomDCacheWays(8) ++
+  new AuroraBoomNoL2Config)
+
+// with a small second cache of 64 KB
+class AuroraBoomL2x64Config extends Config(
+  new freechips.rocketchip.subsystem.WithInclusiveCache(nWays = 4, capacityKB = 64) ++
+  new AuroraMediumBoomConfig)
+
+// the smallest BOOM, one instruction per clock
+class AuroraSmallBoomNoL2Config extends Config(
+  new chipyard.config.WithBroadcastManager ++
+  new boom.v3.common.WithNSmallBooms(1) ++
+  new freechips.rocketchip.subsystem.WithoutTLMonitors ++
+  new chipyard.config.AbstractConfig)

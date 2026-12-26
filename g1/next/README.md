@@ -37,8 +37,7 @@ would suit it better; that was not tested.
 
 * BOOM is a real step up for each clock, but the large one costs six times the logic of our core.
   The medium one gives the better return for its size.
-* It does not belong in rev 1. One medium BOOM instead of CVA6 would add about 7 mm2 of cells, roughly
-  12 to 14 mm2 of chip at rev 1's density, or EUR 17,000 to 21,000 at IHP's EUR 1,500 per mm2. Four cores with
+* In rev 1 a medium BOOM would make the chip about 51 instead of 32 mm2: see [rev1-boom](rev1-boom/README.md). Four cores with
   a 512 KB cache need about 66 mm2 of cells before the AI engine and first-level caches: too big for 130 nm.
 * More cores pay only with faster RAM. The next chip needs an LPDDR-class memory first.
 * Keep NPU2 and attach it to a Chipyard chip, instead of using Gemmini. This works, see below.

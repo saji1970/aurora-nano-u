@@ -1,0 +1,112 @@
+       52  377.395       52  377.395   OptimizationBarrier_PTE$BoomTile.ptw.r_pte_barrier
+        3   21.773        3   21.773   OptimizationBarrier_UInt$BoomTile.ptw.state_barrier
+        5   21.773        -        -   l2_tlb_ram_0$BoomTile.ptw.l2_tlb_ram_0
+        5   21.773        5   21.773     l2_tlb_ram_0_ext$BoomTile.ptw.l2_tlb_ram_0.l2_tlb_ram_0_ext
+      623 5.88E+03      623 5.88E+03 TLXbar_MasterXbar_BoomTile_i2_o1_a32d64s3k2z4c$BoomTile.tlMasterXbar
+
+        +----------------------------Count including submodules.
+        |        +-------------------Area including submodules.
+        |        |        +----------Local count, excluding submodules.
+        |        |        |        +-Local area, excluding submodules.
+        |        |        |        |
+   845859        -     5395        - wires
+   967581        -     5718        - wire bits
+   175575        -     5395        - public wires
+   297297        -     5718        - public wire bits
+    23789        -       42        - ports
+   145511        -      365        - port bits
+        -        -        -        - memories
+        -        -        -        - memory bits
+        -        -        -        - processes
+   821878 1.34E+07        -        - cells
+        1        -        -        -   RM_IHPSG13_1P_512x16_c2_bm_bist
+        1        -        -        -   RM_IHPSG13_1P_512x32_c2_bm_bist
+        4        -        -        -   RM_IHPSG13_1P_512x64_c2_bm_bist
+        4        -        -        -   RM_IHPSG13_1P_64x64_c2_bm_bist
+        1        -        -        -   RM_IHPSG13_2P_1024x16_c2_bm_bist
+        4        -        -        -   RM_IHPSG13_2P_256x16_c2_bm_bist
+       21        -        -        -   RM_IHPSG13_2P_256x32_c2_bm_bist
+        5        -        -        -   RM_IHPSG13_2P_256x8_c2_bm_bist
+        8        -        -        -   RM_IHPSG13_2P_512x32_c2_bm_bist
+        2        -        -        -   RM_IHPSG13_2P_64x22_c2_bm_bist
+        8        -        -        -   RM_IHPSG13_2P_64x32_c2
+     6121 7.77E+04        -        -   sg13g2_a21o_1
+      155 2.25E+03        -        -   sg13g2_a21o_2
+    37674 3.42E+05        -        -   sg13g2_a21oi_1
+     1535 2.23E+04        -        -   sg13g2_a21oi_2
+    13053 1.89E+05        -        -   sg13g2_a221oi_1
+    19065 2.07E+05        -        -   sg13g2_a22oi_1
+    10525  95482.8        -        -   sg13g2_and2_1
+       68  740.275        -        -   sg13g2_and2_2
+     1957 2.49E+04        -        -   sg13g2_and3_1
+      853 1.08E+04        -        -   sg13g2_and3_2
+     1554 2.26E+04        -        -   sg13g2_and4_1
+       14  228.614        -        -   sg13g2_and4_2
+   214602 1.56E+06        -        -   sg13g2_buf_1
+     1888 8.56E+04        -        -   sg13g2_buf_16
+    22893 2.08E+05        -        -   sg13g2_buf_2
+    18164 2.64E+05        -        -   sg13g2_buf_4
+    15925 3.76E+05        -        -   sg13g2_buf_8
+   106980 5.24E+06        -        -   sg13g2_dfrbpq_1
+      379  5.5E+03        -        -   sg13g2_dlygate4sd1_1
+       30  435.456        -        -   sg13g2_dlygate4sd2_1
+     9814 5.34E+04        -        -   sg13g2_inv_1
+        4  137.894        -        -   sg13g2_inv_16
+      400  2903.04        -        -   sg13g2_inv_2
+       87  947.117        -        -   sg13g2_inv_4
+       23  417.312        -        -   sg13g2_inv_8
+      955  2.6E+04        -        -   sg13g2_lgcp_1
+    55772 1.01E+06        -        -   sg13g2_mux2_1
+      322 6.43E+03        -        -   sg13g2_mux2_2
+    30553 1.16E+06        -        -   sg13g2_mux4_1
+    49624  3.6E+05        -        -   sg13g2_nand2_1
+     2191 2.39E+04        -        -   sg13g2_nand2_2
+    12009 1.09E+05        -        -   sg13g2_nand2b_1
+     2645 3.84E+04        -        -   sg13g2_nand2b_2
+    13284 1.21E+05        -        -   sg13g2_nand3_1
+     1615 2.05E+04        -        -   sg13g2_nand3b_1
+     8828 9.61E+04        -        -   sg13g2_nand4_1
+    33257 2.41E+05        -        -   sg13g2_nor2_1
+     1443 1.57E+04        -        -   sg13g2_nor2_2
+    15897 1.44E+05        -        -   sg13g2_nor2b_1
+      287  3645.13        -        -   sg13g2_nor2b_2
+     9173 8.32E+04        -        -   sg13g2_nor3_1
+     3158 5.16E+04        -        -   sg13g2_nor3_2
+     3864 4.21E+04        -        -   sg13g2_nor4_1
+      735  1.6E+04        -        -   sg13g2_nor4_2
+    43954 3.99E+05        -        -   sg13g2_o21ai_1
+     5460 4.95E+04        -        -   sg13g2_or2_1
+      324 3.53E+03        -        -   sg13g2_or2_2
+     1395 1.77E+04        -        -   sg13g2_or3_1
+       30  435.456        -        -   sg13g2_or3_2
+      925 1.34E+04        -        -   sg13g2_or4_1
+       16  261.274        -        -   sg13g2_or4_2
+      218 1.58E+03        -        -   sg13g2_tiehi
+      105  762.048        -        -   sg13g2_tielo
+    29007 4.21E+05        -        -   sg13g2_xnor2_1
+    11010  1.6E+05        -        -   sg13g2_xor2_1
+        8 1.34E+07        8        - submodules
+        1 7.58E+06        1        -   BoomCore$BoomTile.core
+        1 2.31E+06        1        -   BoomFrontend$BoomTile.frontend
+        1 1.22E+06        1        -   BoomNonBlockingDCache$BoomTile.dcache
+        1  798.336        1        -   HellaCacheArbiter$BoomTile.hellaCacheArb
+        1   36.288        1        -   IntXbar_i4_o1$BoomTile.intXbar
+        1 2.13E+06        1        -   LSU$BoomTile.lsu
+        1 1.78E+05        1        -   PTW$BoomTile.ptw
+        1 5.88E+03        1        -   TLXbar_MasterXbar_BoomTile_i2_o1_a32d64s3k2z4c$BoomTile.tlMasterXbar
+
+   Area for cell type \RM_IHPSG13_1P_512x16_c2_bm_bist is unknown!
+   Area for cell type \RM_IHPSG13_1P_512x32_c2_bm_bist is unknown!
+   Area for cell type \RM_IHPSG13_1P_64x64_c2_bm_bist is unknown!
+   Area for cell type \RM_IHPSG13_2P_512x32_c2_bm_bist is unknown!
+   Area for cell type \RM_IHPSG13_1P_512x64_c2_bm_bist is unknown!
+   Area for cell type \RM_IHPSG13_2P_64x32_c2 is unknown!
+   Area for cell type \RM_IHPSG13_2P_64x22_c2_bm_bist is unknown!
+   Area for cell type \RM_IHPSG13_2P_256x32_c2_bm_bist is unknown!
+   Area for cell type \RM_IHPSG13_2P_256x8_c2_bm_bist is unknown!
+   Area for cell type \RM_IHPSG13_2P_1024x16_c2_bm_bist is unknown!
+   Area for cell type \RM_IHPSG13_2P_256x16_c2_bm_bist is unknown!
+
+   Chip area for top module '\BoomTile': 13431329.717399
+     of which used for sequential elements: 5240821.824000 (39.02%)
+
