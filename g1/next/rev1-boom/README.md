@@ -48,7 +48,8 @@ settings of `g1/rev1/layout/config.mk`. The memories are IHP's ready-made blocks
 
 ## What the figures rest on
 
-* CVA6's clock is that of the whole chip before NPU2, BOOM's is that of the core alone. The rest of the chip
+* CVA6's clock is that of the whole chip before NPU2, BOOM's is that of the core alone. With NPU2 the whole
+  chip came out at 46.5 MHz (worst case) and 70.5 MHz (typical) later the same day, 62 % full; the comparison stays the same. The rest of the chip
   could make it slower. Wire lengths are estimated from the placement; no fine wiring, design rules or heat.
 * The RAM of rev 1 is simulated with its real controller, BOOM's with a simple model (14 clocks of delay, then 2 bytes per
   clock). The camera and the AI engine did not compete with BOOM for the RAM.
