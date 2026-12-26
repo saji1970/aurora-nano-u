@@ -1,0 +1,243 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="1475" viewBox="0 0 1560 1475" font-family="Inter, Helvetica, Arial, sans-serif">
+<rect x="0.0" y="0.0" width="1560.0" height="1475.0" rx="0" fill="#ffffff" stroke="none" stroke-width="1.2" />
+<text x="40.0" y="48.0" font-size="26" fill="#1d1f23" text-anchor="start" font-weight="700">Aurora glasses: everything placed in the slim frame, to scale</text>
+<text x="40.0" y="76.0" font-size="15" fill="#5c616b" text-anchor="start" font-weight="400">Arms 8 mm thick and 20 mm tall. The main board is 62 × 17 mm. Sizes come from datasheets, except our chip’s package, the speaker, the camera and the projector’s outline, which are estimates.</text>
+<text x="40.0" y="128.0" font-size="18" fill="#1d1f23" text-anchor="start" font-weight="700">1. Left arm, outer side of the board</text>
+<polygon points="939.1,136.3 1438.2,347.3 1393.1,458.9 894.0,248.0" fill="#eceef2" stroke="#b9bdc6" stroke-width="1.6" stroke-linejoin="round"/>
+<polygon points="42.8,146.0 971.6,146.0 971.6,275.0 851.2,275.0 782.4,318.0 60.0,318.0 42.8,300.8" fill="#eceef2" stroke="#b9bdc6" stroke-width="1.6" stroke-linejoin="round"/>
+<polygon points="1039.3,193.5 1398.2,338.5 1365.9,418.2 1007.1,273.3" fill="#f0b429" stroke="#a87a0c" stroke-width="1.6" stroke-linejoin="round"/>
+<g transform="translate(1202.6 305.9) rotate(22)">
+<text x="0.0" y="5.0" font-size="14" fill="#1d1f23" text-anchor="middle" font-weight="600">battery, about 180 mAh</text>
+</g>
+<rect x="137.4" y="158.9" width="533.2" height="146.2" rx="2" fill="#d5e6dc" stroke="#5d8f74" stroke-width="1.2" />
+<rect x="331.8" y="238.9" width="75.7" height="76.5" rx="1.5" fill="#8a8d93" stroke="none" stroke-width="1.2" />
+<text x="369.6" y="282.1" font-size="12.5" fill="#fff" text-anchor="middle" font-weight="600">USB-C</text>
+<rect x="190.7" y="175.7" width="112.7" height="112.7" rx="1.5" fill="#2a78d6" stroke="none" stroke-width="1.2" />
+<text x="247.0" y="219.0" font-size="15" fill="#fff" text-anchor="middle" font-weight="600">Our RISC-V</text>
+<text x="247.0" y="237.0" font-size="15" fill="#fff" text-anchor="middle" font-weight="600">chip, 13 × 13</text>
+<text x="247.0" y="255.0" font-size="15" fill="#fff" text-anchor="middle" font-weight="600">(assumed)</text>
+<rect x="316.3" y="163.2" width="69.7" height="52.5" rx="1.5" fill="#4a3aa7" stroke="none" stroke-width="1.2" />
+<text x="351.1" y="194.4" font-size="12.5" fill="#fff" text-anchor="middle" font-weight="600">memory</text>
+<rect x="431.9" y="239.3" width="69.7" height="52.5" rx="1.5" fill="#4a3aa7" stroke="none" stroke-width="1.2" />
+<text x="466.8" y="270.5" font-size="12.5" fill="#fff" text-anchor="middle" font-weight="600">memory</text>
+<rect x="427.3" y="164.5" width="78.3" height="65.4" rx="1.5" fill="#4a3aa7" stroke="none" stroke-width="1.2" />
+<text x="466.4" y="194.4" font-size="12.5" fill="#fff" text-anchor="middle" font-weight="600">storage</text>
+<text x="466.4" y="209.9" font-size="12.5" fill="#fff" text-anchor="middle" font-weight="600">eMMC</text>
+<rect x="513.2" y="163.6" width="153.1" height="136.7" rx="1.5" fill="#eb6834" stroke="none" stroke-width="1.2" />
+<text x="589.8" y="228.0" font-size="15" fill="#fff" text-anchor="middle" font-weight="600">LTE modem</text>
+<text x="589.8" y="246.0" font-size="15" fill="#fff" text-anchor="middle" font-weight="600">17.7 × 15.8 mm</text>
+<rect x="400.1" y="163.6" width="14.6" height="18.1" rx="1.5" fill="#8a8d93" stroke="none" stroke-width="1.2" />
+<rect x="394.5" y="197.2" width="25.8" height="12.0" rx="1.5" fill="#8a8d93" stroke="none" stroke-width="1.2" />
+<rect x="146.1" y="186.0" width="25.6" height="92.0" rx="1.5" fill="#8a8d93" stroke="none" stroke-width="1.2" />
+<text x="40.0" y="440.0" font-size="18" fill="#1d1f23" text-anchor="start" font-weight="700">2. Left arm, side of the board that faces the head (drawn as if you could see through it)</text>
+<polygon points="939.1,482.3 1438.2,693.3 1393.1,804.9 894.0,594.0" fill="#eceef2" stroke="#b9bdc6" stroke-width="1.6" stroke-linejoin="round"/>
+<polygon points="42.8,492.0 971.6,492.0 971.6,621.0 851.2,621.0 782.4,664.0 60.0,664.0 42.8,646.8" fill="#eceef2" stroke="#b9bdc6" stroke-width="1.6" stroke-linejoin="round"/>
+<polygon points="1039.3,539.5 1398.2,684.5 1365.9,764.2 1007.1,619.3" fill="#f0b429" stroke="#a87a0c" stroke-width="1.6" stroke-linejoin="round"/>
+<g transform="translate(1202.6 651.9) rotate(22)">
+<text x="0.0" y="5.0" font-size="14" fill="#1d1f23" text-anchor="middle" font-weight="600">battery, about 180 mAh</text>
+</g>
+<rect x="137.4" y="504.9" width="533.2" height="146.2" rx="2" fill="#d5e6dc" stroke="#5d8f74" stroke-width="1.2" />
+<rect x="146.9" y="582.7" width="25.6" height="57.6" rx="1.5" fill="#8a8d93" stroke="none" stroke-width="1.2" />
+<rect x="173.5" y="503.6" width="31.0" height="31.4" rx="1.5" fill="#e34948" stroke="none" stroke-width="1.2" />
+<line x1="189.0" y1="488.6" x2="189.0" y2="478.2" stroke="#e34948"/>
+<text x="189.0" y="473.1" font-size="14" fill="#1d1f23" text-anchor="middle" font-weight="600">power</text>
+<rect x="259.5" y="503.6" width="31.0" height="31.4" rx="1.5" fill="#e34948" stroke="none" stroke-width="1.2" />
+<line x1="275.0" y1="488.6" x2="275.0" y2="478.2" stroke="#e34948"/>
+<text x="275.0" y="473.1" font-size="14" fill="#1d1f23" text-anchor="middle" font-weight="600">volume +</text>
+<rect x="345.5" y="503.6" width="31.0" height="31.4" rx="1.5" fill="#e34948" stroke="none" stroke-width="1.2" />
+<line x1="361.0" y1="488.6" x2="361.0" y2="478.2" stroke="#e34948"/>
+<text x="361.0" y="473.1" font-size="14" fill="#1d1f23" text-anchor="middle" font-weight="600">volume −</text>
+<rect x="431.5" y="503.6" width="31.0" height="31.4" rx="1.5" fill="#e34948" stroke="none" stroke-width="1.2" />
+<line x1="447.0" y1="488.6" x2="447.0" y2="478.2" stroke="#e34948"/>
+<text x="447.0" y="473.1" font-size="14" fill="#1d1f23" text-anchor="middle" font-weight="600">home</text>
+<rect x="517.5" y="503.6" width="31.0" height="31.4" rx="1.5" fill="#e34948" stroke="none" stroke-width="1.2" />
+<line x1="533.0" y1="488.6" x2="533.0" y2="478.2" stroke="#e34948"/>
+<text x="533.0" y="473.1" font-size="14" fill="#1d1f23" text-anchor="middle" font-weight="600">back</text>
+<rect x="603.5" y="503.6" width="31.0" height="31.4" rx="1.5" fill="#e34948" stroke="none" stroke-width="1.2" />
+<line x1="619.0" y1="488.6" x2="619.0" y2="478.2" stroke="#e34948"/>
+<text x="619.0" y="473.1" font-size="14" fill="#1d1f23" text-anchor="middle" font-weight="600">enter</text>
+<rect x="318.0" y="566.2" width="102.7" height="96.1" rx="1.5" fill="#8a8d93" stroke="none" stroke-width="1.2" />
+<text x="369.3" y="619.2" font-size="15" fill="#fff" text-anchor="middle" font-weight="600">USB-C</text>
+<rect x="446.6" y="544.9" width="43.9" height="43.9" rx="1.5" fill="#1baf7a" stroke="none" stroke-width="1.2" />
+<text x="468.5" y="571.8" font-size="12.5" fill="#fff" text-anchor="middle" font-weight="600">power</text>
+<rect x="443.1" y="603.8" width="18.1" height="8.6" rx="1.5" fill="#1baf7a" stroke="none" stroke-width="1.2" />
+<rect x="475.4" y="603.8" width="18.1" height="8.6" rx="1.5" fill="#1baf7a" stroke="none" stroke-width="1.2" />
+<rect x="303.8" y="542.3" width="11.2" height="14.6" rx="1.5" fill="#1baf7a" stroke="none" stroke-width="1.2" />
+<rect x="296.1" y="566.0" width="18.1" height="8.6" rx="1.5" fill="#1baf7a" stroke="none" stroke-width="1.2" />
+<rect x="180.0" y="552.6" width="18.1" height="18.1" rx="1.5" fill="#8a8d93" stroke="none" stroke-width="1.2" />
+<rect x="523.8" y="604.2" width="11.6" height="18.1" rx="1.5" fill="#8a8d93" stroke="none" stroke-width="1.2" />
+<rect x="227.7" y="512.6" width="8.6" height="12.0" rx="1.5" fill="#8a8d93" stroke="none" stroke-width="1.2" />
+<rect x="515.4" y="548.3" width="52.5" height="43.9" rx="1.5" fill="#8a8d93" stroke="none" stroke-width="1.2" />
+<text x="541.6" y="575.3" font-size="12.5" fill="#fff" text-anchor="middle" font-weight="600">eSIM</text>
+<rect x="579.0" y="553.1" width="26.7" height="22.4" rx="1.5" fill="#8a8d93" stroke="none" stroke-width="1.2" />
+<rect x="187.7" y="598.2" width="26.7" height="26.7" rx="1.5" fill="#8a8d93" stroke="none" stroke-width="1.2" />
+<rect x="629.8" y="608.5" width="25.4" height="26.7" rx="1.5" fill="#8a8d93" stroke="none" stroke-width="1.2" />
+<rect x="591.9" y="630.9" width="30.1" height="16.3" rx="1.5" fill="#8a8d93" stroke="none" stroke-width="1.2" />
+<rect x="631.5" y="545.8" width="28.4" height="14.6" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="631.5" y="567.2" width="28.4" height="14.6" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="434.1" y="564.7" width="5.2" height="9.5" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="497.7" y="560.4" width="5.2" height="9.5" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="323.6" y="549.6" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="193.7" y="632.2" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="499.0" y="549.6" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="499.0" y="575.4" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="499.0" y="584.0" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="456.9" y="617.6" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="502.0" y="603.4" width="5.2" height="9.5" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="472.8" y="526.8" width="5.2" height="9.5" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="224.7" y="558.2" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="253.1" y="558.2" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="231.6" y="566.8" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="259.1" y="566.8" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="224.7" y="585.7" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="245.3" y="592.6" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="253.1" y="584.0" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="229.0" y="594.3" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="239.3" y="575.4" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="259.1" y="575.4" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="214.8" y="535.4" width="5.2" height="9.5" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="241.5" y="535.4" width="5.2" height="9.5" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="266.0" y="539.3" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="221.7" y="611.1" width="5.2" height="9.5" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="245.3" y="613.3" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="282.3" y="539.3" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="282.7" y="563.0" width="5.2" height="9.5" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="280.6" y="579.7" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="280.6" y="606.4" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="261.2" y="611.1" width="5.2" height="9.5" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="206.2" y="542.3" width="5.2" height="9.5" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="204.9" y="572.0" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="204.9" y="585.7" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="280.6" y="551.3" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="194.2" y="580.1" width="5.2" height="9.5" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="272.9" y="615.0" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="354.6" y="541.0" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="330.0" y="513.1" width="5.2" height="9.5" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="474.1" y="617.6" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="434.1" y="587.0" width="5.2" height="9.5" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="434.1" y="548.3" width="5.2" height="9.5" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="425.5" y="544.0" width="5.2" height="9.5" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="485.3" y="532.4" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="416.9" y="544.0" width="5.2" height="9.5" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="474.9" y="516.1" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="408.3" y="544.0" width="5.2" height="9.5" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="399.7" y="544.0" width="5.2" height="9.5" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="409.6" y="533.3" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="438.0" y="617.6" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="391.1" y="544.0" width="5.2" height="9.5" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="409.6" y="524.7" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="382.5" y="544.0" width="5.2" height="9.5" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="393.2" y="533.3" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="499.0" y="541.0" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="653.8" y="535.0" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="653.8" y="526.4" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="653.8" y="517.8" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="537.7" y="636.5" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="545.9" y="616.3" width="5.2" height="9.5" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="556.2" y="616.3" width="5.2" height="9.5" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="272.9" y="627.0" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="287.9" y="618.0" width="5.2" height="9.5" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="531.7" y="596.1" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="518.0" y="625.3" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="618.1" y="616.3" width="5.2" height="9.5" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="641.8" y="592.6" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="609.5" y="616.3" width="5.2" height="9.5" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="516.2" y="539.3" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="398.8" y="518.2" width="5.2" height="9.5" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="409.6" y="516.1" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="576.4" y="580.6" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="593.6" y="580.6" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="491.3" y="523.8" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="491.3" y="515.2" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="296.9" y="579.7" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="274.1" y="564.7" width="5.2" height="9.5" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="300.8" y="527.7" width="5.2" height="9.5" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="309.4" y="527.7" width="5.2" height="9.5" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="170.1" y="551.8" width="5.2" height="9.5" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="191.2" y="543.6" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="163.6" y="566.8" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="189.4" y="640.8" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="208.8" y="633.5" width="5.2" height="9.5" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="221.7" y="627.5" width="5.2" height="9.5" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="204.9" y="563.4" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="185.6" y="576.7" width="5.2" height="9.5" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="218.2" y="512.2" width="5.2" height="9.5" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="302.9" y="516.9" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="373.9" y="540.6" width="5.2" height="9.5" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="390.2" y="518.2" width="5.2" height="9.5" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="558.8" y="523.4" width="5.2" height="9.5" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="618.1" y="540.6" width="5.2" height="9.5" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="225.5" y="531.6" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="225.5" y="540.2" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="264.2" y="547.9" width="9.5" height="5.2" rx="1.5" fill="#b98a63" stroke="none" stroke-width="1.2" />
+<rect x="254.4" y="626.2" width="6.9" height="6.9" rx="1.5" fill="#c9a24a" stroke="none" stroke-width="1.2" />
+<rect x="246.6" y="626.2" width="6.9" height="6.9" rx="1.5" fill="#c9a24a" stroke="none" stroke-width="1.2" />
+<rect x="238.9" y="621.0" width="6.9" height="6.9" rx="1.5" fill="#c9a24a" stroke="none" stroke-width="1.2" />
+<rect x="262.1" y="624.4" width="6.9" height="6.9" rx="1.5" fill="#c9a24a" stroke="none" stroke-width="1.2" />
+<rect x="238.9" y="628.7" width="6.9" height="6.9" rx="1.5" fill="#c9a24a" stroke="none" stroke-width="1.2" />
+<rect x="231.1" y="626.2" width="6.9" height="6.9" rx="1.5" fill="#c9a24a" stroke="none" stroke-width="1.2" />
+<rect x="238.9" y="523.0" width="6.9" height="6.9" rx="1.5" fill="#c9a24a" stroke="none" stroke-width="1.2" />
+<rect x="226.0" y="547.9" width="6.9" height="6.9" rx="1.5" fill="#c9a24a" stroke="none" stroke-width="1.2" />
+<rect x="254.4" y="537.6" width="6.9" height="6.9" rx="1.5" fill="#c9a24a" stroke="none" stroke-width="1.2" />
+<rect x="253.5" y="546.2" width="6.9" height="6.9" rx="1.5" fill="#c9a24a" stroke="none" stroke-width="1.2" />
+<rect x="243.2" y="514.4" width="6.9" height="6.9" rx="1.5" fill="#c9a24a" stroke="none" stroke-width="1.2" />
+<rect x="245.8" y="548.8" width="6.9" height="6.9" rx="1.5" fill="#c9a24a" stroke="none" stroke-width="1.2" />
+<rect x="317.1" y="523.0" width="6.9" height="6.9" rx="1.5" fill="#c9a24a" stroke="none" stroke-width="1.2" />
+<rect x="560.5" y="602.1" width="6.9" height="6.9" rx="1.5" fill="#c9a24a" stroke="none" stroke-width="1.2" />
+<rect x="267.3" y="634.8" width="6.9" height="6.9" rx="1.5" fill="#c9a24a" stroke="none" stroke-width="1.2" />
+<rect x="229.4" y="618.4" width="6.9" height="6.9" rx="1.5" fill="#c9a24a" stroke="none" stroke-width="1.2" />
+<text x="40.0" y="790.0" font-size="18" fill="#1d1f23" text-anchor="start" font-weight="700">3. Right arm, from outside</text>
+<polygon points="620.9,798.3 121.8,1009.3 166.9,1120.9 666.0,910.0" fill="#eceef2" stroke="#b9bdc6" stroke-width="1.6" stroke-linejoin="round"/>
+<polygon points="1517.2,808.0 588.4,808.0 588.4,937.0 708.8,937.0 777.6,980.0 1500.0,980.0 1517.2,962.8" fill="#eceef2" stroke="#b9bdc6" stroke-width="1.6" stroke-linejoin="round"/>
+<polygon points="520.7,855.5 161.8,1000.5 194.1,1080.2 552.9,935.3" fill="#f0b429" stroke="#a87a0c" stroke-width="1.6" stroke-linejoin="round"/>
+<g transform="translate(357.4 967.9) rotate(-22)">
+<text x="0.0" y="5.0" font-size="14" fill="#1d1f23" text-anchor="middle" font-weight="600">battery, about 180 mAh</text>
+</g>
+<rect x="1061.4" y="825.2" width="361.2" height="137.6" rx="2" fill="#f0b429" stroke="#a87a0c" stroke-width="1.2" />
+<text x="1242.0" y="850.8" font-size="14" fill="#1d1f23" text-anchor="middle" font-weight="600">battery, 280 mAh</text>
+<rect x="958.2" y="831.2" width="94.6" height="129.0" rx="2" fill="#c9ccd4" stroke="#7c818c" stroke-width="1.2" />
+<text x="1005.5" y="857.7" font-size="14" fill="#1d1f23" text-anchor="middle" font-weight="600">speaker</text>
+<g fill-opacity="0.35">
+<rect x="949.6" y="863.9" width="473.0" height="103.2" rx="2" fill="#2a78d6" stroke="#2a78d6" stroke-width="1.2" stroke-dasharray="6 4"/>
+</g>
+<rect x="812.0" y="863.9" width="137.6" height="103.2" rx="2" fill="#9cc3f0" stroke="#2a78d6" stroke-width="1.2" />
+<text x="880.8" y="912.0" font-size="14" fill="#1d1f23" text-anchor="middle" font-weight="600">touch</text>
+<text x="880.8" y="929.0" font-size="14" fill="#1d1f23" text-anchor="middle" font-weight="600">controller</text>
+<text x="1242.0" y="920.5" font-size="14" fill="#1d1f23" text-anchor="middle" font-weight="600">touchpad, 55 × 12 mm, just under the outer wall</text>
+<text x="40.0" y="1160.0" font-size="18" fill="#1d1f23" text-anchor="start" font-weight="700">4. Front, as seen by someone facing you</text>
+<rect x="40.0" y="1184.0" width="760.0" height="70.0" rx="26" fill="#eceef2" stroke="#b9bdc6" stroke-width="1.2" />
+<rect x="85.0" y="1184.0" width="330.0" height="230.0" rx="60" fill="#eceef2" stroke="#b9bdc6" stroke-width="1.2" />
+<rect x="425.0" y="1184.0" width="330.0" height="230.0" rx="60" fill="#eceef2" stroke="#b9bdc6" stroke-width="1.2" />
+<rect x="50.0" y="1189.0" width="740.0" height="60.0" rx="4" fill="#eceef2" stroke="none" stroke-width="1.2" />
+<rect x="167.5" y="1254.0" width="190.0" height="130.0" rx="28" fill="#ffffff" stroke="#b9bdc6" stroke-width="1.2" />
+<rect x="482.5" y="1254.0" width="190.0" height="130.0" rx="28" fill="#ffffff" stroke="#b9bdc6" stroke-width="1.2" />
+<rect x="540.0" y="1294.0" width="70.0" height="55.0" rx="6" fill="#cfeeda" stroke="#1baf7a" stroke-width="1.2" />
+<text x="575.0" y="1318.5" font-size="13" fill="#0b6b48" text-anchor="middle" font-weight="600">picture</text>
+<text x="575.0" y="1334.5" font-size="13" fill="#0b6b48" text-anchor="middle" font-weight="600">in the lens</text>
+<rect x="650.0" y="1209.0" width="40.0" height="30.0" rx="2" fill="#1baf7a" stroke="none" stroke-width="1.2" />
+<rect x="718.8" y="1207.8" width="42.5" height="42.5" rx="3" fill="#2a78d6" stroke="none" stroke-width="1.2" />
+<circle cx="740.0" cy="1229.0" r="13" fill="#143a68"/>
+<circle cx="740.0" cy="1276.5" r="6" fill="#e34948"/>
+<polyline points="670.0,1209.0 670.0,1178.0 828.0,1178.0" fill="none" stroke="#5c616b"/>
+<text x="836.0" y="1183.0" font-size="15" fill="#1d1f23" text-anchor="start" font-weight="600">microLED projector (JBD, 0.15 cm³), shines into the lens</text>
+<line x1="761.5" y1="1229.0" x2="828.0" y2="1224.0" stroke="#5c616b"/>
+<text x="836.0" y="1229.0" font-size="15" fill="#1d1f23" text-anchor="start" font-weight="600">camera, 8.5 × 8.5 mm</text>
+<line x1="747.0" y1="1276.5" x2="828.0" y2="1276.0" stroke="#5c616b"/>
+<text x="836.0" y="1281.0" font-size="15" fill="#1d1f23" text-anchor="start" font-weight="600">privacy light, on whenever the camera is on</text>
+<text x="836.0" y="1338.0" font-size="15" fill="#1d1f23" text-anchor="start" font-weight="700">Left arm, cut through (thickness)</text>
+<rect x="836.0" y="1352.0" width="24.0" height="52.0" rx="0" fill="#c3c7d0" stroke="#b9bdc6" stroke-width="0.8" />
+<text x="848.0" y="1422.0" font-size="13" fill="#5c616b" text-anchor="middle" font-weight="400">wall 1.2</text>
+<rect x="860.0" y="1352.0" width="6.0" height="52.0" rx="0" fill="#fff" stroke="#b9bdc6" stroke-width="0.8" />
+<rect x="866.0" y="1352.0" width="48.0" height="52.0" rx="0" fill="#eb6834" stroke="#b9bdc6" stroke-width="0.8" />
+<text x="890.0" y="1440.0" font-size="13" fill="#5c616b" text-anchor="middle" font-weight="400">modem 2.4</text>
+<rect x="914.0" y="1352.0" width="16.0" height="52.0" rx="0" fill="#5d8f74" stroke="#b9bdc6" stroke-width="0.8" />
+<rect x="930.0" y="1352.0" width="32.0" height="52.0" rx="0" fill="#b98a63" stroke="#b9bdc6" stroke-width="0.8" />
+<text x="946.0" y="1422.0" font-size="13" fill="#5c616b" text-anchor="middle" font-weight="400">parts 1.6</text>
+<rect x="962.0" y="1352.0" width="10.0" height="52.0" rx="0" fill="#fff" stroke="#b9bdc6" stroke-width="0.8" />
+<rect x="972.0" y="1352.0" width="24.0" height="52.0" rx="0" fill="#c3c7d0" stroke="#b9bdc6" stroke-width="0.8" />
+<text x="984.0" y="1440.0" font-size="13" fill="#5c616b" text-anchor="middle" font-weight="400">lid 1.2</text>
+<text x="1012.0" y="1374.0" font-size="14" fill="#5c616b" text-anchor="start" font-weight="400">8 mm in all. Parts and board take</text>
+<text x="1012.0" y="1394.0" font-size="14" fill="#5c616b" text-anchor="start" font-weight="400">4.8 of the 5.6 mm inside.</text>
+<text x="705.0" y="543.6" font-size="14" fill="#5c616b" text-anchor="start" font-weight="400">Right of the eSIM: gyro.</text>
+<text x="705.0" y="562.5" font-size="14" fill="#5c616b" text-anchor="start" font-weight="400">Speaker amp: left end, by the flex.</text>
+</svg>

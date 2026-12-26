@@ -1,0 +1,46 @@
+** Drc report for aurora_demo_board.kicad_pcb **
+** Created on 2026-12-24T15:21:39 **
+** Report includes: Errors, Warnings, Exclusions **
+
+** Found 7 DRC violations **
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(103.0000 mm, 100.0000 mm): Segment on Edge.Cuts
+    @(135.8000 mm, 100.0500 mm): Segment of U1 on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(103.0000 mm, 100.0000 mm): Segment on Edge.Cuts
+    @(135.8000 mm, 100.0500 mm): Segment of U1 on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(103.0000 mm, 100.0000 mm): Segment on Edge.Cuts
+    @(154.2000 mm, 100.0500 mm): Segment of U1 on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(100.0000 mm, 177.0000 mm): Segment on Edge.Cuts
+    @(101.5500 mm, 122.8000 mm): Segment of J1 on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(100.0000 mm, 177.0000 mm): Segment on Edge.Cuts
+    @(101.5500 mm, 132.2000 mm): Segment of J1 on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(100.0000 mm, 177.0000 mm): Segment on Edge.Cuts
+    @(101.5500 mm, 108.3000 mm): Segment of J2 on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(100.0000 mm, 177.0000 mm): Segment on Edge.Cuts
+    @(101.5500 mm, 117.7000 mm): Segment of J2 on F.Silkscreen
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** Ignored checks **
+    - Footprint has no courtyard defined
+    - Track endpoint not centered on via
+    - Tuning profile track geometries
+    - Footprint doesn't match symbol's footprint filters
+    - Footprint component type doesn't match footprint pads
+
+** End of Report **
