@@ -28,7 +28,8 @@ def count(name):
             elif "mos" in ref: n += 1
     return n
 
-seen = collections.Counter(line.split("\t")[1] for line in open(netlist) if not line.startswith("port "))
+seen = collections.Counter(line.rstrip("\n").split("\t")[1] for line in open(netlist) if not line.startswith("port "))
+seen = {c: n for c, n in seen.items() if not re.match(r"sg13g2_(IOPad|Corner|Filler)|bondpad", c)}      # without the pads
 total = {"cells": 0, "sram": 0}; flops = 0
 for cell, n in seen.items():
     k = "sram" if cell.startswith("RM_") else "cells"

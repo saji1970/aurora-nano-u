@@ -32,5 +32,5 @@ y = M + W + 30
 for i, (name, c) in enumerate(GROUPS):
     x = M + (i % 2) * 760; yy = y + (i // 2) * 62
     d.rectangle((x, yy + 4, x + 34, yy + 38), fill=c); d.text((x + 50, yy), f"{name}, {area[i]:.1f} mm²", fill="#14171D", font=font(32))
-d.text((M, y + 3 * 62 + 14), f"Square of {die / 1e6:.2f} mm. Large rectangles: ready-made memory blocks. Dark: free space for wires.", fill="#4A5160", font=font(30))
+d.text((M, y + 4 * 62 + 14), f"Square of {die / 1e6:.2f} mm. Large rectangles: ready-made memory blocks. Dark: free space for wires.", fill="#4A5160", font=font(30))
 im.save(sys.argv[2])
