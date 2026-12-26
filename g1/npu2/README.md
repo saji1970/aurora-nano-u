@@ -1,12 +1,8 @@
 # Aurora NPU2
 
-The second-generation Aurora AI engine, for the chips after G1 rev 1. It runs a
+The second-generation Aurora AI engine, built into [G1 rev 1](../rev1) since 26 December 2026. It runs a
 whole convolutional network by itself from a command list in RAM: 64 INT8
 multiply-accumulates per clock, 64 KB of picture memory, one 64-bit memory port.
-
-It is not in the G1 rev 1 chip that is being laid out. [`chip/`](chip) builds a
-copy of rev 1 with the engine inside, for simulation: see "Inside the full chip".
-No pins change.
 
 ## Results
 
@@ -109,13 +105,13 @@ The engine is part of [G1 rev 1](../rev1): `make npu2-test`, `make linux` and `m
 * The engine is one more device on the bus (0x4304_0000, interrupt 13) and one more
   client of the RAM, with the lowest priority, so the display and the camera go first.
   The small NPU of rev 1 stays: the self test and "find red" use it.
-* `new/sw/linux/drivers/aurora_npu2.c` (`/dev/aurora-npu2`) loads a network once and then
+* `../rev1/sw/linux/drivers/aurora_npu2.c` (`/dev/aurora-npu2`) loads a network once and then
   runs it. The engine reads and writes RAM by itself, so the driver checks every
   command and refuses lists that point outside their own buffer.
 * Aurora OS answers "is there a person in view?", says where, and draws a box around
   each place: camera picture, engine, answer.
 
-Results of 26 December 2026, 12 COCO test photos, rev 1 at 50 MHz, everything in simulation:
+Results of 26 December 2026, 12 COCO test photos, in a copy of rev 1 at 50 MHz, everything in simulation:
 
 | Test | Result |
 | --- | --- |
@@ -136,10 +132,10 @@ Results of 26 December 2026, 12 COCO test photos, rev 1 at 50 MHz, everything in
 * Linux was put into RAM directly here, not started from the eMMC.
 
 ```
-cd chip
-make test  PY=python PHOTOS=DIR     # the engine inside the chip, without an OS
-make linux PY=python PHOTOS=DIR     # SRC=... for existing linux, opensbi, busybox sources
-make boot  PY=python PHOTOS=DIR SIM=g1r1sim-fast   # or without SIM for the pin-level RAM model
+cd ../rev1
+make npu2-test PHOTOS=DIR           # the engine inside the chip, without an OS
+make linux                         # SRC=... for existing linux, opensbi, busybox sources
+make person-boot PHOTOS=DIR SIMBIN=build/g1r1sim-fast   # or without SIMBIN for the pin-level RAM model
 ```
 
 ## Not done
