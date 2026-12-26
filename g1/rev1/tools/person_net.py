@@ -1,6 +1,6 @@
 """Files for the full-chip test:
-  make_net.py OUT_DIR                   person.net: the person detector for the NPU2
-  make_net.py OUT_DIR --photos DIR N    also N photos from DIR (half with people, by DIR/labels.json)
+  person_net.py OUT_DIR                   person.net: the person detector for the NPU2
+  person_net.py OUT_DIR --photos DIR N    also N photos from DIR (half with people, by DIR/labels.json)
      camera.bin   the photos as 320 x 240 RGB565, for the simulated camera
      expect.txt   per photo, from TensorFlow Lite: best score, number of places; label, name
      test.bin     network, photos and all scores together, for sw/baremetal/npu2_test.c
@@ -8,19 +8,19 @@
 import argparse, json, pathlib, struct, sys
 import numpy as np
 from PIL import Image, ImageOps
-from ai_edge_litert.interpreter import Interpreter, OpResolverType
-ROOT = pathlib.Path(__file__).resolve().parents[2]; sys.path.insert(0, str(ROOT / "tools"))
-from check import to565
+ROOT = pathlib.Path(__file__).resolve().parents[2] / "npu2"; sys.path.insert(0, str(ROOT / "tools"))
 from compile import compile_net
 NET = ROOT / "nets" / "person_320x240.tflite"
 
 def camera(path):
     """a photo as the camera would see it: middle part in 4:3, 320 x 240, RGB565; and the 8-bit values the NPU2 makes of it"""
+    from check import to565
     im = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
     return to565(np.asarray(ImageOps.fit(im, (320, 240), Image.BILINEAR)))
 
 def scores(pictures):
     """INT8 scores of all cells, from TensorFlow Lite's reference kernels"""
+    from ai_edge_litert.interpreter import Interpreter, OpResolverType
     i = Interpreter(str(NET), experimental_op_resolver_type=OpResolverType.BUILTIN_REF); i.allocate_tensors(); out = []
     for p in pictures:
         i.set_tensor(i.get_input_details()[0]["index"], (p.astype(np.int16) - 128).astype(np.int8)[None]); i.invoke()

@@ -9,11 +9,12 @@ export DESIGN_NICKNAME  = g1r1
 IHP_PDK ?= /work/pdk/ihp
 SRAMDIR = $(IHP_PDK)/ihp-sg13g2/libs.ref/sg13g2_sram
 SRAMS = RM_IHPSG13_1P_512x64_c2_bm_bist RM_IHPSG13_1P_256x48_c2_bm_bist \
+        RM_IHPSG13_1P_2048x64_c2_bm_bist RM_IHPSG13_1P_64x64_c2_bm_bist \
         $(foreach s,512x32 512x8 256x8 256x16,RM_IHPSG13_2P_$(s)_c2_bm_bist)
 
 export SYNTH_HDL_FRONTEND = slang
 export VERILOG_FILES    = $(addprefix $(REV1)/,layout/ihp130_cells.v $(shell cat $(REV1)/build/layout/rtl.txt))
-export SYNTH_SLANG_ARGS = -f $(REV1)/build/layout/cva6.f -D AURORA_IHP130 -D AURORA_IHP130_SRAM --allow-use-before-declare --ignore-initial
+export SYNTH_SLANG_ARGS = -f $(REV1)/build/layout/cva6.f -D AURORA_IHP130 -D AURORA_IHP130_SRAM -D IHP_SRAM --allow-use-before-declare --ignore-initial
 export VERILOG_TOP_PARAMS = BOOTROM_FILE {"$(REV1)/build/bootrom.hex"}
 export SDC_FILE         = $(REV1)/layout/constraint.sdc
 

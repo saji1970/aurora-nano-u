@@ -18,11 +18,12 @@ HOSTCXX := $(shell command -v clang++ || echo g++)
 
 RTL := $(addprefix rtl/,g1r1_cpu.sv g1r1_axi_bridge.sv g1r1_mem_arb.sv g1r1_plic.sv g1r1_display.sv \
          g1r1_camera.sv g1r1_spi.sv g1r1_gpio.sv g1r1_debug.sv g1r1_bootrom.sv g1r1_uart16550.v g1r1_usb.sv g1r1_emmc.sv g1r1_hyperram.sv g1r1_panel.sv g1r1_ram.sv g1r1_image.sv g1r1_jpeg_huff.sv aurora_g1r1_soc.sv) \
+       ../npu2/rtl/g1_npu2_sram.sv ../npu2/rtl/g1_npu2.sv \
        $(addprefix $(R0)/,bus/g1_bus_decoder.v periph/g1_clint.v periph/g1_syscon.v \
          periph/g1_audio.v npu/g1_npu.v gpu/g1_gpu_slot.v) ../../rtl/an_mv_engine.v $(USBV)
 SIM := sim/g1r1_mem_dpi.sv sim/g1r1_sim_top.sv
 
-.PHONY: sim jtag-test chip-test image-test sim-fast test test-ihp pins bootsrc linux emulator boot fpga-size print-rtl clean
+.PHONY: sim npu2-test person-boot jtag-test chip-test image-test sim-fast test test-ihp pins bootsrc linux emulator boot fpga-size print-rtl clean
 sim: $(B)/g1r1sim $(B)/bootrom.hex
 sim-fast: $(B)/g1r1sim-fast $(B)/bootrom.hex
 
@@ -119,8 +120,36 @@ bootsrc: sim $(B)/tests.bin
 	cd $(B) && ./g1r1sim --emmc boot-test.img --max-cycles 60000000
 	cd $(B) && ./g1r1sim --emmc-blank 1024 --sd boot-test.img --max-cycles 120000000
 
-linux:
+# the network of the person detector (pip: tflite numpy pillow)
+$(B)/person.net: tools/person_net.py ../npu2/tools/compile.py ../npu2/nets/person_320x240.tflite
+	python3 tools/person_net.py $(B)
+
+linux: $(B)/person.net
 	sw/linux/build.sh
+
+# The NPU2 on photos, compared with TensorFlow Lite (pip: ai-edge-litert), without an OS.
+# PHOTOS is a folder of .jpg files with labels.json: {"name.jpg": 1 if a person is in it, else 0}
+PHOTOS ?= $(B)/photos
+NPHOTO ?= 4
+SIMBIN ?= $(B)/g1r1sim
+npu2-test: $(SIMBIN) $(B)/bootrom.hex
+	python3 tools/person_net.py $(B) --photos $(PHOTOS) $(NPHOTO)
+	$(CROSS)gcc $(MARCH) -O2 -Wall -ffreestanding -fno-builtin -nostdlib -Wl,--no-warn-rwx-segments -T sw/baremetal/link.ld -o $(B)/npu2_test.elf \
+	  sw/baremetal/start.S sw/baremetal/npu2_test.c -lgcc
+	$(CROSS)objcopy -O binary $(B)/npu2_test.elf $(B)/npu2_test.bin
+	cd $(B) && ./$(notdir $(SIMBIN)) --strap 2 --no-usb --no-modem --load 0x80000000 npu2_test.bin --load 0x82000000 test.bin --max-cycles 200000000
+
+# The same in Aurora OS: "is there a person in view?" for each photo, and the driver's own
+# checks. Linux goes into RAM directly, the storage is there for /data
+person-boot: $(SIMBIN) $(B)/bootrom.hex
+	python3 tools/person_net.py $(B) --photos $(PHOTOS) $(NPHOTO)
+	scripts/mkstorage.sh $(B) $(B)/emmc-person.img
+	for i in $$(seq $(NPHOTO)); do echo "is there a person in view?"; done > $(B)/person-session.txt
+	printf '%s\n' status "power off" yes > $(B)/person-end.txt
+	cd $(B) && ./$(notdir $(SIMBIN)) --strap 2 --load 0x80000000 linux/fw_jump.bin --load 0x80200000 linux/Image --load 0x87000000 linux/aurora-g1r1.dtb \
+	  --emmc emmc-person.img --camera camera.bin --ppm person- --max-cycles 1000000000 --script "aurora> " person-session.txt \
+	  --send-after "aurora> " shell --send-after "# " npu2-check --send-after "# " exit --script "aurora> " person-end.txt > person-boot.log
+	python3 tools/check_person.py $(B) person-boot.log
 
 # Power on with Aurora OS on the built-in storage; nothing is preloaded. One line
 # of sim/session.txt is typed at each prompt; screens are saved as

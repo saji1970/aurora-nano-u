@@ -6,7 +6,7 @@ set pdk $::env(IHP_PDK)/ihp-sg13g2/libs.ref
 set c $::env(CORNER)
 lassign [dict get {slow {slow_1p08V_125C slow_1p08V_125C} typ {typ_1p20V_25C typ_1p20V_25C} fast {fast_1p32V_m40C fast_1p32V_m55C}} $c] std ram
 read_liberty $::env(PLATFORM_DIR)/lib/sg13g2_stdcell_$std.lib
-foreach m {1P_512x64 1P_256x48 2P_512x32 2P_512x8 2P_256x8 2P_256x16} {
+foreach m {1P_512x64 1P_256x48 1P_2048x64 1P_64x64 2P_512x32 2P_512x8 2P_256x8 2P_256x16} {
     read_liberty $pdk/sg13g2_sram/lib/RM_IHPSG13_${m}_c2_bm_bist_$ram.lib
 }
 read_liberty $pdk/sg13g2_io/lib/sg13g2_io_[dict get {slow slow_1p08V_3p0V_125C typ typ_1p2V_3p3V_25C fast fast_1p32V_3p6V_m40C} $c].lib

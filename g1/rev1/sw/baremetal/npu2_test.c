@@ -1,5 +1,5 @@
 /* NPU2 inside the full chip, without an OS: camera pictures from test.bin
- * (tools/make_net.py, loaded at 0x82000000) through the person detector, all
+ * (tools/person_net.py, loaded at 0x82000000) through the person detector, all
  * scores against TensorFlow Lite. Checks the bus, the memory port, the interrupt and
  * that a CPU sees results written by the engine. */
 #include "../g1r1.h"

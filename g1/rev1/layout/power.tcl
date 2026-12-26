@@ -4,7 +4,7 @@
 # flip-flop and clock switch is as busy as it was there. Without them the tool guesses.
 set pdk $::env(IHP_PDK)/ihp-sg13g2/libs.ref
 read_liberty $::env(PLATFORM_DIR)/lib/sg13g2_stdcell_typ_1p20V_25C.lib
-foreach m {1P_512x64 1P_256x48 2P_512x32 2P_512x8 2P_256x8 2P_256x16} {
+foreach m {1P_512x64 1P_256x48 1P_2048x64 1P_64x64 2P_512x32 2P_512x8 2P_256x8 2P_256x16} {
     read_liberty $pdk/sg13g2_sram/lib/RM_IHPSG13_${m}_c2_bm_bist_typ_1p20V_25C.lib
 }
 read_liberty $pdk/sg13g2_io/lib/sg13g2_io_typ_1p2V_3p3V_25C.lib

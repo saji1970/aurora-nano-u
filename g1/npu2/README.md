@@ -69,9 +69,7 @@ $D syn/layout.sh
 
 ## Inside the full chip
 
-`chip/` holds only the differences from rev 1: `rev1.patch` for existing files and
-`new/` for new ones. `tree.sh` puts the copy together in `build/chip/g1/rev1`,
-`save.sh` writes changes made there back to the patch.
+The engine is part of [G1 rev 1](../rev1): `make npu2-test`, `make linux` and `make person-boot` there.
 
 * The engine is one more device on the bus (0x4304_0000, interrupt 13) and one more
   client of the RAM, with the lowest priority, so the display and the camera go first.

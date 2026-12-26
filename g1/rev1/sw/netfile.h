@@ -1,5 +1,5 @@
 /* A network for the NPU2 as a file: this header, then commands and weights.
- * Written by g1/npu2/chip/tools/make_net.py. All offsets count from the start of
+ * Written by tools/person_net.py. All offsets count from the start of
  * the commands.
  *
  * The person detector takes a whole camera picture and gives one score per cell of

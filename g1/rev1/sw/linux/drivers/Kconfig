@@ -17,6 +17,10 @@ config AURORA_NPU
 	bool "Aurora-Nano NPU"
 	depends on OF
 
+config AURORA_NPU2
+	bool "Aurora NPU2, runs whole networks"
+	depends on OF
+
 config AURORA_FB
 	bool "Aurora G1 parallel RGB display (FPGA board)"
 	depends on OF && FB

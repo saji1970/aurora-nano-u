@@ -36,8 +36,11 @@ dir /sys 755 0 0
 dir /tmp 1777 0 0
 dir /data 755 0 0
 dir /bin 755 0 0
+dir /lib 755 0 0
+file /lib/person.net $REV1/build/person.net 644 0 0
 file /init $OUT/os/init 755 0 0
 file /bin/aurora $OUT/os/aurora 755 0 0
+file /bin/npu2-check $OUT/os/npu2-check 755 0 0
 file /bin/netd $REV1/sw/os/netd.sh 755 0 0
 file /bin/netup $REV1/sw/os/netup.sh 755 0 0
 file /bin/busybox $OUT/busybox/busybox 755 0 0

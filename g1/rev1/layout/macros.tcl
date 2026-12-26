@@ -1,8 +1,9 @@
-# Places the 28 memory blocks. The flow's own placer stacks them with lanes too narrow
+# Places the 40 memory blocks. The flow's own placer stacks them with lanes too narrow
 # for their wires. Here: one row at the bottom edge and one at the top, pins towards the
 # middle; a second row at the bottom with gaps for the wires of the first; the rest in
 # columns at the left and right edge, open to the middle. Data cache at the bottom,
-# instruction cache at the top, USB and image block at the right.
+# instruction cache at the top, USB and image block at the right, above them the
+# NPU2: its picture memory (4 large blocks) in facing pairs, its weights (8 flat ones) on top.
 set block [ord::get_db_block]
 set sram {}
 foreach i [$block getInsts] { if {[[$i getMaster] isBlock]} { lappend sram [list [$i getName] $i] } }
@@ -42,3 +43,18 @@ set y [expr {$y1 - $edge - 191.34 - $lane}]
 foreach i [lrange $it 2 3] { put $i [expr {$x0 + $edge}] [expr {$y - [h $i]}] R0; set y [expr {$y - [h $i] - $lane}] }
 set y [expr {$yb + 2 * (191.34 + $lane)}]
 foreach i [concat [pick {u_usb}] [pick {u_image}]] { put $i [expr {$x1 - $edge - [w $i]}] $y MX; set y [expr {$y + [h $i] + $lane}] }
+
+set big [pick {u_npu2.*u_fmem}]; set flat [pick {u_npu2.*g_wb}]
+if {[llength $big]} {
+    set facing 240; set y0n [expr {$y + 60}]
+    foreach col {0 1} {
+        set x [expr {$x1 - $edge - ($col + 1) * [w [lindex $big 0]] - $col * 60}]
+        set y $y0n
+        put [lindex $big [expr {2 * $col}]] $x $y MX
+        set y [expr {$y + [h [lindex $big 0]] + $facing}]
+        put [lindex $big [expr {2 * $col + 1}]] $x $y R0
+        set y [expr {$y + [h [lindex $big 0]] + 40}]
+        foreach i [lrange $flat [expr {4 * $col}] [expr {4 * $col + 3}]] { put $i $x $y MX; set y [expr {$y + [h $i] + 110}] }
+    }
+    puts "NPU2: from [format %.0f $y0n] to [format %.0f $y] um, top row starts at [format %.0f [expr {$y1 - $edge - 191.34}]]"
+}
