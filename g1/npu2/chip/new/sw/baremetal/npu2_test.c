@@ -1,10 +1,9 @@
 /* NPU2 inside the full chip, without an OS: camera pictures from test.bin
- * (tools/make_net.py, loaded at 0x82000000) through the person detector, scores
- * against TensorFlow Lite. Checks the bus, the memory port, the interrupt and
+ * (tools/make_net.py, loaded at 0x82000000) through the person detector, all
+ * scores against TensorFlow Lite. Checks the bus, the memory port, the interrupt and
  * that a CPU sees results written by the engine. */
 #include "../g1r1.h"
 #include "../netfile.h"
-#include "../shrink.h"
 #define NPU2  0x43040000ul
 #define TEST  0x82000000ul
 #define WORK  0xC3000000ul			/* uncached */
@@ -34,7 +33,7 @@ int main(void)
 	const struct netfile *n = (void *)(TEST + 4096);
 	const uint64_t *image = (void *)(n + 1);
 	volatile uint64_t *w = (void *)WORK;
-	static uint16_t small[96 * 96];
+	uint32_t cells = n->out_bytes / 8;
 	int fails = 0;
 
 	uart_init(UART0, 115200);
@@ -44,21 +43,22 @@ int main(void)
 	R32(PLIC + 4 * 13) = 1; R32(PLIC + 0x2000) = 1u << 13; R32(PLIC + 0x200000) = 0;
 	asm volatile("csrs mie, %0; csrsi mstatus, 8" :: "r"(1ul << 11));
 	for (uint32_t p = 0; p < t[0]; p++) {
-		const uint16_t *px = (void *)(TEST + t[1] + p * 320 * 240 * 2);
-		const int32_t *want = (void *)&t[2 + 2 * p];
-		uint64_t t0 = csrr(mcycle);
-		shrink_96(px, small);
-		uint64_t t1 = csrr(mcycle);
-		for (int i = 0; i < 96 * 96 / 4; i++) w[n->in_offset / 8 + i] = ((uint64_t *)small)[i];
-		w[n->out_offset / 8] = 0;
+		const uint64_t *px = (void *)(TEST + t[1] + p * n->in_bytes);
+		const int8_t *want = (void *)(TEST + t[2] + p * cells);
+		int best = -128, wrong = 0;
+		for (uint32_t i = 0; i < n->in_bytes / 8; i++) w[n->in_offset / 8 + i] = px[i];
+		for (uint32_t i = 0; i < cells; i++) w[n->out_offset / 8 + i] = 0x5555;
 		unsigned before = irqs;
 		R32(NPU2 + 8) = WORK; R32(NPU2) = 3;
-		for (uint64_t s = csrr(mcycle); irqs == before; ) if (csrr(mcycle) - s > 2000000) { puts_("no interrupt\n"); fails++; break; }
-		uint64_t o = w[n->out_offset / 8];
-		int no = (int8_t)o, yes = (int8_t)(o >> 8), ok = no == want[0] && yes == want[1] && R32(NPU2 + 4) == 2;
-		fails += !ok;
-		puts_(yes > no ? "person     " : "no person  "); num(no); puts_(" "); num(yes); puts_(ok ? "  same as TensorFlow Lite, " : "  WRONG, ");
-		num(R32(NPU2 + 0xC)); puts_(" clocks, shrink "); num(t1 - t0); puts_("\n");
+		for (uint64_t s = csrr(mcycle); irqs == before; ) if (csrr(mcycle) - s > 20000000) { puts_("no interrupt\n"); fails++; break; }
+		for (uint32_t i = 0; i < cells; i++) {
+			int v = (int8_t)w[n->out_offset / 8 + i];
+			if (v > best) best = v;
+			wrong += v != want[i];
+		}
+		fails += wrong || R32(NPU2 + 4) != 2;
+		puts_(best >= n->threshold ? "person     " : "no person  "); num(best); puts_(", "); num(wrong); puts_(" of "); num(cells);
+		puts_(" scores differ from TensorFlow Lite, "); num(R32(NPU2 + 0xC)); puts_(" clocks\n");
 	}
 	fails += wrong_irq + (irqs != t[0]);
 	puts_(fails ? "FAIL\n" : "PASS\n");

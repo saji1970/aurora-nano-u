@@ -4,14 +4,14 @@
  HOSTCXX := $(shell command -v clang++ || echo g++)
  
  RTL := $(addprefix rtl/,g1r1_cpu.sv g1r1_axi_bridge.sv g1r1_mem_arb.sv g1r1_plic.sv g1r1_display.sv \
--         g1r1_camera.sv g1r1_spi.sv g1r1_gpio.sv g1r1_debug.sv g1r1_bootrom.sv g1r1_uart16550.v g1r1_usb.sv g1r1_emmc.sv g1r1_hyperram.sv g1r1_panel.sv g1r1_ram.sv g1r1_image.sv g1r1_jpeg_huff.sv aurora_g1r1_soc.sv) \
-+         g1r1_camera.sv g1r1_spi.sv g1r1_gpio.sv g1r1_debug.sv g1r1_bootrom.sv g1r1_uart16550.v g1r1_usb.sv g1r1_emmc.sv g1r1_hyperram.sv g1r1_panel.sv g1r1_ram.sv g1r1_image.sv g1r1_jpeg_huff.sv g1_npu2_sram.sv g1_npu2.sv aurora_g1r1_soc.sv) \
+-         g1r1_camera.sv g1r1_spi.sv g1r1_bootrom.sv g1r1_uart16550.v g1r1_usb.sv g1r1_emmc.sv g1r1_hyperram.sv g1r1_panel.sv g1r1_ram.sv g1r1_image.sv g1r1_jpeg_huff.sv aurora_g1r1_soc.sv) \
++         g1r1_camera.sv g1r1_spi.sv g1r1_bootrom.sv g1r1_uart16550.v g1r1_usb.sv g1r1_emmc.sv g1r1_hyperram.sv g1r1_panel.sv g1r1_ram.sv g1r1_image.sv g1r1_jpeg_huff.sv g1_npu2_sram.sv g1_npu2.sv aurora_g1r1_soc.sv) \
         $(addprefix $(R0)/,bus/g1_bus_decoder.v periph/g1_clint.v periph/g1_syscon.v \
           periph/g1_audio.v npu/g1_npu.v gpu/g1_gpu_slot.v) ../../rtl/an_mv_engine.v $(USBV)
  SIM := sim/g1r1_mem_dpi.sv sim/g1r1_sim_top.sv
 --- a/rtl/aurora_g1r1_soc.sv
 +++ b/rtl/aurora_g1r1_soc.sv
-@@ -15,10 +15,11 @@
+@@ -14,10 +14,11 @@
  //           0x1020_0000  audio (I2S out, PDM microphones)
  //           0x1040_0000  USB 1.1 host (OHCI), 5G modem data
  //           0x1050_0000  eMMC host, built-in storage
@@ -19,12 +19,12 @@
  //   DRAM: 0x8000_0000 cached, 0xC000_0000 the same bytes uncached (for DMA buffers)
  //
  // The 5G modem is a separate chip. Interrupts: 1 UART0, 2 NPU, 3 audio, 4 GPU,
--// 5 SPI, 6 display, 7 camera, 8 UART1, 9 USB, 10 eMMC, 11 projector, 12 image, 14 GPIO.
-+// 5 SPI, 6 display, 7 camera, 8 UART1, 9 USB, 10 eMMC, 11 projector, 12 image, 13 NPU2, 14 GPIO.
+-// 5 SPI, 6 display, 7 camera, 8 UART1, 9 USB, 10 eMMC.
++// 5 SPI, 6 display, 7 camera, 8 UART1, 9 USB, 10 eMMC, 11 projector, 12 image, 13 NPU2.
  `default_nettype none
  
  module aurora_g1r1_soc #(
-@@ -169,7 +170,7 @@
+@@ -156,7 +157,7 @@
      );
  
      // ------------------------------------------------------------ memory side
@@ -33,16 +33,16 @@
      wire  [NC-1:0]       c_req, c_we, c_gnt, c_rvalid;
      wire  [NC-1:0][31:0] c_addr;
      wire  [NC-1:0][7:0]  c_be;
-@@ -178,7 +179,7 @@
+@@ -165,7 +166,7 @@
      wire  [31:0]         arb_addr;
      wire                 arb_req, arb_gnt, arb_rvalid;
      wire  [63:0]         arb_rdata;
--    localparam int NS = 19;                   // devices on the device bus
-+    localparam int NS = 20;                   // devices on the device bus
+-    localparam int NS = 17;                   // devices on the device bus
++    localparam int NS = 18;                   // devices on the device bus
      wire [NS-1:0]       s_req, s_ack;
      wire [NS-1:0][31:0] s_rdata;
      wire [31:0]         s_addr, s_wdata;
-@@ -224,8 +225,8 @@
+@@ -211,8 +212,8 @@
  
      // The reservation compares DRAM addresses with the alias bit removed.
      // At most one client is granted per clock.
@@ -53,15 +53,15 @@
      wire [31:0] dma_snoop = {dma_addr[31], 1'b0, dma_addr[29:0]};
      g1r1_axi_bridge u_bridge (
          .clk, .rst_n(sys_rst_n),
-@@ -241,6 +242,7 @@
+@@ -228,6 +229,7 @@
  
      // ------------------------------------------------------------ device bus
      localparam logic [32*NS-1:0] BASE = {
-+        32'h4304_0000,   // 19 NPU2
-         32'h0000_0000,   // 18 debug module
-         32'h1011_0000,   // 17 GPIO
++        32'h4304_0000,   // 17 NPU2
          32'h4303_0000,   // 16 image block
-@@ -269,6 +271,7 @@
+         32'h4302_0000,   // 15 projector
+         32'h1060_0000,   // 14 RAM controller
+@@ -252,6 +254,7 @@
          32'hFFFF_F000,
          32'hFFFF_F000,
          32'hFFFF_F000,
@@ -69,31 +69,31 @@
          32'hFFFF_F000, 32'hFFFF_F000, 32'hFFFF_F000, 32'hFFFF_F000, 32'hFFFF_F000,
          32'hFC00_0000,
          32'hFFFF_F000, 32'hFFFF_F000, 32'hFFFF_F000, 32'hFFFF_F000,
-@@ -334,7 +337,7 @@
-         .ack(s_ack[18]), .rdata(s_rdata[18]), .halt(dbg_halt), .sys_reset(dbg_reset),
-         .tck(jtag_tck), .tms(jtag_tms), .tdi(jtag_tdi), .trst_n(jtag_trst_n), .tdo(jtag_tdo), .tdo_oe(jtag_tdo_oe));
+@@ -305,7 +308,7 @@
+         .ack(s_ack[3]), .rdata(s_rdata[3]),
+         .poweroff, .reboot, .code(sys_code), .gpio_out, .gpio_in);
  
 -    wire npu_irq, gpu_irq, audio_irq, spi_irq, dsp_irq, cam_irq, usb_irq, emmc_irq, pnl_irq, img_irq;
 +    wire npu_irq, gpu_irq, audio_irq, spi_irq, dsp_irq, cam_irq, usb_irq, emmc_irq, pnl_irq, img_irq, npu2_irq;
      g1_npu u_npu (
          .clk, .rst_n(sys_rst_n), .req(s_req[4]), .addr(s_addr), .we(s_we), .be(s_be), .wdata(s_wdata),
          .ack(s_ack[4]), .rdata(s_rdata[4]), .irq(npu_irq));
-@@ -345,7 +348,7 @@
+@@ -316,7 +319,7 @@
      g1r1_plic #(.NSRC(32), .NCTX(2)) u_plic (
          .clk, .rst_n(sys_rst_n), .req(s_req[6]), .addr(s_addr), .we(s_we), .wdata(s_wdata),
          .ack(s_ack[6]), .rdata(s_rdata[6]),
--        .src({17'd0, gpio_irq, 1'b0, img_irq, pnl_irq, emmc_irq, usb_irq, uart1_irq, cam_irq, dsp_irq, spi_irq, gpu_irq, audio_irq, npu_irq, uart0_irq, 1'b0}),
-+        .src({17'd0, gpio_irq, npu2_irq, img_irq, pnl_irq, emmc_irq, usb_irq, uart1_irq, cam_irq, dsp_irq, spi_irq, gpu_irq, audio_irq, npu_irq, uart0_irq, 1'b0}),
+-        .src({19'd0, img_irq, pnl_irq, emmc_irq, usb_irq, uart1_irq, cam_irq, dsp_irq, spi_irq, gpu_irq, audio_irq, npu_irq, uart0_irq, 1'b0}),
++        .src({18'd0, npu2_irq, img_irq, pnl_irq, emmc_irq, usb_irq, uart1_irq, cam_irq, dsp_irq, spi_irq, gpu_irq, audio_irq, npu_irq, uart0_irq, 1'b0}),
          .irq(irq_ext));
  
      g1_audio u_audio (
-@@ -370,6 +373,12 @@
+@@ -341,6 +344,12 @@
          .m_req(c_req[6]), .m_addr(c_addr[6]), .m_we(c_we[6]), .m_be(c_be[6]), .m_wdata(c_wdata[6]),
          .m_gnt(c_gnt[6]), .m_rvalid(c_rvalid[6]), .m_rdata(c_rdata));
  
 +    g1_npu2 u_npu2 (
-+        .clk, .rst_n(sys_rst_n), .req(s_req[19]), .addr(s_addr), .we(s_we), .wdata(s_wdata),
-+        .ack(s_ack[19]), .rdata(s_rdata[19]), .irq(npu2_irq),
++        .clk, .rst_n(sys_rst_n), .req(s_req[17]), .addr(s_addr), .we(s_we), .wdata(s_wdata),
++        .ack(s_ack[17]), .rdata(s_rdata[17]), .irq(npu2_irq),
 +        .m_req(c_req[7]), .m_addr(c_addr[7]), .m_we(c_we[7]), .m_be(c_be[7]), .m_wdata(c_wdata[7]),
 +        .m_gnt(c_gnt[7]), .m_rvalid(c_rvalid[7]), .m_rdata(c_rdata));
 +
@@ -102,7 +102,7 @@
          .clk, .rst_n(sys_rst_n), .req(s_req[10]), .addr(s_addr), .we(s_we), .wdata(s_wdata),
 --- a/sim/g1r1_tb.cpp
 +++ b/sim/g1r1_tb.cpp
-@@ -23,6 +23,7 @@
+@@ -22,6 +22,7 @@
  //   or --shot-after TEXT has appeared, is written to PREFIX<n>.ppm, and the last
  //   one to PREFIXlast.ppm.
  // The run ends when software writes the system controller (power off / result).
@@ -110,12 +110,12 @@
  #include <chrono>
  #include <cstdint>
  #include <cstdio>
-@@ -205,10 +206,23 @@
+@@ -203,10 +204,23 @@
  // ------------------------------------------------------------------ camera: 320 x 240 RGB565
  struct Camera {
      static const int W = 320, H = 240, HB = 80, VB = 24;       // blanking in bytes / lines
--    std::vector<uint8_t> img; int x = 0, y = H, frame = 0, div = 0, still = 99; bool xclk = false;
-+    std::vector<uint8_t> img, photos; int x = 0, y = H, frame = 0, div = 0, still = 99; bool xclk = false;
+-    std::vector<uint8_t> img; int x = 0, y = H, frame = 0, div = 0;
++    std::vector<uint8_t> img, photos; int x = 0, y = H, frame = 0, div = 0;
 +    size_t shown = 0;                                          // photo in front of the camera
 +    void open(const char *p) {                                 // photos of W x H RGB565, one after another
 +        FILE *f = fopen(p, "rb"); int c;
@@ -135,7 +135,7 @@
          int px = 60 + (frame * 24) % 180;                      // the walking figure
          for (int j = 0; j < H; j++) for (int i = 0; i < W; i++) {
              int r, g, b;
-@@ -306,6 +320,7 @@
+@@ -280,6 +294,7 @@
              fclose(f); i += 2;
          }
          else if (a == "--ppm") { need(1); ppm = argv[++i]; }
@@ -143,16 +143,16 @@
          else if (a == "--no-modem") modem.on = false;
          else if (a == "--trace-modem") modem.trace = true;
          else if (a == "--ram-delay") { need(1); ram.delay = atoi(argv[++i]); }
-@@ -326,7 +341,7 @@
+@@ -298,7 +313,7 @@
      for (int i = 0; i < 20; i++) { top->clk = !top->clk; top->eval(); }
      top->rst_n = 1;
  
 -    std::string tail, typing; uint64_t next_type = 0, cyc = 0; int rc = 3, shots = 0; uint64_t shot_at = 0;      // shot_at: clock
 +    std::string tail, typing; uint64_t next_type = 0, cyc = 0; int rc = 3, shots = 0, lines = 0; uint64_t shot_at = 0;      // shot_at: clock
+     int usb_phase = 0;
      auto ram_step = [&] {                    // once per quarter clock
          ram.step(top->ram_rst_n, top->ram_cs_n, top->ram_ck, top->ram_dq_oe, top->ram_dq_o, top->ram_rwds_oe, top->ram_rwds_o);
-         top->ram_dq_i = ram.dq_i; top->ram_rwds_i = ram.rwds_i;
-@@ -351,6 +366,8 @@
+@@ -325,6 +340,8 @@
              if (!sends.empty() && typing.empty() && !shot_at) {
                  const std::string &p = sends.front().first;
                  if (tail.size() >= p.size() && tail.compare(tail.size() - p.size(), p.size(), p) == 0) {
@@ -163,7 +163,7 @@
                      if (!ppm.empty() && (panel.frames || scr.frames)) { shot_at = cyc + 2000000; next_type = UINT64_MAX; }
 --- a/sw/linux/aurora-g1r1.dts
 +++ b/sw/linux/aurora-g1r1.dts
-@@ -200,6 +200,12 @@
+@@ -157,6 +157,12 @@
  			interrupts = <12>;
  			memory-region = <&dma_pool>;
  		};
@@ -178,7 +178,7 @@
  			reg = <0x43010000 0x1000>;
 --- a/sw/linux/aurora_g1r1.config
 +++ b/sw/linux/aurora_g1r1.config
-@@ -89,6 +89,7 @@
+@@ -80,6 +80,7 @@
  CONFIG_AURORA_G1=y
  CONFIG_AURORA_MMC=y
  CONFIG_AURORA_NPU=y
@@ -237,7 +237,7 @@
 +	__u32 in_bytes;		/* the input lies behind the image, the output behind the input */
 +	__u32 out_offset;
 +	__u32 out_bytes;	/* multiple of 8 */
-+	__u32 reserved;		/* 0 */
++	__u32 scratch_bytes;	/* behind the output; the commands may write there too */
 +};
 +struct aurora_npu2_run {
 +	__u64 in;
@@ -262,46 +262,99 @@
  $(OUT)/init: init.c
  	@mkdir -p $(OUT)
  	$(CROSS)gcc $(CFLAGS) -o $@ init.c
--$(OUT)/aurora: main.c hud.c modem.c camera.c npu.c net.c image.c pins.c aurora.h $(OUT)/font.h $(UAPI)/aurora_uapi.h
--	$(CROSS)gcc $(CFLAGS) -o $@ main.c hud.c modem.c camera.c npu.c net.c image.c pins.c
-+$(OUT)/aurora: main.c hud.c modem.c camera.c npu.c net.c image.c pins.c person.c aurora.h ../netfile.h ../shrink.h $(OUT)/font.h $(UAPI)/aurora_uapi.h
-+	$(CROSS)gcc $(CFLAGS) -o $@ main.c hud.c modem.c camera.c npu.c net.c image.c pins.c person.c
+-$(OUT)/aurora: main.c hud.c modem.c camera.c npu.c net.c image.c aurora.h $(OUT)/font.h $(UAPI)/aurora_uapi.h
+-	$(CROSS)gcc $(CFLAGS) -o $@ main.c hud.c modem.c camera.c npu.c net.c image.c
++$(OUT)/aurora: main.c hud.c modem.c camera.c npu.c net.c image.c person.c aurora.h ../netfile.h $(OUT)/font.h $(UAPI)/aurora_uapi.h
++	$(CROSS)gcc $(CFLAGS) -o $@ main.c hud.c modem.c camera.c npu.c net.c image.c person.c
 +$(OUT)/npu2-check: npu2_check.c $(UAPI)/aurora_uapi.h
 +	@mkdir -p $(OUT)
 +	$(CROSS)gcc $(CFLAGS) -o $@ npu2_check.c
 --- a/sw/os/aurora.h
 +++ b/sw/os/aurora.h
-@@ -27,6 +27,10 @@
- const char *button_line(int fd, int asked);	/* the line a press stands for, or NULL */
- int motion_sensor(void);			/* 0 = answers, or -errno */
+@@ -14,6 +14,7 @@
+ 
+ /* npu.c: find the largest patch of a colour in a camera frame */
+ struct box { int x0, y0, x1, y1; };
++#define MAX_BOX 6
+ int npu_find_colour(const uint16_t *px, const char *colour, struct box *b);	/* 1 found, 0 not, -errno */
+ int npu_colour_known(const char *word);
+ struct aurora_npu_job;
+@@ -22,6 +23,14 @@
+ void npu_close(int fd);
+ int npu_selftest(void);				/* wrong results, or -errno */
  
 +/* person.c: the person detector on the NPU2 */
-+struct person { int no, yes; unsigned clocks; };	/* scores, -128..127; the higher one wins */
-+int person_in_view(const uint16_t *px, struct person *p);	/* 1 yes, 0 no, -errno */
++struct person {
++	struct box at[MAX_BOX];			/* where, largest first; people close together share one */
++	int best, threshold;			/* highest score, and what counts as a person */
++	unsigned clocks;			/* of the engine */
++};
++int person_in_view(const uint16_t *px, struct person *p);	/* number of places with people, -errno */
 +
  /* modem.c: the 5G modem on /dev/ttyS1 */
  struct modem_info { int registered; int bars; char oper[32]; };
  int modem_open(void);				/* 0, or -errno */
+@@ -38,7 +47,7 @@
+ struct hud {
+ 	char left[40], right[40];		/* top line */
+ 	const uint16_t *photo;			/* CAM_W x CAM_H, or NULL */
+-	int have_box; struct box box; char tag[24];
++	int boxes; struct box box[MAX_BOX]; char tag[24];
+ 	char you[80];				/* what the wearer said */
+ 	char say[8][64]; int lines;		/* the answer */
+ };
+--- a/sw/os/hud.c
++++ b/sw/os/hud.c
+@@ -88,8 +88,7 @@
+ 	if (h->photo) {
+ 		for (int y = 0; y < CAM_H; y++) memcpy(&s[66 + y][20], h->photo + y * CAM_W, CAM_W * 2);
+ 		frame(18, 64, CAM_W + 4, CAM_H + 4, 2, CYAN);
+-		if (h->have_box) {
+-			const struct box *b = &h->box;
++		for (const struct box *b = h->box; b < h->box + h->boxes; b++) {
+ 			frame(20 + b->x0, 66 + b->y0, b->x1 - b->x0 + 1, b->y1 - b->y0 + 1, 3, AMBER);
+ 			text(&font_small, 20 + b->x0, 66 + b->y0 - 20 < 66 ? 66 + b->y1 + 4 : 66 + b->y0 - 20, h->tag, AMBER);
+ 		}
 --- a/sw/os/main.c
 +++ b/sw/os/main.c
-@@ -120,6 +120,16 @@
- 	int cx = (hud.box.x0 + hud.box.x1) / 2;
+@@ -113,13 +113,33 @@
+ 	while (w && !npu_colour_known(w)) w = strtok(NULL, " ");
+ 	if (!w) { say("I can find red, green, blue or yellow."); return; }
+ 	if (look()) return;
+-	int r = npu_find_colour(photo, w, &hud.box);
++	int r = npu_find_colour(photo, w, hud.box);
+ 	if (r < 0) { fail("NPU", r); return; }
+ 	if (!r) { say("Nothing %s in view.", w); return; }
+-	hud.have_box = 1; snprintf(hud.tag, sizeof hud.tag, "%s", w);
+-	int cx = (hud.box.x0 + hud.box.x1) / 2;
++	hud.boxes = 1; snprintf(hud.tag, sizeof hud.tag, "%s", w);
++	int cx = (hud.box[0].x0 + hud.box[0].x1) / 2;
  	say("Found something %s, %s.", w, cx < CAM_W / 3 ? "on the left" : cx > CAM_W * 2 / 3 ? "on the right" : "ahead");
  }
 +static void c_person(char *arg)
 +{
-+	struct person p; (void)arg;
++	static const char *const where[3] = { "on the left", "ahead", "on the right" };
++	struct person p; int side[3] = { 0 }, sides = 0, said = 0; char t[80] = ""; (void)arg;
 +	if (look()) return;
-+	int r = person_in_view(photo, &p);
-+	if (r < 0) { fail("NPU2", r); return; }
-+	if (r) say("Yes, I think there is a person in view.");
++	int n = person_in_view(photo, &p);
++	if (n < 0) { fail("NPU2", n); return; }
++	for (int i = 0; i < n; i++) {
++		int cx = (p.at[i].x0 + p.at[i].x1) / 2;
++		side[cx < CAM_W / 3 ? 0 : cx > CAM_W * 2 / 3 ? 2 : 1] = 1;
++	}
++	for (int i = 0; i < 3; i++) sides += side[i];
++	for (int i = 0; i < 3; i++) if (side[i]) {
++		strcat(t, !said ? " " : ++said == sides ? " and " : ", "); strcat(t, where[i]); said += !said;
++	}
++	memcpy(hud.box, p.at, sizeof hud.box); hud.boxes = n; strcpy(hud.tag, "person");
++	if (n) say(n > 1 ? "Yes, I think there are people%s." : "Yes, I think there is a person%s.", t);
 +	else say("I see no person. I can miss someone, so please look too.");
-+	printf("[NPU2: no person %d, person %d, %u clocks]\n", p.no, p.yes, p.clocks);
++	printf("[NPU2: best score %d of at least %d, %d places, %u clocks]\n", p.best, p.threshold, n, p.clocks);
 +}
  static void c_photo(char *arg)
  {
  	char path[64]; int n = 1, f = -1; (void)arg;
-@@ -206,6 +216,7 @@
+@@ -202,6 +222,7 @@
  	{ "note remember",          ACT,       1, c_note,   "note <something>" },
  	{ "notes",                  READ,      0, c_notes,  "notes" },
  	{ "find where",             READ,      1, c_find,   "find red" },
@@ -309,3 +362,12 @@
  	{ "photo picture",          ACT,       0, c_photo,  "take a photo" },
  	{ "look see camera",        READ,      0, c_look,   "look" },
  	{ "signal network 5g",      READ,      0, c_signal, "signal" },
+@@ -271,7 +292,7 @@
+ 		line[strcspn(line, "\r\n")] = 0;
+ 		if (!line[0]) continue;
+ 		snprintf(hud.you, sizeof hud.you, "%.79s", line);
+-		hud.lines = 0; hud.photo = NULL; hud.have_box = 0;
++		hud.lines = 0; hud.photo = NULL; hud.boxes = 0;
+ 
+ 		char *arg = line;
+ 		const struct cap *c;

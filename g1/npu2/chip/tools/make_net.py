@@ -2,57 +2,59 @@
   make_net.py OUT_DIR                   person.net: the person detector for the NPU2
   make_net.py OUT_DIR --photos DIR N    also N photos from DIR (half with people, by DIR/labels.json)
      camera.bin   the photos as 320 x 240 RGB565, for the simulated camera
-     expect.txt   per photo: scores of TensorFlow Lite, label, name
-     test.bin     network, photos and scores together, for sw/baremetal/npu2_test.c
+     expect.txt   per photo, from TensorFlow Lite: best score, number of places; label, name
+     test.bin     network, photos and all scores together, for sw/baremetal/npu2_test.c
 """
 import argparse, json, pathlib, struct, sys
 import numpy as np
 from PIL import Image, ImageOps
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "tools"))
-from check import model, reference, to565
+from ai_edge_litert.interpreter import Interpreter, OpResolverType
+ROOT = pathlib.Path(__file__).resolve().parents[2]; sys.path.insert(0, str(ROOT / "tools"))
+from check import to565
 from compile import compile_net
+NET = ROOT / "nets" / "person_320x240.tflite"
 
 def camera(path):
-    """a photo as the camera would see it: middle part in 4:3, 320 x 240"""
+    """a photo as the camera would see it: middle part in 4:3, 320 x 240, RGB565; and the 8-bit values the NPU2 makes of it"""
     im = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
-    return to565(np.asarray(ImageOps.fit(im, (320, 240), Image.BILINEAR)))[0]
+    return to565(np.asarray(ImageOps.fit(im, (320, 240), Image.BILINEAR)))
 
-def shrink(px):
-    """sw/shrink.h: exact average of 10/3 x 5/2 pixels, integers only"""
-    def weights(n, num, den):          # n outputs, each num/den inputs wide
-        w = np.zeros((n, n * num // den), np.int64)
-        for o in range(n):
-            for i in range(w.shape[1]): w[o, i] = max(0, min(den * i + den, num * (o + 1)) - max(den * i, num * o))
-        return w
-    wy, wx = weights(96, 5, 2), weights(96, 10, 3)
-    ch = [(wy @ c.astype(np.int64) @ wx.T + 25) // 50 for c in (px >> 11, px >> 5 & 63, px & 31)]
-    return (ch[0] << 11 | ch[1] << 5 | ch[2]).astype(np.uint16)
+def scores(pictures):
+    """INT8 scores of all cells, from TensorFlow Lite's reference kernels"""
+    i = Interpreter(str(NET), experimental_op_resolver_type=OpResolverType.BUILTIN_REF); i.allocate_tensors(); out = []
+    for p in pictures:
+        i.set_tensor(i.get_input_details()[0]["index"], (p.astype(np.int16) - 128).astype(np.int8)[None]); i.invoke()
+        out.append(i.get_tensor(i.get_output_details()[0]["index"])[0, ..., 0].copy())
+    return np.array(out)
 
-def values(px565):
-    """RGB565 to the INT8 input that the NPU2 makes of it"""
-    r, g, b = (px565 >> 11).astype(int), (px565 >> 5 & 63).astype(int), (px565 & 31).astype(int)
-    return (np.stack([r << 3 | r >> 2, g << 2 | g >> 4, b << 3 | b >> 2], -1) - 128).astype(np.int8)
+def places(mark):
+    """groups of marked cells that touch, corners included"""
+    left = set(zip(*np.nonzero(mark))); n = 0
+    while left:
+        todo = [left.pop()]; n += 1
+        while todo:
+            y, x = todo.pop(); near = {(y + a, x + b) for a in (-1, 0, 1) for b in (-1, 0, 1)} & left; left -= near; todo += near
+    return n
 
 def main():
     a = argparse.ArgumentParser(); a.add_argument("out"); a.add_argument("--photos", nargs=2); a = a.parse_args()
     out = pathlib.Path(a.out); out.mkdir(parents=True, exist_ok=True)
-    net = compile_net(model())
-    blob = struct.pack("<4s6I36x", b"ANET", 1, len(net.image), net.in_addr, net.in_bytes, net.out_addr, net.out_bytes) + net.image
+    net = compile_net(str(NET)); threshold = json.loads(NET.with_suffix(".json").read_text())["threshold"]
+    gh, gw, _ = net.stages[-1].shape; end = net.out_addr + net.out_bytes
+    blob = struct.pack("<4s9Ii20x", b"ANET", 2, len(net.image), net.in_addr, net.in_bytes, net.out_addr, net.out_bytes, net.end - end, gw, gh, threshold) + net.image
     (out / "person.net").write_bytes(blob)
     print(f"person.net: {len(blob)} bytes")
     if not a.photos: return
     d, n = pathlib.Path(a.photos[0]), int(a.photos[1]); labels = json.loads((d / "labels.json").read_text())
     names = sorted(labels); people = [x for x in names if labels[x]]; none = [x for x in names if not labels[x]]
     names = [x for p in zip(people, none) for x in p][:n]
-    cam = np.stack([camera(d / x) for x in names]); small = np.stack([shrink(c) for c in cam])
-    ref, _ = reference(model(), values(small))
-    (out / "camera.bin").write_bytes(cam.astype("<u2").tobytes())
-    (out / "expect.txt").write_text("".join(f"{r[0]} {r[1]} {int(labels[x])} {x}\n" for r, x in zip(ref, names)))
-    # test.bin: count, offset of the photos, then per photo two scores; network at 4096
+    cam, seen = zip(*(camera(d / x) for x in names)); cam = np.stack(cam).astype("<u2").tobytes(); ref = scores(seen)
+    (out / "camera.bin").write_bytes(cam)
+    (out / "expect.txt").write_text("".join(f"{r.max()} {places(r >= threshold)} {int(labels[x])} {x}\n" for r, x in zip(ref, names)))
+    # test.bin: count, offset of the photos, offset of the scores; network at 4096
     at = (4096 + len(blob) + 4095) & ~4095
-    head = struct.pack("<2I", len(names), at) + b"".join(struct.pack("<2i", *map(int, r)) for r in ref)
-    (out / "test.bin").write_bytes(head.ljust(4096, b"\0") + blob.ljust(at - 4096, b"\0") + cam.astype("<u2").tobytes())
-    right = sum((r[1] > r[0]) == bool(labels[x]) for r, x in zip(ref, names))
+    (out / "test.bin").write_bytes(struct.pack("<3I", len(names), at, at + len(cam)).ljust(4096, b"\0") + blob.ljust(at - 4096, b"\0") + cam + ref.tobytes())
+    right = sum((r.max() >= threshold) == bool(labels[x]) for r, x in zip(ref, names))
     print(f"{len(names)} photos, TensorFlow Lite is right on {right}")
 
 if __name__ == "__main__": main()
