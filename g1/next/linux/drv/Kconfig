@@ -1,0 +1,4 @@
+config AURORA_NPU2
+	bool "Aurora NPU2, runs whole networks"
+	depends on OF
+	select DMA_DECLARE_COHERENT

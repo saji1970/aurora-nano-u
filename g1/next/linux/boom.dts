@@ -1,0 +1,39 @@
+/dts-v1/;
+/* Medium BOOM + NPU2, as Chipyard builds it (AuroraBoomNpu2Config), written by hand
+ * from Chipyard's own device tree plus the memory region of the NPU2 driver. */
+/ {
+	#address-cells = <1>; #size-cells = <1>;
+	compatible = "aurora,boom-npu2"; model = "Aurora trial chip: BOOM with NPU2";
+	aliases { serial0 = &uart; };
+	chosen { bootargs = "console=hvc0 earlycon=sbi lpj=5000000 random.trust_bootloader=on"; stdout-path = "serial0"; rng-seed = <1 2 3 4 5 6 7 8>; };
+	cpus {
+		#address-cells = <1>; #size-cells = <0>; timebase-frequency = <500000>;
+		cpu@0 {
+			device_type = "cpu"; reg = <0>; compatible = "ucb-bar,boom0", "riscv"; mmu-type = "riscv,sv39";
+			riscv,isa = "rv64imafdc_zicntr_zicsr_zifencei_zihpm"; riscv,isa-base = "rv64i";
+			riscv,isa-extensions = "i", "m", "a", "f", "d", "c", "zicntr", "zicsr", "zifencei", "zihpm";
+			riscv,pmpregions = <8>; riscv,pmpgranularity = <4>;
+			intc: interrupt-controller { compatible = "riscv,cpu-intc"; interrupt-controller; #interrupt-cells = <1>; };
+		};
+	};
+	htif { compatible = "ucb,htif0"; };
+	memory@80000000 { device_type = "memory"; reg = <0x80000000 0x04000000>; };
+	reserved-memory {
+		#address-cells = <1>; #size-cells = <1>; ranges;
+		npu_pool: npu@83c00000 { compatible = "shared-dma-pool"; reg = <0x83c00000 0x00400000>; no-map; };
+	};
+	soc {
+		#address-cells = <1>; #size-cells = <1>; compatible = "simple-bus"; ranges; interrupt-parent = <&plic>;
+		clk: clock { compatible = "fixed-clock"; #clock-cells = <0>; clock-frequency = <500000000>; };
+		clint@2000000 { compatible = "riscv,clint0"; reg = <0x2000000 0x10000>; interrupts-extended = <&intc 3>, <&intc 7>; };
+		plic: interrupt-controller@c000000 {
+			compatible = "riscv,plic0"; reg = <0xc000000 0x4000000>; interrupts-extended = <&intc 11>, <&intc 9>;
+			interrupt-controller; #interrupt-cells = <1>; #address-cells = <0>; riscv,ndev = <2>;
+		};
+		uart: serial@10020000 {
+			compatible = "sifive,uart0"; reg = <0x10020000 0x1000>; clocks = <&clk>; clock-frequency = <500000000>;
+			current-speed = <31250000>; interrupts = <2>;
+		};
+		npu2@43040000 { compatible = "aurora,g1-npu2"; reg = <0x43040000 0x1000>; interrupts = <1>; memory-region = <&npu_pool>; };
+	};
+};

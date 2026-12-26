@@ -1,0 +1,7 @@
+NPU2 id 1
+51 -58 same as TensorFlow Lite, clocks 309406 status 2 irq 1 shrink 647043
+32 -40 same as TensorFlow Lite, clocks 303021 status 2 irq 1 shrink 641881
+RESULT PASS
+[UART] UART0 is here (stdin/stdout).
+- /work/chipyard/sims/verilator/generated-src/chipyard.harness.TestHarness.AuroraBoomNpu2Config/gen-collateral/TestDriver.v:158: Verilog $finish
+exit 0

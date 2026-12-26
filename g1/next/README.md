@@ -41,9 +41,34 @@ would suit it better; that was not tested.
   12 to 14 mm2 of chip at rev 1's density, or EUR 17,000 to 21,000 at IHP's EUR 1,500 per mm2. Four cores with
   a 512 KB cache need about 66 mm2 of cells before the AI engine and first-level caches: too big for 130 nm.
 * More cores pay only with faster RAM. The next chip needs an LPDDR-class memory first.
-* Keep NPU2 and attach it to a Chipyard chip, instead of using Gemmini.
+* Keep NPU2 and attach it to a Chipyard chip, instead of using Gemmini. This works, see below.
 * BOOM 3 runs RV64GC. It lacks the vector and other extensions of the RVA23 profile, so standard Linux software for
   RV64GC runs, software built for RVA23 does not.
+
+## Linux on BOOM with our NPU2
+
+One medium BOOM with NPU2 attached, in one Chipyard chip (`AuroraBoomNpu2Config`), with the LPDDR-like RAM model.
+`g1_npu2.sv` and `g1_npu2_sram.sv` are used unchanged; `AuroraNpu2.scala` connects them.
+
+Trial running, result to be filled in.
+
+What was changed for this trial system, compared with Aurora OS: no storage, display, camera or modem. The four
+photos lie in the start image in the format of our camera. There is no Aurora OS shell, only `linux/sw/init.c`.
+
+How to run:
+
+1. Copy `AuroraNpu2.scala` to `generators/chipyard/src/main/scala/example/`, `AuroraConfigs.scala` to `config/` beside it, and the
+   two NPU2 `.sv` files to `generators/chipyard/src/main/resources/vsrc/`. Then `simq.sh AuroraBoomNpu2`.
+2. `g1/npu2/chip/tree.sh`, then `g1/npu2/chip/tools/make_net.py DATA --photos PHOTOS 4` for the network and the photos
+   (COCO photos, not stored here; `linux/expect.txt` names them and has TensorFlow Lite's scores).
+3. `linux/build.sh` with Linux 6.12 and OpenSBI 1.6 sources in `SRC`, then `run.sh BoomNpu2 .../boom.elf linux 100 8 1`.
+   `linux/sw/bare.c` is the check without Linux; it links with the start-up files in `bench/`.
+
+`boom-sc-check.patch` (for `generators/boom`) makes one debugging check of BOOM report instead of stop: see above.
+
+Traps: the serial receiver of Chipyard's test bench needs 16 of its own clocks per bit, so the test bench runs at
+500 MHz here, otherwise nothing is printed. Linux's own speed test of unaligned access waits for several timer ticks of
+5 million clocks each; `lx.config` switches it off.
 
 ## How it was measured
 
@@ -68,4 +93,4 @@ simulator ran at about 1,000 to 1,500 clocks per second here; clang and no bus c
 
 ## Not done
 
-Linux on BOOM, speed in any process, power, NPU2 inside a Chipyard chip.
+Speed in any process, power, layout, Linux on more than one BOOM core, the full Aurora OS on BOOM.

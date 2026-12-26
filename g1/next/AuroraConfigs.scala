@@ -40,3 +40,13 @@ class AuroraQuadBoomGemminiConfig extends Config(
   new chipyard.config.WithSystemBusWidth(128) ++
   new freechips.rocketchip.subsystem.WithoutTLMonitors ++
   new chipyard.config.AbstractConfig)
+
+// Medium BOOM with our own NPU2; a fast serial port, because simulated Linux prints a lot
+class AuroraBoomNpu2Config extends Config(
+  new chipyard.example.WithAuroraNpu2 ++
+  new boom.v3.common.WithNMediumBooms(1) ++
+  new chipyard.config.WithUARTInitBaudRate(BigInt(31250000L)) ++
+  // the serial receiver of the test bench needs at least 16 of its clocks per bit
+  new chipyard.harness.WithHarnessBinderClockFreqMHz(500.0) ++
+  new freechips.rocketchip.subsystem.WithoutTLMonitors ++
+  new chipyard.config.AbstractConfig)

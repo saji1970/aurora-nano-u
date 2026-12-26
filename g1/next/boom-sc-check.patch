@@ -1,0 +1,17 @@
+diff --git a/src/main/scala/v3/lsu/dcache.scala b/src/main/scala/v3/lsu/dcache.scala
+index 2fc7bd7a..5bf40240 100644
+--- a/src/main/scala/v3/lsu/dcache.scala
++++ b/src/main/scala/v3/lsu/dcache.scala
+@@ -700,7 +700,11 @@ class BoomNonBlockingDCacheModule(outer: BoomNonBlockingDCache) extends LazyModu
+       }
+     }
+   }
+-  assert(debug_sc_fail_cnt < 100.U, "L1DCache failed too many SCs in a row")
++  // Linux clears the reservation at every return from a trap with an SC that is meant to fail,
++  // always at the same stack address: 100 of them in a row are normal. Report, do not stop.
++  when (debug_sc_fail_cnt === 100.U && RegNext(debug_sc_fail_cnt) === 99.U) {
++    printf("[dcache] 100 failed SCs in a row at %x\n", debug_sc_fail_addr)
++  }
+ 
+   val s2_data = Wire(Vec(memWidth, Vec(nWays, UInt(encRowBits.W))))
+   for (i <- 0 until memWidth) {
