@@ -126,6 +126,7 @@ $(B)/person.net: tools/person_net.py ../npu2/tools/compile.py ../npu2/nets/perso
 
 linux: $(B)/person.net
 	sw/linux/build.sh
+	cp $(B)/person.net $(B)/linux/person.net
 
 # The NPU2 on photos, compared with TensorFlow Lite (pip: ai-edge-litert), without an OS.
 # PHOTOS is a folder of .jpg files with labels.json: {"name.jpg": 1 if a person is in it, else 0}
@@ -143,6 +144,7 @@ npu2-test: $(SIMBIN) $(B)/bootrom.hex
 # checks. Linux goes into RAM directly, the storage is there for /data
 person-boot: $(SIMBIN) $(B)/bootrom.hex
 	python3 tools/person_net.py $(B) --photos $(PHOTOS) $(NPHOTO)
+	cmp -s $(B)/person.net $(B)/linux/person.net || $(MAKE) linux      # Linux carries the network
 	scripts/mkstorage.sh $(B) $(B)/emmc-person.img
 	for i in $$(seq $(NPHOTO)); do echo "is there a person in view?"; done > $(B)/person-session.txt
 	printf '%s\n' status "power off" yes > $(B)/person-end.txt
