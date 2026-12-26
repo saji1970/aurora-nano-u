@@ -22,6 +22,7 @@
 //   or --shot-after TEXT has appeared, is written to PREFIX<n>.ppm, and the last
 //   one to PREFIXlast.ppm.
 // The run ends when software writes the system controller (power off / result).
+#include <algorithm>
 #include <chrono>
 #include <cstdint>
 #include <cstdio>
@@ -203,10 +204,23 @@ struct Modem {
 // ------------------------------------------------------------------ camera: 320 x 240 RGB565
 struct Camera {
     static const int W = 320, H = 240, HB = 80, VB = 24;       // blanking in bytes / lines
-    std::vector<uint8_t> img; int x = 0, y = H, frame = 0, div = 0;
+    std::vector<uint8_t> img, photos; int x = 0, y = H, frame = 0, div = 0;
+    size_t shown = 0;                                          // photo in front of the camera
+    void open(const char *p) {                                 // photos of W x H RGB565, one after another
+        FILE *f = fopen(p, "rb"); int c;
+        if (!f) { fprintf(stderr, "g1r1sim: cannot open %s\n", p); exit(2); }
+        while ((c = fgetc(f)) != EOF) photos.push_back((uint8_t)c);
+        fclose(f);
+        if (photos.empty() || photos.size() % (W * H * 2)) { fprintf(stderr, "g1r1sim: %s: not %dx%d RGB565 photos\n", p, W, H); exit(2); }
+    }
     static uint16_t rgb(int r, int g, int b) { return (uint16_t)((r >> 3) << 11 | (g >> 2) << 5 | (b >> 3)); }
     void render() {
         img.resize(W * H * 2);
+        if (!photos.empty()) {
+            size_t n = std::min(shown, photos.size() / img.size() - 1);
+            memcpy(img.data(), &photos[n * img.size()], img.size());
+            return;
+        }
         int px = 60 + (frame * 24) % 180;                      // the walking figure
         for (int j = 0; j < H; j++) for (int i = 0; i < W; i++) {
             int r, g, b;
@@ -280,6 +294,7 @@ int main(int argc, char **argv) {
             fclose(f); i += 2;
         }
         else if (a == "--ppm") { need(1); ppm = argv[++i]; }
+        else if (a == "--camera") { need(1); cam.open(argv[++i]); }        // the next photo with every line of the script
         else if (a == "--no-modem") modem.on = false;
         else if (a == "--trace-modem") modem.trace = true;
         else if (a == "--ram-delay") { need(1); ram.delay = atoi(argv[++i]); }
@@ -298,7 +313,7 @@ int main(int argc, char **argv) {
     for (int i = 0; i < 20; i++) { top->clk = !top->clk; top->eval(); }
     top->rst_n = 1;
 
-    std::string tail, typing; uint64_t next_type = 0, cyc = 0; int rc = 3, shots = 0; uint64_t shot_at = 0;      // shot_at: clock
+    std::string tail, typing; uint64_t next_type = 0, cyc = 0; int rc = 3, shots = 0, lines = 0; uint64_t shot_at = 0;      // shot_at: clock
     int usb_phase = 0;
     auto ram_step = [&] {                    // once per quarter clock
         ram.step(top->ram_rst_n, top->ram_cs_n, top->ram_ck, top->ram_dq_oe, top->ram_dq_o, top->ram_rwds_oe, top->ram_rwds_o);
@@ -325,6 +340,8 @@ int main(int argc, char **argv) {
             if (!sends.empty() && typing.empty() && !shot_at) {
                 const std::string &p = sends.front().first;
                 if (tail.size() >= p.size() && tail.compare(tail.size() - p.size(), p.size(), p) == 0) {
+                    if (lines && !sends.front().second.empty()) cam.shown++;
+                    lines += !sends.front().second.empty();
                     typing = sends.front().second; sends.pop_front(); tail.clear(); next_type = cyc + 100000;
                     // the screen first, 40 ms later: time enough for two whole pictures
                     if (!ppm.empty() && (panel.frames || scr.frames)) { shot_at = cyc + 2000000; next_type = UINT64_MAX; }

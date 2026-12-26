@@ -157,6 +157,12 @@
 			interrupts = <12>;
 			memory-region = <&dma_pool>;
 		};
+		npu2@43040000 {
+			compatible = "aurora,g1-npu2";
+			reg = <0x43040000 0x1000>;
+			interrupts = <13>;
+			memory-region = <&dma_pool>;
+		};
 		camera@43010000 {
 			compatible = "aurora,g1-camera";
 			reg = <0x43010000 0x1000>;

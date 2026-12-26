@@ -30,4 +30,23 @@ struct aurora_image_job {
 	__u32 length;		/* out: bytes written */
 };
 #define AURORA_IMAGE_RUN _IOWR('I', 1, struct aurora_image_job)
+
+/* /dev/aurora-npu2: load a network once, then run it on one input after another. */
+struct aurora_npu2_net {
+	__u64 image;		/* commands, ending with "end", then weights */
+	__u32 image_bytes;
+	__u32 in_offset;	/* offsets as used in the commands, from the start of the image; */
+	__u32 in_bytes;		/* the input lies behind the image, the output behind the input */
+	__u32 out_offset;
+	__u32 out_bytes;	/* multiple of 8 */
+	__u32 scratch_bytes;	/* behind the output; the commands may write there too */
+};
+struct aurora_npu2_run {
+	__u64 in;
+	__u64 out;
+	__u32 cycles;		/* out: clocks of the run */
+	__u32 active;		/* out: clocks in which the multipliers worked */
+};
+#define AURORA_NPU2_LOAD _IOW('N', 2, struct aurora_npu2_net)
+#define AURORA_NPU2_RUN  _IOWR('N', 3, struct aurora_npu2_run)
 #endif
