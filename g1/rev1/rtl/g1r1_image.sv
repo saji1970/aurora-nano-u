@@ -321,7 +321,6 @@ module g1r1_image (
     end
 
     // squares of samples: 4 blocks Y, 1 block Cb, 1 block Cr
-    logic signed [7:0]  smp [0:511];          // {bank, block, row, column}
     logic signed [9:0]  acb [0:7], acr [0:7];
     logic               ab_w, ab_r;           // bank being written, read
     logic [1:0]         full;
@@ -339,17 +338,13 @@ module g1r1_image (
     logic signed [7:0]  d_cr;
     always_ff @(posedge clk) begin
         if (y_v) begin
-            smp[{ab_w, y_y[3], y_x[3], y_y[2:0], y_x[2:0]}] <= y_l;
             acb[cx] <= scb; acr[cx] <= scr;
         end
     end
-    logic signed [7:0]  smc [0:255];          // {bank, Cr, row, column}
     always_ff @(posedge clk) begin
         c_v <= rst_n && y_v && y_x[0] && y_y[0]; c_last <= rst_n && y_last;
         c_a <= {y_y[3:1], cx}; c_cb <= scb[9:2]; c_cr <= scr[9:2];
         d_v <= rst_n && c_v; d_last <= rst_n && c_last; d_a <= c_a; d_cr <= c_cr;
-        if (c_v)      smc[{ab_w, 1'b0, c_a}] <= c_cb;
-        else if (d_v) smc[{ab_w, 1'b1, d_a}] <= d_cr;
         if (!rst_n || start) begin ab_w <= 1'b0; full <= '0; end
         else begin
             if (d_last) begin full[ab_w] <= 1'b1; ab_w <= !ab_w; end
@@ -374,13 +369,17 @@ module g1r1_image (
     logic signed [7:0]  rd1;
     logic signed [13:0] rd2, wd1;
     logic signed [14:0] wd2;
-    logic signed [13:0] tmem [0:127];
     assign st1 = !run1 && full[ab_r] && !free_bank && !t_full[t_w];
-    always_ff @(posedge clk) begin
-        rd1 <= b1[2] ? smc[{ab_r, b1[0], ra1}] : smp[{ab_r, b1[1:0], ra1}];
-        rd2 <= tmem[{t_r, ra2}];
-        if (we1) tmem[{t_w, wa1}] <= wd1;
-    end
+    // samples Y {bank, block, row, column}, samples Cb and Cr {bank, Cr, row, column}, half-done blocks
+    logic signed [7:0]  rdy, rdc;
+    logic               rd_c;
+    always_ff @(posedge clk) rd_c <= b1[2];
+    assign rd1 = rd_c ? rdc : rdy;
+    g1r1_ram #(.AW(9), .DW(8)) u_smp (.clk, .we(y_v), .waddr({ab_w, y_y[3], y_x[3], y_y[2:0], y_x[2:0]}), .wdata(y_l),
+        .raddr({ab_r, b1[1:0], ra1}), .rdata(rdy));
+    g1r1_ram #(.AW(8), .DW(8)) u_smc (.clk, .we(c_v || d_v), .waddr(c_v ? {ab_w, 1'b0, c_a} : {ab_w, 1'b1, d_a}), .wdata(c_v ? c_cb : d_cr),
+        .raddr({ab_r, b1[0], ra1}), .rdata(rdc));
+    g1r1_ram #(.AW(7), .DW(14)) u_tmem (.clk, .we(we1), .waddr({t_w, wa1}), .wdata(wd1), .raddr({t_r, ra2}), .rdata(rd2));
     g1r1_dct8 #(.IW(8), .OW(14), .SH(9)) u_rows (.clk, .rst_n, .start(st1), .busy(run1), .raddr(ra1), .rdata(rd1),
         .wen(we1), .waddr(wa1), .wdata(wd1), .last(l1));                     // 4 fractional bits
     // ------------------------------------------------ DCT, columns

@@ -362,9 +362,15 @@ static void t_image(void)
 	eq("shrunk picture", fnv((uint8_t *)UNCACHED(d), 1536), 0x832AAD86);
 }
 
+// The simulation of the finished gates is a hundred times slower, so there the tests run
+// in three parts next to each other: make build/tests-1.bin (2, 4)
+#ifndef PARTS
+#define PARTS 7
+#endif
 int main(void)
 {
 	puts_("G1 rev 1 self test\n");
+	if (PARTS & 1) {
 	eq("misa RV64GC", (csrr(misa) & 0x800000000014112Dull), 0x800000000014112Dull);
 	puts_("cpu\n");      t_cpu();
 	puts_("atomics, cached\n");   t_atomics(amo_mem);
@@ -372,14 +378,19 @@ int main(void)
 	puts_("memory\n");   t_memory();
 	t_speed();
 	t_ram();
+	}
 	puts_("interrupts\n"); t_irq();
+	if (PARTS & 1) {
 	puts_("npu\n");      t_npu();
+	}
+	if (PARTS & 2) {
 	puts_("modem port\n"); t_modem();
 	puts_("built-in storage\n"); t_emmc();
-	puts_("usb\n");      t_usb();
 	puts_("image block\n"); t_image();
 	puts_("projector\n"); t_panel();
 	puts_("camera\n"); t_camera_display();
+	}
+	if (PARTS & 4) { puts_("usb\n"); t_usb(); }
 	puts_(fails ? "RESULT: FAIL\n" : "RESULT: PASS\n");
 	puts_("checks "); hex(checks); puts_("\n");
 	R32(SYSCON) = fails ? 0xFA00 | (fails & 0xFF) : 0x3333;

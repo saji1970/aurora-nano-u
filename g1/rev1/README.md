@@ -4,7 +4,7 @@ A Raspberry Pi style RISC-V computer chip: a 64-bit core that runs standard
 Linux, with our own memory system, display, camera, AI engine and I/O around
 it, a separate 5G modem, and our own Linux-based Aurora OS. No Android and no
 Qualcomm parts. [docs/architecture.md](docs/architecture.md) has the decisions,
-the memory map and what is still missing. [docs/package.md](docs/package.md) has the package and pin map for the board.
+the memory map and what is still missing. [docs/package.md](docs/package.md) has the package and pin map for the board. [docs/layout.md](docs/layout.md) has the trial layout in 130 nm: size, speed, price.
 
 **Status: works in simulation (Verilator). It has not run on an FPGA board and is not a finished chip layout.**
 
@@ -15,6 +15,7 @@ make image-test # the image block against a standard JPEG program
 make bootsrc   # the same test, started from built-in storage, then from the SD card
 make linux     # build OpenSBI, Linux 6.12, the drivers and the Aurora OS user space
 make boot      # power on, start Aurora OS from built-in storage, talk to it (see docs/boot-log.txt)
+make emulator  # Aurora OS for QEMU, to try it at normal speed (after make linux)
 make fpga-size # logic size on a Xilinx 7-series FPGA (Yosys)
 ```
 
@@ -30,6 +31,7 @@ OpenSBI, Linux and BusyBox.
 | `sw/bootrom`, `sw/baremetal` | boot ROM and self test |
 | `sw/linux` | device tree, kernel configuration, drivers for projector, camera, image block, built-in storage and NPU |
 | `sw/os` | Aurora OS: init, assistant, HUD, modem, network, camera and NPU code |
+| `sw/emulator` | Aurora OS on an ordinary computer: QEMU stands in for the chip, software for our own blocks |
 | `tools/command_centre.py` | a very small command centre to try the data link; `make boot` starts it |
 | `syn/` | FPGA size |
 

@@ -16,6 +16,10 @@ int image_jpeg(const uint16_t *px, int w, int h, int quality, void *out, size_t 
 struct box { int x0, y0, x1, y1; };
 int npu_find_colour(const uint16_t *px, const char *colour, struct box *b);	/* 1 found, 0 not, -errno */
 int npu_colour_known(const char *word);
+struct aurora_npu_job;
+int npu_open(void);			/* a descriptor, or -errno */
+int npu_run(int fd, struct aurora_npu_job *job);
+void npu_close(int fd);
 int npu_selftest(void);				/* wrong results, or -errno */
 
 /* modem.c: the 5G modem on /dev/ttyS1 */

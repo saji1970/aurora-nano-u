@@ -23,6 +23,12 @@ static const int8_t weights[4][8] = {		/* R, G, B (0..127), 1 */
 };
 #define THRESHOLD 70
 
+#ifndef AURORA_EMULATOR			/* there: sw/emulator/blocks.c */
+int npu_open(void) { int fd = open("/dev/aurora-npu", O_RDWR); return fd < 0 ? -errno : fd; }
+void npu_close(int fd) { close(fd); }
+int npu_run(int fd, struct aurora_npu_job *job) { return ioctl(fd, AURORA_NPU_RUN, job) ? -errno : 0; }
+#endif
+
 int npu_colour_known(const char *w)
 {
 	for (int i = 0; i < 4; i++)
@@ -39,9 +45,9 @@ int npu_find_colour(const uint16_t *px, const char *colour, struct box *b)
 	while (c < 4 && strcmp(colour, names[c])) c++;
 	if (c == 4)
 		return -EINVAL;
-	int fd = open("/dev/aurora-npu", O_RDWR);
+	int fd = npu_open(), e;
 	if (fd < 0)
-		return -errno;
+		return fd;
 	for (int ty = 0; ty < TY; ty++)
 		for (int tx = 0; tx < TX; tx++) {
 			unsigned r = 0, g = 0, bl = 0;
@@ -54,10 +60,10 @@ int npu_find_colour(const uint16_t *px, const char *colour, struct box *b)
 			memcpy(job.w, weights, sizeof weights);
 			job.rows = 4; job.cols = 8;
 			job.x[0] = r * 4 / 100; job.x[1] = g * 2 / 100; job.x[2] = bl * 4 / 100; job.x[3] = 1;
-			if (ioctl(fd, AURORA_NPU_RUN, &job)) { int e = -errno; close(fd); return e; }
+			if ((e = npu_run(fd, &job))) { npu_close(fd); return e; }
 			hit[ty][tx] = job.acc[c] > THRESHOLD;
 		}
-	close(fd);
+	npu_close(fd);
 
 	/* largest 4-connected group; every tile is pushed at most once */
 	for (int i = 0; i < TX * TY; i++) {
@@ -91,15 +97,16 @@ int npu_selftest(void)
 {
 	static struct aurora_npu_job job;
 	uint32_t s = 7;
-	int bad = 0, fd = open("/dev/aurora-npu", O_RDWR);
+	int bad = 0, e, fd = npu_open();
 
 	if (fd < 0)
-		return -errno;
+		return fd;
 	for (int i = 0; i < 1024; i++) job.w[i] = (s = s * 1103515245 + 12345) >> 16;
 	for (int i = 0; i < 32; i++) job.x[i] = (s = s * 1103515245 + 12345) >> 16;
 	job.rows = 32; job.cols = 32;
-	if (ioctl(fd, AURORA_NPU_RUN, &job)) { int e = -errno; close(fd); return e; }
-	close(fd);
+	e = npu_run(fd, &job);
+	npu_close(fd);
+	if (e) return e;
 	for (int i = 0; i < 32; i++) {
 		int y = 0;
 		for (int j = 0; j < 32; j++) y += job.w[32 * i + j] * job.x[j];

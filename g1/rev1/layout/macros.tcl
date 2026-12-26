@@ -1,0 +1,44 @@
+# Places the 28 memory blocks. The flow's own placer stacks them with lanes too narrow
+# for their wires. Here: one row at the bottom edge and one at the top, pins towards the
+# middle; a second row at the bottom with gaps for the wires of the first; the rest in
+# columns at the left and right edge, open to the middle. Data cache at the bottom,
+# instruction cache at the top, USB and image block at the right.
+set block [ord::get_db_block]
+set sram {}
+foreach i [$block getInsts] { if {[[$i getMaster] isBlock]} { lappend sram [list [$i getName] $i] } }
+proc pick {pattern} {
+    set r {}
+    foreach s [lsort -dictionary -index 0 $::sram] { if {[regexp $pattern [lindex $s 0]]} { lappend r [lindex $s 1] } }
+    return $r
+}
+proc put {inst x y orient} { place_macro -macro_name [$inst getName] -location [list $x $y] -orientation $orient }
+set um [$block getDbUnitsPerMicron]
+set core [$block getCoreArea]
+foreach {v m} {x0 xMin y0 yMin x1 xMax y1 yMax} { set $v [expr {[$core $m] / double($um)}] }
+proc w {i} { expr {[[$i getMaster] getWidth] / double($::um)} }
+proc h {i} { expr {[[$i getMaster] getHeight] / double($::um)} }
+set edge 12; set lane 130
+
+# a row over the full width; y is the bottom of the blocks (pins up, MX) or their top (pins down, R0)
+proc row {insts y orient} {
+    set sum 0; foreach i $insts { set sum [expr {$sum + [w $i]}] }
+    set gap [expr {($::x1 - $::x0 - 2 * $::edge - $sum) / ([llength $insts] - 1)}]
+    puts "row at $y: gaps of [format %.0f $gap] um"
+    set x [expr {$::x0 + $::edge}]
+    foreach i $insts {
+        put $i $x [expr {$orient eq "R0" ? $y - [h $i] : $y}] $orient
+        set x [expr {$x + [w $i] + $gap}]
+    }
+}
+set dd [pick {i_dcache.*data_sram}]; set dt [pick {i_dcache.*dir_sram}]
+set id [pick {i_icache.*data_sram}]; set it [pick {i_icache.*dir_sram}]
+set yb [expr {$y0 + $edge}]
+row [concat [lrange $dd 0 1] [lrange $dt 0 1] [lrange $dd 2 3]] $yb MX
+row [concat [lrange $dd 4 5] [lrange $dt 2 3] [lrange $dd 6 7]] [expr {$yb + 191.34 + $lane}] MX
+row [concat [lrange $id 0 1] [lrange $it 0 1] [lrange $id 2 3]] [expr {$y1 - $edge}] R0
+set y [expr {$yb + 2 * (191.34 + $lane)}]
+foreach i [lrange $dt 4 7] { put $i [expr {$x0 + $edge}] $y MX; set y [expr {$y + [h $i] + $lane}] }
+set y [expr {$y1 - $edge - 191.34 - $lane}]
+foreach i [lrange $it 2 3] { put $i [expr {$x0 + $edge}] [expr {$y - [h $i]}] R0; set y [expr {$y - [h $i] - $lane}] }
+set y [expr {$yb + 2 * (191.34 + $lane)}]
+foreach i [concat [pick {u_usb}] [pick {u_image}]] { put $i [expr {$x1 - $edge - [w $i]}] $y MX; set y [expr {$y + [h $i] + $lane}] }

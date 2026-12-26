@@ -285,6 +285,7 @@ int main(int argc, char **argv) {
         else if (a == "--ram-delay") { need(1); ram.delay = atoi(argv[++i]); }
         else if (a == "--no-usb") usb.on = false;
         else if (a == "--trace-usb") usb.trace = true;
+        else if (a[0] == '+') continue;            // for the Verilog side ($value$plusargs)
         else { fprintf(stderr, "g1r1sim: unknown option %s\n", a.c_str()); return 2; }
     }
 

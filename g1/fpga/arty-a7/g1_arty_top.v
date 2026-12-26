@@ -44,6 +44,7 @@ module g1_arty_top #(
     wire        poweroff, reboot, retire;
     wire [31:0] gpio_out, dbg_pc;
 
+    wire bb_pwr;
     aurora_g1_soc #(.BOOTROM_FILE("bootrom.hex"), .TICK_DIV(50)) u_soc (
         .clk(clk), .rst_n(rst_n),
         .mem_req(mem_req), .mem_addr(mem_addr), .mem_we(mem_we), .mem_be(mem_be),
@@ -53,6 +54,9 @@ module g1_arty_top #(
         .poweroff(poweroff), .reboot(reboot), .sys_code(code),
         .gpio_out(gpio_out), .gpio_in({28'd0, sw}),
         .i2s_bclk(), .i2s_lrclk(), .i2s_sdo(), .pdm_clk(), .pdm_dat(1'b0),
+        // no radio on this board: the 5G receiver sees silence, the slot supply is always good
+        .rf_valid(1'b0), .rf_i(12'sd0), .rf_q(12'sd0),
+        .bb_pwr_req(bb_pwr), .bb_pwr_good(bb_pwr), .bb_clk_en(), .bb_rst_n(), .bb_iso(),
         .dbg_retire(retire), .dbg_pc(dbg_pc)
     );
 

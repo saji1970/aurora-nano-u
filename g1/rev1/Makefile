@@ -17,12 +17,12 @@ THREADS ?= 1
 HOSTCXX := $(shell command -v clang++ || echo g++)
 
 RTL := $(addprefix rtl/,g1r1_cpu.sv g1r1_axi_bridge.sv g1r1_mem_arb.sv g1r1_plic.sv g1r1_display.sv \
-         g1r1_camera.sv g1r1_spi.sv g1r1_bootrom.sv g1r1_uart16550.v g1r1_usb.sv g1r1_emmc.sv g1r1_hyperram.sv g1r1_panel.sv g1r1_image.sv g1r1_jpeg_huff.sv aurora_g1r1_soc.sv) \
+         g1r1_camera.sv g1r1_spi.sv g1r1_bootrom.sv g1r1_uart16550.v g1r1_usb.sv g1r1_emmc.sv g1r1_hyperram.sv g1r1_panel.sv g1r1_ram.sv g1r1_image.sv g1r1_jpeg_huff.sv aurora_g1r1_soc.sv) \
        $(addprefix $(R0)/,bus/g1_bus_decoder.v periph/g1_clint.v periph/g1_syscon.v \
          periph/g1_audio.v npu/g1_npu.v gpu/g1_gpu_slot.v) ../../rtl/an_mv_engine.v $(USBV)
 SIM := sim/g1r1_mem_dpi.sv sim/g1r1_sim_top.sv
 
-.PHONY: sim image-test sim-fast test pins bootsrc linux boot fpga-size print-rtl clean
+.PHONY: sim image-test sim-fast test test-ihp pins bootsrc linux emulator boot fpga-size print-rtl clean
 sim: $(B)/g1r1sim $(B)/bootrom.hex
 sim-fast: $(B)/g1r1sim-fast $(B)/bootrom.hex
 
@@ -47,6 +47,23 @@ $(B)/g1r1sim $(B)/g1r1sim-fast: $(B)/cva6.f $(RTL) $(SIM) sim/g1r1_tb.cpp sim/g1
 	  $(CVA6)/verilator_config.vlt -f $(B)/cva6.f $(RTL) $(SIM) $(CURDIR)/sim/g1r1_tb.cpp > $@.log 2>&1 \
 	  || { grep -E 'rror' $@.log | head -30; exit 1; }
 
+# The chip as it goes into the 130 nm layout: IHP's own models of the SRAM blocks
+IHP_PDK ?= $(SRC)/pdk/ihp
+IHPMEM  := $(IHP_PDK)/ihp-sg13g2/libs.ref/sg13g2_sram/verilog
+$(B)/layout/rtl.txt: $(B)/cva6.f $(B)/bootrom.hex $(RTL) layout/files.sh layout/rtl.py layout/ihp130_sram.sv
+	layout/files.sh
+$(B)/g1r1sim-ihp: $(B)/layout/rtl.txt $(SIM)
+	verilator --cc --exe --build -j 4 -O3 --no-timing --x-assign fast --x-initial fast --noassert \
+	  -Wno-fatal -Wno-lint -Wno-style -Wno-UNOPTFLAT -Wno-BLKANDNBLK -Wno-MULTIDRIVEN \
+	  --top-module g1r1_sim_top --Mdir $@.obj -o ../$(@F) -CFLAGS -march=native -DAURORA_IHP130_SRAM -DFUNCTIONAL \
+	  -CFLAGS "$(shell pkg-config --cflags slirp)" -LDFLAGS "$(shell pkg-config --libs slirp)" \
+	  $(if $(findstring clang,$(HOSTCXX)),--compiler clang) -MAKEFLAGS "CXX=$(HOSTCXX) LINK=$(HOSTCXX) OPT_FAST=-O3 OPT_SLOW=-O1" \
+	  $(CVA6)/verilator_config.vlt -f $(B)/layout/cva6.f $(shell cat $(B)/layout/rtl.txt 2>/dev/null) \
+	  $(wildcard $(IHPMEM)/RM_IHPSG13_*_bm_bist.v) $(IHPMEM)/RM_IHPSG13_1P_core_behavioral_bm_bist.v $(IHPMEM)/RM_IHPSG13_2P_core_behavioral_bm_bist_ideal.v \
+	  $(SIM) $(CURDIR)/sim/g1r1_tb.cpp > $@.log 2>&1 || { grep -E 'rror' $@.log | head -30; exit 1; }
+test-ihp: $(B)/g1r1sim-ihp $(B)/tests.bin
+	cd $(B) && ./g1r1sim-ihp --strap 2 --load 0x80000000 tests.bin --emmc-blank 1024 --ppm test- --max-cycles 60000000
+
 $(B)/bootrom.hex: sw/bootrom/start.S sw/bootrom/bootrom.c sw/bootrom/bootrom.ld sw/g1r1.h sw/emmc.h sw/panel.h
 	@mkdir -p $(B)
 	$(CROSS)gcc $(MARCH) -Os -ffreestanding -fno-builtin -nostdlib -T sw/bootrom/bootrom.ld -o $(B)/bootrom.elf \
@@ -59,6 +76,11 @@ $(B)/tests.bin: sw/baremetal/start.S sw/baremetal/tests.c sw/baremetal/link.ld s
 	$(CROSS)gcc $(MARCH) -O2 -ffreestanding -fno-builtin -nostdlib -T sw/baremetal/link.ld -o $(B)/tests.elf \
 	  sw/baremetal/start.S sw/baremetal/tests.c -lgcc
 	$(CROSS)objcopy -O binary $(B)/tests.elf $@
+# one of three parts of the tests: 1, 2 or 4
+$(B)/tests-%.bin: $(B)/tests.bin
+	$(CROSS)gcc $(MARCH) -O2 -DPARTS=$* -ffreestanding -fno-builtin -nostdlib -T sw/baremetal/link.ld -o $(B)/tests-$*.elf \
+	  sw/baremetal/start.S sw/baremetal/tests.c -lgcc
+	$(CROSS)objcopy -O binary $(B)/tests-$*.elf $@
 
 # package and pin map: docs/pins.csv against the design
 pins:
@@ -67,9 +89,9 @@ pins:
 # image block alone, against Pillow
 image-test: $(B)/image_tb
 	python3 tools/image_test.py
-$(B)/image_tb: rtl/g1r1_image.sv rtl/g1r1_jpeg_huff.sv sim/image_tb.cpp sw/jpeg.h
+$(B)/image_tb: rtl/g1r1_image.sv rtl/g1r1_ram.sv rtl/g1r1_jpeg_huff.sv sim/image_tb.cpp sw/jpeg.h
 	verilator --cc --exe --build -j 4 -O3 --x-assign unique --x-initial unique -Wno-fatal -Wno-lint --top-module g1r1_image --Mdir $(B)/image_tb.obj \
-	  -o ../image_tb rtl/g1r1_image.sv rtl/g1r1_jpeg_huff.sv $(CURDIR)/sim/image_tb.cpp > $(B)/image_tb.log 2>&1 || { grep -E 'rror' $(B)/image_tb.log | head -30; exit 1; }
+	  -o ../image_tb rtl/g1r1_image.sv rtl/g1r1_ram.sv rtl/g1r1_jpeg_huff.sv $(CURDIR)/sim/image_tb.cpp > $(B)/image_tb.log 2>&1 || { grep -E 'rror' $(B)/image_tb.log | head -30; exit 1; }
 
 test: sim $(B)/tests.bin
 	cd $(B) && ./g1r1sim --strap 2 --load 0x80000000 tests.bin --emmc-blank 1024 --ppm test- --max-cycles 60000000
@@ -93,6 +115,10 @@ boot: sim
 	python3 tools/command_centre.py --dir $(B)/command-centre --say "Unit 2 is at the north gate." & c=$$!; \
 	(cd $(B) && ./g1r1sim --emmc emmc.img --ppm screen --max-cycles 1000000000 \
 	  --shot-after "Linux version" --script "aurora> " $(SESSION)); r=$$?; kill $$c; exit $$r
+
+# Aurora OS for QEMU, in build/emulator/aurora-os
+emulator:
+	sw/emulator/build.sh
 
 # needs Yosys with the slang front end, see syn/fpga.sh
 fpga-size: $(B)/cva6.f $(B)/bootrom.hex
