@@ -10,6 +10,7 @@ foreach m {1P_512x64 1P_256x48 1P_2048x64 1P_64x64 2P_512x32 2P_512x8 2P_256x8 2
     read_liberty $pdk/sg13g2_sram/lib/RM_IHPSG13_${m}_c2_bm_bist_$ram.lib
 }
 read_liberty $pdk/sg13g2_io/lib/sg13g2_io_[dict get {slow slow_1p08V_3p0V_125C typ typ_1p2V_3p3V_25C fast fast_1p32V_3p6V_m40C} $c].lib
+sta::set_crpr_enabled 0   ;# see clock_ends.tcl
 read_db $::env(ODB)
 read_sdc $::env(SDC)
 if {[info exists ::env(SPEF)]} { read_spef $::env(SPEF) } else {

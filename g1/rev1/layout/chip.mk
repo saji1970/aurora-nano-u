@@ -13,3 +13,4 @@ export CORE_AREA        = 365.76 366.66 5316.00 5318.46
 # The library files of the pads say what they do, so the logic translation used output
 # pads as strong buffers in the middle of the CPU. Only the pads we place ourselves count.
 export DONT_USE_CELLS  += sg13g2_IOPad*
+export PRE_CTS_TCL      = $(REV1)/layout/clock_ends.tcl
