@@ -7,8 +7,10 @@ Checks: every body inside the board edge, no courtyard overlaps on a side, and f
 within the depth of the slim arm.
 """
 import json
+import os
 import sys
 import pcbnew
+sys.path.insert(0, os.getcwd())              # parts.py and circuit.py come from the folder this is run in
 from parts import *
 import circuit as C
 
@@ -40,8 +42,13 @@ def shape(owner, layer, x0, y0, x1, y1, w):
     return s
 
 
-(nx0, nx1, ny, nh), = NOTCH.values()
-outline = [(0, 0), (bw, 0), (bw, bh), (nx1, bh), (nx1, ny), (nx0, ny), (nx0, bh), (0, bh)]
+outline = [(0, 0), (bw, 0), (bw, bh), (0, bh)]
+boxes = []                                   # (ref, side, courtyard, body, height)
+if NOTCH:
+    (nx0, nx1, ny, nh), = NOTCH.values()
+    outline[3:3] = [(nx1, bh), (nx1, ny), (nx0, ny), (nx0, bh)]
+    notch = [nx0 - 0.3, ny, nx1 + 0.3, bh + 0.3]
+    boxes.append(("J3 notch", "F", notch, notch, nh))
 for (x0, y0), (x1, y1) in zip(outline, outline[1:] + outline[:1]):
     s = pcbnew.PCB_SHAPE(board, pcbnew.SHAPE_T_SEGMENT)
     s.SetStart(pcbnew.VECTOR2I(mm(OFF + x0), mm(OFF + y0)))
@@ -49,8 +56,6 @@ for (x0, y0), (x1, y1) in zip(outline, outline[1:] + outline[:1]):
     s.SetLayer(pcbnew.Edge_Cuts)
     s.SetWidth(mm(0.1))
     board.Add(s)
-notch = [nx0 - 0.3, ny, nx1 + 0.3, bh + 0.3]
-boxes = [("J3 notch", "F", notch, notch, nh)]          # (ref, side, courtyard, body, height)
 
 
 def rect(bb):
@@ -66,6 +71,7 @@ def pad(f, number, x, y, w, h):
     p.SetLayerSet(pcbnew.PAD.SMDMask())
     f.Add(p)
     p.SetFPRelativePosition(pcbnew.VECTOR2I(mm(x), mm(y)))
+    return p
 
 
 def modem_pads(f):
@@ -87,12 +93,30 @@ def modem_pads(f):
         pad(f, n, -0.9 + 1.8 * (i % 2), -1.8 + 1.8 * (i // 2), 1.3, 1.3)
 
 
+def bridge_pads(f):
+    """Toshiba TC358746AXBG: 9 x 9 balls, 0.4 mm apart, the middle 3 x 3 empty. The outer ring leaves on the surface.
+    The balls behind it get a filled via in the pad, because a 0.4 mm grid has no room for a via beside it."""
+    for i, row in enumerate("ABCDEFGHJ"):
+        for n in range(1, 10):
+            if 4 <= n <= 6 and row in "DEF":
+                continue
+            p = pad(f, row + str(n), (n - 5) * 0.4, (i - 4) * 0.4, 0.25, 0.25)
+            p.SetShape(pcbnew.PAD_SHAPE_CIRCLE)
+            if not MICRO and row not in "AJ" and n not in (1, 9):
+                p.SetAttribute(pcbnew.PAD_ATTRIB_PTH)
+                p.SetSize(pcbnew.VECTOR2I(mm(0.3), mm(0.3)))
+                p.SetDrillSize(pcbnew.VECTOR2I(mm(0.1), mm(0.1)))
+                p.SetLayerSet(pcbnew.LSET.AllCuMask())
+
+
 def own(name):
     f = pcbnew.FOOTPRINT(board)
     f.SetFPID(pcbnew.LIB_ID("Aurora", name.replace(" ", "_")))
     f.SetAttributes(pcbnew.FP_SMD)
     if name == "modem":
         modem_pads(f)
+    elif name == "camera bridge":
+        bridge_pads(f)
     elif name == "test pad":
         pad(f, 1, 0, 0, 0.7, 0.7)
         f.Pads()[0].SetShape(pcbnew.PAD_SHAPE_CIRCLE)
@@ -102,19 +126,23 @@ def own(name):
     return f
 
 
+removed = []
+
+
 def make(ref, lib, fp, height, side, x, y, rot, value, outline=None, pins=None):
     f = own(fp) if lib == "own" else pcbnew.FootprintLoad(L + lib + ".pretty", fp)
-    for g in list(f.GraphicalItems()):       # the board outline is drawn once, above
-        if g.GetLayer() == pcbnew.Edge_Cuts or outline:
-            f.Remove(g)
-    if outline:
-        bx, by, m = outline
-        shape(f, pcbnew.F_Fab, -bx / 2, -by / 2, bx / 2, by / 2, 0.1)
-        shape(f, pcbnew.F_CrtYd, -bx / 2 - m, -by / 2 - m, bx / 2 + m, by / 2 + m, 0.05)
     f.SetReference(ref)
     f.SetValue(value)
     f.Reference().SetVisible(False)
     f.Value().SetVisible(False)
+    for g in list(f.GraphicalItems()):       # the board outline is drawn once, above
+        if g.GetLayer() == pcbnew.Edge_Cuts or outline:
+            f.Remove(g)
+            removed.append(g)                # KiCad crashes if Python cleans these up
+    if outline:
+        bx, by, m = outline
+        shape(f, pcbnew.F_Fab, -bx / 2, -by / 2, bx / 2, by / 2, 0.1)
+        shape(f, pcbnew.F_CrtYd, -bx / 2 - m, -by / 2 - m, bx / 2 + m, by / 2 + m, 0.05)
     if ref == "U4":                          # unconnected balls between the used ones get no pad, so tracks can pass
         for p in list(f.Pads()):
             if p.GetNumber() not in pins and int(p.GetNumber()[1:]) < 11:
@@ -124,16 +152,21 @@ def make(ref, lib, fp, height, side, x, y, rot, value, outline=None, pins=None):
     f.SetOrientationDegrees(rot)
     if side == "B":
         f.Flip(f.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
-    if ref in ("J1", "J2"):                  # signal pads by position: left column, then right column, top to bottom
-        rows = C.J1_ROWS if ref == "J1" else C.J2_ROWS
-        ps = sorted((p for p in f.Pads() if p.GetNumber().isdigit()), key=lambda p: (p.GetPosition().x > f.GetPosition().x, p.GetPosition().y))
+    if ref in C.ROWS:                        # signal pads by position: left column, then right column, top to bottom
+        rows = C.ROWS[ref]
+        lying = rot % 180 == 0               # a lying connector has a top and a bottom row instead
+        at = lambda p: (p.GetPosition().y, p.GetPosition().x) if lying else (p.GetPosition().x, p.GetPosition().y)
+        middle = f.GetPosition().y if lying else f.GetPosition().x
+        ps = sorted((p for p in f.Pads() if p.GetNumber().isdigit()), key=lambda p: (at(p)[0] > middle, at(p)[1]))
         assert len(ps) == len(rows[0]) + len(rows[1]), (ref, len(ps))
         pins = {p.GetNumber(): n for p, n in zip(ps, rows[0] + rows[1])}
         pins["MP"] = "GND"
     found = set()
     for p in f.Pads():
         n = (pins or {}).get(p.GetNumber())
-        if n:
+        if n == "NC":                        # left open on purpose
+            found.add(p.GetNumber())
+        elif n:
             p.SetNet(net(n))
             found.add(p.GetNumber())
     lost = set(pins or {}) - found - {"MP"}
@@ -170,8 +203,10 @@ for ref, (lib, fp, h, side, x, y, rot, what) in PARTS.items():
             boxes.append((ref + " leg", "F" if side == "B" else "B", r, r, 0.4))
 
 # small parts and test pads: the nearest free spot to the pin they serve
-SIZE = {"0402": ("Capacitor_SMD", "C_0402_1005Metric", 0.55, (1.9, 1.0)), "1206": ("Capacitor_SMD", "C_1206_3216Metric", 1.6, (4.7, 2.4)),
+SIZE = {"0201": ("Capacitor_SMD", "C_0201_0603Metric", 0.35, (1.35, 0.7)), "0402": ("Capacitor_SMD", "C_0402_1005Metric", 0.55, (1.9, 1.0)), "1206": ("Capacitor_SMD", "C_1206_3216Metric", 1.6, (4.7, 2.4)),
         "test": ("own", "test pad", 0.0, (0.9, 0.9))}
+for kind, room in ROOM.items():               # parts.py may pack them closer than the library's outlines
+    SIZE[kind] = (*SIZE[kind][:3], room)
 jobs = [(v, s, {"1": a, "2": b}, near, side) for v, s, a, b, near, side in C.SMALL] + [("test point " + n, "test", {"1": n}, near, "B") for n, near in C.TEST.items()]
 jobs.sort(key=lambda j: j[1] != "1206")       # the big ones first
 missing = []
@@ -185,23 +220,26 @@ for value, kind, pins, near, side in jobs:
         for yi in range(5, int(bh * 10) - 4):
             x, y = xi / 10, yi / 10
             d = abs(x - cx) + abs(y - cyy)
-            if d > 16 or (best and d >= best[0]):
+            if d > REACH or (best and d >= best[0]):
                 continue
             for rot in (0, 90):
                 w, hh = size if rot == 0 else size[::-1]
                 box = [x - w / 2, y - hh / 2, x + w / 2, y + hh / 2]
-                if box[0] < 0.4 or box[1] < 0.4 or box[2] > bw - 0.4 or box[3] > bh - 0.4 or any(b[1] == side and hit(box, b[2]) for b in boxes):
+                if box[0] < 0.4 or box[1] < 0.4 or box[2] > bw - 0.4 or box[3] > bh - 0.4:
                     continue
-                best = (d, x, y, rot, box)
+                face = [s for s in side if not any(b[1] == s and hit(box, b[2]) for b in boxes)]      # "FB": either side
+                if not face:
+                    continue
+                best = (d, x, y, rot, box, face[0])
                 break
     if not best:
         missing.append(value + " at " + near)
         continue
-    d, x, y, rot, box = best
+    d, x, y, rot, box, side = best
     pre = "TP" if kind == "test" else "R" if value[-1] in "kR" else "C"
     count[pre] = count.get(pre, 0) + 1
     ref = pre + str(count[pre])
-    _, cy, body = make(ref, lib, fp, h, side, x, y, rot, value, (0.7, 0.7, 0.1) if kind == "test" else None, pins)
+    _, cy, body = make(ref, lib, fp, h, side, x, y, rot, value, (0.7, 0.7, 0.1) if kind == "test" else TIGHT.get(kind), pins)
     boxes.append((ref, side, box, body, h))
     if d > 5:
         far.append("%s (%s) is %.1f mm from %s" % (ref, value, d, near))
@@ -213,21 +251,23 @@ for i, a in enumerate(boxes):
     if not a[0].startswith("J3") and not a[0].startswith("SW") and (b[0] < 0 or b[1] < 0 or b[2] > bw or b[3] > bh):
         problems.append("%s reaches over the board edge: %s" % (a[0], b))
     for c in boxes[i + 1:]:
-        if a[1] == c[1] and hit(a[2], c[2], 0.01) and not (a[0][:2] == "J3" == c[0][:2]):
+        if a[1] == c[1] and a[0] != c[0] and hit(a[2], c[2], 0.01) and not (a[0][:2] == "J3" == c[0][:2]):
             if a[0] in placed and c[0] in placed and not placed[a[0]].Collide(placed[c[0]], 0):
                 continue
             problems.append("%s and %s overlap" % (a[0], c[0]))
 # The board is flat, so what counts is the tallest part on each side, wherever they are.
 tall = {s: max((b[4], b[0]) for b in boxes if b[1] == s) for s in "FB"}
 depth = round(tall["F"][0] + bt + tall["B"][0], 2)
-if depth > ARM_DEPTH - MIN_AIR:
+if NAME != "aurora-glasses-main":
+    problems += ["%s is too tall for side %s" % (t[1], s) for s, t in tall.items() if t[0] > MAX_HEIGHT[s]]
+elif depth > ARM_DEPTH - MIN_AIR:
     problems.append("%.2f mm thick with parts: too much for the arm" % depth)
 used = {s: sum((b[2][2] - b[2][0]) * (b[2][3] - b[2][1]) for b in boxes if b[1] == s) / (bw * bh) for s in "FB"}
 
-board.Save("aurora-glasses-main.kicad_pcb")
+board.Save(NAME + ".kicad_pcb")
 json.dump(dict(board=BOARD, boxes=boxes, tall=tall, depth=depth, used=used, problems=problems), open("placement.json", "w"), indent=1)
 print("parts %d, area used: outer side %.0f %%, head side %.0f %%" % (sum(' ' not in b[0] for b in boxes), used["F"] * 100, used["B"] * 100))
-print("%.1f mm thick with parts (tallest: %s outside, %s on the head side); the slim arm has %.1f mm" % (depth, tall["F"][1], tall["B"][1], ARM_DEPTH))
+print("%.1f mm thick with parts (tallest: %s outside, %s on the head side)" % (depth, tall["F"][1], tall["B"][1]))
 print("PROBLEMS:" if problems else "FITS: nothing overlaps, nothing over the edge, depth OK")
 for p in problems:
     print("  -", p)

@@ -1,6 +1,6 @@
 # Swapping our chip for a Qualcomm one
 
-**Goal:** change the chip later by unplugging one small card and plugging in another. **Result: on paper it fits the slim arm.** The wired board in this folder has our chip soldered on, so it has to be redrawn for this. This page is a size study, with no circuit yet.
+**Goal:** change the chip later by unplugging one small card and plugging in another. **Result: on paper it fits the slim arm.** The wired board in this folder has our chip soldered on, so it has to be redrawn for this. This page is the size study. Our own card is already drawn and wired as a trial: [glasses-chip-card](../glasses-chip-card/README.md).
 
 ![Card layout to scale](card.png)
 
@@ -49,11 +49,11 @@ Two links on the card, read through the plug:
 
 ## Heat (estimate)
 
-An arm of this size can shed about 1 W for a 20 °C rise, counting both faces and ordinary room air. Our chip is guessed at 0.4 W. Beacon publishes no power figure for the module. Live video over LTE is already near 3 W in the worst case, so it must run in short bursts with either card.
+An arm of this size can shed about 1 W for a 20 °C rise, counting both faces and ordinary room air. Our chip is estimated at 0.25 W. Beacon publishes no power figure for the module. Live video over LTE is already near 3 W in the worst case, so it must run in short bursts with either card.
 
 ## Open points
 
 1. **Beacon's pin list, plug type, supply range and power use.** They are behind a login on [its support site](https://support.beaconembedded.com/). The board can't be wired without the pin list.
 2. The plugs look like 2 × 100 pins, 0.4 mm apart (from the photo and DigiKey's "200"). If they are Hirose DF40, they are rated for only 30 plug-ins: fine for changing a chip, not for daily swapping.
-3. Our card is very full. Its wiring has not been tried.
+3. Our card is very full, but it can be wired: see [glasses-chip-card](../glasses-chip-card/README.md). It needs phone-style laser holes, which cost more.
 4. The Snapdragon module has no LTE of its own that we know of, so it uses the board's modem.

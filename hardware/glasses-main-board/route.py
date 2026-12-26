@@ -1,6 +1,7 @@
 """Planes, design rules and tracks.
 
     ./run.sh python3 route.py export      planes + rules, writes route/board.dsn for Freerouting
+    ./run.sh python3 route.py pads        planes + rules, writes route/copper.txt for weave.cpp (boards with laser holes)
     ./run.sh python3 route.py import      reads route/board.ses, cleans up, writes route/copper.txt for close.cpp
     ./run.sh python3 route.py finish      reads route/closed.txt, widens the supplies, fills the planes, saves the board
 
@@ -12,21 +13,26 @@ import os
 import re
 import sys
 import pcbnew
-import circuit as C
-from parts import BOARD, NOTCH
+sys.path.insert(0, os.getcwd())                       # parts.py and circuit.py come from the folder this is run in
+import circuit as C                                   # noqa: E402
+from parts import BOARD, NOTCH, NAME, CORE, POURS, HOLE_GAP, MICRO     # noqa: E402
 
 mm = pcbnew.FromMM
 OFF = 50.0
-PCB = "aurora-glasses-main.kicad_pcb"
+PCB = NAME + ".kicad_pcb"
 bw, bh, _ = BOARD
 TRACK, GAP, WIDE = 0.09, 0.09, 0.09
 VIA, DRILL = 0.25, float(os.environ.get("DRILL", "0.1"))
-HOLE_GAP = 0.2                              # factory limit from a via's hole to any other copper
 KEEP = round(DRILL + 2 * (HOLE_GAP - GAP), 2)   # the router only knows pad sizes, so it sees a via wide enough for that
 EDGE = 0.25
 LAYERS = int(os.environ.get("LAYERS", "10"))
 # plane layers by copper layer number: ground, ground, +1V8, battery and +1V2
 GND1, GND2, RAIL, BATT = {8: ("In1.Cu", "In6.Cu", "In3.Cu", "In4.Cu"), 10: ("In1.Cu", "In8.Cu", "In4.Cu", "In5.Cu"), 12: ("In1.Cu", "In10.Cu", "In4.Cu", "In7.Cu")}[LAYERS]
+
+# With MICRO there is no via through the whole board, and weave.cpp routes instead of Freerouting. Laser holes join layers 1-2 and 9-10, buried holes join 2 to 9, so
+# parts on the two faces no longer block each other. The outer inside layers then carry signals and the grounds move in.
+if MICRO:
+    GND1, GND2, RAIL, BATT = "In2.Cu", "In7.Cu", "In4.Cu", "In5.Cu"
 
 
 def write_project(via=VIA):
@@ -34,19 +40,18 @@ def write_project(via=VIA):
         "board": {"design_settings": {"rules": {
             "min_clearance": GAP, "min_track_width": TRACK, "min_via_diameter": VIA, "min_through_hole_diameter": DRILL,
             "min_copper_edge_clearance": EDGE, "min_hole_clearance": HOLE_GAP, "min_hole_to_hole": 0.2, "min_via_annular_width": 0.05}}},
-        "meta": {"filename": "aurora-glasses-main.kicad_pro", "version": 3},
+        "meta": {"filename": NAME + ".kicad_pro", "version": 3},
         "net_settings": {"meta": {"version": 4}, "classes": [
             {"name": "Default", "clearance": GAP, "track_width": TRACK, "via_diameter": via, "via_drill": DRILL, "priority": 2147483647}]},
-    }, open("aurora-glasses-main.kicad_pro", "w"), indent=1)
+    }, open(NAME + ".kicad_pro", "w"), indent=1)
 
 
 def outline(g):
     """The board edge pulled in by g, around the USB-C notch."""
+    if not NOTCH:
+        return [(g, g), (bw - g, g), (bw - g, bh - g), (g, bh - g)]
     (x0, x1, y, _), = NOTCH.values()
     return [(g, g), (bw - g, g), (bw - g, bh - g), (x1 + g, bh - g), (x1 + g, y - g), (x0 - g, y - g), (x0 - g, bh - g), (g, bh - g)]
-
-
-CORE = (6.2, 3.6, 19.3, 13.6)               # the +1V2 island
 
 
 def around_core(g):
@@ -80,6 +85,9 @@ def add_planes(board):
     zone(board, "GND", cu(GND1), full)
     zone(board, "GND", cu(GND2), full)
     zone(board, "+1V8", cu(RAIL), full)
+    if not CORE:                                      # no battery on this board: the whole layer is +1V2
+        zone(board, "+1V2", cu(BATT), full)
+        return
     x0, y0, x1, y1 = CORE
     zone(board, "+1V2", cu(BATT), [(x0, y0), (x1, y0), (x1, y1), (x0, y1)])
     zone(board, "VBAT", cu(BATT), full)          # drawn whole; the island has priority when the planes are filled
@@ -116,8 +124,8 @@ def write_copper(board):
         if p.GetNetCode() > 0:
             pads.setdefault(p.GetNetname(), []).append(p)
     names = [""] + sorted(pads)
-    fixed = {"", "GND", "+1V8", "+1V2", "VBAT", "SW_1V8", "SW_3V0", "SW_1V2"}
-    (x0, x1, y, _), = NOTCH.values()
+    fixed = {"", *C.FIXED}
+    (x0, x1, y, _), = NOTCH.values() or [(-9, -9, 99, 0)]
     out = ["board %s %s %s %s %s %s %s %s %s %s %s %d" % (bw, bh, x0, x1, y, EDGE, TRACK, GAP, VIA, DRILL, HOLE_GAP, len(layers))]
     broken = []
     for n in names:
@@ -156,6 +164,13 @@ def read_closed(board):
             t.SetPosition(at[0])
             t.SetWidth(mm(VIA))
             t.SetDrill(mm(DRILL))
+            if MICRO:
+                ends = [layers[i] for i in range(len(layers)) if int(v[0]) >> i & 1]
+                laser = len(ends) == 2
+                t.SetViaType(pcbnew.VIATYPE_MICROVIA if laser else pcbnew.VIATYPE_BURIED)
+                t.SetLayerPair(ends[0], ends[-1])
+                t.SetWidth(mm(0.25 if laser else 0.35))
+                t.SetDrill(mm(0.1 if laser else 0.15))
         else:
             if at[0] == at[1]:
                 continue
@@ -166,6 +181,24 @@ def read_closed(board):
             t.SetLayer(layers[int(v[0]).bit_length() - 1])
         t.SetNet(board.FindNet(net))
         board.Add(t)
+
+
+# A laser hole is held in the middle of its pad, so what counts is the pad's distance to other copper, not the hole's.
+LASER_RULE = """(version 1)
+(rule "laser holes" (condition "A.Type == 'Via' && A.Via_Type == 'Micro'") (constraint hole_clearance (min 0.16mm)))
+"""
+
+
+def pads():
+    """For weave.cpp: planes, rules and the bare pads."""
+    os.makedirs("route", exist_ok=True)
+    write_project()
+    board = pcbnew.LoadBoard(PCB)
+    board.SetCopperLayerCount(LAYERS)
+    add_planes(board)
+    board.Save(PCB)
+    write_copper(board)
+    open(NAME + ".kicad_dru", "w").write(LASER_RULE)
 
 
 def export():
@@ -182,10 +215,11 @@ def export():
     for la in (GND1, GND2, RAIL, BATT):
         text = re.sub(r"\(layer %s\n(\s*)\(type signal\)" % re.escape(la), r"(layer %s\n\1(type power)" % la, text)
     # The router does not know zone priorities: draw the battery plane around the +1V2 island.
-    pts = around_core(0.15)
-    ring = " ".join("%.0f %.0f" % ((OFF + x) * 1000, -(OFF + y) * 1000) for x, y in pts + pts[:1])
-    text, n = re.subn(r"\(plane VBAT \(polygon %s.*?\)\)" % re.escape(BATT), "(plane VBAT (polygon %s 0 %s))" % (BATT, ring), text, flags=re.S)
-    assert n == 1
+    if CORE:
+        pts = around_core(0.15)
+        ring = " ".join("%.0f %.0f" % ((OFF + x) * 1000, -(OFF + y) * 1000) for x, y in pts + pts[:1])
+        text, n = re.subn(r"\(plane VBAT \(polygon %s.*?\)\)" % re.escape(BATT), "(plane VBAT (polygon %s 0 %s))" % (BATT, ring), text, flags=re.S)
+        assert n == 1
     via = re.search(r'"?(Via\[0-\d+\]_\d+:\d+_um)"?', text).group(1)
     # tracks and vias stay clear of the board edge
     e = outline(EDGE)
@@ -251,7 +285,7 @@ def drill_of(item):
 
 def inside(x, y, g):
     """Is a spot (board mm) at least g from the board edge and the notch?"""
-    (x0, x1, y0, _), = NOTCH.values()
+    (x0, x1, y0, _), = NOTCH.values() or [(-9, -9, 99, 0)]
     return g <= x <= bw - g and g <= y <= bh - g and not (x0 - g < x < x1 + g and y > y0 - g)
 
 
@@ -305,13 +339,6 @@ def widen(board, near):
                 grown += 1
                 break
     return grown
-
-
-# Copper areas for the heavy currents (net, x0, y0, x1, y1), on every signal layer
-POURS = [
-    ("VBAT", 53.0, 0.3, 61.7, 16.7), ("VBAT", 0.3, 9.0, 6.0, 13.0), ("VBAT", 39.5, 3.0, 45.0, 6.8),
-    ("VBUS", 24.0, 6.6, 44.0, 10.4), ("+1V2", 16.0, 3.0, 25.0, 9.0), ("VSYS", 33.0, 6.6, 37.5, 8.4),
-]
 
 
 def stitch(board, near, net, x0, y0, x1, y1, step):
@@ -392,7 +419,8 @@ def finish():
             zone(board, net, la, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]).SetAssignedPriority(2 + i)
     fill = pcbnew.ZONE_FILLER(board)
     fill.Fill(board.Zones())
-    print("vias added:", [(n, stitch(board, near, n, *box, 0.15)) for n, *box in POURS], "GND", stitch(board, near, "GND", 0.5, 0.5, bw - 0.5, bh - 0.5, 1.5))
+    if not MICRO:
+        print("vias added:", [(n, stitch(board, near, n, *box, 0.15)) for n, *box in POURS], "GND", stitch(board, near, "GND", 0.5, 0.5, bw - 0.5, bh - 0.5, 1.5))
     fill.Fill(board.Zones())
     board.BuildConnectivity()
     conn = board.GetConnectivity()
@@ -410,4 +438,4 @@ def finish():
           "still open", board.GetConnectivity().GetUnconnectedCount(False))
 
 
-{"export": export, "import": load, "finish": finish}[sys.argv[1]]()
+{"pads": pads, "export": export, "import": load, "finish": finish}[sys.argv[1]]()
