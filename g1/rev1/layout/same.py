@@ -29,7 +29,7 @@ def load(path, spoil=False):
         tie = master.startswith("sg13g2_tie")
         for pin, net in outs:
             if net != "-": driver[net] = master[:12] if tie else f"{name}/{pin}"
-        if not tie and "fill" not in master: cells[name] = (base(master), ins)
+        if not tie and "fill" not in master.lower() and not re.match("bondpad|sg13g2_(Corner|IOPad.*Vdd|IOPad.*Vss)", master): cells[name] = (base(master), ins)
     def root(net):
         flip = False
         while net in through: net, i = through[net]; flip ^= i

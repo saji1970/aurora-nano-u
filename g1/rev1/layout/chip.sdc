@@ -14,7 +14,7 @@ set answers [get_ports {EMMC_CMD EMMC_D* DISP_D0 DISP_D1 DISP_D2 DISP_D3 SD_MISO
 set_input_delay 32 -clock clk $answers
 set_multicycle_path 2 -setup -from $answers
 set_multicycle_path 1 -hold -from $answers
-set_input_delay 2 -clock rwds [get_ports MEM_DQ*]
+source $::env(REV1)/layout/rambus.sdc
 set_input_delay 20 -clock tck [get_ports {JTAG_TMS JTAG_TDI}]
 set_false_path -from [get_ports {RST_N BOOT* KEY_* GPIO* I2C_* CAM_* TOUCH_INT GYRO_INT POWER_INT MODEM_* USB_* CON_RX MIC_DAT DISP_TE JTAG_TRST_N}]
 # These change at most every second clock, together with the clock that goes with them

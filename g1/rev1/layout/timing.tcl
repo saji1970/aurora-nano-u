@@ -67,12 +67,6 @@ if {[get_ports -quiet MEM_CK] ne ""} {
     }
     set late [lindex [arrivals max $dq -from [all_registers -clock_pins]] end]
     puts [format "RAMBUS $c slowest data register seen at a pin at %.2f ns, chosen at %.2f ns" $late [expr {2 * $half + [lindex [arrivals min $dq -rise_from $in] 0]}]]
-    foreach d {max min} {
-        foreach p [find_timing_paths -path_delay $d -from [get_ports {MEM_DQ?}] -group_path_count 500] {
-            set fall [string match "*rx_mem*" [get_property [get_property $p endpoint] full_name]]
-            set s [get_property $p slack]
-            lappend rx($d) [expr {$d eq "max" ? $s - ($fall ? 1 : 2) * $half + 2 - 0.45 : $s - 2 + ($fall ? 0 : $half) - 0.45}]
-        }
-    }
-    puts [format "RAMBUS $c read: spare %.2f ns before the delayed RWDS edge and %.2f ns after it" [lindex [lsort -real $rx(max)] 0] [lindex [lsort -real $rx(min)] 0]]
+    foreach d {max min} { set rx($d) [get_property [lindex [find_timing_paths -path_delay $d -from [get_ports {MEM_DQ?}]] 0] slack] }
+    puts [format "RAMBUS $c read: spare %.2f ns before the delayed RWDS edge and %.2f ns after it" $rx(max) $rx(min)]
 }
