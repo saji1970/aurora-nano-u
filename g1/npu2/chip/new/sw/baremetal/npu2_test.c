@@ -1,0 +1,67 @@
+/* NPU2 inside the full chip, without an OS: camera pictures from test.bin
+ * (tools/make_net.py, loaded at 0x82000000) through the person detector, scores
+ * against TensorFlow Lite. Checks the bus, the memory port, the interrupt and
+ * that a CPU sees results written by the engine. */
+#include "../g1r1.h"
+#include "../netfile.h"
+#include "../shrink.h"
+#define NPU2  0x43040000ul
+#define TEST  0x82000000ul
+#define WORK  0xC3000000ul			/* uncached */
+#define csrr(r) ({ uint64_t v; asm volatile("csrr %0, " #r : "=r"(v)); v; })
+
+static void puts_(const char *s) { while (*s) { if (*s == '\n') uart_putc(UART0, '\r'); uart_putc(UART0, *s++); } }
+static void num(int64_t v)
+{
+	char b[24]; int n = 0;
+	if (v < 0) { uart_putc(UART0, '-'); v = -v; }
+	do b[n++] = '0' + v % 10; while (v /= 10);
+	while (n) uart_putc(UART0, b[--n]);
+}
+static volatile unsigned irqs, wrong_irq;
+uint64_t trap(uint64_t cause, uint64_t epc)
+{
+	if (cause != (1ull << 63 | 11)) { puts_("trap\n"); R32(SYSCON) = 0xFA01; for (;;) ; }
+	uint32_t n = R32(PLIC + 0x200004);
+	if (n == 13) { irqs++; R32(NPU2) = 0; } else wrong_irq++;
+	R32(PLIC + 0x200004) = n;
+	return epc;
+}
+
+int main(void)
+{
+	const uint32_t *t = (void *)TEST;
+	const struct netfile *n = (void *)(TEST + 4096);
+	const uint64_t *image = (void *)(n + 1);
+	volatile uint64_t *w = (void *)WORK;
+	static uint16_t small[96 * 96];
+	int fails = 0;
+
+	uart_init(UART0, 115200);
+	puts_("NPU2 id "); num(R32(NPU2 + 0x14) == 0x4E505532); puts_("\n");
+	for (uint32_t i = 0; i < n->image_bytes / 8; i++) w[i] = image[i];
+	for (uint32_t i = 0; ; i += 8) { if ((w[i] & 15) == 0) break; w[i + 4] += WORK; }
+	R32(PLIC + 4 * 13) = 1; R32(PLIC + 0x2000) = 1u << 13; R32(PLIC + 0x200000) = 0;
+	asm volatile("csrs mie, %0; csrsi mstatus, 8" :: "r"(1ul << 11));
+	for (uint32_t p = 0; p < t[0]; p++) {
+		const uint16_t *px = (void *)(TEST + t[1] + p * 320 * 240 * 2);
+		const int32_t *want = (void *)&t[2 + 2 * p];
+		uint64_t t0 = csrr(mcycle);
+		shrink_96(px, small);
+		uint64_t t1 = csrr(mcycle);
+		for (int i = 0; i < 96 * 96 / 4; i++) w[n->in_offset / 8 + i] = ((uint64_t *)small)[i];
+		w[n->out_offset / 8] = 0;
+		unsigned before = irqs;
+		R32(NPU2 + 8) = WORK; R32(NPU2) = 3;
+		for (uint64_t s = csrr(mcycle); irqs == before; ) if (csrr(mcycle) - s > 2000000) { puts_("no interrupt\n"); fails++; break; }
+		uint64_t o = w[n->out_offset / 8];
+		int no = (int8_t)o, yes = (int8_t)(o >> 8), ok = no == want[0] && yes == want[1] && R32(NPU2 + 4) == 2;
+		fails += !ok;
+		puts_(yes > no ? "person     " : "no person  "); num(no); puts_(" "); num(yes); puts_(ok ? "  same as TensorFlow Lite, " : "  WRONG, ");
+		num(R32(NPU2 + 0xC)); puts_(" clocks, shrink "); num(t1 - t0); puts_("\n");
+	}
+	fails += wrong_irq + (irqs != t[0]);
+	puts_(fails ? "FAIL\n" : "PASS\n");
+	R32(SYSCON) = fails ? 0xFA01 : 0x3333;
+	for (;;) ;
+}
