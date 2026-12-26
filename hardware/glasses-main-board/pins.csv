@@ -1,6 +1,6 @@
 ball,x_mm,y_mm,name,direction,supply,connects_to,state,rtl_port,note
-A1,-6.0,-6.0,DISP_SCK,O,VDDIO_FRONT,projector QSPI clock,to build,,the design puts out parallel RGB; the QSPI port is not written
-A2,-5.2,-6.0,DISP_CS_N,O,VDDIO_FRONT,projector QSPI select,to build,,the design puts out parallel RGB; the QSPI port is not written
+A1,-6.0,-6.0,DISP_SCK,O,VDDIO_FRONT,projector QSPI clock,in the design,disp_sck,
+A2,-5.2,-6.0,DISP_CS_N,O,VDDIO_FRONT,projector QSPI select,in the design,disp_cs_n,
 A3,-4.4,-6.0,KEY_POWER_N,I,VDDIO_SYS,"button to ground, pull-up",partly,gpio_in[2],no interrupt and no Linux key driver yet
 A4,-3.6,-6.0,KEY_VOL_DOWN_N,I,VDDIO_SYS,"button to ground, pull-up",partly,gpio_in[4],no interrupt and no Linux key driver yet
 A5,-2.8,-6.0,KEY_BACK_N,I,VDDIO_SYS,"button to ground, pull-up",partly,gpio_in[6],no interrupt and no Linux key driver yet
@@ -13,10 +13,10 @@ A11,2.0,-6.0,JTAG_TDI,I,VDDIO_SYS,test point,to build,,the CPU's debug input is 
 A12,2.8,-6.0,JTAG_TRST_N,I,VDDIO_SYS,test point,to build,,the CPU's debug input is tied off today
 A13,3.6,-6.0,RST_N,I,VDDIO_SYS,reset from the power chip,in the design,rst_n,
 A14,4.4,-6.0,CLK48,I,VDDIO_SYS,"48 MHz oscillator, 500 ppm or better",partly,clk usb_clk,"one clock for chip and USB, so no PLL; the design is tested at 50 MHz"
-A15,5.2,-6.0,MEM_CS0_N,O,VDDIO_MEM,RAM 1 CS#,to build,,controller for the RAM chips is not written
-A16,6.0,-6.0,MEM_RST_N,O,VDDIO_MEM,RAM 1 and 2 RESET#,to build,,controller for the RAM chips is not written
-B1,-6.0,-5.2,DISP_D0,IO,VDDIO_FRONT,projector QSPI data 0,to build,,the design puts out parallel RGB; the QSPI port is not written
-B2,-5.2,-5.2,DISP_D1,IO,VDDIO_FRONT,projector QSPI data 1,to build,,the design puts out parallel RGB; the QSPI port is not written
+A15,5.2,-6.0,MEM_CS0_N,O,VDDIO_MEM,RAM 1 CS#,in the design,ram_cs_n[0],
+A16,6.0,-6.0,MEM_RST_N,O,VDDIO_MEM,RAM 1 and 2 RESET#,in the design,ram_rst_n,
+B1,-6.0,-5.2,DISP_D0,IO,VDDIO_FRONT,projector QSPI data 0,in the design,disp_d_o[0] disp_d_oe[0] disp_d_i[0],
+B2,-5.2,-5.2,DISP_D1,IO,VDDIO_FRONT,projector QSPI data 1,in the design,disp_d_o[1] disp_d_oe[1] disp_d_i[1],
 B3,-4.4,-5.2,KEY_VOL_UP_N,I,VDDIO_SYS,"button to ground, pull-up",partly,gpio_in[3],no interrupt and no Linux key driver yet
 B4,-3.6,-5.2,KEY_HOME_N,I,VDDIO_SYS,"button to ground, pull-up",partly,gpio_in[5],no interrupt and no Linux key driver yet
 B5,-2.8,-5.2,KEY_ENTER_N,I,VDDIO_SYS,"button to ground, pull-up",partly,gpio_in[7],no interrupt and no Linux key driver yet
@@ -29,10 +29,10 @@ B11,2.0,-5.2,JTAG_TDO,O,VDDIO_SYS,test point,to build,,the CPU's debug input is 
 B12,2.8,-5.2,POWER_OFF,O,VDDIO_SYS,"power chip, switch everything off",in the design,poweroff,
 B13,3.6,-5.2,VSS,power,VSS,ground,,,
 B14,4.4,-5.2,VSS,power,VSS,ground,,,
-B15,5.2,-5.2,MEM_DQ1,IO,VDDIO_MEM,RAM 1 and 2 DQ1,to build,,controller for the RAM chips is not written
-B16,6.0,-5.2,MEM_DQ0,IO,VDDIO_MEM,RAM 1 and 2 DQ0,to build,,controller for the RAM chips is not written
-C1,-6.0,-4.4,DISP_D2,IO,VDDIO_FRONT,projector QSPI data 2,to build,,the design puts out parallel RGB; the QSPI port is not written
-C2,-5.2,-4.4,DISP_D3,IO,VDDIO_FRONT,projector QSPI data 3,to build,,the design puts out parallel RGB; the QSPI port is not written
+B15,5.2,-5.2,MEM_DQ1,IO,VDDIO_MEM,RAM 1 and 2 DQ1,in the design,ram_dq_o[1] ram_dq_oe ram_dq_i[1],
+B16,6.0,-5.2,MEM_DQ0,IO,VDDIO_MEM,RAM 1 and 2 DQ0,in the design,ram_dq_o[0] ram_dq_oe ram_dq_i[0],
+C1,-6.0,-4.4,DISP_D2,IO,VDDIO_FRONT,projector QSPI data 2,in the design,disp_d_o[2] disp_d_oe[2] disp_d_i[2],
+C2,-5.2,-4.4,DISP_D3,IO,VDDIO_FRONT,projector QSPI data 3,in the design,disp_d_o[3] disp_d_oe[3] disp_d_i[3],
 C3,-4.4,-4.4,VSS,power,VSS,ground,,,
 C4,-3.6,-4.4,VDDIO_SYS,power,VDDIO_SYS,pads of everything else,,,
 C5,-2.8,-4.4,VSS,power,VSS,ground,,,
@@ -45,8 +45,8 @@ C11,2.0,-4.4,VSS,power,VSS,ground,,,
 C12,2.8,-4.4,VDDIO_SYS,power,VDDIO_SYS,pads of everything else,,,
 C13,3.6,-4.4,VSS,power,VSS,ground,,,
 C14,4.4,-4.4,VDDIO_MEM,power,VDDIO_MEM,pads of the RAM bus,,,
-C15,5.2,-4.4,MEM_DQ3,IO,VDDIO_MEM,RAM 1 and 2 DQ3,to build,,controller for the RAM chips is not written
-C16,6.0,-4.4,MEM_DQ2,IO,VDDIO_MEM,RAM 1 and 2 DQ2,to build,,controller for the RAM chips is not written
+C15,5.2,-4.4,MEM_DQ3,IO,VDDIO_MEM,RAM 1 and 2 DQ3,in the design,ram_dq_o[3] ram_dq_oe ram_dq_i[3],
+C16,6.0,-4.4,MEM_DQ2,IO,VDDIO_MEM,RAM 1 and 2 DQ2,in the design,ram_dq_o[2] ram_dq_oe ram_dq_i[2],
 D1,-6.0,-3.6,DISP_RST_N,O,VDDIO_FRONT,projector reset,in the design,gpio_out[19],
 D2,-5.2,-3.6,DISP_TE,I,VDDIO_FRONT,"projector frame sync, if it has one",in the design,gpio_in[20],
 D3,-4.4,-3.6,VDDIO_FRONT,power,VDDIO_FRONT,"pads of camera, projector and microphones",,,
@@ -61,8 +61,8 @@ D11,2.0,-3.6,VSS,power,VSS,ground,,,
 D12,2.8,-3.6,VSS,power,VSS,ground,,,
 D13,3.6,-3.6,VSS,power,VSS,ground,,,
 D14,4.4,-3.6,VSS,power,VSS,ground,,,
-D15,5.2,-3.6,MEM_CK_N,O,VDDIO_MEM,RAM 1 and 2 CK#,to build,,controller for the RAM chips is not written; optional on the RAM side
-D16,6.0,-3.6,MEM_CK,O,VDDIO_MEM,RAM 1 and 2 CK,to build,,controller for the RAM chips is not written
+D15,5.2,-3.6,MEM_CK_N,O,VDDIO_MEM,RAM 1 and 2 CK#,in the design,ram_ck_n,optional on the RAM side
+D16,6.0,-3.6,MEM_CK,O,VDDIO_MEM,RAM 1 and 2 CK,in the design,ram_ck,
 E1,-6.0,-2.8,MIC_CLK,O,VDDIO_FRONT,"both microphones, clock",in the design,pdm_clk,
 E2,-5.2,-2.8,MIC_DAT,I,VDDIO_FRONT,"both microphones, data",partly,pdm_dat,the design reads one microphone; the second shares the line on the other clock edge
 E3,-4.4,-2.8,VSS,power,VSS,ground,,,
@@ -77,8 +77,8 @@ E11,2.0,-2.8,VSS,power,VSS,ground,,,
 E12,2.8,-2.8,VSS,power,VSS,ground,,,
 E13,3.6,-2.8,VSS,power,VSS,ground,,,
 E14,4.4,-2.8,VDDIO_MEM,power,VDDIO_MEM,pads of the RAM bus,,,
-E15,5.2,-2.8,MEM_CS1_N,O,VDDIO_MEM,RAM 2 CS#,to build,,controller for the RAM chips is not written
-E16,6.0,-2.8,MEM_RWDS,IO,VDDIO_MEM,RAM 1 and 2 RWDS,to build,,controller for the RAM chips is not written
+E15,5.2,-2.8,MEM_CS1_N,O,VDDIO_MEM,RAM 2 CS#,in the design,ram_cs_n[1],
+E16,6.0,-2.8,MEM_RWDS,IO,VDDIO_MEM,RAM 1 and 2 RWDS,in the design,ram_rwds_o ram_rwds_oe ram_rwds_i,
 F1,-6.0,-2.0,CAM_PWR_EN,O,VDDIO_FRONT,switch for the camera supply,in the design,gpio_out[17],"wire the privacy light to the switched supply, so software cannot run the camera with the light off; low at reset"
 F2,-5.2,-2.0,CAM_RST_N,O,VDDIO_FRONT,camera RESETB,in the design,gpio_out[18],
 F3,-4.4,-2.0,VDDIO_FRONT,power,VDDIO_FRONT,"pads of camera, projector and microphones",,,
@@ -93,8 +93,8 @@ F11,2.0,-2.0,VSS,power,VSS,ground,,,
 F12,2.8,-2.0,VSS,power,VSS,ground,,,
 F13,3.6,-2.0,VSS,power,VSS,ground,,,
 F14,4.4,-2.0,VSS,power,VSS,ground,,,
-F15,5.2,-2.0,MEM_DQ5,IO,VDDIO_MEM,RAM 1 and 2 DQ5,to build,,controller for the RAM chips is not written
-F16,6.0,-2.0,MEM_DQ4,IO,VDDIO_MEM,RAM 1 and 2 DQ4,to build,,controller for the RAM chips is not written
+F15,5.2,-2.0,MEM_DQ5,IO,VDDIO_MEM,RAM 1 and 2 DQ5,in the design,ram_dq_o[5] ram_dq_oe ram_dq_i[5],
+F16,6.0,-2.0,MEM_DQ4,IO,VDDIO_MEM,RAM 1 and 2 DQ4,in the design,ram_dq_o[4] ram_dq_oe ram_dq_i[4],
 G1,-6.0,-1.2,CAM_SCL,OD,VDDIO_FRONT,camera SIOC,partly,gpio_out[21] gpio_in[21],GPIO has no direction control yet; pull-up on the board
 G2,-5.2,-1.2,CAM_SDA,OD,VDDIO_FRONT,camera SIOD,partly,gpio_out[22] gpio_in[22],GPIO has no direction control yet; pull-up on the board
 G3,-4.4,-1.2,VSS,power,VSS,ground,,,
@@ -109,8 +109,8 @@ G11,2.0,-1.2,VDD,power,VDD,"core supply, 1.2 V on a 130 nm chip",,,
 G12,2.8,-1.2,VSS,power,VSS,ground,,,
 G13,3.6,-1.2,VSS,power,VSS,ground,,,
 G14,4.4,-1.2,VDDIO_MEM,power,VDDIO_MEM,pads of the RAM bus,,,
-G15,5.2,-1.2,MEM_DQ7,IO,VDDIO_MEM,RAM 1 and 2 DQ7,to build,,controller for the RAM chips is not written
-G16,6.0,-1.2,MEM_DQ6,IO,VDDIO_MEM,RAM 1 and 2 DQ6,to build,,controller for the RAM chips is not written
+G15,5.2,-1.2,MEM_DQ7,IO,VDDIO_MEM,RAM 1 and 2 DQ7,in the design,ram_dq_o[7] ram_dq_oe ram_dq_i[7],
+G16,6.0,-1.2,MEM_DQ6,IO,VDDIO_MEM,RAM 1 and 2 DQ6,in the design,ram_dq_o[6] ram_dq_oe ram_dq_i[6],
 H1,-6.0,-0.4,CAM_XCLK,O,VDDIO_FRONT,camera XCLK,to build,,"24 MHz, half the chip clock"
 H2,-5.2,-0.4,VSS,power,VSS,ground,,,
 H3,-4.4,-0.4,VDDIO_FRONT,power,VDDIO_FRONT,"pads of camera, projector and microphones",,,
@@ -230,7 +230,7 @@ R4,-3.6,5.2,SPK_EN,O,VDDIO_SYS,speaker amplifier SD_MODE,in the design,gpio_out[
 R5,-2.8,5.2,SPK_LRCLK,O,VDDIO_SYS,speaker amplifier LRCLK,in the design,i2s_lrclk,
 R6,-2.0,5.2,GYRO_INT,I,VDDIO_SYS,gyro INT1,partly,gpio_in[9],"no interrupt yet, must be polled"
 R7,-1.2,5.2,GPIO25,IO,VDDIO_SYS,spare,partly,gpio_out[25] gpio_in[25],GPIO has no direction control yet
-R8,-0.4,5.2,GPIO27,IO,VDDIO_SYS,spare,partly,gpio_out[27] gpio_in[27],GPIO has no direction control yet
+R8,-0.4,5.2,GPIO27,IO,VDDIO_SYS,compute card ID link 1,partly,gpio_out[27] gpio_in[27],GPIO has no direction control yet; use as an input only
 R9,0.4,5.2,GPIO29,IO,VDDIO_SYS,spare,partly,gpio_out[29] gpio_in[29],GPIO has no direction control yet
 R10,1.2,5.2,VSS,power,VSS,ground,,,
 R11,2.0,5.2,MODEM_PWRKEY,O,VDDIO_MODEM,transistor that pulls modem PWRKEY low,in the design,gpio_out[14],high = key pressed; low at reset
@@ -246,7 +246,7 @@ T4,-3.6,6.0,TOUCH_INT,I,VDDIO_SYS,touchpad ready,partly,gpio_in[8],"no interrupt
 T5,-2.8,6.0,SPK_BCLK,O,VDDIO_SYS,speaker amplifier BCLK,in the design,i2s_bclk,
 T6,-2.0,6.0,SPK_DAT,O,VDDIO_SYS,speaker amplifier DIN,in the design,i2s_sdo,
 T7,-1.2,6.0,POWER_INT,I,VDDIO_SYS,power chip interrupt,partly,gpio_in[10],"no interrupt yet, must be polled"
-T8,-0.4,6.0,GPIO26,IO,VDDIO_SYS,spare,partly,gpio_out[26] gpio_in[26],GPIO has no direction control yet
+T8,-0.4,6.0,GPIO26,IO,VDDIO_SYS,compute card ID link 0,partly,gpio_out[26] gpio_in[26],GPIO has no direction control yet; use as an input only
 T9,0.4,6.0,GPIO28,IO,VDDIO_SYS,spare,partly,gpio_out[28] gpio_in[28],GPIO has no direction control yet
 T10,1.2,6.0,GPIO30,IO,VDDIO_SYS,spare,partly,gpio_out[30] gpio_in[30],GPIO has no direction control yet
 T11,2.0,6.0,MODEM_STATUS,I,VDDIO_MODEM,modem STATUS,in the design,gpio_in[11],
