@@ -52,8 +52,8 @@ proc arrivals {delay ports args} {
     return [lsort -real $t]
 }
 if {[get_ports -quiet MEM_CK] ne ""} {
-    unset_path_exceptions -to [get_ports MEM_CK*]
-    set_output_delay 0 -clock clk [get_ports {MEM_CK MEM_CK_N MEM_CK_B MEM_CK_N_B}]
+    unset_path_exceptions -to [get_ports {MEM_CK* MEM_DQ* MEM_RWDS*}]
+    set_output_delay 0 -clock clk [get_ports {MEM_CK* MEM_DQ* MEM_RWDS*}]
     set half [expr {[get_property [get_clocks clk] period] / 2.0}]
     set in [get_ports CLK48]; set dq {MEM_DQ? MEM_RWDS}
     foreach {edge from other} {first rise fall second fall rise} {

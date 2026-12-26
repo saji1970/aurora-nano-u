@@ -26,7 +26,7 @@ export SYNTH_HIERARCHICAL = 1
 export SYNTH_MEMORY_MAX_BITS = 70000
 
 export CORE_UTILIZATION = 49
-export PLACE_DENSITY    = 0.60
+export PLACE_DENSITY    = 0.66
 export MACRO_PLACE_HALO = 10 10
 export MACRO_PLACEMENT_TCL = $(REV1)/layout/macros.tcl
 export PDN_TCL          = $(REV1)/layout/pdn.tcl
