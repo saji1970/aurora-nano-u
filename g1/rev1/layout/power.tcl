@@ -7,6 +7,7 @@ read_liberty $::env(PLATFORM_DIR)/lib/sg13g2_stdcell_typ_1p20V_25C.lib
 foreach m {1P_512x64 1P_256x48 2P_512x32 2P_512x8 2P_256x8 2P_256x16} {
     read_liberty $pdk/sg13g2_sram/lib/RM_IHPSG13_${m}_c2_bm_bist_typ_1p20V_25C.lib
 }
+read_liberty $pdk/sg13g2_io/lib/sg13g2_io_typ_1p2V_3p3V_25C.lib
 read_db $::env(ODB)
 read_sdc $::env(SDC)
 source $::env(PLATFORM_DIR)/setRC.tcl

@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """picture.py PLACES OUT.png: picture of the layout, coloured by block (PLACES from places.tcl)."""
-import sys
+import re, sys
 from PIL import Image, ImageDraw, ImageFont
 
 GROUPS = [("CPU core", "#4C8DF6"), ("Caches", "#9BC1FF"), ("NPU", "#F2A33A"), ("Image block", "#3FB68B"), ("USB", "#D96BB0"),
-          ("Display, camera, storage, RAM port, sound, rest", "#8C94A3")]
+          ("Display, camera, storage, RAM port, sound, rest", "#8C94A3"),
+          ("Pads", "#C9B458")]
 def group(n):
+    if re.search(r"^(pad|pwr|bond|cor|fil)", n, re.I): return 6
+    n = n.removeprefix("u_soc/")
     if "cache_subsystem" in n: return 1
     for i, k in ((0, "u_cpu/"), (2, "u_npu/"), (3, "u_image/"), (4, "u_usb/")):
         if n.startswith(k): return i

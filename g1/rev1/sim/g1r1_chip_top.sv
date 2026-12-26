@@ -47,7 +47,12 @@ module g1r1_sim_top (
     wire [19:13] po;
     assign gpio_out = {1'b0, io, sda1, scl1, sda0, scl0, 1'b0, po, 13'd0};
     assign {pix_valid, pix_de, pix_vsync, pix_rgb} = '0;
-    assign reboot = 1'b0; assign sys_code = u_chip.u_soc.sys_code;     // no pins for these
+    assign reboot = 1'b0; // no pins for these
+`ifdef GATES
+    assign sys_code = 16'h5555;               // the gates have no such name: the console tells the result
+`else
+    assign sys_code = u_chip.u_soc.sys_code;
+`endif
 
     // the other ends of the two serial lines, at 115200 baud from 48 MHz
     localparam logic [15:0] Div = 16'd26;

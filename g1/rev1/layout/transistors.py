@@ -5,7 +5,7 @@ import collections, functools, glob, re, sys
 
 pdk, netlist = sys.argv[1:3]
 subckts = {}
-for f in glob.glob(f"{pdk}/ihp-sg13g2/libs.ref/sg13g2_stdcell/cdl/*.cdl") + glob.glob(f"{pdk}/ihp-sg13g2/libs.ref/sg13g2_sram/cdl/*.cdl"):
+for f in glob.glob(f"{pdk}/ihp-sg13g2/libs.ref/sg13g2_stdcell/cdl/*.cdl") + glob.glob(f"{pdk}/ihp-sg13g2/libs.ref/sg13g2_sram/cdl/*.cdl") + glob.glob(f"{pdk}/ihp-sg13g2/libs.ref/sg13g2_io/cdl/*.cdl"):
     text = re.sub(r"\n\+", " ", open(f).read())
     name = None
     for line in text.split("\n"):

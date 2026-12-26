@@ -13,4 +13,4 @@ cp layout/chip.mk build/layout/chip.mk
 mkdir -p "$WORK"; TOP=$(git rev-parse --show-toplevel)
 docker run --rm --name aurora-layout -v "$TOP:$TOP:ro" -v "$WORK:$WORK" -v "$IHP_PDK:$IHP_PDK:ro" -v "$CVA6:$CVA6:ro" \
   -w /OpenROAD-flow-scripts/flow openroad/orfs bash -c \
-  "source ../env.sh > /dev/null 2>&1; make REV1=$PWD DESIGN_CONFIG=$PWD/build/layout/$CONFIG.mk WORK_HOME=$WORK IHP_PDK=$IHP_PDK NUM_CORES=$(nproc) ${1:-finish}"
+  "source ../env.sh > /dev/null 2>&1; make ${MAKEARGS:-} REV1=$PWD DESIGN_CONFIG=$PWD/build/layout/$CONFIG.mk WORK_HOME=$WORK IHP_PDK=$IHP_PDK NUM_CORES=$(nproc) ${1:-finish}"

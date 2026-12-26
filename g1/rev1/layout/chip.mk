@@ -10,3 +10,6 @@ export DONT_BUFFER_PORTS = 1
 export CORE_UTILIZATION =
 export DIE_AREA         = 0 0 5681.76 5685.12
 export CORE_AREA        = 365.76 366.66 5316.00 5318.46
+# The library files of the pads say what they do, so the logic translation used output
+# pads as strong buffers in the middle of the CPU. Only the pads we place ourselves count.
+export DONT_USE_CELLS  += sg13g2_IOPad*
