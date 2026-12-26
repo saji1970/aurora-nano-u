@@ -9,5 +9,5 @@ srv.listen(0, async () => { const port = srv.address().port; const q = new URLSe
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const pg = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: +q.get('dpr') || 1 });
   pg.on('console', m => console.log('page:', m.text())); pg.on('pageerror', e => console.log('err:', e.message));
-  await pg.goto(`http://localhost:${port}/view.html?dir=out&${query}`); await pg.waitForFunction(() => window.DONE, null, { timeout: 120000 });
+  await pg.goto(`http://localhost:${port}/${q.get('page') || 'view.html'}?dir=out&${query}`); await pg.waitForFunction(() => window.DONE, null, { timeout: 120000 });
   await pg.screenshot({ path: png }); await b.close(); srv.close(); });
