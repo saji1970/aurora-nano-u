@@ -17,7 +17,7 @@ but not drawn, and it is **not ready to send to a factory**.
 | Cells | 593,000, of which 71,072 flip-flops, and 2,350 clock switches; 40 memory blocks |
 | Speed, typical chip | 72 MHz |
 | Speed, slow and hot chip | 47.2 MHz; 48 MHz is needed |
-| Power inside the chip at 48 MHz | about 0.13 W in the self test, without the pads |
+| Power inside the chip at 48 MHz | about 0.13 W in the self test, 0.16 W while the AI engine looks at a photo, without the pads |
 | Wiring | planned (global routing): 49 m of wire, a fifth of the room; about 1,360 crowded spots left between the AI engine's small memories |
 | Price of 20 bare chips | about EUR 32,000 to 48,000 |
 
@@ -42,8 +42,8 @@ What the figures rest on:
   block in the layout.
 - **Power.** Typical chip, with how often every flip-flop changed and every clock switch
   and memory block was on taken from a simulation of the finished gates running part 1 of the
-  self test (`layout/power.tcl`). A program that keeps the AI engine, camera and image block
-  busy all the time takes more. How much the pads take depends on the board and is not known
+  self test, and one photo through the AI engine (`layout/power.tcl`). Camera, image block and
+  display working at the same time take more. How much the pads take depends on the board and is not known
   yet; the RAM chips and the modem come on top.
 
 ## What we learned
@@ -114,7 +114,7 @@ Points 1 to 5 come from the first layout, without pads and without NPU2.
 - `layout/gatesim.sh` runs the self test on the gates that synthesis made, driven at the pads,
   with every cell's function from IHP's library file and IHP's models of the memory blocks: all
   three parts pass, in exactly as many clocks as the original design (1,953,390, 7,040,109 and
-  3,772,098). This also checks synthesis itself. It has no delays: a switch is simulated as
+  3,772,098). One photo through NPU2 on the same gates gives all 300 scores as TensorFlow Lite. This also checks synthesis itself. It has no delays: a switch is simulated as
   "take the new value only if enabled", and the switch cell's own timing is checked by the
   timing analysis.
 - `layout/same.py` compares the netlist after synthesis with the one after placement,
