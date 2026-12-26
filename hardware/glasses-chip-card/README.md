@@ -10,7 +10,7 @@ The first half of the swappable board ([why](../glasses-main-board/SWAP.md)): ou
 | --- | --- |
 | Parts | 68, nothing overlaps, 1.2 mm high outside and 1.2 mm on the plug side (1.5 mm is free there) |
 | Wiring | 111 nets, 10 layers, 0 open |
-| KiCad's design rules | 0 errors, 205 warnings: 199 are holes stacked on holes (meant so), 1 is two ground or supply holes slightly too close, 5 are print and leftover copper |
+| KiCad's design rules | 0 errors, 205 warnings: 199 are holes stacked on holes (meant so), 1 is two holes of one camera line too close together (to fix at the redraw), 5 are print and leftover copper |
 | Other plug orders | three random pin orders were also wired in full, 0 errors. So Beacon's order should be possible too |
 | Pins used on the plug | 56 signals, 3 camera pairs, 1 USB pair, 8 supply pins, 42 grounds; 86 of 200 stay free |
 
