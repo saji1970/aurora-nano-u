@@ -4,4 +4,4 @@ read_db $::env(ODB)
 source $::env(PLATFORM_DIR)/setRC.tcl
 set_global_routing_layer_adjustment Metal2-Metal5 0.05
 set_routing_layers -signal Metal2-Metal5
-global_route -congestion_report_file $::env(OUT)/congestion.rpt -congestion_iterations 15 -allow_congestion -verbose
+global_route -congestion_report_file $::env(OUT)/congestion.rpt -congestion_iterations 15 -allow_congestion -use_cugr -verbose

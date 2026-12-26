@@ -14,16 +14,16 @@ but not drawn, and it is **not ready to send to a factory**.
 | Size with pads | 5.68 x 5.69 mm = 32.3 mm2 |
 | Inside the pads | 24.5 mm2, 62 % filled |
 | Transistors, without the pads | 13.3 million (5.8 in cells, 7.5 in memory blocks) |
-| Cells | 595,000, of which 71,072 flip-flops, and 2,350 clock switches; 40 memory blocks |
-| Speed, typical chip | 70 MHz |
-| Speed, slow and hot chip | 46.5 MHz; 48 MHz is needed |
+| Cells | 593,000, of which 71,072 flip-flops, and 2,350 clock switches; 40 memory blocks |
+| Speed, typical chip | 72 MHz |
+| Speed, slow and hot chip | 47.2 MHz; 48 MHz is needed |
 | Power inside the chip at 48 MHz | about 0.13 W in the self test, without the pads |
-| Wiring | GROUTE |
+| Wiring | planned (global routing): 49 m of wire, a fifth of the room; about 1,360 crowded spots left between the AI engine's small memories |
 | Price of 20 bare chips | about EUR 32,000 to 48,000 |
 
 **The AI engine did not make the chip bigger.** The ring of 156 pads sets the size of the square, and
-half of it was free. The chip before had the same size without the engine. NPU2 takes 3.8 mm2
-of that space (1.4 in cells, 2.4 in memory blocks).
+half of it was free. The chip before had the same size without the engine. NPU2 takes 3.3 mm2
+of that space, most of it memory blocks.
 
 The price is 32.3 mm2 at [IHP's price for open-source
 designs](https://www.ihp-microelectronics.com/services/research-and-prototyping-service/mpw-prototyping-service/low-cost-open-source-mpw-access-1):
@@ -94,19 +94,23 @@ Points 1 to 5 come from the first layout, without pads and without NPU2.
 
    | ns to spare, at the pins | fast chip | typical | slow |
    | --- | --- | --- | --- |
-   | Writing: data steady before / after the RAM's clock (0.5 needed) | 1.1 / 6.1 | 2.7 / 4.3 | 5.8 / 1.2 |
-   | Reading: spare before / after the delayed RWDS | 1.7 / 6.0 | 3.2 / 4.1 | 6.0 / 0.6 |
+   | Writing: data steady before / after the RAM's clock (0.5 needed) | 1.1 / 6.1 | 2.7 / 4.3 | 5.7 / 1.1 |
+   | Reading: spare before / after the delayed RWDS | 1.6 / 6.0 | 3.2 / 4.2 | 6.1 / 0.6 |
 
    The board's wires use up part of this. The slow case is tight, because the delay cells slow
    down with the chip: a chip to be made should have an adjustable delay.
 7. **Timing repair needed 17 GB and never got anywhere** with NPU2 inside, since the analysis
    kept a path for every pair of clock switches. Without that correction it takes 5 GB and two
    minutes instead of 100.
+8. **The AI engine's eight flat weight memories were in the way.** In two columns, their logic
+   sat between them and about 6,100 wires had no way past. In one column at the edge, open to the
+   middle, 1,360 are left and the chip got a little faster. Next: wider gaps there, or fewer and
+   taller blocks.
 
 ## Checks
 
-- `make test-ihp` runs the hardware checks on the chip as it goes into the layout, with IHP's
-  models of the memory blocks. It passed before NPU2 was added; the next check covers the chip with NPU2.
+- `make test-ihp` runs the 148 hardware checks on the chip as it goes into the layout, with IHP's
+  models of the memory blocks: all pass.
 - `layout/gatesim.sh` runs the self test on the gates that synthesis made, driven at the pads,
   with every cell's function from IHP's library file and IHP's models of the memory blocks: all
   three parts pass, in exactly as many clocks as the original design (1,953,390, 7,040,109 and
@@ -133,7 +137,7 @@ Points 1 to 5 come from the first layout, without pads and without NPU2.
 | Adjustable delay for the RAM bus | not started |
 | Clock generator (PLL) or an outside clock; power-on reset | not started |
 | Scan chains or another way to test each chip | not started |
-| 48 MHz in the slow case | 46.5 MHz; one more repair round after wiring, or shorten the slowest path |
+| 48 MHz in the slow case | 47.2 MHz; one more repair round after wiring, or shorten the slowest path |
 | Simulation of the finished gates | done without delays |
 
 ## How to run it

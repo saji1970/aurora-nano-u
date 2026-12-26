@@ -3,7 +3,7 @@
 # middle; a second row at the bottom with gaps for the wires of the first; the rest in
 # columns at the left and right edge, open to the middle. Data cache at the bottom,
 # instruction cache at the top, USB and image block at the right, above them the
-# NPU2: its picture memory (4 large blocks) in facing pairs, its weights (8 flat ones) on top.
+# NPU2: its picture memory (4 large blocks) in facing pairs, its weights (8 flat ones) in one column above.
 set block [ord::get_db_block]
 set sram {}
 foreach i [$block getInsts] { if {[[$i getMaster] isBlock]} { lappend sram [list [$i getName] $i] } }
@@ -54,8 +54,12 @@ if {[llength $big]} {
         set y [expr {$y + [h [lindex $big 0]] + $facing}]
         put [lindex $big [expr {2 * $col + 1}]] $x $y R0
         set y [expr {$y + [h [lindex $big 0]] + 40}]
-        foreach i [lrange $flat [expr {4 * $col}] [expr {4 * $col + 3}]] { put $i $x $y MX; set y [expr {$y + [h $i] + 170}] }
     }
+    # The weights in one column at the edge, open to the middle: in two columns their logic sat
+    # between them and its wires had no way past the blocks
+    set x [expr {$x1 - $edge - [w [lindex $flat 0]]}]; set top [expr {$y1 - $edge - 191.34 - 20}]
+    set step [expr {($top - $y) / [llength $flat]}]
+    foreach i $flat { put $i $x $y MX; set y [expr {$y + $step}] }
     puts "NPU2: from [format %.0f $y0n] to [format %.0f $y] um, top row starts at [format %.0f [expr {$y1 - $edge - 191.34}]]"
 }
 
