@@ -37,7 +37,7 @@
 #define NPU2_ID		0x14
 #define  NPU2_ID_VALUE	0x4E505532
 
-#define MAX_NET		SZ_4M		/* commands, weights, input and output */
+#define MAX_NET		SZ_4M		/* commands, weights, input, output, scratch */
 #define WORDS		8192		/* picture memory, 8 bytes each */
 
 /* one command, see g1_npu2.sv */
@@ -108,7 +108,7 @@ static int npu2_check(struct npu2_net *net, const struct aurora_npu2_net *info)
 				return -EINVAL;
 			break;
 		case OP_STORE:
-			if (!count || !inside(at, count * 8, info->out_offset, info->out_bytes))
+			if (!count || !inside(at, count * 8, info->out_offset, (u64)info->out_bytes + info->scratch_bytes))
 				return -EINVAL;
 			break;
 		case OP_CONV:
@@ -144,10 +144,10 @@ static void npu2_drop(struct npu2_net *net)
 static int npu2_load(struct npu2_net *net, const struct aurora_npu2_net *info)
 {
 	u64 in_end = (u64)info->in_offset + info->in_bytes;
-	u64 out_end = (u64)info->out_offset + info->out_bytes;
+	u64 out_end = (u64)info->out_offset + info->out_bytes + info->scratch_bytes;
 	int ret;
 
-	if (info->reserved || !info->image_bytes || !info->in_bytes || !info->out_bytes ||
+	if (!info->image_bytes || !info->in_bytes || !info->out_bytes ||
 	    info->in_offset % 8 || info->out_offset % 8 || info->out_bytes % 8 ||
 	    info->in_offset < info->image_bytes || info->out_offset < in_end || out_end > MAX_NET)
 		return -EINVAL;

@@ -237,7 +237,7 @@
 +	__u32 in_bytes;		/* the input lies behind the image, the output behind the input */
 +	__u32 out_offset;
 +	__u32 out_bytes;	/* multiple of 8 */
-+	__u32 reserved;		/* 0 */
++	__u32 scratch_bytes;	/* behind the output; the commands may write there too */
 +};
 +struct aurora_npu2_run {
 +	__u64 in;
@@ -264,44 +264,97 @@
  	$(CROSS)gcc $(CFLAGS) -o $@ init.c
 -$(OUT)/aurora: main.c hud.c modem.c camera.c npu.c net.c image.c aurora.h $(OUT)/font.h $(UAPI)/aurora_uapi.h
 -	$(CROSS)gcc $(CFLAGS) -o $@ main.c hud.c modem.c camera.c npu.c net.c image.c
-+$(OUT)/aurora: main.c hud.c modem.c camera.c npu.c net.c image.c person.c aurora.h ../netfile.h ../shrink.h $(OUT)/font.h $(UAPI)/aurora_uapi.h
++$(OUT)/aurora: main.c hud.c modem.c camera.c npu.c net.c image.c person.c aurora.h ../netfile.h $(OUT)/font.h $(UAPI)/aurora_uapi.h
 +	$(CROSS)gcc $(CFLAGS) -o $@ main.c hud.c modem.c camera.c npu.c net.c image.c person.c
 +$(OUT)/npu2-check: npu2_check.c $(UAPI)/aurora_uapi.h
 +	@mkdir -p $(OUT)
 +	$(CROSS)gcc $(CFLAGS) -o $@ npu2_check.c
 --- a/sw/os/aurora.h
 +++ b/sw/os/aurora.h
-@@ -22,6 +22,10 @@
+@@ -14,6 +14,7 @@
+ 
+ /* npu.c: find the largest patch of a colour in a camera frame */
+ struct box { int x0, y0, x1, y1; };
++#define MAX_BOX 6
+ int npu_find_colour(const uint16_t *px, const char *colour, struct box *b);	/* 1 found, 0 not, -errno */
+ int npu_colour_known(const char *word);
+ struct aurora_npu_job;
+@@ -22,6 +23,14 @@
  void npu_close(int fd);
  int npu_selftest(void);				/* wrong results, or -errno */
  
 +/* person.c: the person detector on the NPU2 */
-+struct person { int no, yes; unsigned clocks; };	/* scores, -128..127; the higher one wins */
-+int person_in_view(const uint16_t *px, struct person *p);	/* 1 yes, 0 no, -errno */
++struct person {
++	struct box at[MAX_BOX];			/* where, largest first; people close together share one */
++	int best, threshold;			/* highest score, and what counts as a person */
++	unsigned clocks;			/* of the engine */
++};
++int person_in_view(const uint16_t *px, struct person *p);	/* number of places with people, -errno */
 +
  /* modem.c: the 5G modem on /dev/ttyS1 */
  struct modem_info { int registered; int bars; char oper[32]; };
  int modem_open(void);				/* 0, or -errno */
+@@ -38,7 +47,7 @@
+ struct hud {
+ 	char left[40], right[40];		/* top line */
+ 	const uint16_t *photo;			/* CAM_W x CAM_H, or NULL */
+-	int have_box; struct box box; char tag[24];
++	int boxes; struct box box[MAX_BOX]; char tag[24];
+ 	char you[80];				/* what the wearer said */
+ 	char say[8][64]; int lines;		/* the answer */
+ };
+--- a/sw/os/hud.c
++++ b/sw/os/hud.c
+@@ -88,8 +88,7 @@
+ 	if (h->photo) {
+ 		for (int y = 0; y < CAM_H; y++) memcpy(&s[66 + y][20], h->photo + y * CAM_W, CAM_W * 2);
+ 		frame(18, 64, CAM_W + 4, CAM_H + 4, 2, CYAN);
+-		if (h->have_box) {
+-			const struct box *b = &h->box;
++		for (const struct box *b = h->box; b < h->box + h->boxes; b++) {
+ 			frame(20 + b->x0, 66 + b->y0, b->x1 - b->x0 + 1, b->y1 - b->y0 + 1, 3, AMBER);
+ 			text(&font_small, 20 + b->x0, 66 + b->y0 - 20 < 66 ? 66 + b->y1 + 4 : 66 + b->y0 - 20, h->tag, AMBER);
+ 		}
 --- a/sw/os/main.c
 +++ b/sw/os/main.c
-@@ -120,6 +120,16 @@
- 	int cx = (hud.box.x0 + hud.box.x1) / 2;
+@@ -113,13 +113,33 @@
+ 	while (w && !npu_colour_known(w)) w = strtok(NULL, " ");
+ 	if (!w) { say("I can find red, green, blue or yellow."); return; }
+ 	if (look()) return;
+-	int r = npu_find_colour(photo, w, &hud.box);
++	int r = npu_find_colour(photo, w, hud.box);
+ 	if (r < 0) { fail("NPU", r); return; }
+ 	if (!r) { say("Nothing %s in view.", w); return; }
+-	hud.have_box = 1; snprintf(hud.tag, sizeof hud.tag, "%s", w);
+-	int cx = (hud.box.x0 + hud.box.x1) / 2;
++	hud.boxes = 1; snprintf(hud.tag, sizeof hud.tag, "%s", w);
++	int cx = (hud.box[0].x0 + hud.box[0].x1) / 2;
  	say("Found something %s, %s.", w, cx < CAM_W / 3 ? "on the left" : cx > CAM_W * 2 / 3 ? "on the right" : "ahead");
  }
 +static void c_person(char *arg)
 +{
-+	struct person p; (void)arg;
++	static const char *const where[3] = { "on the left", "ahead", "on the right" };
++	struct person p; int side[3] = { 0 }, sides = 0, said = 0; char t[80] = ""; (void)arg;
 +	if (look()) return;
-+	int r = person_in_view(photo, &p);
-+	if (r < 0) { fail("NPU2", r); return; }
-+	if (r) say("Yes, I think there is a person in view.");
++	int n = person_in_view(photo, &p);
++	if (n < 0) { fail("NPU2", n); return; }
++	for (int i = 0; i < n; i++) {
++		int cx = (p.at[i].x0 + p.at[i].x1) / 2;
++		side[cx < CAM_W / 3 ? 0 : cx > CAM_W * 2 / 3 ? 2 : 1] = 1;
++	}
++	for (int i = 0; i < 3; i++) sides += side[i];
++	for (int i = 0; i < 3; i++) if (side[i]) {
++		strcat(t, !said ? " " : ++said == sides ? " and " : ", "); strcat(t, where[i]); said += !said;
++	}
++	memcpy(hud.box, p.at, sizeof hud.box); hud.boxes = n; strcpy(hud.tag, "person");
++	if (n) say(n > 1 ? "Yes, I think there are people%s." : "Yes, I think there is a person%s.", t);
 +	else say("I see no person. I can miss someone, so please look too.");
-+	printf("[NPU2: no person %d, person %d, %u clocks]\n", p.no, p.yes, p.clocks);
++	printf("[NPU2: best score %d of at least %d, %d places, %u clocks]\n", p.best, p.threshold, n, p.clocks);
 +}
  static void c_photo(char *arg)
  {
  	char path[64]; int n = 1, f = -1; (void)arg;
-@@ -202,6 +212,7 @@
+@@ -202,6 +222,7 @@
  	{ "note remember",          ACT,       1, c_note,   "note <something>" },
  	{ "notes",                  READ,      0, c_notes,  "notes" },
  	{ "find where",             READ,      1, c_find,   "find red" },
@@ -309,3 +362,12 @@
  	{ "photo picture",          ACT,       0, c_photo,  "take a photo" },
  	{ "look see camera",        READ,      0, c_look,   "look" },
  	{ "signal network 5g",      READ,      0, c_signal, "signal" },
+@@ -271,7 +292,7 @@
+ 		line[strcspn(line, "\r\n")] = 0;
+ 		if (!line[0]) continue;
+ 		snprintf(hud.you, sizeof hud.you, "%.79s", line);
+-		hud.lines = 0; hud.photo = NULL; hud.have_box = 0;
++		hud.lines = 0; hud.photo = NULL; hud.boxes = 0;
+ 
+ 		char *arg = line;
+ 		const struct cap *c;
