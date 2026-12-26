@@ -1,0 +1,3 @@
+#!/bin/sh
+# ChipKit command: chipkit new|run|plan|report ...  (see chipkit.py)
+exec python3 "$(dirname "$(readlink -f "$0")")/chipkit.py" "$@"

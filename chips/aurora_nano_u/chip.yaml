@@ -1,0 +1,31 @@
+# Aurora-Nano-U (IHP__TPU4572) described for ChipKit. This one file replaces
+# the hand-written chip top, ORFS config, SDC and sign-off scripts in flow/ and tapeout/.
+name: aurora_nano_u
+description: INT8/INT4 matrix-vector accelerator for small language models
+top: aurora_nano_u
+process: ihp-sg13g2
+die_mm: [2.0, 2.0]
+clock: {port: clk, mhz: 50}
+rtl:
+  - ../../rtl/an_spi_slave.v
+  - ../../rtl/an_mv_engine.v
+  - ../../rtl/aurora_nano_u.v
+pins:
+  clk:      {dir: in, side: south}
+  rst_n:    {dir: in, async: true, side: south}
+  spi_sck:  {dir: in, async: true, side: north}
+  spi_cs_n: {dir: in, async: true, side: north}
+  spi_mosi: {dir: in, async: true, side: east}
+  spi_miso: {dir: out, side: east}
+  irq_done: {dir: out, side: west}
+  busy:     {dir: out, side: west}
+tests:
+  # the existing Verilog testbench against the Python golden model
+  - {kind: command, run: "make -C ../.. sim"}
+flow:
+  place_density: 0.65
+  memory_max_bits: 16384     # 1 KB weights + result buffer in flip-flops
+ihp:
+  ip_name: TPU4572
+  repository: https://github.com/saji1970/IHP__TPU4572
+  trl: 5
