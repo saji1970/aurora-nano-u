@@ -30,28 +30,38 @@ engine's test piece; the person detector for the glasses is the next one.
 320 x 240 pixels, and gives one score per cell of 16 x 16 pixels. So it also says where
 people are, and no processor time goes into shrinking the picture first.
 
-| On the 5,000 test photos (COCO val2017, not used in training) | New network | Test piece, 96 x 96 |
-| --- | --- | --- |
-| Photos with people in which it finds someone | **84.2 %** (2,054 of 2,440) | 67.9 % |
-| False alarms in photos without people | **4.2 %** (99 of 2,343) | 6.1 % |
-| Right answers | 89.9 % | 80.7 % |
-| Multiplications | 198 million | 7.5 million |
-| Time in the engine alone, board's RAM chips | 142 ms, 7 pictures per second | 6.4 ms |
-| Against TensorFlow Lite, all layers, 2 test pictures | every value identical | every value identical |
+| On the 5,000 test photos (COCO val2017, not used in training) | Detector now | First version, same day | Test piece, 96 x 96 |
+| --- | --- | --- | --- |
+| Photos with people in which it finds someone | **86.7 %** (2,115 of 2,440) | 84.2 % | 67.9 % |
+| False alarms in photos without people | **4.0 %** (94 of 2,343) | 4.2 % | 6.1 % |
+| Right answers | 91.2 % | 89.9 % | 80.7 % |
+| Photos in which everyone is far away (nobody fills 2 % of the picture) | **49 %** (104 of 211) | 37 % | |
+| Multiplications | 198 million | 198 million | 7.5 million |
+| Time in the engine alone, board's RAM chips | 142 ms, 7 pictures per second | the same | 6.4 ms |
+| Against TensorFlow Lite, all layers, 2 test pictures | every value identical | every value identical | every value identical |
 
 217 photos are left out because the only people in them are tiny or cut off. A person counts from
-0.5 % of the picture on. How many people it marks depends on their size:
+0.5 % of the picture on. How many people it marks depends on their size and on the light (first version in brackets):
 
 | Part of the picture the person fills | 0.5 to 2 % | 2 to 10 % | 10 to 30 % | more |
 | --- | --- | --- | --- | --- |
-| Marked | 55 % | 79 % | 91 % | 95 % |
+| Test photos | 67 % (55) | 83 % (79) | 92 % (91) | 95 % (95) |
+| The same photos, darkened by calculation | 51 % (34) | 67 % (56) | 80 % (78) | 89 % (87) |
+| 587 really dark photos, 573 people | 52 % (29) | 60 % (55) | 78 % (78) | 91 % (90) |
 
-93 % of the places it marks do touch a person. **It still misses people, above all small and
-distant ones: it can help someone look, it must not replace looking.** The photos are ordinary
-pictures from the web, not pictures from the glasses, by night or in bad weather.
+In the darkened photos it finds someone in 78 % (72 %) with 5.7 % false alarms (7.3 %). In the
+really dark photos it finds someone in 81 % (80 %) with 4.0 % (5.8 %): too few photos to call these
+two differences certain. The threshold stayed at 52. It was checked on the test photos, so that
+false alarms there do not go up; the held-back photos alone would have allowed 49.
+
+94 % of the places it marks do touch a person. **It still misses people, a third of the small and
+distant ones by day and half in the dark: it can help someone look, it must not replace looking.** The photos are
+ordinary pictures from the web, not from the glasses.
 
 It is MobileNetV1 at half width without its last layers, started from the ImageNet
-weights of Keras and trained on 72,000 COCO photos: [`train/`](train). Before it goes into a product, have
+weights of Keras and trained on COCO photos: [`train/`](train). The present version saw 115,000 of them, a third
+as four pictures in one (more distant people) and 30 % darkened, with the colours and noise of a small
+camera at night; distant people count more in training than before. Before it goes into a product, have
 the licences of the photos (Flickr users, some non-commercial) and of ImageNet checked, or train it on our own pictures.
 
 ## How it works
@@ -111,7 +121,7 @@ The engine is part of [G1 rev 1](../rev1): `make npu2-test`, `make linux` and `m
 * Aurora OS answers "is there a person in view?", says where, and draws a box around
   each place: camera picture, engine, answer.
 
-Results of 26 December 2026, 12 COCO test photos, in a copy of rev 1 at 50 MHz, everything in simulation:
+Results of 26 December 2026, 12 COCO test photos, first version of the detector, in a copy of rev 1 at 50 MHz, everything in simulation:
 
 | Test | Result |
 | --- | --- |
@@ -119,6 +129,7 @@ Results of 26 December 2026, 12 COCO test photos, in a copy of rev 1 at 50 MHz, 
 | Aurora OS on Linux, quick RAM model | 12 of 12 answers, best scores and numbers of places identical, 6.45 to 6.49 M clocks |
 | Aurora OS on Linux, pin-level RAM model | 3 of 3 photos identical, 7.39 to 9.22 M clocks (148 to 184 ms): 5 to 6 pictures per second |
 | `npu2-check`: command lists that reach outside their memory | all 12 refused |
+| Present detector in rev 1 itself, without an OS, pin-level RAM model | 4 of 4 really dark photos: all 300 scores identical, 7,075,424 clocks |
 | Rev 1's own self test with the engine in the chip | pass |
 
 * The pin-level Linux figure is the one to plan with. The display and the camera use the
@@ -141,7 +152,7 @@ make person-boot PHOTOS=DIR SIMBIN=build/g1r1sim-fast   # or without SIMBIN for 
 ## Not done
 
 * Live use: one picture per question for now, no video.
-* Tested on pictures from the glasses' own camera, in the dark, in rain. Following a person
+* Tested on pictures from the glasses' own camera, by night outdoors, in rain. Following a person
   from picture to picture.
 * Residual additions, attention
   layers (language models), INT4 weights. Only kernels of 1 x 1 and 3 x 3 have been tested.

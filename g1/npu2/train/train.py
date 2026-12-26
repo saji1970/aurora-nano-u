@@ -1,13 +1,17 @@
-"""train.py --freeze 3 --steps 7500: 95 minutes on 4 CPU cores. Goes on from the last
-checkpoint; the averaged weights are in $WORK/OUT/ema.weights.h5."""
+"""train.py --freeze 1 --steps 8000 --lr 8e-4 --start FIRST.weights.h5: 2 hours on 4 CPU
+cores. Goes on from the last checkpoint; the averaged weights are in $WORK/OUT/ema.weights.h5.
+The detector in nets/ was made in two steps: first from the ImageNet weights (--freeze 3
+--steps 7500, on 72,000 photos, with data.py as in commit 17967ae), then as above."""
 import sys,time,os
 from net import *; from data import *
-import argparse; a=argparse.ArgumentParser(); a.add_argument('--steps',type=int,default=5000); a.add_argument('--bs',type=int,default=32); a.add_argument('--freeze',type=int,default=0); a.add_argument('--lr',type=float,default=1.5e-3); a.add_argument('--out',default='run1'); a.add_argument('--bench',action='store_true'); a=a.parse_args()
+import argparse; a=argparse.ArgumentParser(); a.add_argument('--steps',type=int,default=5000); a.add_argument('--bs',type=int,default=32); a.add_argument('--freeze',type=int,default=0); a.add_argument('--lr',type=float,default=1.5e-3); a.add_argument('--out',default='run2'); a.add_argument('--start'); a.add_argument('--bench',action='store_true'); a=a.parse_args()
 O=f'{os.environ["WORK"]}/{a.out}'; os.makedirs(O,exist_ok=True)
-m=build(.5); fr=[f'conv_{t}_{i}' for i in range(1,a.freeze+1) for t in ('dw','pw')]+(['conv1'] if a.freeze else [])
+m=build(.5,weights=not a.start)
+if a.start: m.load_weights(a.start)
+fr=[f'conv_{t}_{i}' for i in range(1,a.freeze+1) for t in ('dw','pw')]+(['conv1'] if a.freeze else [])
 for l in m.layers:
     if any(l.name==f or l.name.startswith(f+'_') for f in fr): l.trainable=False
-n,B=load('train2017',3000); tr=ds(n,B,a.bs,True).repeat()
+n,B=load('all'); tr=ds(n,B,a.bs,True)
 V=m.trainable_variables; sched=keras.optimizers.schedules.CosineDecay(1e-4,a.steps-300,alpha=.01,warmup_target=a.lr,warmup_steps=300)
 o=keras.optimizers.AdamW(sched,weight_decay=2e-3,clipnorm=5.); o.exclude_from_weight_decay(var_names=['bias','gamma','beta']); o.build(V)
 ema=[tf.Variable(v,trainable=False) for v in m.weights]; step=tf.Variable(0,dtype=tf.int64)
