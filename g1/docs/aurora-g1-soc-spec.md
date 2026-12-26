@@ -140,11 +140,12 @@ Revision 0 (implemented):
 | `0x0000_1000` | 4 KB | boot ROM |
 | `0x0200_0000` | 64 KB | CLINT (SiFive-compatible: msip, mtimecmp, mtime) |
 | `0x1000_0000` | 4 KB | console UART, 16550 register set |
-| `0x0C00_0000` | 4 MB | PLIC (sources: 1 UART, 2 NPU, 3 audio, 4 GPU) |
+| `0x0C00_0000` | 4 MB | PLIC (sources: 1 UART, 2 NPU, 3 audio, 4 GPU, 5 modem) |
 | `0x1010_0000` | 4 KB | syscon: power off `0x5555`, reboot `0x7777`, GPIO |
 | `0x1020_0000` | 4 KB | audio: I2S out, PDM microphones |
 | `0x4000_0000` | 4 KB | Aurora-Nano NPU |
 | `0x4100_0000` | 4 KB | GPU slot |
+| `0x4200_0000` | 64 KB | 5G modem subsystem: cell-search receiver, baseband slot at `+0x8000` |
 | `0x8000_0000` | up to 1 GB | DRAM |
 
 The full G1 keeps these addresses and adds more peripherals

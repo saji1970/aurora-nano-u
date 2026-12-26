@@ -4,8 +4,8 @@
  HOSTCXX := $(shell command -v clang++ || echo g++)
  
  RTL := $(addprefix rtl/,g1r1_cpu.sv g1r1_axi_bridge.sv g1r1_mem_arb.sv g1r1_plic.sv g1r1_display.sv \
--         g1r1_camera.sv g1r1_spi.sv g1r1_bootrom.sv g1r1_uart16550.v g1r1_usb.sv g1r1_emmc.sv g1r1_hyperram.sv g1r1_panel.sv g1r1_image.sv g1r1_jpeg_huff.sv aurora_g1r1_soc.sv) \
-+         g1r1_camera.sv g1r1_spi.sv g1r1_bootrom.sv g1r1_uart16550.v g1r1_usb.sv g1r1_emmc.sv g1r1_hyperram.sv g1r1_panel.sv g1r1_image.sv g1r1_jpeg_huff.sv g1_npu2_sram.sv g1_npu2.sv aurora_g1r1_soc.sv) \
+-         g1r1_camera.sv g1r1_spi.sv g1r1_bootrom.sv g1r1_uart16550.v g1r1_usb.sv g1r1_emmc.sv g1r1_hyperram.sv g1r1_panel.sv g1r1_ram.sv g1r1_image.sv g1r1_jpeg_huff.sv aurora_g1r1_soc.sv) \
++         g1r1_camera.sv g1r1_spi.sv g1r1_bootrom.sv g1r1_uart16550.v g1r1_usb.sv g1r1_emmc.sv g1r1_hyperram.sv g1r1_panel.sv g1r1_ram.sv g1r1_image.sv g1r1_jpeg_huff.sv g1_npu2_sram.sv g1_npu2.sv aurora_g1r1_soc.sv) \
         $(addprefix $(R0)/,bus/g1_bus_decoder.v periph/g1_clint.v periph/g1_syscon.v \
           periph/g1_audio.v npu/g1_npu.v gpu/g1_gpu_slot.v) ../../rtl/an_mv_engine.v $(USBV)
  SIM := sim/g1r1_mem_dpi.sv sim/g1r1_sim_top.sv
