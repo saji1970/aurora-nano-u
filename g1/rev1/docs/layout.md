@@ -1,9 +1,9 @@
 # Trial layout in 130 nm
 
 How big, how fast and how expensive the chip would be in IHP's 130 nm process, from
-a real layout made with free tools instead of a comparison with other chips. This is
-a trial: it has no pad ring, its fine wiring is planned but not drawn, and it is **not ready to
-send to a factory**.
+a real layout made with free tools instead of a comparison with other chips. It is the whole
+chip: CPU, all blocks, the stronger AI engine (NPU2) and the pads. Its fine wiring is planned
+but not drawn, and it is **not ready to send to a factory**.
 
 ## Result
 
@@ -11,40 +11,44 @@ send to a factory**.
 
 | | |
 | --- | --- |
-| Size without pads | 4.88 x 4.88 mm = 23.8 mm2 |
-| Size with pads, estimate | about 5.5 x 5.5 mm = 30 mm2 |
-| Transistors | 8.9 million (5.0 in cells, 3.9 in memory blocks) |
-| Cells | 500,000, of which 63,828 flip-flops, and 2,259 clock switches |
+| Size with pads | 5.68 x 5.69 mm = 32.3 mm2 |
+| Inside the pads | 24.5 mm2, 62 % filled |
+| Transistors, without the pads | 13.3 million (5.8 in cells, 7.5 in memory blocks) |
+| Cells | 593,000, of which 71,072 flip-flops, and 2,350 clock switches; 40 memory blocks |
 | Speed, typical chip | 72 MHz |
-| Speed, slow and hot chip | 46 MHz |
-| Power of the chip's core at 50 MHz | about 0.12 W; 0.33 W without the clock switches |
-| Wiring | planned (global routing): 44 m of wire in the round before, as crowded now: about 170 tight spots at memory pins for the fine wiring to solve |
-| Price of 20 bare chips | about EUR 30,000 to 45,000 |
+| Speed, slow and hot chip | 47.2 MHz; 48 MHz is needed |
+| Power inside the chip at 48 MHz | about 0.13 W in the self test, 0.16 W while the AI engine looks at a photo, without the pads |
+| Wiring | planned (global routing): 49 m of wire, a fifth of the room; about 1,360 crowded spots left between the AI engine's small memories |
+| Price of 20 bare chips | about EUR 32,000 to 48,000 |
 
-The price is 30 mm2 at [IHP's price for open-source
+**The AI engine did not make the chip bigger.** The ring of 156 pads sets the size of the square, and
+half of it was free. The chip before had the same size without the engine. NPU2 takes 3.3 mm2
+of that space, most of it memory blocks.
+
+The price is 32.3 mm2 at [IHP's price for open-source
 designs](https://www.ihp-microelectronics.com/services/research-and-prototyping-service/mpw-prototyping-service/low-cost-open-source-mpw-access-1):
 EUR 1,500 per mm2 in SG13CMOS, EUR 1,000 if all customers together order more than
 150 mm2. Package and board come on top. The layout uses SG13G2 cells, where the
-price is about EUR 2,800 per mm2 (about EUR 84,000). SG13CMOS is described as the
+price is about EUR 2,800 per mm2 (about EUR 90,000). SG13CMOS is described as the
 same without the fast bipolar transistors, which we do not use, but that our cells,
 memory blocks and pads are offered there still has to be confirmed by IHP.
 
 What the figures rest on:
 
-- **Size.** The square holds the CPU, all our blocks and 28 ready-made memory blocks,
-  49 % filled. The pads and the edge add about 0.3 mm on every side (IHP's open pads
-  are 180 um deep, the bond pads 70 um), an estimate, since the pad ring is not laid out.
-- **Speed.** Static timing analysis (OpenSTA) with IHP's library files. "Typical" is
-  1.20 V at 25 C, "slow" is a chip with slow transistors at 1.08 V and 125 C.
-  A chip sold as 50 MHz has to reach it in the slow case.
+- **Speed.** Static timing analysis (OpenSTA) with IHP's library files, wire lengths
+  estimated from the placement. "Typical" is 1.20 V at 25 C, "slow" is a chip with slow
+  transistors at 1.08 V and 125 C. A chip sold as 48 MHz has to reach it in the slow case.
 - **Transistors.** Counted from IHP's own transistor netlists of every cell and memory
   block in the layout.
 - **Power.** Typical chip, with how often every flip-flop changed and every clock switch
-  and memory block was on taken from a simulation of the finished gates running the CPU, memory, interrupt
-  and NPU tests (`layout/power.tcl`). A program that keeps the NPU, camera and image block
-  busy all the time takes more. Without pads, RAM chips or modem.
+  and memory block was on taken from a simulation of the finished gates running part 1 of the
+  self test, and one photo through the AI engine (`layout/power.tcl`). Camera, image block and
+  display working at the same time take more. How much the pads take depends on the board and is not known
+  yet; the RAM chips and the modem come on top.
 
 ## What we learned
+
+Points 1 to 5 come from the first layout, without pads and without NPU2.
 
 1. **Clock switches cut the power by 65 %.** Without them every flip-flop got a clock edge
    in every cycle, needed or not, and that was nearly all the power. Now each group of 8 or
@@ -77,24 +81,50 @@ What the figures rest on:
    reached 50 MHz. (That round also asked for less hold margin, which removed most of 48,000 delay cells.)
 5. **Room to shrink.** Half of the square is free, and the wires use only a fifth of their
    lanes. This layout kept the square of the round before for a fair comparison. Every mm2 saved is EUR 1,000 to 1,500.
+6. **The RAM bus needed its own care.** Four faults showed only in the layout; every simulation
+   had passed. All are fixed, and `layout/timing.tcl` now measures the bus at the pins.
+   - The tool removed the 24 delay cells as useless buffers, so the RAM's clock left together
+     with the data. They are now marked as not to be touched.
+   - The data registers changed too late for the gate that picks the byte. Each now changes half
+     a clock earlier.
+   - A small gate drove two pads over up to 5 mm of wire, and the slowest data wire came up to 8 ns
+     after the fastest. Every wire now has two strong buffers, one beside its pad.
+   - The tool took the delayed RAM clock for a branch of the chip's own clock and slowed
+     the clock of the whole chip by 10 ns to match (`layout/clock_ends.tcl`).
+
+   | ns to spare, at the pins | fast chip | typical | slow |
+   | --- | --- | --- | --- |
+   | Writing: data steady before / after the RAM's clock (0.5 needed) | 1.1 / 6.1 | 2.7 / 4.3 | 5.7 / 1.1 |
+   | Reading: spare before / after the delayed RWDS | 1.6 / 6.0 | 3.2 / 4.2 | 6.1 / 0.6 |
+
+   The board's wires use up part of this. The slow case is tight, because the delay cells slow
+   down with the chip: a chip to be made should have an adjustable delay.
+7. **Timing repair needed 17 GB and never got anywhere** with NPU2 inside, since the analysis
+   kept a path for every pair of clock switches. Without that correction it takes 5 GB and two
+   minutes instead of 100.
+8. **The AI engine's eight flat weight memories were in the way.** In two columns, their logic
+   sat between them and about 6,100 wires had no way past. In one column at the edge, open to the
+   middle, 1,360 are left and the chip got a little faster. Next: wider gaps there, or fewer and
+   taller blocks.
 
 ## Checks
 
-- `make test-ihp` runs the 123 hardware checks on the chip as it goes into the
-  layout, with IHP's models of the memory blocks: all pass.
-- `layout/gatesim.sh` runs the same checks on the gates that synthesis made, with
-  every cell's function from IHP's library file: all pass, in exactly
-  as many clocks as the original design (1,044,253, 4,564,152 and 3,328,718 for the three
-  parts), and with the same picture on the projector. This also checks synthesis itself. It has no
-  delays: a switch is simulated as "take the new value only if enabled", and the switch
-  cell's own timing is checked by the timing analysis.
+- `make test-ihp` runs the 148 hardware checks on the chip as it goes into the layout, with IHP's
+  models of the memory blocks: all pass.
+- `layout/gatesim.sh` runs the self test on the gates that synthesis made, driven at the pads,
+  with every cell's function from IHP's library file and IHP's models of the memory blocks: all
+  three parts pass, in exactly as many clocks as the original design (1,953,390, 7,040,109 and
+  3,772,098). One photo through NPU2 on the same gates gives all 300 scores as TensorFlow Lite. This also checks synthesis itself. It has no delays: a switch is simulated as
+  "take the new value only if enabled", and the switch cell's own timing is checked by the
+  timing analysis.
 - `layout/same.py` compares the netlist after synthesis with the one after placement,
-  clock tree and timing repair, looking through buffers and inverters. All 399,177
+  clock tree and timing repair, looking through buffers and inverters. All 475,405
   logic cells, memory blocks and outputs have the same function and the same sources.
   With one cell rewired on purpose (`--break`) it reports exactly that cell. The
   flow's own equivalence check does not know the memory blocks, and without them
   finished without comparing anything.
-- Not checked: a simulation with the real delays, design rules, and layout against
+- `layout/ring.sh`: the pad ring has 0 violations of IHP's minimum layout rules.
+- Not checked: a simulation with the real delays, design rules of the inside, and layout against
   netlist. Those come with the fine wiring.
 
 ## Before a factory could make it
@@ -102,10 +132,12 @@ What the figures rest on:
 | Step | State |
 | --- | --- |
 | Fine wiring, design rules, layout against netlist | wires planned, not drawn |
-| Pad ring with the real pads and pin order; 1.8 V use confirmed by IHP | pads simulated, see [package.md](package.md) |
+| Pad ring with the real pads and pin order | laid out, 0 violations of the minimum rules |
+| 1.8 V use of the pads, cells offered in SG13CMOS | to be confirmed by IHP, see [package.md](package.md) |
+| Adjustable delay for the RAM bus | not started |
 | Clock generator (PLL) or an outside clock; power-on reset | not started |
 | Scan chains or another way to test each chip | not started |
-| 50 MHz in the slow case | 46 MHz; one more repair round after wiring, or shorten the slowest path |
+| 48 MHz in the slow case | 47.2 MHz; one more repair round after wiring, or shorten the slowest path |
 | Simulation of the finished gates | done without delays |
 
 ## How to run it
@@ -117,8 +149,8 @@ layout/run.sh cts                # synthesis to clock tree, about 2 hours on 4 c
 layout/run.sh route              # wiring; the fine wiring takes many hours
 ```
 
-`layout/config.mk` holds the settings, `layout/constraint.sdc` the clocks,
-`layout/timing.tcl` measures the speed in one corner, `layout/netlist.tcl` with
+`layout/config.mk` holds the settings, `layout/chip.mk` the pads and the size, `layout/chip.sdc` the clocks,
+`layout/or.sh timing.tcl 4_cts CORNER=slow` measures the speed in one corner, `layout/netlist.tcl` with
 `layout/transistors.py` and `layout/same.py` count and compare.
 The boot ROM's contents go in as logic (`layout/rtl.py`), the
 CPU's register files are flip-flops, the caches are IHP SRAM (`layout/ihp130_sram.sv`).

@@ -22,4 +22,10 @@ def walk(path):
             continue
         else:
             yield line
-print("\n".join(dict.fromkeys(walk(root + "/core/Flist.cva6"))))
+# the debug module and what it needs, for rtl/g1r1_debug.sv
+cc, dbg = root + "/vendor/pulp-platform/common_cells/src/", root + "/corev_apu/riscv-dbg/"
+DEBUG = [root + "/vendor/pulp-platform/tech_cells_generic/src/rtl/tc_clk.sv"] + \
+    [cc + f + ".sv" for f in ("sync", "cdc_reset_ctrlr_pkg", "cdc_4phase", "cdc_reset_ctrlr", "cdc_2phase_clearable")] + \
+    [dbg + f + ".sv" for f in ("src/dm_pkg", "debug_rom/debug_rom", "debug_rom/debug_rom_one_scratch", "src/dm_csrs", "src/dm_mem", "src/dm_sba",
+                               "src/dm_top", "src/dmi_cdc", "src/dmi_jtag_tap", "src/dmi_jtag")]
+print("\n".join(dict.fromkeys(list(walk(root + "/core/Flist.cva6")) + DEBUG)))

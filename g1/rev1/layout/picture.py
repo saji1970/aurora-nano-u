@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 """picture.py PLACES OUT.png: picture of the layout, coloured by block (PLACES from places.tcl)."""
-import sys
+import re, sys
 from PIL import Image, ImageDraw, ImageFont
 
-GROUPS = [("CPU core", "#4C8DF6"), ("Caches", "#9BC1FF"), ("NPU", "#F2A33A"), ("Image block", "#3FB68B"), ("USB", "#D96BB0"),
-          ("Display, camera, storage, RAM port, sound, rest", "#8C94A3")]
+GROUPS = [("CPU core", "#4C8DF6"), ("Caches", "#9BC1FF"), ("Small NPU", "#F6CB8A"), ("Image block", "#3FB68B"), ("USB", "#D96BB0"),
+          ("Display, camera, storage, RAM port, sound, rest", "#8C94A3"),
+          ("Pads", "#C9B458"), ("AI engine NPU2", "#F2A33A")]
 def group(n):
+    if re.search(r"^(pad|pwr|bond|cor|fil)", n, re.I): return 6
+    n = n.removeprefix("u_soc/")
+    if n.startswith("u_npu2/"): return 7
     if "cache_subsystem" in n: return 1
     for i, k in ((0, "u_cpu/"), (2, "u_npu/"), (3, "u_image/"), (4, "u_usb/")):
         if n.startswith(k): return i
@@ -28,5 +32,5 @@ y = M + W + 30
 for i, (name, c) in enumerate(GROUPS):
     x = M + (i % 2) * 760; yy = y + (i // 2) * 62
     d.rectangle((x, yy + 4, x + 34, yy + 38), fill=c); d.text((x + 50, yy), f"{name}, {area[i]:.1f} mm²", fill="#14171D", font=font(32))
-d.text((M, y + 3 * 62 + 14), f"Square of {die / 1e6:.2f} mm. Large rectangles: ready-made memory blocks. Dark: free space for wires.", fill="#4A5160", font=font(30))
+d.text((M, y + 4 * 62 + 14), f"Square of {die / 1e6:.2f} mm. Large rectangles: ready-made memory blocks. Dark: free space for wires.", fill="#4A5160", font=font(30))
 im.save(sys.argv[2])

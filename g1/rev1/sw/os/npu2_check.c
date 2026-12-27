@@ -55,6 +55,7 @@ int main(void)
 	c[2][0] = 1; c[2][4] = 256; c[2][5] = 8; memcpy(c[3], c[2], 64); try("list without an end", EINVAL, n);
 	memset(c[2], 0, 64);
 	m = n; m.out_bytes = 1 << 30; try("a buffer that is too large", EINVAL, m);
+	m = n; m.scratch_bytes = 0xFFFFFF00; try("scratch memory that is too large", EINVAL, m);
 	m = n; m.out_offset = 256;    try("output over the input", EINVAL, m);
 	m = n; m.image = 16;          try("a bad pointer", EFAULT, m);
 	puts(bad ? "npu2-check: FAIL" : "npu2-check: all correct");

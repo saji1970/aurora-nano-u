@@ -113,12 +113,32 @@ static void c_find(char *arg)
 	while (w && !npu_colour_known(w)) w = strtok(NULL, " ");
 	if (!w) { say("I can find red, green, blue or yellow."); return; }
 	if (look()) return;
-	int r = npu_find_colour(photo, w, &hud.box);
+	int r = npu_find_colour(photo, w, hud.box);
 	if (r < 0) { fail("NPU", r); return; }
 	if (!r) { say("Nothing %s in view.", w); return; }
-	hud.have_box = 1; snprintf(hud.tag, sizeof hud.tag, "%s", w);
-	int cx = (hud.box.x0 + hud.box.x1) / 2;
+	hud.boxes = 1; snprintf(hud.tag, sizeof hud.tag, "%s", w);
+	int cx = (hud.box[0].x0 + hud.box[0].x1) / 2;
 	say("Found something %s, %s.", w, cx < CAM_W / 3 ? "on the left" : cx > CAM_W * 2 / 3 ? "on the right" : "ahead");
+}
+static void c_person(char *arg)
+{
+	static const char *const where[3] = { "on the left", "ahead", "on the right" };
+	struct person p; int side[3] = { 0 }, sides = 0, said = 0; char t[80] = ""; (void)arg;
+	if (look()) return;
+	int n = person_in_view(photo, &p);
+	if (n < 0) { fail("NPU2", n); return; }
+	for (int i = 0; i < n; i++) {
+		int cx = (p.at[i].x0 + p.at[i].x1) / 2;
+		side[cx < CAM_W / 3 ? 0 : cx > CAM_W * 2 / 3 ? 2 : 1] = 1;
+	}
+	for (int i = 0; i < 3; i++) sides += side[i];
+	for (int i = 0; i < 3; i++) if (side[i]) {
+		strcat(t, !said ? " " : ++said == sides ? " and " : ", "); strcat(t, where[i]); said += !said;
+	}
+	memcpy(hud.box, p.at, sizeof hud.box); hud.boxes = n; strcpy(hud.tag, "person");
+	if (n) say(n > 1 ? "Yes, I think there are people%s." : "Yes, I think there is a person%s.", t);
+	else say("I see no person. I can miss someone, so please look too.");
+	printf("[NPU2: best score %d of at least %d, %d places, %u clocks]\n", p.best, p.threshold, n, p.clocks);
 }
 static void c_photo(char *arg)
 {
@@ -173,6 +193,10 @@ static void c_status(char *arg)
 	if (!stat("/", &a) && !stat("/data", &b) && a.st_dev != b.st_dev && !statvfs("/data", &v))
 		say("Storage: %lu KB free", (unsigned long)(v.f_bavail * v.f_frsize / 1024));
 	else say("Storage: none");
+#ifndef AURORA_EMULATOR
+	int s = motion_sensor();
+	if (s) fail("Motion sensor", s); else say("Motion sensor: answers");
+#endif
 	int e = npu_selftest();
 	if (e < 0) fail("NPU", e); else say(e ? "NPU: %d wrong results" : "NPU: self test passed", e);
 }
@@ -202,6 +226,7 @@ static const struct cap {
 	{ "note remember",          ACT,       1, c_note,   "note <something>" },
 	{ "notes",                  READ,      0, c_notes,  "notes" },
 	{ "find where",             READ,      1, c_find,   "find red" },
+	{ "person people anyone anybody someone somebody", READ, 0, c_person, "is there a person in view" },
 	{ "photo picture",          ACT,       0, c_photo,  "take a photo" },
 	{ "look see camera",        READ,      0, c_look,   "look" },
 	{ "signal network 5g",      READ,      0, c_signal, "signal" },
@@ -261,17 +286,23 @@ int main(void)
 	say("Hello. Say \"help\" for what I can do.");
 	hud_draw(&hud);
 
+	int keys = buttons_open();		/* -1 without buttons: poll() passes over it */
 	for (;;) {
-		struct pollfd in = { 0, POLLIN, 0 };
+		struct pollfd in[2] = { { 0, POLLIN, 0 }, { keys, POLLIN, 0 } };
+		const char *press = NULL;
 		struct modem_info m;
 		if (radio(&m)) hud_draw(&hud);
 		printf("aurora> "); fflush(stdout);
-		while (!poll(&in, 1, 2000)) if (radio(&m)) hud_draw(&hud);
-		if (!fgets(line, sizeof line, stdin)) return 0;		/* init starts a new one */
+		do {
+			if (!poll(in, 2, 2000)) { if (radio(&m)) hud_draw(&hud); }
+			else if (in[1].revents) press = button_line(keys, waiting != NULL);
+		} while (!press && !in[0].revents);
+		if (press) { snprintf(line, sizeof line, "%s", press); printf("[button] %s\n", line); }
+		else if (!fgets(line, sizeof line, stdin)) return 0;	/* init starts a new one */
 		line[strcspn(line, "\r\n")] = 0;
 		if (!line[0]) continue;
 		snprintf(hud.you, sizeof hud.you, "%.79s", line);
-		hud.lines = 0; hud.photo = NULL; hud.have_box = 0;
+		hud.lines = 0; hud.photo = NULL; hud.boxes = 0;
 
 		char *arg = line;
 		const struct cap *c;

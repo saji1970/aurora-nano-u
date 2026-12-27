@@ -17,12 +17,13 @@ THREADS ?= 1
 HOSTCXX := $(shell command -v clang++ || echo g++)
 
 RTL := $(addprefix rtl/,g1r1_cpu.sv g1r1_axi_bridge.sv g1r1_mem_arb.sv g1r1_plic.sv g1r1_display.sv \
-         g1r1_camera.sv g1r1_spi.sv g1r1_bootrom.sv g1r1_uart16550.v g1r1_usb.sv g1r1_emmc.sv g1r1_hyperram.sv g1r1_panel.sv g1r1_ram.sv g1r1_image.sv g1r1_jpeg_huff.sv aurora_g1r1_soc.sv) \
+         g1r1_camera.sv g1r1_spi.sv g1r1_gpio.sv g1r1_debug.sv g1r1_bootrom.sv g1r1_uart16550.v g1r1_usb.sv g1r1_emmc.sv g1r1_hyperram.sv g1r1_panel.sv g1r1_ram.sv g1r1_image.sv g1r1_jpeg_huff.sv aurora_g1r1_soc.sv) \
+       ../npu2/rtl/g1_npu2_sram.sv ../npu2/rtl/g1_npu2.sv \
        $(addprefix $(R0)/,bus/g1_bus_decoder.v periph/g1_clint.v periph/g1_syscon.v \
          periph/g1_audio.v npu/g1_npu.v gpu/g1_gpu_slot.v) ../../rtl/an_mv_engine.v $(USBV)
 SIM := sim/g1r1_mem_dpi.sv sim/g1r1_sim_top.sv
 
-.PHONY: sim image-test sim-fast test test-ihp pins bootsrc linux emulator boot fpga-size print-rtl clean
+.PHONY: sim npu2-test person-boot jtag-test chip-test image-test sim-fast test test-ihp pins bootsrc linux emulator boot fpga-size print-rtl clean
 sim: $(B)/g1r1sim $(B)/bootrom.hex
 sim-fast: $(B)/g1r1sim-fast $(B)/bootrom.hex
 
@@ -38,7 +39,7 @@ $(USBV): scripts/fetch_usb.sh
 # g1r1sim has the two RAM chips of the glasses board at pin level; g1r1sim-fast
 # has a fast stand-in for them, for work on software
 $(B)/g1r1sim-fast: VARIANT := -GHYPERRAM=0 -GRGB=1 -CFLAGS -DFAST_RAM
-$(B)/g1r1sim $(B)/g1r1sim-fast: $(B)/cva6.f $(RTL) $(SIM) sim/g1r1_tb.cpp sim/g1r1_usb_modem.h sim/g1r1_emmc.h sim/g1r1_hyperram.h sim/g1r1_panel.h
+$(B)/g1r1sim $(B)/g1r1sim-fast: $(B)/cva6.f $(RTL) $(SIM) sim/g1r1_tb.cpp sim/g1r1_usb_modem.h sim/g1r1_emmc.h sim/g1r1_hyperram.h sim/g1r1_panel.h sim/g1r1_jtag.h
 	verilator --cc --exe --build -j 4 -O3 --threads $(THREADS) --x-assign fast --x-initial fast --noassert \
 	  -Wno-fatal -Wno-lint -Wno-style -Wno-UNOPTFLAT -Wno-BLKANDNBLK \
 	  --top-module g1r1_sim_top --Mdir $@.obj -o ../$(@F) $(VARIANT) -CFLAGS -march=native \
@@ -46,6 +47,19 @@ $(B)/g1r1sim $(B)/g1r1sim-fast: $(B)/cva6.f $(RTL) $(SIM) sim/g1r1_tb.cpp sim/g1
 	  $(if $(findstring clang,$(HOSTCXX)),--compiler clang) -MAKEFLAGS "CXX=$(HOSTCXX) LINK=$(HOSTCXX) OPT_FAST=-O3 OPT_SLOW=-O1" \
 	  $(CVA6)/verilator_config.vlt -f $(B)/cva6.f $(RTL) $(SIM) $(CURDIR)/sim/g1r1_tb.cpp > $@.log 2>&1 \
 	  || { grep -E 'rror' $@.log | head -30; exit 1; }
+
+# The whole chip with its pads (stand-ins for IHP's), driven at its pins
+$(B)/g1r1sim-chip: $(B)/cva6.f $(RTL) rtl/g1r1_chip.sv rtl/g1r1_uart_line.sv sim/g1r1_chip_top.sv sim/ihp130_pads.v sim/g1r1_tb.cpp $(wildcard sim/*.h)
+	verilator --cc --exe --build -j 4 -O3 --x-assign fast --x-initial fast --noassert -DAURORA_SIM_PADS \
+	  -Wno-fatal -Wno-lint -Wno-style -Wno-UNOPTFLAT -Wno-BLKANDNBLK \
+	  --top-module g1r1_sim_top --Mdir $@.obj -o ../$(@F) -CFLAGS -march=native \
+	  -CFLAGS "$(shell pkg-config --cflags slirp)" -LDFLAGS "$(shell pkg-config --libs slirp)" \
+	  $(if $(findstring clang,$(HOSTCXX)),--compiler clang) -MAKEFLAGS "CXX=$(HOSTCXX) LINK=$(HOSTCXX) OPT_FAST=-O3 OPT_SLOW=-O1" \
+	  $(CVA6)/verilator_config.vlt -f $(B)/cva6.f $(RTL) rtl/g1r1_uart_line.sv rtl/g1r1_chip.sv sim/ihp130_pads.v sim/g1r1_chip_top.sv \
+	  $(CURDIR)/sim/g1r1_tb.cpp > $@.log 2>&1 || { grep -E 'rror' $@.log | head -30; exit 1; }
+chip-test: $(B)/g1r1sim-chip $(B)/tests-1.bin $(B)/tests-2.bin $(B)/tests-4.bin
+	cd $(B) && for p in 1 2 4; do ./g1r1sim-chip --strap 2 --load 0x80000000 tests-$$p.bin --emmc-blank 1024 --max-cycles 60000000 > chip-$$p.log 2>&1 & done; wait; \
+	  for p in 1 2 4; do echo "part $$p"; tail -n 14 chip-$$p.log | grep -E "RESULT|checks|broken|errors"; done; ! grep -L "RESULT: PASS" chip-1.log chip-2.log chip-4.log | grep .
 
 # The chip as it goes into the 130 nm layout: IHP's own models of the SRAM blocks
 IHP_PDK ?= $(SRC)/pdk/ihp
@@ -55,7 +69,7 @@ $(B)/layout/rtl.txt: $(B)/cva6.f $(B)/bootrom.hex $(RTL) layout/files.sh layout/
 $(B)/g1r1sim-ihp: $(B)/layout/rtl.txt $(SIM)
 	verilator --cc --exe --build -j 4 -O3 --no-timing --x-assign fast --x-initial fast --noassert \
 	  -Wno-fatal -Wno-lint -Wno-style -Wno-UNOPTFLAT -Wno-BLKANDNBLK -Wno-MULTIDRIVEN \
-	  --top-module g1r1_sim_top --Mdir $@.obj -o ../$(@F) -CFLAGS -march=native -DAURORA_IHP130_SRAM -DFUNCTIONAL \
+	  --top-module g1r1_sim_top --Mdir $@.obj -o ../$(@F) -CFLAGS -march=native -DAURORA_IHP130_SRAM -DIHP_SRAM -DFUNCTIONAL \
 	  -CFLAGS "$(shell pkg-config --cflags slirp)" -LDFLAGS "$(shell pkg-config --libs slirp)" \
 	  $(if $(findstring clang,$(HOSTCXX)),--compiler clang) -MAKEFLAGS "CXX=$(HOSTCXX) LINK=$(HOSTCXX) OPT_FAST=-O3 OPT_SLOW=-O1" \
 	  $(CVA6)/verilator_config.vlt -f $(B)/layout/cva6.f $(shell cat $(B)/layout/rtl.txt 2>/dev/null) \
@@ -78,7 +92,7 @@ $(B)/tests.bin: sw/baremetal/start.S sw/baremetal/tests.c sw/baremetal/link.ld s
 	$(CROSS)objcopy -O binary $(B)/tests.elf $@
 # one of three parts of the tests: 1, 2 or 4
 $(B)/tests-%.bin: $(B)/tests.bin
-	$(CROSS)gcc $(MARCH) -O2 -DPARTS=$* -ffreestanding -fno-builtin -nostdlib -T sw/baremetal/link.ld -o $(B)/tests-$*.elf \
+	$(CROSS)gcc $(MARCH) -O2 -DPARTS=$* -ffreestanding -fno-builtin -nostdlib -g -T sw/baremetal/link.ld -o $(B)/tests-$*.elf \
 	  sw/baremetal/start.S sw/baremetal/tests.c -lgcc
 	$(CROSS)objcopy -O binary $(B)/tests-$*.elf $@
 
@@ -96,14 +110,48 @@ $(B)/image_tb: rtl/g1r1_image.sv rtl/g1r1_ram.sv rtl/g1r1_jpeg_huff.sv sim/image
 test: sim $(B)/tests.bin
 	cd $(B) && ./g1r1sim --strap 2 --load 0x80000000 tests.bin --emmc-blank 1024 --ppm test- --max-cycles 60000000
 
+# the debug port with OpenOCD and GDB (apt: openocd gdb-multiarch)
+jtag-test: sim $(B)/tests-1.bin
+	python3 tools/jtag_test.py
+
 # built-in storage with a system on it; then blank, so that the SD card is tried
 bootsrc: sim $(B)/tests.bin
 	python3 scripts/mkboot.py $(B)/boot-test.img 0x80000000:$(B)/tests.bin --size 1M
 	cd $(B) && ./g1r1sim --emmc boot-test.img --max-cycles 60000000
 	cd $(B) && ./g1r1sim --emmc-blank 1024 --sd boot-test.img --max-cycles 120000000
 
-linux:
+# the network of the person detector (pip: tflite numpy pillow)
+$(B)/person.net: tools/person_net.py ../npu2/tools/compile.py ../npu2/nets/person_320x240.tflite
+	python3 tools/person_net.py $(B)
+
+linux: $(B)/person.net
 	sw/linux/build.sh
+	cp $(B)/person.net $(B)/linux/person.net
+
+# The NPU2 on photos, compared with TensorFlow Lite (pip: ai-edge-litert), without an OS.
+# PHOTOS is a folder of .jpg files with labels.json: {"name.jpg": 1 if a person is in it, else 0}
+PHOTOS ?= $(B)/photos
+NPHOTO ?= 4
+SIMBIN ?= $(B)/g1r1sim
+npu2-test: $(SIMBIN) $(B)/bootrom.hex
+	python3 tools/person_net.py $(B) --photos $(PHOTOS) $(NPHOTO)
+	$(CROSS)gcc $(MARCH) -O2 -Wall -ffreestanding -fno-builtin -nostdlib -Wl,--no-warn-rwx-segments -T sw/baremetal/link.ld -o $(B)/npu2_test.elf \
+	  sw/baremetal/start.S sw/baremetal/npu2_test.c -lgcc
+	$(CROSS)objcopy -O binary $(B)/npu2_test.elf $(B)/npu2_test.bin
+	cd $(B) && ./$(notdir $(SIMBIN)) --strap 2 --no-usb --no-modem --load 0x80000000 npu2_test.bin --load 0x82000000 test.bin --max-cycles 200000000
+
+# The same in Aurora OS: "is there a person in view?" for each photo, and the driver's own
+# checks. Linux goes into RAM directly, the storage is there for /data
+person-boot: $(SIMBIN) $(B)/bootrom.hex
+	python3 tools/person_net.py $(B) --photos $(PHOTOS) $(NPHOTO)
+	cmp -s $(B)/person.net $(B)/linux/person.net || $(MAKE) linux      # Linux carries the network
+	scripts/mkstorage.sh $(B) $(B)/emmc-person.img
+	for i in $$(seq $(NPHOTO)); do echo "is there a person in view?"; done > $(B)/person-session.txt
+	printf '%s\n' status "power off" yes > $(B)/person-end.txt
+	cd $(B) && ./$(notdir $(SIMBIN)) --strap 2 --load 0x80000000 linux/fw_jump.bin --load 0x80200000 linux/Image --load 0x87000000 linux/aurora-g1r1.dtb \
+	  --emmc emmc-person.img --camera camera.bin --ppm person- --max-cycles 1000000000 --script "aurora> " person-session.txt \
+	  --send-after "aurora> " shell --send-after "# " npu2-check --send-after "# " exit --script "aurora> " person-end.txt > person-boot.log
+	python3 tools/check_person.py $(B) person-boot.log
 
 # Power on with Aurora OS on the built-in storage; nothing is preloaded. One line
 # of sim/session.txt is typed at each prompt; screens are saved as

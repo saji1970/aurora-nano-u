@@ -9,6 +9,7 @@
 #define UART0    0x10000000ul
 #define UART1    0x10010000ul
 #define SYSCON   0x10100000ul
+#define GPIO     0x10110000ul          /* DesignWare register map */
 #define SPI0     0x10300000ul
 #define USB      0x10400000ul
 #define EMMC     0x10500000ul
@@ -22,7 +23,7 @@
 #define DTB_ADDR 0x87000000ul
 #define SPLASH   0x87F00000ul          /* start-up picture, 640 x 480 RGB565 */
 #define UNCACHED(p) ((uintptr_t)(p) + 0x40000000ul)
-#define CPU_HZ   50000000ul
+#define CPU_HZ   48000000ul
 
 static inline void uart_init(unsigned long u, unsigned baud)
 {
