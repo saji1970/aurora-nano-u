@@ -2,7 +2,7 @@
 # for their wires. Here: one row at the bottom edge and one at the top, pins towards the
 # middle; a second row at the bottom with gaps for the wires of the first; the rest in
 # columns at the left and right edge, open to the middle. Data cache at the bottom,
-# instruction cache at the top, USB and image block at the right, above them the
+# instruction cache at the top, image block at the left, USB at the right, above it the
 # NPU2: its picture memory (4 large blocks) in facing pairs, its weights (8 flat ones) in one column above.
 set block [ord::get_db_block]
 set sram {}
@@ -39,14 +39,16 @@ row [concat [lrange $dd 4 5] [lrange $dt 2 3] [lrange $dd 6 7]] [expr {$yb + 191
 row [concat [lrange $id 0 1] [lrange $it 0 1] [lrange $id 2 3]] [expr {$y1 - $edge}] R0
 set y [expr {$yb + 2 * (191.34 + $lane)}]
 foreach i [lrange $dt 4 7] { put $i [expr {$x0 + $edge}] $y MX; set y [expr {$y + [h $i] + $lane}] }
+set y [expr {$y + 100}]
+foreach i [pick {u_image}] { put $i [expr {$x0 + $edge}] $y MX; set y [expr {$y + [h $i] + $lane}] }
 set y [expr {$y1 - $edge - 191.34 - $lane}]
 foreach i [lrange $it 2 3] { put $i [expr {$x0 + $edge}] [expr {$y - [h $i]}] R0; set y [expr {$y - [h $i] - $lane}] }
 set y [expr {$yb + 2 * (191.34 + $lane)}]
-foreach i [concat [pick {u_usb}] [pick {u_image}]] { put $i [expr {$x1 - $edge - [w $i]}] $y MX; set y [expr {$y + [h $i] + $lane}] }
+foreach i [pick {u_usb}] { put $i [expr {$x1 - $edge - [w $i]}] $y MX; set y [expr {$y + [h $i] + $lane}] }
 
 set big [pick {u_npu2.*u_fmem}]; set flat [pick {u_npu2.*g_wb}]
 if {[llength $big]} {
-    set facing 240; set y0n [expr {$y + 60}]
+    set facing 280; set y0n [expr {$y + 60}]
     foreach col {0 1} {
         set x [expr {$x1 - $edge - ($col + 1) * [w [lindex $big 0]] - $col * 90}]
         set y $y0n
@@ -56,7 +58,8 @@ if {[llength $big]} {
         set y [expr {$y + [h [lindex $big 0]] + 40}]
     }
     # The weights in one column at the edge, open to the middle: in two columns their logic sat
-    # between them and its wires had no way past the blocks
+    # between them and its wires had no way past the blocks. The lanes between them carry about
+    # 200 wires each: 90 um was too narrow, so the image block's memories moved to the left
     set x [expr {$x1 - $edge - [w [lindex $flat 0]]}]; set top [expr {$y1 - $edge - 191.34 - 20}]
     set step [expr {($top - $y) / [llength $flat]}]
     foreach i $flat { put $i $x $y MX; set y [expr {$y + $step}] }
