@@ -59,10 +59,15 @@ if {[llength $big]} {
     }
     # The weights in one column at the edge, open to the middle: in two columns their logic sat
     # between them and its wires had no way past the blocks. The lanes between them carry about
-    # 200 wires each: 90 um was too narrow, so the image block's memories moved to the left
+    # 200 wires each, so the image block's memories moved to the left to make them wider
     set x [expr {$x1 - $edge - [w [lindex $flat 0]]}]; set top [expr {$y1 - $edge - 191.34 - 20}]
     set step [expr {($top - $y) / [llength $flat]}]
-    foreach i $flat { put $i $x $y MX; set y [expr {$y + $step}] }
+    # The placer filled the lanes with the engine's multipliers, whose wires then had only one way
+    # out. Keep the lanes for the wires, but for a strip along the pins where buffers fit
+    foreach i $flat {
+        put $i $x $y MX; set top [expr {$y + [h $i]}]; set y [expr {$y + $step}]
+        odb::dbBlockage_create $block {*}[lmap v [list $x [expr {$top + 30}] [expr {$x1 - 1}] [expr {$y - 5}]] { expr {int($v * $um)} }]
+    }
     puts "NPU2: from [format %.0f $y0n] to [format %.0f $y] um, top row starts at [format %.0f [expr {$y1 - $edge - 191.34}]]"
 }
 
