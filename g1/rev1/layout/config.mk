@@ -26,7 +26,8 @@ export SYNTH_HIERARCHICAL = 1
 export SYNTH_MEMORY_MAX_BITS = 70000
 
 export CORE_UTILIZATION = 49
-export PLACE_DENSITY    = 0.66
+# 0.66 left a third of the area over 80 % full, and the detailed router stuck at 320,000 violations
+export PLACE_DENSITY    = 0.54
 export MACRO_PLACE_HALO = 10 10
 export MACRO_PLACEMENT_TCL = $(REV1)/layout/macros.tcl
 export PDN_TCL          = $(REV1)/layout/pdn.tcl
