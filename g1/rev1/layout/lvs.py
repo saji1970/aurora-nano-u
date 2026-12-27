@@ -21,7 +21,7 @@ for line in open(sys.argv[2]):
     cells[int(x), int(y), TURN[orient], master] = name
     for p in pins:
         p, n = p.split("=", 1)
-        want[name, p] = n
+        want[name, pin(p)] = n
 masters = {k[3] for k in cells}
 say(f"design: {len(cells)} cells, {len(want)} pins")
 
@@ -76,6 +76,7 @@ for net in c.each_net():
     for r in net.each_subcircuit_pin():
         s = r.subcircuit(); n = names[s.id()]
         labels = [pin(p) for p in r.pin().name().split(",") if p]
+        if s.circuit_ref().name.startswith("bondpad"): labels = ["pad"]     # has no label
         if not labels: odd.append((n, s.circuit_ref().name)); continue
         for p in labels:
             if (n, p) in want: here.add((n, p))

@@ -17,3 +17,5 @@ export PRE_CTS_TCL      = $(REV1)/layout/clock_ends.tcl
 export PRE_GLOBAL_ROUTE_TCL = $(REV1)/layout/before_wires.tcl
 # A few crowded spots are for the detailed router, which has more freedom than the plan
 export GLOBAL_ROUTE_ARGS = -allow_congestion -congestion_iterations 15 -verbose
+# The router takes hours: say how many rule violations are left after every round
+export DETAILED_ROUTE_ARGS = -drc_report_iter_step 5
