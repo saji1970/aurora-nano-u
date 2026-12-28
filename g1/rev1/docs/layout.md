@@ -2,8 +2,8 @@
 
 How big, how fast and how expensive the chip would be in IHP's 130 nm process, from
 a real layout made with free tools instead of a comparison with other chips. It is the whole
-chip: CPU, all blocks, the stronger AI engine (NPU2) and the pads. Its fine wiring is planned
-but not drawn, and it is **not ready to send to a factory**.
+chip: CPU, all blocks, the stronger AI engine (NPU2) and the pads, with every wire drawn. It is
+**not ready to send to a factory**; what is missing is listed [below](#before-a-factory-could-make-it).
 
 ## Result
 
@@ -104,8 +104,15 @@ Points 1 to 5 come from the first layout, without pads and without NPU2.
    minutes instead of 100.
 8. **The AI engine's eight flat weight memories were in the way.** In two columns, their logic
    sat between them and about 6,100 wires had no way past. In one column at the edge, open to the
-   middle, 1,360 are left and the chip got a little faster. Next: wider gaps there, or fewer and
-   taller blocks.
+   middle, about 1,460 were left: the placer had filled the lanes between the memories with cells.
+   With those lanes kept free of cells, and the rest packed a little looser, 188 were left, and
+   the fine wiring solved those.
+9. **The fine wiring looks hopeless for hours, then works.** It starts with every wire drawn and
+   485,000 conflicts. After three rounds and four hours 247,000 were left, and a run stopped at that
+   point looked like a failure. The fourth round brought it to 18,000 in 40 minutes, and an hour
+   and a half later there were none. The last 450 sat in one
+   lane of 0.12 mm between two cache memories, which the placer had filled with 1,300 cells: the next
+   layout should keep the lanes of the cache free too.
 
 ## Checks
 
