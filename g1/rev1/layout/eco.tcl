@@ -85,21 +85,12 @@ proc add {type name t} { # a new cell at the place of pin t
     foreach p {VDD VSS} { [$c findITerm $p] connect [$::block findNet $p] }
     return $c
 }
-proc rewire {} {
-    foreach name [lines REWIRE] {
-        set net [$::block findNet $name]
-        if {$net eq "NULL"} { error "no net $name" }
-        unwire $net
-    }
-}
-rewire
-# The router first reads the finished wiring, with the places where a wire may land on each pin.
-# From then on it follows every change to the cells and works out only the new landing places. Worked
-# out again for the whole chip, some pins of the memories come out as blocked.
-set args "-output_drc $::env(OUT).drc -verbose 1 -no_pin_access"
-lead_guides
-detailed_route {*}$args -droute_end_iter 1
 global_route -start_incremental -allow_congestion
+foreach name [lines REWIRE] {
+    set net [$block findNet $name]
+    if {$net eq "NULL"} { error "no net $name" }
+    unwire $net
+}
 foreach line [lines SIZES] {
     lassign [split $line "\t"] name type
     set c [cell $name]
@@ -148,7 +139,15 @@ check_placement -verbose
 foreach c $held { $c setPlacementStatus PLACED }
 global_route -end_incremental -allow_congestion
 lead_guides
-rewire
+# where a wire may land on a pin is worked out for the new cells too, and without the wires, or some
+# pins of the memories count as blocked and the router gives up hours later
+set wires {}
+foreach net [$block getNets] {
+    if {[set w [$net getWire]] ne "NULL"} { $w detach; lappend wires $w $net }
+}
+pin_access -verbose 0
+foreach {w net} $wires { $w attach $net }
+set args "-output_drc $::env(OUT).drc -verbose 1 -no_pin_access"
 detailed_route {*}$args -droute_end_iter 6
 write_db $::env(OUT).part             ;# if one of the last conflicts stops the router
 detailed_route {*}$args -droute_end_iter 64
