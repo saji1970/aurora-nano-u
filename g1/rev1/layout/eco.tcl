@@ -5,14 +5,62 @@
 #   REMOVE  clock or signal buffers to take out
 #   PINS    "pin<TAB>number of delay cells" to put in front of it
 #   DIODES  pins that get a diode against the charge of long wires
-#   REWIRE  more nets whose wires no longer fit their cells (layout/setup.tcl)
+#   REWIRE  more nets whose wires no longer fit their cells (layout/setup.tcl). Also the nets of a memory
+#           whose pins the router calls "without access point": it works in squares of 7 x 7 grid cells,
+#           and a wire that meets the pin just across the edge of a square stops it (DRT-1231)
 # ANTENNAS = rounds of OpenROAD's own antenna repair, about an hour each.
 read_db $::env(ODB)
 set block [ord::get_db_block]; set db [ord::get_db]
 read_liberty $::env(PLATFORM_DIR)/lib/sg13g2_stdcell_typ_1p20V_25C.lib
 foreach l {Metal2 Metal3 Metal4 Metal5} { set_global_routing_layer_adjustment $l 0.05 }
 set_routing_layers -signal Metal2-Metal5
-global_route -start_incremental -allow_congestion
+# A cell that was moved a little after its net was planned can leave its pin outside the net's
+# guides, and the router stops there although the wire is fine: lead the guides to the pin.
+proc lead_guides {} {
+    set tech [$::db getTech]; set led 0
+    set grid [$::block getGCellGrid]; set xs [$grid getGridX]; set ys [$grid getGridY]
+    set x0 [lindex $xs 0]; set y0 [lindex $ys 0]; set size [expr {[lindex $xs 1] - $x0}]
+    foreach net [$::block getNets] {
+        array unset at; array set at {}      ;# the grid cells with a guide
+        foreach g [$net getGuides] {
+            set b [$g getBox]
+            set last [expr {([$b yMax] - $y0 - 1) / $size}]
+            for {set i [expr {([$b xMin] - $x0) / $size}]} {$i <= ([$b xMax] - $x0 - 1) / $size} {incr i} {
+                for {set j [expr {([$b yMin] - $y0) / $size}]} {$j <= $last} {incr j} { set at($i,$j) 1 }
+            }
+        }
+        if {![array size at]} continue
+        foreach t [$net getITerms] {
+            set b [$t getBBox]
+            set i [expr {([$b xMin] + [$b xMax] - 2 * $x0) / 2 / $size}]
+            set j [expr {([$b yMin] + [$b yMax] - 2 * $y0) / 2 / $size}]
+            if {[info exists at($i,$j)]} continue
+            # the middle of the pin may lie outside, but more than its edge has to be inside
+            set in 0
+            foreach px [list [expr {[$b xMin] + 200}] [expr {[$b xMax] - 200}]] {
+                foreach py [list [expr {[$b yMin] + 200}] [expr {[$b yMax] - 200}]] {
+                    if {$px >= [$b xMin] && $px <= [$b xMax] && $py >= [$b yMin] && $py <= [$b yMax]
+                        && [info exists at([expr {($px - $x0) / $size}],[expr {($py - $y0) / $size}])]} { set in 1 }
+                }
+            }
+            if {$in} continue
+            set best {}
+            foreach c [array names at] {
+                lassign [split $c ,] ci cj; set far [expr {abs($ci - $i) + abs($cj - $j)}]
+                if {$best eq {} || $far < [lindex $best 0]} { set best [list $far $ci $cj] }
+            }
+            lassign $best far ci cj
+            set box [odb::new_Rect [expr {$x0 + min($i, $ci) * $size}] [expr {$y0 + min($j, $cj) * $size}] \
+                [expr {$x0 + (max($i, $ci) + 1) * $size}] [expr {$y0 + (max($j, $cj) + 1) * $size}]]
+            foreach l {Metal2 Metal3 Metal4} {
+                set layer [$tech findLayer $l]
+                odb::dbGuide_create $net $layer $layer $box 0
+            }
+            incr led
+        }
+    }
+    puts "eco: guides led to $led pins"
+}
 proc lines {name} { # of the file in this variable
     if {![info exists ::env($name)]} { return {} }
     set f [open $::env($name)]; set all [split [string trim [read $f]] \n]; close $f; return $all
@@ -37,11 +85,21 @@ proc add {type name t} { # a new cell at the place of pin t
     foreach p {VDD VSS} { [$c findITerm $p] connect [$::block findNet $p] }
     return $c
 }
-foreach name [lines REWIRE] {
-    set net [$block findNet $name]
-    if {$net eq "NULL"} { error "no net $name" }
-    unwire $net
+proc rewire {} {
+    foreach name [lines REWIRE] {
+        set net [$::block findNet $name]
+        if {$net eq "NULL"} { error "no net $name" }
+        unwire $net
+    }
 }
+rewire
+# The router first reads the finished wiring, with the places where a wire may land on each pin.
+# From then on it follows every change to the cells and works out only the new landing places. Worked
+# out again for the whole chip, some pins of the memories come out as blocked.
+set args "-output_drc $::env(OUT).drc -verbose 1 -no_pin_access"
+lead_guides
+detailed_route {*}$args -droute_end_iter 1
+global_route -start_incremental -allow_congestion
 foreach line [lines SIZES] {
     lassign [split $line "\t"] name type
     set c [cell $name]
@@ -89,60 +147,8 @@ detailed_placement
 check_placement -verbose
 foreach c $held { $c setPlacementStatus PLACED }
 global_route -end_incremental -allow_congestion
-# A cell that was moved a little after its net was planned can leave its pin outside the net's
-# guides, and the router stops there although the wire is fine: lead the guides to the pin.
-set tech [$db getTech]; set led 0
-set grid [$block getGCellGrid]; set xs [$grid getGridX]; set ys [$grid getGridY]
-set x0 [lindex $xs 0]; set y0 [lindex $ys 0]; set size [expr {[lindex $xs 1] - $x0}]
-foreach net [$block getNets] {
-    array unset at; array set at {}      ;# the grid cells with a guide
-    foreach g [$net getGuides] {
-        set b [$g getBox]
-        set last [expr {([$b yMax] - $y0 - 1) / $size}]
-        for {set i [expr {([$b xMin] - $x0) / $size}]} {$i <= ([$b xMax] - $x0 - 1) / $size} {incr i} {
-            for {set j [expr {([$b yMin] - $y0) / $size}]} {$j <= $last} {incr j} { set at($i,$j) 1 }
-        }
-    }
-    if {![array size at]} continue
-    foreach t [$net getITerms] {
-        set b [$t getBBox]
-        set i [expr {([$b xMin] + [$b xMax] - 2 * $x0) / 2 / $size}]
-        set j [expr {([$b yMin] + [$b yMax] - 2 * $y0) / 2 / $size}]
-        if {[info exists at($i,$j)]} continue
-        # the middle of the pin may lie outside, but more than its edge has to be inside
-        set in 0
-        foreach px [list [expr {[$b xMin] + 200}] [expr {[$b xMax] - 200}]] {
-            foreach py [list [expr {[$b yMin] + 200}] [expr {[$b yMax] - 200}]] {
-                if {$px >= [$b xMin] && $px <= [$b xMax] && $py >= [$b yMin] && $py <= [$b yMax]
-                    && [info exists at([expr {($px - $x0) / $size}],[expr {($py - $y0) / $size}])]} { set in 1 }
-            }
-        }
-        if {$in} continue
-        set best {}
-        foreach c [array names at] {
-            lassign [split $c ,] ci cj; set far [expr {abs($ci - $i) + abs($cj - $j)}]
-            if {$best eq {} || $far < [lindex $best 0]} { set best [list $far $ci $cj] }
-        }
-        lassign $best far ci cj
-        set box [odb::new_Rect [expr {$x0 + min($i, $ci) * $size}] [expr {$y0 + min($j, $cj) * $size}] \
-            [expr {$x0 + (max($i, $ci) + 1) * $size}] [expr {$y0 + (max($j, $cj) + 1) * $size}]]
-        foreach l {Metal2 Metal3 Metal4} {
-            set layer [$tech findLayer $l]
-            odb::dbGuide_create $net $layer $layer $box 0
-        }
-        incr led
-    }
-}
-puts "eco: guides led to $led pins"
-# where a wire may land on a pin has to be found without the wires, or some pins of the memories
-# count as blocked and the router gives up hours later
-set wires {}
-foreach net [$block getNets] {
-    if {[set w [$net getWire]] ne "NULL"} { $w detach; lappend wires $w $net }
-}
-pin_access -verbose 0
-foreach {w net} $wires { $w attach $net }
-set args "-output_drc $::env(OUT).drc -verbose 1 -no_pin_access"
+lead_guides
+rewire
 detailed_route {*}$args -droute_end_iter 6
 write_db $::env(OUT).part             ;# if one of the last conflicts stops the router
 detailed_route {*}$args -droute_end_iter 64
