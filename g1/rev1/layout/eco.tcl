@@ -1,0 +1,99 @@
+# openroad -exit layout/eco.tcl: changes cells of the finished wiring ODB, wires the changes, repairs
+# the antennas and writes OUT. All other wires stay, except where they are in the way. Changes
+# are lists in files, all optional:
+#   SIZES   "cell<TAB>new type"
+#   REMOVE  clock or signal buffers to take out
+#   PINS    "pin<TAB>number of delay cells" to put in front of it
+#   DIODES  pins that get a diode against the charge of long wires
+#   REWIRE  more nets whose wires no longer fit their cells (layout/setup.tcl)
+# ANTENNAS = rounds of OpenROAD's own antenna repair, about an hour each.
+read_db $::env(ODB)
+set block [ord::get_db_block]; set db [ord::get_db]
+read_liberty $::env(PLATFORM_DIR)/lib/sg13g2_stdcell_typ_1p20V_25C.lib
+foreach l {Metal2 Metal3 Metal4 Metal5} { set_global_routing_layer_adjustment $l 0.05 }
+set_routing_layers -signal Metal2-Metal5
+global_route -start_incremental -allow_congestion
+proc lines {name} { # of the file in this variable
+    if {![info exists ::env($name)]} { return {} }
+    set f [open $::env($name)]; set all [split [string trim [read $f]] \n]; close $f; return $all
+}
+proc cell {name} {
+    set i [$::block findInst $name]
+    if {$i eq "NULL"} { set i [$::block findInst [string map {\[ \\\[ \] \\\]} $name]] }
+    if {$i eq "NULL"} { error "no cell $name" }
+    return $i
+}
+proc pin {name} {
+    set cut [string last / $name]
+    set t [[cell [string range $name 0 $cut-1]] findITerm [string range $name $cut+1 end]]
+    if {$t eq "NULL"} { error "no pin $name" }
+    return $t
+}
+proc unwire {net} { if {[$net getWire] ne "NULL"} { odb::dbWire_destroy [$net getWire] } }
+proc add {type name t} { # a new cell at the place of pin t
+    set c [odb::dbInst_create $::block [$::db findMaster $type] $name]
+    lassign [$t getAvgXY] ok x y
+    $c setLocation [expr {int($x)}] [expr {int($y)}]; $c setPlacementStatus PLACED
+    foreach p {VDD VSS} { [$c findITerm $p] connect [$::block findNet $p] }
+    return $c
+}
+foreach name [lines REWIRE] {
+    set net [$block findNet $name]
+    if {$net eq "NULL"} { error "no net $name" }
+    unwire $net
+}
+foreach line [lines SIZES] {
+    lassign [split $line "\t"] name type
+    set c [cell $name]
+    if {![$c swapMaster [$db findMaster $type]]} { error "$name cannot become $type" }
+    foreach t [$c getITerms] { set net [$t getNet]; if {$net ne "NULL" && [$net getSigType] ni {POWER GROUND}} { unwire $net } }
+}
+foreach name [lines REMOVE] {
+    set c [cell $name]; set in [[$c findITerm A] getNet]; set out [[$c findITerm X] getNet]
+    unwire $in; unwire $out
+    foreach t [$out getITerms] { if {![$t isOutputSignal]} { $t disconnect; $t connect $in } }
+    odb::dbInst_destroy $c; odb::dbNet_destroy $out
+}
+# names must not meet those of an earlier run
+set run 0; while {[$block findInst early_${run}_0] ne "NULL" || ($run == 0 && [$block findInst early_0] ne "NULL")} { incr run }
+set n 0
+foreach line [lines PINS] {
+    lassign [split $line "\t"] name count
+    set t [pin $name]; set net [$t getNet]
+    unwire $net; $t disconnect
+    for {set k 0} {$k < $count} {incr k} {
+        set d [add sg13g2_dlygate4sd3_1 early_${run}_$n $t]
+        set new [odb::dbNet_create $block early_net_${run}_$n]; incr n
+        # still a clock's net, so that later steps treat it as one
+        $new setSigType [$net getSigType]
+        [$d findITerm A] connect $net; [$d findITerm X] connect $new
+        set net $new
+    }
+    $t connect $net
+}
+set k 0
+foreach name [lines DIODES] {
+    set t [pin $name]; unwire [$t getNet]
+    [[add sg13g2_antennanp charge_${run}_$k $t] findITerm A] connect [$t getNet]; incr k
+}
+puts "eco: [llength [lines SIZES]] sizes, [llength [lines REMOVE]] buffers removed, $n delay cells, $k diodes"
+detailed_placement
+check_placement -verbose
+global_route -end_incremental -allow_congestion
+# where a wire may land on a pin has to be found without the wires, or some pins of the memories
+# count as blocked and the router gives up hours later
+set wires {}
+foreach net [$block getNets] {
+    if {[set w [$net getWire]] ne "NULL"} { $w detach; lappend wires $w $net }
+}
+pin_access -verbose 0
+foreach {w net} $wires { $w attach $net }
+set args "-output_drc $::env(OUT).drc -verbose 1 -no_pin_access"
+detailed_route {*}$args -droute_end_iter 6
+write_db $::env(OUT).part             ;# if one of the last conflicts stops the router
+detailed_route {*}$args -droute_end_iter 64
+write_db $::env(OUT).part             ;# the antenna repair can take longer than all of this
+if {[info exists ::env(ANTENNAS)]} { repair_antennas -iterations $::env(ANTENNAS) }
+check_antennas -report_file $::env(OUT).antennas
+puts "eco: wiring complete [design_is_routed]"
+write_db $::env(OUT)

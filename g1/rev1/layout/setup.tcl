@@ -1,6 +1,6 @@
 # openroad -exit layout/setup.tcl: makes the paths of the finished wiring ODB that are too slow in a
 # slow chip faster (bigger cells, buffers) and writes OUT and OUT.rewire, the nets whose wires
-# no longer fit; layout/hold.tcl draws those again.
+# no longer fit; layout/eco.tcl draws those again.
 set pdk $::env(IHP_PDK)/ihp-sg13g2/libs.ref
 read_liberty $::env(PLATFORM_DIR)/lib/sg13g2_stdcell_slow_1p08V_125C.lib
 foreach m {1P_512x64 1P_256x48 1P_2048x64 1P_64x64 2P_512x32 2P_512x8 2P_256x8 2P_256x16} {

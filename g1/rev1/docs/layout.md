@@ -113,6 +113,19 @@ Points 1 to 5 come from the first layout, without pads and without NPU2.
    and a half later there were none. The last 450 sat in one
    lane of 0.12 mm between two cache memories, which the placer had filled with 1,300 cells: the next
    layout should keep the lanes of the cache free too.
+10. **Comparing the finished layout with the design found what no other check had.** Every wire was
+   drawn without a conflict, and still the memory cells of the AI engine's eight flat memories had no
+   power: their second supply pin sat between two power straps (`layout/flat_power.tcl` adds one).
+   And the clock tree had put 71 delay cells between the pads and their bond wires, where they would
+   have worked against the clocks coming in (`layout/clock_ends.tcl` keeps them out).
+11. **With the real wires, data arrived too early at 405 flip-flops**, by up to 0.5 ns. That is worse
+   than being too slow: such a chip fails at every speed. `layout/eco.tcl` puts 433 delay cells in
+   front of them. `layout/setup.tcl` shortens the paths that are too slow, with estimated wires made
+   12 % slower so that they match the drawn ones; aiming for a large margin instead got stuck on
+   one path. Both keep all other wires.
+12. **IHP's own fill program left too little metal.** The factory polishes every layer flat, which
+   only works when 35 to 60 % of it is metal. Between our wires IHP's squares reach 15 %.
+   `layout/fill.py` packs smaller pieces closer and reaches it on every layer.
 
 ## Checks
 

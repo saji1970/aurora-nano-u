@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """layout/drc_tiles.py CHIP.gds WORKDIR [N]: IHP's main layout rules (layout/drc.sh) on the whole
-chip, in N x N tiles (5), because the chip in one piece needs more memory and time than we have.
+chip, in N x N tiles (8), because the chip in one piece needs more memory and time than we have.
 Every tile takes 25 um of its neighbours along (the longest rule looks 20 um far); marks in that
 rim come from the cut and are dropped, the neighbour sees the same place whole. JOBS tiles run at
 a time (3); finished tiles are kept in WORKDIR, so it can be stopped and started again. The rules
@@ -46,7 +46,7 @@ def marks(gds, report, inner):
 
 
 def main():
-    chip, work = sys.argv[1:3]; n = int(sys.argv[3]) if len(sys.argv) > 3 else 5
+    chip, work = sys.argv[1:3]; n = int(sys.argv[3]) if len(sys.argv) > 3 else 8
     os.makedirs(work, exist_ok=True); here = os.path.dirname(os.path.abspath(__file__))
     layout = db.Layout(); layout.read(chip); top = max(layout.top_cells(), key=lambda c: c.bbox().area())
     whole = top.dbbox(); inner = {}
