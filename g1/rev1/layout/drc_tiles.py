@@ -76,7 +76,7 @@ def main():
 
     total = collections.defaultdict(set)
     with ThreadPoolExecutor(int(os.environ.get('JOBS', 3))) as pool:
-        for found in pool.map(check, range(n * n)):
+        for found in pool.map(check, map(int, os.environ.get('TILES', ' '.join(map(str, range(n * n)))).split())):
             for rule, places in found.items(): total[rule] |= places
     for rule, places in sorted(total.items()): print(f'{rule:12} {len(places):6}', *sorted(places)[:3])
     hard = {k: v for k, v in total.items() if 'recommended' not in k}

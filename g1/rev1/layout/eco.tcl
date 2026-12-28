@@ -77,8 +77,17 @@ foreach name [lines DIODES] {
     [[add sg13g2_antennanp charge_${run}_$k $t] findITerm A] connect [$t getNet]; incr k
 }
 puts "eco: [llength [lines SIZES]] sizes, [llength [lines REMOVE]] buffers removed, $n delay cells, $k diodes"
+# every other cell stays where it is: pushed aside, it would change the timing of its own wires, and
+# the router stops at nets whose cells moved
+set held {}
+foreach c [$block getInsts] {
+    if {[$c getPlacementStatus] eq "PLACED" && ![regexp "^(early|charge)_${run}_" [$c getName]]} {
+        $c setPlacementStatus FIRM; lappend held $c
+    }
+}
 detailed_placement
 check_placement -verbose
+foreach c $held { $c setPlacementStatus PLACED }
 global_route -end_incremental -allow_congestion
 # where a wire may land on a pin has to be found without the wires, or some pins of the memories
 # count as blocked and the router gives up hours later

@@ -126,6 +126,14 @@ Points 1 to 5 come from the first layout, without pads and without NPU2.
 12. **IHP's own fill program left too little metal.** The factory polishes every layer flat, which
    only works when 35 to 60 % of it is metal. Between our wires IHP's squares reach 15 %.
    `layout/fill.py` packs smaller pieces closer and reaches it on every layer.
+13. **All paths that were too slow after that went through one chain of gates**, from a memory block
+   of the data cache to the CPU's performance counters. Stronger gates alone (`layout/stronger.tcl`,
+   which measures every try with the real wires) were not enough. Giving the counters their clock
+   0.6 ns later, and that memory block earlier, was. A register in front of the counters is
+   the better cure for the next version of the design.
+14. **New cells must not push the old ones aside.** The placer made room for 321 new cells by moving others,
+   some by up to 0.16 mm, which is probably what brought new early paths into the AI engine. `layout/eco.tcl` now holds every
+   old cell in place; the new ones look for a free spot nearby.
 
 ## Checks
 
@@ -168,6 +176,18 @@ layout/run.sh synth; layout/gatesim.sh   # self test on the finished gates, abou
 layout/run.sh cts                # synthesis to clock tree, about 2 hours on 4 cores
 layout/run.sh route              # wiring; the fine wiring takes many hours
 ```
+
+After the wiring, each with what it reads and writes explained at its top:
+
+| Step | Program |
+| --- | --- |
+| Speed and early data with the real wires | `layout/or.sh timing.tcl 6_final CORNER=slow SPEF=...` |
+| Lists of what to change | `layout/setup.tcl`, `layout/stronger.tcl` (too slow), `layout/early.py` (too early) |
+| Change it and redraw only those wires, antenna diodes | `layout/eco.tcl`, 2 to 4 hours |
+| Seal ring, then metal fill | `layout/seal.sh`, `layout/fill.py` |
+| Layout against design | `layout/or.sh placed.tcl`, then `layout/lvs.py`, 20 minutes |
+| IHP's main design rules, in 64 tiles | `layout/drc_tiles.py` |
+| Voltage drop | `layout/or.sh ir.tcl 6_final` |
 
 `layout/config.mk` holds the settings, `layout/chip.mk` the pads and the size, `layout/chip.sdc` the clocks,
 `layout/or.sh timing.tcl 4_cts CORNER=slow` measures the speed in one corner, `layout/netlist.tcl` with
