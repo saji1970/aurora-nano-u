@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """layout/fill.py IN.gds [OUT.gds]: how much of every layer is covered, and the dummy metal that
 IHP wants where it is too little: 35 to 60 % of Metal1-5 and 25 to 70 % of TopMetal1-2 over the
-whole chip, 25 to 75 % in every window of 800 x 800 um. Pieces of 1 to 5 um that touch nothing,
+whole chip, 25 to 75 % in every window of 800 x 800 um; Activ (transistor areas) 35 to 55 %. Pieces of 1 to 5 um that touch nothing,
 0.42 um from everything on their layer (3 um, and 5 um big, on the thick layers). IHP's own fill
 macros keep the squares 1.5 to 2 um apart and stay far below 35 % between our wires.
 Works tile by tile in parallel; needs the Python package klayout."""
@@ -9,10 +9,10 @@ import multiprocessing as mp, os, sys, tempfile
 import klayout.db as db
 
 # name: GDS layer, sizes of the squares, distance to each other and to wires, target share
-METAL = {'Metal1': (8, (2.4, 1.0), .42, .42), 'Metal2': (10, (4.0, 2.0, 1.0), .42, .55), 'Metal3': (30, (4.0, 2.0, 1.0), .42, .50),
+METAL = {'Activ': (1, (3.4, 2.0, 1.0), .42, .42), 'Metal1': (8, (2.4, 1.0), .42, .42), 'Metal2': (10, (4.0, 2.0, 1.0), .42, .55), 'Metal3': (30, (4.0, 2.0, 1.0), .42, .50),
          'Metal4': (50, (4.0, 2.0, 1.0), .42, .42), 'Metal5': (67, (4.0, 2.0, 1.0), .42, .42),
          'TopMetal1': (126, (5.0,), 3.0, .40), 'TopMetal2': (134, (5.0,), 3.0, .40)}
-OTHER = {'Activ': 1, 'GatPoly': 5}
+OTHER = {'GatPoly': 5}
 TILE = 100.0                                           # um; windows of 800 um are made of these
 TRANS, NOFILL = (26, 0), (160, 0)
 
@@ -36,6 +36,11 @@ def tile(job):
         more = 0.0; squares[name] = []
         if FILL:
             keep = shapes(*TRANS, box.enlarged(1000, 1000)).sized(u(1.0)) + shapes(layer, 23, box) + shapes(layer, 24, box) + shapes(*NOFILL, box)
+            if name == 'Activ':                        # as IHP's own macro: away from gates, contacts, well edges
+                b = box.enlarged(2000, 2000)
+                keep += shapes(5, 0, b).sized(u(1.1)) + shapes(6, 0, b).sized(u(1.1))
+                for well, d in ((31, 0), 1.0), ((32, 0), 1.0), ((46, 21), 1.5):
+                    r = shapes(*well, b).merged(); keep += r.sized(u(d)) - r.sized(-u(d))
             free = (db.Region(box.enlarged(-u(gap / 2), -u(gap / 2))) & INSIDE) - old.sized(u(gap)) - keep
             for size in sizes:
                 missing = target - have - more
@@ -54,7 +59,7 @@ def tile(job):
                 squares[name] += [(size, b.left, b.bottom) for b in (p.bbox() for p in got.each())]
                 more += got.count() * s * s / area
                 free -= got.sized(u(gap))
-            if gap < 1 and target - have - more > 0.002:
+            if gap < 1 and name != 'Activ' and target - have - more > 0.002:
                 # what is left between the wires: any shape at least 1 um wide, cut into pieces of 5 um
                 lines = db.Region(); b = box; step = u(5.0)
                 for x in range(b.left, b.right, step): lines.insert(db.Box(x, b.bottom, x + u(gap), b.top))
