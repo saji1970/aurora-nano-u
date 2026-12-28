@@ -134,6 +134,8 @@ Points 1 to 5 come from the first layout, without pads and without NPU2.
 14. **New cells must not push the old ones aside.** The placer made room for 321 new cells by moving others,
    some by up to 0.16 mm, which is probably what brought new early paths into the AI engine. `layout/eco.tcl` now holds every
    old cell in place; the new ones look for a free spot nearby.
+   It also extends the route plan where an older change had left a pin just outside it: the router gives
+   up at such a pin even when its wire is complete.
 
 ## Checks
 
