@@ -42,8 +42,18 @@ puts "hold: $n delay cells"
 detailed_placement
 check_placement -verbose
 global_route -end_incremental -allow_congestion
-set args "-output_drc $::env(OUT).drc -droute_end_iter 64 -verbose 1"
-detailed_route {*}$args
+# where a wire may land on a pin has to be found without the wires, or some pins of the memories
+# count as blocked and the router gives up hours later
+set wires {}
+foreach net [$block getNets] {
+    if {[set w [$net getWire]] ne "NULL"} { $w detach; lappend wires $w $net }
+}
+pin_access -verbose 0
+foreach {w net} $wires { $w attach $net }
+set args "-output_drc $::env(OUT).drc -verbose 1 -no_pin_access"
+detailed_route {*}$args -droute_end_iter 6
+write_db $::env(OUT).part             ;# if one of the last conflicts stops the router
+detailed_route {*}$args -droute_end_iter 64
 if {[info exists ::env(ANTENNAS)]} { repair_antennas -iterations $::env(ANTENNAS) }
 check_antennas -report_file $::env(OUT).antennas
 puts "hold: wiring complete [design_is_routed]"
