@@ -144,6 +144,12 @@ Points 1 to 5 come from the first layout, without pads and without NPU2.
    lead it away. Three pins were still over IHP's limit after every automatic repair, because the router could not
    put a diode where it helps: on the same piece of the same metal layer. All three ended in long wires through the empty lanes between
    the memories, so `layout/diode.tcl` puts a diode straight under each wire, joined by one contact. No wire changed.
+17. **OpenROAD's speed repair broke three parts of the design.** After the wiring, it swapped the inputs of some gates and added
+   buffers at the same time, and left one input of three gates (two in the floating-point unit, one in the data cache) on
+   the wrong wire. The chip would have calculated wrongly. The usual layout check (LVS) had shown 0 differences, because it compares
+   the drawing with OpenROAD's own database, where the mistake already was. Only `layout/same.py`, which compares with the
+   original design, sees it. It now has to run after every step that changes cells, and `layout/setup.tcl` no longer
+   swaps inputs. `CONNECT` in `layout/eco.tcl` put the three back.
 
 ## Checks
 
@@ -197,6 +203,7 @@ After the wiring, each with what it reads and writes explained at its top:
 | Lists of what to change | `layout/setup.tcl`, `layout/stronger.tcl` (too slow), `layout/early.py` (too early) |
 | Change it and redraw only those wires, antenna diodes | `layout/eco.tcl`, 2 to 4 hours |
 | The last antenna pins, without changing a wire | `layout/diode.tcl` |
+| Same as the original design? After every step that changes cells | `layout/netlist.tcl`, then `layout/same.py`, 1 minute |
 | Seal ring, then metal fill | `layout/seal.sh`, `layout/fill.py` |
 | Layout against design | `layout/or.sh placed.tcl`, then `layout/lvs.py`, 20 minutes |
 | IHP's main design rules, in 64 tiles | `layout/drc_tiles.py` |

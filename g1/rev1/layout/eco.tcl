@@ -3,6 +3,7 @@
 # are lists in files, all optional:
 #   SIZES   "cell<TAB>new type"
 #   REMOVE  clock or signal buffers to take out
+#   CONNECT "pin<TAB>net" for an input that layout/same.py found on the wrong net
 #   PINS    "pin<TAB>number of delay cells" to put in front of it
 #   DIODES  pins that get a diode against the charge of long wires
 #   REWIRE  more nets whose wires no longer fit their cells (layout/setup.tcl). Also the nets of a memory
@@ -103,6 +104,13 @@ foreach name [lines REMOVE] {
     foreach t [$out getITerms] { if {![$t isOutputSignal]} { $t disconnect; $t connect $in } }
     odb::dbInst_destroy $c; odb::dbNet_destroy $out
 }
+foreach line [lines CONNECT] {
+    lassign [split $line "\t"] name to
+    set t [pin $name]; set net [$block findNet $to]
+    if {$net eq "NULL"} { error "no net $to" }
+    unwire [$t getNet]; unwire $net
+    $t disconnect; $t connect $net
+}
 # names must not meet those of an earlier run
 set run 0; while {[$block findInst early_${run}_0] ne "NULL" || ($run == 0 && [$block findInst early_0] ne "NULL")} { incr run }
 set n 0
@@ -125,7 +133,7 @@ foreach name [lines DIODES] {
     set t [pin $name]; unwire [$t getNet]
     [[add sg13g2_antennanp charge_${run}_$k $t] findITerm A] connect [$t getNet]; incr k
 }
-puts "eco: [llength [lines SIZES]] sizes, [llength [lines REMOVE]] buffers removed, $n delay cells, $k diodes"
+puts "eco: [llength [lines SIZES]] sizes, [llength [lines CONNECT]] pins reconnected, [llength [lines REMOVE]] buffers removed, $n delay cells, $k diodes"
 # every other cell stays where it is: pushed aside, it would change the timing of its own wires, and
 # the router stops at nets whose cells moved
 set held {}

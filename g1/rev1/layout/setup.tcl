@@ -1,6 +1,6 @@
 # openroad -exit layout/setup.tcl: makes the paths of the finished wiring ODB that are too slow in a
 # slow chip faster (bigger cells, buffers) and writes OUT and OUT.rewire, the nets whose wires
-# no longer fit; layout/eco.tcl draws those again.
+# no longer fit; layout/eco.tcl draws those again. Always compare OUT with the design (layout/same.py) before going on.
 set pdk $::env(IHP_PDK)/ihp-sg13g2/libs.ref
 read_liberty $::env(PLATFORM_DIR)/lib/sg13g2_stdcell_slow_1p08V_125C.lib
 foreach m {1P_512x64 1P_256x48 1P_2048x64 1P_64x64 2P_512x32 2P_512x8 2P_256x8 2P_256x16} {
@@ -39,7 +39,8 @@ proc nets {} {
     return $all
 }
 set before [nets]
-repair_timing -setup -setup_margin 0.1 -repair_tns 100 -skip_crpr -skip_last_gasp -max_repairs_per_pass 20
+# no pin swaps: together with new buffers they left three inputs on the wrong net (found by layout/same.py)
+repair_timing -setup -skip_pin_swap -setup_margin 0.1 -repair_tns 100 -skip_crpr -skip_last_gasp -max_repairs_per_pass 20
 puts "setup: worst [worst_slack -max] ns after"
 set f [open $::env(OUT).rewire w]; set n 0
 dict for {name pins} [nets] {

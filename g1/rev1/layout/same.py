@@ -3,7 +3,7 @@
 Checks that B is A with only buffers, inverters, delay cells, cell sizes and equivalent
 pins changed: every other logic cell must exist in both, with the same function, and
 each input must come from the same source with the same polarity once buffers and
-inverters are looked through. --break first rewires one cell of B, to show that a
+inverters are looked through. Antenna diodes, which only hang on a wire, are left out. --break first rewires one cell of B, to show that a
 difference is found."""
 import re, sys
 
@@ -29,7 +29,7 @@ def load(path, spoil=False):
         tie = master.startswith("sg13g2_tie")
         for pin, net in outs:
             if net != "-": driver[net] = master[:12] if tie else f"{name}/{pin}"
-        if not tie and "fill" not in master.lower() and not re.match("bondpad|sg13g2_(Corner|IOPad.*Vdd|IOPad.*Vss)", master): cells[name] = (base(master), ins)
+        if not tie and "fill" not in master.lower() and not re.match("sg13g2_antennanp|bondpad|sg13g2_(Corner|IOPad.*Vdd|IOPad.*Vss)", master): cells[name] = (base(master), ins)
     def root(net):
         flip = False
         while net in through: net, i = through[net]; flip ^= i
