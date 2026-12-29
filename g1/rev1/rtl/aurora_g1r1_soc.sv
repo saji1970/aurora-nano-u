@@ -15,6 +15,7 @@
 //           0x1020_0000  audio (I2S out, PDM microphones)
 //           0x1040_0000  USB 1.1 host (OHCI), 5G modem data
 //           0x1050_0000  eMMC host, built-in storage
+//           0x1070_0000  SHA-256 and debug lock, for the boot ROM
 //           0x4304_0000  NPU2, runs whole networks from RAM
 //   DRAM: 0x8000_0000 cached, 0xC000_0000 the same bytes uncached (for DMA buffers)
 //
@@ -125,6 +126,8 @@ module aurora_g1r1_soc #(
     output wire         usb_dm_o,
     output wire         usb_dm_oe,
 
+    input  wire         scan_mode,            // test of the finished chip, see g1r1_selftest.sv: resets come from rst_n alone
+
     // debug port, see g1r1_debug.sv
     input  wire         jtag_tck,
     input  wire         jtag_tms,
@@ -158,7 +161,7 @@ module aurora_g1r1_soc #(
     always_ff @(posedge clk)
         if (!rst_n || reboot || dbg_reset) rst_cnt <= 4'd0;
         else if (rst_cnt != 4'd15) rst_cnt <= rst_cnt + 4'd1;
-    wire sys_rst_n = (rst_cnt == 4'd15);
+    wire sys_rst_n = scan_mode ? rst_n : (rst_cnt == 4'd15);
 
     g1r1_cpu #(.RESET_PC(64'h0001_0000)) u_cpu (
         .clk, .rst_n(sys_rst_n),
@@ -170,7 +173,7 @@ module aurora_g1r1_soc #(
     );
 
     // ------------------------------------------------------------ memory side
-    localparam int NC = 8;                    // 0 RGB display, 1 camera, 2 USB, 3 eMMC, 4 CPU, 5 projector, 6 image block, 7 NPU2
+    localparam int NC = 9;                    // 0 RGB display, 1 camera, 2 USB, 3 eMMC, 4 CPU, 5 projector, 6 image block, 7 NPU2, 8 SHA-256
     wire  [NC-1:0]       c_req, c_we, c_gnt, c_rvalid;
     wire  [NC-1:0][31:0] c_addr;
     wire  [NC-1:0][7:0]  c_be;
@@ -179,7 +182,7 @@ module aurora_g1r1_soc #(
     wire  [31:0]         arb_addr;
     wire                 arb_req, arb_gnt, arb_rvalid;
     wire  [63:0]         arb_rdata;
-    localparam int NS = 20;                   // devices on the device bus
+    localparam int NS = 21;                   // devices on the device bus
     wire [NS-1:0]       s_req, s_ack;
     wire [NS-1:0][31:0] s_rdata;
     wire [31:0]         s_addr, s_wdata;
@@ -242,6 +245,7 @@ module aurora_g1r1_soc #(
 
     // ------------------------------------------------------------ device bus
     localparam logic [32*NS-1:0] BASE = {
+        32'h1070_0000,   // 20 SHA-256 and debug lock
         32'h4304_0000,   // 19 NPU2
         32'h0000_0000,   // 18 debug module
         32'h1011_0000,   // 17 GPIO
@@ -264,6 +268,7 @@ module aurora_g1r1_soc #(
         32'h0001_0000    // 0 boot ROM
     };
     localparam logic [32*NS-1:0] MASK = {
+        32'hFFFF_F000,
         32'hFFFF_F000,
         32'hFFFF_F000,
         32'hFFFF_F000,
@@ -332,8 +337,16 @@ module aurora_g1r1_soc #(
         .clk, .rst_n(sys_rst_n), .req(s_req[17]), .addr(s_addr), .we(s_we), .wdata(s_wdata),
         .ack(s_ack[17]), .rdata(s_rdata[17]), .irq(gpio_irq), .gpio_out, .gpio_oe, .gpio_in);
 
+    // Only the boot ROM uses this: hash of what it loaded, and the lock of the debug port
+    wire dbg_open;
+    assign c_we[8] = 1'b0; assign c_be[8] = 8'hFF; assign c_wdata[8] = 64'd0;
+    g1r1_secure u_secure (
+        .clk, .rst_n(sys_rst_n), .por_n(rst_n), .req(s_req[20]), .addr(s_addr), .we(s_we), .wdata(s_wdata),
+        .ack(s_ack[20]), .rdata(s_rdata[20]),
+        .m_req(c_req[8]), .m_addr(c_addr[8]), .m_gnt(c_gnt[8]), .m_rvalid(c_rvalid[8]), .m_rdata(c_rdata), .debug_open(dbg_open));
+
     g1r1_debug u_debug (
-        .clk, .rst_n, .req(s_req[18]), .addr(s_addr), .we(s_we), .be(s_be), .wdata(s_wdata),
+        .clk, .rst_n, .open(dbg_open), .req(s_req[18]), .addr(s_addr), .we(s_we), .be(s_be), .wdata(s_wdata),
         .ack(s_ack[18]), .rdata(s_rdata[18]), .halt(dbg_halt), .sys_reset(dbg_reset),
         .tck(jtag_tck), .tms(jtag_tms), .tdi(jtag_tdi), .trst_n(jtag_trst_n), .tdo(jtag_tdo), .tdo_oe(jtag_tdo_oe));
 

@@ -88,8 +88,16 @@ passes when driven at the pins (`make chip-test`). What the board should know:
   cell for that, so the parts are simply separated. The protection against static
   electricity between two parts then runs only through the ground of the package. IHP has
   to look at this.
-- **Debug port:** the five `JTAG_` pins give full control over the chip. A product needs a
-  lock there; this chip has none.
+- **Debug port:** the five `JTAG_` pins would give full control over the chip, so the port is
+  locked until the boot ROM has started software whose signature allows debugging
+  ([secure-boot.md](secure-boot.md)). The pins also reach the tests after manufacture.
+- **`RST_N`:** after it goes high the chip waits 65,536 clocks, 1.4 ms, before it starts. The chip also
+  resets itself when the supply comes up, but `RST_N` should still come from a supply
+  supervisor: only that catches a supply that sags slowly, and only the pin works before the clock runs.
+- **Test after manufacture** (`rtl/g1r1_selftest.sv`): in scan mode, which only the JTAG pins can turn on, `CAM_D0` to
+  `CAM_D7` are the inputs and `MODEM_DTR_N`, `MODEM_PWRKEY`, `MODEM_RESET`, `SPK_EN`, `CAM_PWR_EN`, `CAM_RST_N`,
+  `DISP_RST_N`, `CON_TX` the outputs of the eight chains. It is meant for a test socket, not for a finished board:
+  there it would switch the modem and the camera at random.
 
 ## Checks
 

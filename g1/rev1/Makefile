@@ -17,13 +17,13 @@ THREADS ?= 1
 HOSTCXX := $(shell command -v clang++ || echo g++)
 
 RTL := $(addprefix rtl/,g1r1_cpu.sv g1r1_axi_bridge.sv g1r1_mem_arb.sv g1r1_plic.sv g1r1_display.sv \
-         g1r1_camera.sv g1r1_spi.sv g1r1_gpio.sv g1r1_debug.sv g1r1_bootrom.sv g1r1_uart16550.v g1r1_usb.sv g1r1_emmc.sv g1r1_hyperram.sv g1r1_panel.sv g1r1_ram.sv g1r1_image.sv g1r1_jpeg_huff.sv aurora_g1r1_soc.sv) \
+         g1r1_camera.sv g1r1_secure.sv g1r1_selftest.sv g1r1_spi.sv g1r1_gpio.sv g1r1_debug.sv g1r1_bootrom.sv g1r1_uart16550.v g1r1_usb.sv g1r1_emmc.sv g1r1_hyperram.sv g1r1_panel.sv g1r1_ram.sv g1r1_image.sv g1r1_jpeg_huff.sv aurora_g1r1_soc.sv) \
        ../npu2/rtl/g1_npu2_sram.sv ../npu2/rtl/g1_npu2.sv \
        $(addprefix $(R0)/,bus/g1_bus_decoder.v periph/g1_clint.v periph/g1_syscon.v \
          periph/g1_audio.v npu/g1_npu.v gpu/g1_gpu_slot.v) ../../rtl/an_mv_engine.v $(USBV)
 SIM := sim/g1r1_mem_dpi.sv sim/g1r1_sim_top.sv
 
-.PHONY: sim npu2-test person-boot jtag-test chip-test image-test sim-fast test test-ihp pins bootsrc linux emulator boot fpga-size print-rtl clean
+.PHONY: sim boot-test unit-test npu2-test person-boot jtag-test chip-test image-test sim-fast test test-ihp pins bootsrc linux emulator boot fpga-size print-rtl clean
 sim: $(B)/g1r1sim $(B)/bootrom.hex
 sim-fast: $(B)/g1r1sim-fast $(B)/bootrom.hex
 
@@ -49,17 +49,19 @@ $(B)/g1r1sim $(B)/g1r1sim-fast: $(B)/cva6.f $(RTL) $(SIM) sim/g1r1_tb.cpp sim/g1
 	  || { grep -E 'rror' $@.log | head -30; exit 1; }
 
 # The whole chip with its pads (stand-ins for IHP's), driven at its pins
-$(B)/g1r1sim-chip: $(B)/cva6.f $(RTL) rtl/g1r1_chip.sv rtl/g1r1_uart_line.sv sim/g1r1_chip_top.sv sim/ihp130_pads.v sim/g1r1_tb.cpp $(wildcard sim/*.h)
+$(B)/g1r1sim-chip: $(B)/cva6.f $(RTL) rtl/g1r1_chip.sv rtl/g1r1_reset.sv rtl/g1r1_uart_line.sv sim/g1r1_chip_top.sv sim/ihp130_pads.v sim/g1r1_tb.cpp $(wildcard sim/*.h)
 	verilator --cc --exe --build -j 4 -O3 --x-assign fast --x-initial fast --noassert -DAURORA_SIM_PADS \
 	  -Wno-fatal -Wno-lint -Wno-style -Wno-UNOPTFLAT -Wno-BLKANDNBLK \
 	  --top-module g1r1_sim_top --Mdir $@.obj -o ../$(@F) -CFLAGS -march=native \
 	  -CFLAGS "$(shell pkg-config --cflags slirp)" -LDFLAGS "$(shell pkg-config --libs slirp)" \
 	  $(if $(findstring clang,$(HOSTCXX)),--compiler clang) -MAKEFLAGS "CXX=$(HOSTCXX) LINK=$(HOSTCXX) OPT_FAST=-O3 OPT_SLOW=-O1" \
-	  $(CVA6)/verilator_config.vlt -f $(B)/cva6.f $(RTL) rtl/g1r1_uart_line.sv rtl/g1r1_chip.sv sim/ihp130_pads.v sim/g1r1_chip_top.sv \
+	  $(CVA6)/verilator_config.vlt -f $(B)/cva6.f $(RTL) rtl/g1r1_uart_line.sv rtl/g1r1_reset.sv rtl/g1r1_chip.sv sim/ihp130_pads.v sim/g1r1_chip_top.sv \
 	  $(CURDIR)/sim/g1r1_tb.cpp > $@.log 2>&1 || { grep -E 'rror' $@.log | head -30; exit 1; }
-chip-test: $(B)/g1r1sim-chip $(B)/tests-1.bin $(B)/tests-2.bin $(B)/tests-4.bin
-	cd $(B) && for p in 1 2 4; do ./g1r1sim-chip --strap 2 --load 0x80000000 tests-$$p.bin --emmc-blank 1024 --max-cycles 60000000 > chip-$$p.log 2>&1 & done; wait; \
-	  for p in 1 2 4; do echo "part $$p"; tail -n 14 chip-$$p.log | grep -E "RESULT|checks|broken|errors"; done; ! grep -L "RESULT: PASS" chip-1.log chip-2.log chip-4.log | grep .
+# parts 1, 2 and 4 of the self test, and a power-on with RST_N high from the first moment
+chip-test: $(B)/g1r1sim-chip $(B)/tests-1.sig $(B)/tests-2.sig $(B)/tests-4.sig $(B)/hello.sig
+	cd $(B) && for p in 1 2 4; do ./g1r1sim-chip --strap 2 --load 0x80000000 tests-$$p.bin --load 0x87FFE000 tests-$$p.sig --emmc-blank 1024 --max-cycles 60000000 > chip-$$p.log 2>&1 & done; \
+	  ./g1r1sim-chip --no-reset --strap 2 --load 0x80000000 hello.bin --load 0x87FFE000 hello.sig --max-cycles 6000000 > chip-hello.log 2>&1 & wait; \
+	  for p in 1 2 4; do echo "part $$p"; tail -n 14 chip-$$p.log | grep -E "RESULT|checks|broken|errors"; done; grep HELLO chip-hello.log && ! grep -L "RESULT: PASS" chip-1.log chip-2.log chip-4.log | grep .
 
 # The chip as it goes into the 130 nm layout: IHP's own models of the SRAM blocks
 IHP_PDK ?= $(SRC)/pdk/ihp
@@ -75,15 +77,22 @@ $(B)/g1r1sim-ihp: $(B)/layout/rtl.txt $(SIM)
 	  $(CVA6)/verilator_config.vlt -f $(B)/layout/cva6.f $(shell cat $(B)/layout/rtl.txt 2>/dev/null) \
 	  $(wildcard $(IHPMEM)/RM_IHPSG13_*_bm_bist.v) $(IHPMEM)/RM_IHPSG13_1P_core_behavioral_bm_bist.v $(IHPMEM)/RM_IHPSG13_2P_core_behavioral_bm_bist_ideal.v \
 	  $(SIM) $(CURDIR)/sim/g1r1_tb.cpp > $@.log 2>&1 || { grep -E 'rror' $@.log | head -30; exit 1; }
-test-ihp: $(B)/g1r1sim-ihp $(B)/tests.bin
-	cd $(B) && ./g1r1sim-ihp --strap 2 --load 0x80000000 tests.bin --emmc-blank 1024 --ppm test- --max-cycles 60000000
+test-ihp: $(B)/g1r1sim-ihp $(B)/tests.sig
+	cd $(B) && ./g1r1sim-ihp --strap 2 --load 0x80000000 tests.bin --load 0x87FFE000 tests.sig --emmc-blank 1024 --ppm test- --max-cycles 60000000
 
-$(B)/bootrom.hex: sw/bootrom/start.S sw/bootrom/bootrom.c sw/bootrom/bootrom.ld sw/g1r1.h sw/emmc.h sw/panel.h
+# The key that signs the software. Without BOOT_KEY a trial key is made in build/
+export BOOT_KEY ?= $(CURDIR)/$(B)/boot-key.pem
+$(B)/boot_key.h: scripts/bootkey.py
 	@mkdir -p $(B)
-	$(CROSS)gcc $(MARCH) -Os -ffreestanding -fno-builtin -nostdlib -T sw/bootrom/bootrom.ld -o $(B)/bootrom.elf \
+	python3 scripts/bootkey.py $(BOOT_KEY) $@
+$(B)/bootrom.hex: sw/bootrom/start.S sw/bootrom/bootrom.c sw/bootrom/bootrom.ld sw/g1r1.h sw/emmc.h sw/panel.h $(B)/boot_key.h
+	$(CROSS)gcc $(MARCH) -Os -Wall -ffreestanding -fno-builtin -nostdlib -I$(B) -T sw/bootrom/bootrom.ld -o $(B)/bootrom.elf \
 	  sw/bootrom/start.S sw/bootrom/bootrom.c
 	$(CROSS)objcopy -O binary $(B)/bootrom.elf $(B)/bootrom.bin
 	python3 ../scripts/bin2hex.py $(B)/bootrom.bin > $@
+# the signed header of a program that the simulation puts at the start of RAM
+$(B)/%.sig: $(B)/%.bin $(B)/bootrom.hex scripts/mkboot.py
+	python3 scripts/mkboot.py --header $@ 0x80000000:$<
 
 $(B)/tests.bin: sw/baremetal/start.S sw/baremetal/tests.c sw/baremetal/link.ld sw/g1r1.h sw/emmc.h sw/panel.h sw/jpeg.h
 	@mkdir -p $(B)
@@ -107,12 +116,27 @@ $(B)/image_tb: rtl/g1r1_image.sv rtl/g1r1_ram.sv rtl/g1r1_jpeg_huff.sv sim/image
 	verilator --cc --exe --build -j 4 -O3 --x-assign unique --x-initial unique -Wno-fatal -Wno-lint --top-module g1r1_image --Mdir $(B)/image_tb.obj \
 	  -o ../image_tb rtl/g1r1_image.sv rtl/g1r1_ram.sv rtl/g1r1_jpeg_huff.sv $(CURDIR)/sim/image_tb.cpp > $(B)/image_tb.log 2>&1 || { grep -E 'rror' $(B)/image_tb.log | head -30; exit 1; }
 
-test: sim $(B)/tests.bin
-	cd $(B) && ./g1r1sim --strap 2 --load 0x80000000 tests.bin --emmc-blank 1024 --ppm test- --max-cycles 60000000
+test: sim $(B)/tests.sig
+	cd $(B) && ./g1r1sim --strap 2 --load 0x80000000 tests.bin --load 0x87FFE000 tests.sig --emmc-blank 1024 --ppm test- --max-cycles 60000000
 
 # the debug port with OpenOCD and GDB (apt: openocd gdb-multiarch)
 jtag-test: sim $(B)/tests-1.bin
 	python3 tools/jtag_test.py
+
+# power-on reset, SHA-256 and the memory self test alone
+$(B)/unit_tb: rtl/g1r1_reset.sv rtl/g1r1_secure.sv rtl/g1r1_selftest.sv sim/unit_top.sv sim/unit_tb.cpp
+	@mkdir -p $(B)
+	verilator --cc --exe --build -j 4 -O3 --x-assign unique --x-initial unique -Wno-fatal -Wno-lint -Wno-MULTIDRIVEN --top-module unit_top --Mdir $(B)/unit_tb.obj \
+	  -o ../unit_tb $(filter %.sv,$^) $(CURDIR)/sim/unit_tb.cpp > $(B)/unit_tb.log 2>&1 || { grep -E 'rror' $(B)/unit_tb.log | head -30; exit 1; }
+unit-test: $(B)/unit_tb
+	$(B)/unit_tb
+
+# the boot ROM: signed and forged software, delay settings of the RAM bus
+$(B)/hello.bin: sw/baremetal/start.S sw/baremetal/hello.c sw/baremetal/link.ld sw/g1r1.h
+	$(CROSS)gcc $(MARCH) -O2 -ffreestanding -fno-builtin -nostdlib -Wl,--no-warn-rwx-segments -T sw/baremetal/link.ld -o $(B)/hello.elf sw/baremetal/start.S sw/baremetal/hello.c
+	$(CROSS)objcopy -O binary $(B)/hello.elf $@
+boot-test: sim sim-fast $(B)/hello.bin
+	python3 tools/boot_test.py
 
 # built-in storage with a system on it; then blank, so that the SD card is tried
 bootsrc: sim $(B)/tests.bin
@@ -138,7 +162,8 @@ npu2-test: $(SIMBIN) $(B)/bootrom.hex
 	$(CROSS)gcc $(MARCH) -O2 -Wall -ffreestanding -fno-builtin -nostdlib -Wl,--no-warn-rwx-segments -T sw/baremetal/link.ld -o $(B)/npu2_test.elf \
 	  sw/baremetal/start.S sw/baremetal/npu2_test.c -lgcc
 	$(CROSS)objcopy -O binary $(B)/npu2_test.elf $(B)/npu2_test.bin
-	cd $(B) && ./$(notdir $(SIMBIN)) --strap 2 --no-usb --no-modem --load 0x80000000 npu2_test.bin --load 0x82000000 test.bin --max-cycles 200000000
+	$(MAKE) $(B)/npu2_test.sig
+	cd $(B) && ./$(notdir $(SIMBIN)) --strap 2 --no-usb --no-modem --load 0x80000000 npu2_test.bin --load 0x87FFE000 npu2_test.sig --load 0x82000000 test.bin --max-cycles 200000000
 
 # The same in Aurora OS: "is there a person in view?" for each photo, and the driver's own
 # checks. Linux goes into RAM directly, the storage is there for /data
@@ -148,7 +173,8 @@ person-boot: $(SIMBIN) $(B)/bootrom.hex
 	scripts/mkstorage.sh $(B) $(B)/emmc-person.img
 	for i in $$(seq $(NPHOTO)); do echo "is there a person in view?"; done > $(B)/person-session.txt
 	printf '%s\n' status "power off" yes > $(B)/person-end.txt
-	cd $(B) && ./$(notdir $(SIMBIN)) --strap 2 --load 0x80000000 linux/fw_jump.bin --load 0x80200000 linux/Image --load 0x87000000 linux/aurora-g1r1.dtb \
+	python3 scripts/mkboot.py --header $(B)/linux.sig 0x80000000:$(B)/linux/fw_jump.bin 0x80200000:$(B)/linux/Image 0x87000000:$(B)/linux/aurora-g1r1.dtb
+	cd $(B) && ./$(notdir $(SIMBIN)) --strap 2 --load 0x87FFE000 linux.sig --load 0x80000000 linux/fw_jump.bin --load 0x80200000 linux/Image --load 0x87000000 linux/aurora-g1r1.dtb \
 	  --emmc emmc-person.img --camera camera.bin --ppm person- --max-cycles 1000000000 --script "aurora> " person-session.txt \
 	  --send-after "aurora> " shell --send-after "# " npu2-check --send-after "# " exit --script "aurora> " person-end.txt > person-boot.log
 	python3 tools/check_person.py $(B) person-boot.log

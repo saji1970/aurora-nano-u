@@ -4,7 +4,8 @@
 //           [--shot-after TEXT] [--send-after PROMPT LINE]... [--script PROMPT FILE] [--ppm PREFIX] [--no-modem] [--trace-modem] [--no-usb] [--trace-usb]
 //
 // * DRAM: 128 MB at 0x8000_0000: the two RAM chips of the glasses board at pin
-//   level (g1r1_hyperram.h; --ram-delay 1 makes them answer 5 ns later), or a
+//   level (g1r1_hyperram.h; --ram-delay 1 makes them answer 5 ns later; +ram_w_lo=N, _hi and
+//   +ram_r_lo, _hi say which of the chip's delay settings work), or a
 //   fast stand-in behind the 64-bit port (g1r1sim-fast).
 // * Console: UART0 prints to stdout; --send-after types LINE the next time
 //   PROMPT appears (one entry per prompt); --script does it for each line of FILE.
@@ -299,7 +300,7 @@ int main(int argc, char **argv) {
     const uint32_t UP = 0x01E000FC;             // pull-ups on the board: six buttons, two I2C buses
     uint64_t max_cycles = 20000000000ull;
     std::deque<std::pair<std::string, std::string>> sends;
-    std::string ppm; uint32_t strap = 0;
+    std::string ppm; uint32_t strap = 0; bool reset_pin = true;
     SdCard sd; Emmc emmc; Modem modem; Camera cam; Screen scr; UsbModem usb; HyperRam ram(dram); Panel panel; Jtag jtag; I2cSensor sensor; uint32_t press = 0; uint64_t press_until = 0;
     for (int i = 1; i < argc; i++) {
         std::string a = argv[i];
@@ -324,6 +325,7 @@ int main(int argc, char **argv) {
         else if (a == "--no-modem") modem.on = false;
         else if (a == "--trace-modem") modem.trace = true;
         else if (a == "--ram-delay") { need(1); ram.delay = atoi(argv[++i]); }
+        else if (a == "--no-reset") reset_pin = false;
         else if (a == "--no-usb") usb.on = false;
         else if (a == "--jtag") { need(1); jtag.listen_on(atoi(argv[++i])); }
         else if (a == "--trace-usb") usb.trace = true;
@@ -332,7 +334,7 @@ int main(int argc, char **argv) {
     }
 
     auto *top = new Vg1r1_sim_top;
-    top->clk = 0; top->rst_n = 0; top->uart_rx_valid = 0; top->modem_rx_valid = 0; top->sd_miso = 1;
+    top->clk = 0; top->rst_n = !reset_pin; top->uart_rx_valid = 0; top->modem_rx_valid = 0; top->sd_miso = 1;
     top->cam_vsync = 1; top->cam_href = 0; top->cam_pclk = 0; top->gpio_in = strap | UP;
     top->emmc_cmd_i = 1; top->emmc_dat_i = 0xFF; top->disp_d_i = 0;
     top->jtag_tck = 0; top->jtag_tms = 1; top->jtag_tdi = 1; top->jtag_trst_n = 0; top->modem_cts_n = 0;
@@ -425,6 +427,8 @@ int main(int argc, char **argv) {
             (unsigned long long)cyc, secs, cyc / secs / 1e3, (unsigned long long)scr.frames, cam.frame,
             (unsigned long long)sd.reads, (unsigned long long)sd.writes, (unsigned long long)bad_mem);
     if (HYPER) {
+        if (ram.setups) fprintf(stderr, "g1r1sim: RAM set up %llu times, %llu rules broken while trying out delays\n", (unsigned long long)ram.setups, (unsigned long long)ram.trying);
+        fputs(ram.log.c_str(), stderr);
         fprintf(stderr, "g1r1sim: RAM %llu bursts, %.1f bytes each, longest %llu ns, %llu rules broken\n", (unsigned long long)ram.bursts,
                 ram.bursts ? (double)ram.bytes / ram.bursts : 0.0, (unsigned long long)ram.longest * 5, (unsigned long long)ram.errors);
         if (ram.errors) rc = 1;

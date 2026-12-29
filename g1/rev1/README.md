@@ -4,13 +4,15 @@ A Raspberry Pi style RISC-V computer chip: a 64-bit core that runs standard
 Linux, with our own memory system, display, camera, AI engine and I/O around
 it, a separate 5G modem, and our own Linux-based Aurora OS. No Android and no
 Qualcomm parts. [docs/architecture.md](docs/architecture.md) has the decisions,
-the memory map and what is still missing. [docs/package.md](docs/package.md) has the package and pin map for the board. [docs/layout.md](docs/layout.md) has the trial layout in 130 nm: size, speed, price.
+the memory map and what is still missing. [docs/package.md](docs/package.md) has the package and pin map for the board. [docs/layout.md](docs/layout.md) has the trial layout in 130 nm: size, speed, price. [docs/secure-boot.md](docs/secure-boot.md) says how the chip makes sure that the software is ours.
 
 **Status: works in simulation (Verilator). It has not run on an FPGA board and is not a finished chip layout.**
 
 ```
 make test      # self test of every block, no OS (about 1 minute)
 make chip-test # the same, on the whole chip with its pads, driven at the pins
+make boot-test # signed, forged and damaged software, and RAM delay settings (about 10 minutes)
+make unit-test # power-on reset, hash and memory self test alone
 make jtag-test # stop, inspect and load the chip through its debug port (OpenOCD, GDB)
 make npu2-test # the AI engine on photos, against TensorFlow Lite (PHOTOS=folder)
 make pins      # check the pin map against the design

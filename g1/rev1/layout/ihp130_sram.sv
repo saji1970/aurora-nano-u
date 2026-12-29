@@ -17,10 +17,12 @@ module hpdcache_sram_1rw #(
     output logic [NDATA-1:0][DATA_SIZE-1:0] rdata
 );
     if (ADDR_SIZE != 8 || NDATA * DATA_SIZE != 48) $error("no SRAM block for this size");
+    wire ten, tmen, twen, tren; wire [7:0] taddr; wire [47:0] tdin;
+    g1r1_memtest_at #(.AW(8), .DW(48)) u_mt (.clk, .en(ten), .men(tmen), .wen(twen), .ren(tren), .addr(taddr), .din(tdin), .dout(rdata));
     RM_IHPSG13_1P_256x48_c2_bm_bist u_ram (
         .A_CLK(clk), .A_MEN(cs), .A_WEN(we), .A_REN(!we), .A_ADDR(addr), .A_DIN(wdata), .A_BM('1), .A_DLY(1'b1), .A_DOUT(rdata),
-        .A_BIST_CLK(1'b0), .A_BIST_EN(1'b0), .A_BIST_MEN(1'b0), .A_BIST_WEN(1'b0), .A_BIST_REN(1'b0),
-        .A_BIST_ADDR('0), .A_BIST_DIN('0), .A_BIST_BM('0));
+        .A_BIST_CLK(clk), .A_BIST_EN(ten), .A_BIST_MEN(tmen), .A_BIST_WEN(twen), .A_BIST_REN(tren),
+        .A_BIST_ADDR(taddr), .A_BIST_DIN(tdin), .A_BIST_BM('1));
 endmodule
 
 module hpdcache_sram_wbyteenable_1rw #(
@@ -46,10 +48,12 @@ module hpdcache_sram_wbyteenable_1rw #(
     for (genvar h = 0; h < 2; h++) begin : g_half
         wire [63:0] bm;
         for (genvar i = 0; i < 8; i++) assign bm[8*i +: 8] = {8{be[8*h + i]}};
+        wire ten, tmen, twen, tren; wire [8:0] taddr; wire [63:0] tdin;
+        g1r1_memtest_at #(.AW(9), .DW(64)) u_mt (.clk, .en(ten), .men(tmen), .wen(twen), .ren(tren), .addr(taddr), .din(tdin), .dout(q[64*h +: 64]));
         RM_IHPSG13_1P_512x64_c2_bm_bist u_ram (
             .A_CLK(clk), .A_MEN(cs && (!we || |be[8*h +: 8])), .A_WEN(we), .A_REN(!we), .A_ADDR(addr), .A_DIN(d[64*h +: 64]), .A_BM(bm),
             .A_DLY(1'b1), .A_DOUT(q[64*h +: 64]),
-            .A_BIST_CLK(1'b0), .A_BIST_EN(1'b0), .A_BIST_MEN(1'b0), .A_BIST_WEN(1'b0), .A_BIST_REN(1'b0),
-            .A_BIST_ADDR('0), .A_BIST_DIN('0), .A_BIST_BM('0));
+            .A_BIST_CLK(clk), .A_BIST_EN(ten), .A_BIST_MEN(tmen), .A_BIST_WEN(twen), .A_BIST_REN(tren),
+            .A_BIST_ADDR(taddr), .A_BIST_DIN(tdin), .A_BIST_BM('1));
     end
 endmodule

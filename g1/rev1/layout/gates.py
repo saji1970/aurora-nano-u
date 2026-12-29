@@ -21,11 +21,11 @@ for line in open(lib):
     m = re.match(r"\s*(cell|pin|ff|latch)\s*\(\"?([\w,]+)\"?\)", line)
     if m and m[1] == "cell": cell = cells[m[2]] = {"out": {}, "ff": None, "latch": None, "icg": False}; block = None
     elif m and m[1] == "pin": pin, block = m[2], "pin"
-    elif m: block = m[1]; cell[block] = {}
+    elif m: block = m[1]; cell[block] = cell[block] or {}
     elif cell is not None:
         m = re.match(r'\s*(function|clear|preset|clocked_on|next_state|enable|data_in)\s*:\s*"(.*)"', line)
         if m and m[1] == "function" and block == "pin": cell["out"][pin] = m[2]
-        elif m and block in ("ff", "latch") and m[1] != "function": cell[block][m[1]] = m[2]
+        elif m and block in ("ff", "latch") and m[1] != "function": cell[block].setdefault(m[1], m[2])   # the first: scan cells come again without their scan input
         elif "clock_gating_integrated_cell" in line: cell["icg"] = True
 
 def expr(f, ins):
@@ -43,7 +43,7 @@ for line in open(netlist):
     if master.startswith("sg13g2_tie"):
         for k, v in p: tie[v] = "1'b1" if "hi" in master else "1'b0"
     elif re.match(r"sg13g2_(buf|inv)_\d+$", master): buf[ins["Y" if "inv" in master else "X"]] = (ins["A"], "inv" in master)
-    elif cells.get(master, {}).get("icg"): icg[ins["GCLK"]] = (ins["CLK"], ins["GATE"], name)
+    elif cells.get(master, {}).get("icg"): icg[ins["GCLK"]] = (ins["CLK"], ins["GATE"], name) if ins.get("SCE", "-") == "-" else (ins["CLK"], f"icg{len(icg)}", name, ins["GATE"], ins["SCE"])
 
 CHIP = "CLK48" in ports
 pads = {name: (master, ins) for name, master, ins in insts if master.startswith("sg13g2_IOPad")}
@@ -60,11 +60,13 @@ def clock(n):
         if n in buf: n, i = buf[n]; flip ^= i
         else:
             assert not flip and en is None, "switch behind an inverter or another switch"
-            n, en, _ = icg[n]
+            n, en = icg[n][:2]
     return n, flip, en
 
 out = sys.stdout; decl = set(); body = []; flops = collections.defaultdict(list); act = []; ram = []; quarter = 0
 W = body.append
+for _, en, _, *test in icg.values():                       # a switch with a test input
+    if test: decl.add(en); W(f"assign {net(en)} = {net(test[0])} | {net(test[1])};")
 for name, (master, ins) in pads.items():
     assert name.startswith(("pad_", "pwr_")), f"{name}: a pad used as ordinary logic"
     if "pad" not in ins: continue                          # a supply pad
@@ -78,7 +80,7 @@ for name, master, ins in insts:
             m = re.match(r"(\w+?)(?:\[(\d+)\])?$", k); v[m[1]][int(m[2] or 0)] = n
         c = []; ram += [(name, k, net(v[k][0])) for k in v if re.match(r"[AB]_[MWR]EN$", k)]
         for k, bits in v.items():
-            if k.endswith("CLK") and not k.endswith("BIST_CLK"):
+            if k.endswith("CLK"):
                 root, flip, en = clock(bits[0]); assert en is None and not flip; bits = {0: root}
             dout = k.endswith("DOUT")
             if dout: decl.update(n for n in bits.values() if n != "-")
@@ -142,7 +144,7 @@ if CHIP:
 
 # activity counters, on the main clock
 main = net(CLK)
-mine = [a for a in act if net(a[4]) == main]; sw = [(n, g) for c, g, n in icg.values() if net(clock(c)[0]) == main]
+mine = [a for a in act if net(a[4]) == main]; sw = [(n, g) for c, g, n, *_ in icg.values() if net(clock(c)[0]) == main]
 on = [g for _, g in sw] + [n for _, _, n in ram]
 print(f"`ifdef ACTIVITY\nint unsigned seen = 0, tick = 0; int unsigned tq [{len(mine)}], ts [{len(on)}];")
 def parts(rows):

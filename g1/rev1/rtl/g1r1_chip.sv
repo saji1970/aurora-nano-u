@@ -1,6 +1,7 @@
 // Aurora G1 rev 1: the whole chip, from bond pad to bond pad. The design
 // (aurora_g1r1_soc) inside a ring of IHP's open SG13G2 pads, the serial lines of the two
-// UARTs, and two flip-flops for every camera signal and the reset.
+// UARTs, two flip-flops for every camera signal, the power-on reset (g1r1_reset.sv) and the
+// test after manufacture (g1r1_selftest.sv).
 //
 // The pins are the balls of docs/pins.csv, by the same names (tools/pinmap.py --check
 // compares them). The RAM bus has two pads side by side on each signal, _B is the second,
@@ -129,6 +130,7 @@ module g1r1_chip #(
     wire         sd_sck, sd_mosi, sd_miso, sd_cs_n;
     wire         jtag_tck, jtag_tms, jtag_tdi, jtag_trst_n, jtag_tdo, jtag_tdo_oe, poweroff;
     wire  [31:0] gpio_out, gpio_oe, gpio_in;
+    wire  [7:0]  slow_o;                      // console output and GPIO 13 to 19, or the scan chains
     // pins that are only outputs read back what they send; there is no pin 31
     assign gpio_in[19:13] = gpio_out[19:13];
     assign gpio_in[31]    = 1'b0;
@@ -178,11 +180,11 @@ module g1r1_chip #(
     sg13g2_IOPadIn             pad_MODEM_RX (.pad(MODEM_RX), .p2c(modem_rxd));
     sg13g2_IOPadOut4mA         pad_MODEM_RTS_N (.pad(MODEM_RTS_N), .c2p(modem_rts_n));
     sg13g2_IOPadIn             pad_MODEM_CTS_N (.pad(MODEM_CTS_N), .p2c(modem_cts_n));
-    sg13g2_IOPadOut4mA         pad_MODEM_DTR_N (.pad(MODEM_DTR_N), .c2p(gpio_out[13]));
+    sg13g2_IOPadOut4mA         pad_MODEM_DTR_N (.pad(MODEM_DTR_N), .c2p(slow_o[0]));
     sg13g2_IOPadIn             pad_MODEM_RI_N (.pad(MODEM_RI_N), .p2c(gpio_in[12]));
     sg13g2_IOPadIn             pad_MODEM_STATUS (.pad(MODEM_STATUS), .p2c(gpio_in[11]));
-    sg13g2_IOPadOut4mA         pad_MODEM_PWRKEY (.pad(MODEM_PWRKEY), .c2p(gpio_out[14]));
-    sg13g2_IOPadOut4mA         pad_MODEM_RESET (.pad(MODEM_RESET), .c2p(gpio_out[15]));
+    sg13g2_IOPadOut4mA         pad_MODEM_PWRKEY (.pad(MODEM_PWRKEY), .c2p(slow_o[1]));
+    sg13g2_IOPadOut4mA         pad_MODEM_RESET (.pad(MODEM_RESET), .c2p(slow_o[2]));
 
     // VDD_USB
     sg13g2_IOPadInOut30mA      pad_USB_DP (.pad(USB_DP), .c2p(usb_dp_o), .c2p_en(usb_dp_oe), .p2c(usb_dp_i));
@@ -201,8 +203,8 @@ module g1r1_chip #(
     sg13g2_IOPadIn             pad_CAM_D6 (.pad(CAM_D6), .p2c(cam_a[6]));
     sg13g2_IOPadIn             pad_CAM_D7 (.pad(CAM_D7), .p2c(cam_a[7]));
     sg13g2_IOPadOut16mA        pad_CAM_XCLK (.pad(CAM_XCLK), .c2p(cam_xclk));
-    sg13g2_IOPadOut4mA         pad_CAM_RST_N (.pad(CAM_RST_N), .c2p(gpio_out[18]));
-    sg13g2_IOPadOut4mA         pad_CAM_PWR_EN (.pad(CAM_PWR_EN), .c2p(gpio_out[17]));
+    sg13g2_IOPadOut4mA         pad_CAM_RST_N (.pad(CAM_RST_N), .c2p(slow_o[5]));
+    sg13g2_IOPadOut4mA         pad_CAM_PWR_EN (.pad(CAM_PWR_EN), .c2p(slow_o[4]));
     sg13g2_IOPadInOut4mA       pad_CAM_SCL (.pad(CAM_SCL), .c2p(gpio_out[21]), .c2p_en(gpio_oe[21]), .p2c(gpio_in[21]));
     sg13g2_IOPadInOut4mA       pad_CAM_SDA (.pad(CAM_SDA), .c2p(gpio_out[22]), .c2p_en(gpio_oe[22]), .p2c(gpio_in[22]));
     sg13g2_IOPadOut16mA        pad_DISP_SCK (.pad(DISP_SCK), .c2p(disp_sck));
@@ -211,7 +213,7 @@ module g1r1_chip #(
     sg13g2_IOPadInOut16mA      pad_DISP_D1 (.pad(DISP_D1), .c2p(disp_d_o[1]), .c2p_en(disp_d_oe[1]), .p2c(disp_d_i[1]));
     sg13g2_IOPadInOut16mA      pad_DISP_D2 (.pad(DISP_D2), .c2p(disp_d_o[2]), .c2p_en(disp_d_oe[2]), .p2c(disp_d_i[2]));
     sg13g2_IOPadInOut16mA      pad_DISP_D3 (.pad(DISP_D3), .c2p(disp_d_o[3]), .c2p_en(disp_d_oe[3]), .p2c(disp_d_i[3]));
-    sg13g2_IOPadOut4mA         pad_DISP_RST_N (.pad(DISP_RST_N), .c2p(gpio_out[19]));
+    sg13g2_IOPadOut4mA         pad_DISP_RST_N (.pad(DISP_RST_N), .c2p(slow_o[6]));
     sg13g2_IOPadIn             pad_DISP_TE (.pad(DISP_TE), .p2c(gpio_in[20]));
     sg13g2_IOPadOut4mA         pad_MIC_CLK (.pad(MIC_CLK), .c2p(pdm_clk));
     sg13g2_IOPadIn             pad_MIC_DAT (.pad(MIC_DAT), .p2c(pdm_dat));
@@ -232,7 +234,7 @@ module g1r1_chip #(
     sg13g2_IOPadOut4mA         pad_SD_MOSI (.pad(SD_MOSI), .c2p(sd_mosi));
     sg13g2_IOPadIn             pad_SD_MISO (.pad(SD_MISO), .p2c(sd_miso));
     sg13g2_IOPadOut4mA         pad_SD_CS_N (.pad(SD_CS_N), .c2p(sd_cs_n));
-    sg13g2_IOPadOut4mA         pad_CON_TX (.pad(CON_TX), .c2p(con_txd));
+    sg13g2_IOPadOut4mA         pad_CON_TX (.pad(CON_TX), .c2p(slow_o[7]));
     sg13g2_IOPadIn             pad_CON_RX (.pad(CON_RX), .p2c(con_rxd));
     sg13g2_IOPadIn             pad_JTAG_TCK (.pad(JTAG_TCK), .p2c(jtag_tck));
     sg13g2_IOPadIn             pad_JTAG_TMS (.pad(JTAG_TMS), .p2c(jtag_tms));
@@ -242,7 +244,7 @@ module g1r1_chip #(
     sg13g2_IOPadOut16mA        pad_SPK_BCLK (.pad(SPK_BCLK), .c2p(i2s_bclk));
     sg13g2_IOPadOut4mA         pad_SPK_LRCLK (.pad(SPK_LRCLK), .c2p(i2s_lrclk));
     sg13g2_IOPadOut4mA         pad_SPK_DAT (.pad(SPK_DAT), .c2p(i2s_sdo));
-    sg13g2_IOPadOut4mA         pad_SPK_EN (.pad(SPK_EN), .c2p(gpio_out[16]));
+    sg13g2_IOPadOut4mA         pad_SPK_EN (.pad(SPK_EN), .c2p(slow_o[3]));
     sg13g2_IOPadInOut4mA       pad_I2C_SCL (.pad(I2C_SCL), .c2p(gpio_out[23]), .c2p_en(gpio_oe[23]), .p2c(gpio_in[23]));
     sg13g2_IOPadInOut4mA       pad_I2C_SDA (.pad(I2C_SDA), .c2p(gpio_out[24]), .c2p_en(gpio_oe[24]), .p2c(gpio_in[24]));
     sg13g2_IOPadIn             pad_TOUCH_INT (.pad(TOUCH_INT), .p2c(gpio_in[8]));
@@ -288,13 +290,34 @@ module g1r1_chip #(
     (* keep *) sg13g2_IOPadVss pwr_MODEM_Vss0 ();
 
     // ------------------------------------------------------------ clock and reset
-    // The reset starts at once and ends two clocks after the pin
+    // The reset starts at once and ends 65,536 clocks after the pin. It also starts when the
+    // supply comes up without the pin's help. In scan mode the pin resets the chip directly.
     wire        clk = clk_pin;
-    logic [1:0] rst_s;
-    always_ff @(posedge clk or negedge rst_pin)
-        if (!rst_pin) rst_s <= 2'b00;
-        else          rst_s <= {rst_s[0], 1'b1};
-    wire        rst_n = rst_s[1];
+    wire        rst_own_n, alive, test_hold, scan_mode;
+    g1r1_reset u_reset (.clk, .pin_n(rst_pin), .hold(test_hold), .rst_n(rst_own_n), .alive);
+    wire        rst_n = scan_mode ? rst_pin : rst_own_n;
+
+    // ------------------------------------------------------------ test after manufacture
+    // The controller and the scan chains' ends reach the rest through these buffers, which
+    // layout/scan.tcl connects: test_out/test_in pairs, and one test_in for each memory's result.
+    localparam int NMEM = 40;
+    wire             tdo_dbg, tdo_oe_dbg, tdo_test, tdo_mine;
+    wire [15:0]      test_bus;
+    wire [NMEM-1:0]  test_fail;
+    wire [7:0]       scan_out;
+    g1r1_test_in  #(NMEM) u_res   (.t(test_fail));
+    g1r1_test_in  #(8)    u_sout  (.t(scan_out));
+    g1r1_test_out #(16)   u_bus   (.t(test_bus));
+    g1r1_test_out #(8)    u_sin   (.t(cam_a[7:0]));
+    g1r1_test_out #(1)    u_shift (.t(scan_mode && cam_a[9]));
+    g1r1_selftest #(.NMEM(NMEM)) u_test (
+        .clk, .alive, .tck(jtag_tck), .tms(jtag_tms), .tdi(jtag_tdi), .trst_n(jtag_trst_n), .tdo(tdo_test), .tdo_mine,
+        .hold(test_hold), .scan_mode, .test(test_bus), .fail(test_fail));
+    assign jtag_tdo    = tdo_mine ? tdo_test : tdo_dbg;
+    assign jtag_tdo_oe = tdo_oe_dbg;
+    // the chains' outputs share eight slow pins
+    wire [7:0] slow   = {con_txd, gpio_out[19], gpio_out[18], gpio_out[17], gpio_out[16], gpio_out[15], gpio_out[14], gpio_out[13]};
+    assign     slow_o = scan_mode ? scan_out : slow;
 
     // The camera's signals follow its own clock
     logic [10:0] cam_m, cam_s;
@@ -325,7 +348,7 @@ module g1r1_chip #(
         .cam_xclk, .cam_pclk(cam_s[10]), .cam_vsync(cam_s[9]), .cam_href(cam_s[8]), .cam_data(cam_s[7:0]),
         .i2s_bclk, .i2s_lrclk, .i2s_sdo, .pdm_clk, .pdm_dat,
         .usb_clk(clk), .usb_dp_i, .usb_dp_o, .usb_dp_oe, .usb_dm_i, .usb_dm_o, .usb_dm_oe,
-        .jtag_tck, .jtag_tms, .jtag_tdi, .jtag_trst_n, .jtag_tdo, .jtag_tdo_oe,
+        .jtag_tck, .jtag_tms, .jtag_tdi, .jtag_trst_n(jtag_trst_n && alive), .jtag_tdo(tdo_dbg), .jtag_tdo_oe(tdo_oe_dbg), .scan_mode,
         .poweroff, .reboot(), .sys_code(), .gpio_out, .gpio_oe, .gpio_in);
 endmodule
 

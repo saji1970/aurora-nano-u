@@ -57,7 +57,7 @@ module g1r1_sim_top #(parameter bit HYPERRAM = 1, RGB = 0) (
         .disp_sck, .disp_cs_n, .disp_d_o, .disp_d_oe, .disp_d_i,
         .pix_valid, .pix_de, .pix_hsync(hs), .pix_vsync, .pix_rgb,
         .cam_xclk, .cam_pclk, .cam_vsync, .cam_href, .cam_data,
-        .jtag_tck, .jtag_tms, .jtag_tdi, .jtag_trst_n, .jtag_tdo, .jtag_tdo_oe(),
+        .jtag_tck, .jtag_tms, .jtag_tdi, .jtag_trst_n, .jtag_tdo, .jtag_tdo_oe(), .scan_mode(1'b0),
         .i2s_bclk(bclk), .i2s_lrclk(lrclk), .i2s_sdo(sdo), .pdm_clk(pdmc), .pdm_dat(1'b0),
         .usb_clk, .usb_dp_i, .usb_dp_o, .usb_dp_oe(usb_oe), .usb_dm_i, .usb_dm_o, .usb_dm_oe(),
         .emmc_clk, .emmc_rst_n, .emmc_cmd_i, .emmc_cmd_o, .emmc_cmd_oe, .emmc_dat_i, .emmc_dat_o, .emmc_dat_oe,

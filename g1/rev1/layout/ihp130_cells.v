@@ -3,6 +3,12 @@
 module sg13g2_dlygate4sd3_1 (input A, output X);
 endmodule
 (* blackbox *)
+module sg13g2_buf_1 (input A, output X);
+endmodule
+(* blackbox *)
+module sg13g2_mux2_1 (input A0, input A1, input S, output X);
+endmodule
+(* blackbox *)
 module RM_IHPSG13_1P_512x64_c2_bm_bist (
     input A_CLK, input A_MEN, input A_WEN, input A_REN, input [8:0] A_ADDR, input [63:0] A_DIN, input A_DLY,
     output [63:0] A_DOUT, input [63:0] A_BM,

@@ -104,7 +104,7 @@ for i in range(25, 31):
 INSIDE = {
     "mem_": "FPGA and fast simulation only (HYPERRAM=0)", "ram_phase": "FPGA and simulation only; delay cells on the chip",
     "pix_": "parallel RGB, FPGA and simulation only (RGB=1)",
-    "reboot": "resets the chip inside", "gpio_oe": "direction of the GPIO pads", "sys_code": "simulation only",
+    "scan_mode": "from the test block inside the chip", "reboot": "resets the chip inside", "gpio_oe": "direction of the GPIO pads", "sys_code": "simulation only",
 }
 
 # Ball order per side, two rows deep, outermost ball first. Each side faces the parts it serves on the

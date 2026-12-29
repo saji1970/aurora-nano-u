@@ -188,6 +188,66 @@ Points 1 to 5 come from the first layout, without pads and without NPU2.
 - Not checked: a simulation with the real delays, IHP's extra rules beyond the main set, and
   IHP's own checks when a design is handed in.
 
+## What changed since this layout
+
+The finished layout above does not have these four parts. They are in the design now, tested in simulation and on
+the gates, and go into the next layout.
+
+**Clean start at power-on** (`rtl/g1r1_reset.sv`). The chip resets itself when the supply comes up, also if
+the board's reset line is late or missing, and waits until the clock has run for 65,536 clocks (1.4 ms).
+IHP's kit has no analog cell for this, so it is done with a counter kept in three codes that cannot agree by chance. The
+board still needs its voltage supervisor for slow dips of the supply.
+
+**Adjustable RAM delay** (`g1r1_quarter_delay` in `rtl/g1r1_hyperram.sv`). The RAM bus needs a delay of about a quarter clock, 5.2 ns, in
+two places. Twelve delay cells gave that only near normal conditions. Now there are 31 cells with 32 settings
+(before wiring, OpenSTA):
+
+| Corner | setting 0 | setting 12 | setting 31 | nearest to 5.2 ns |
+| --- | --- | --- | --- | --- |
+| fast, 1.32 V, -40 C | 0.4 ns | 3.5 ns | 8.3 ns | 19 |
+| typical | 0.6 ns | 5.1 ns | 12.3 ns | 12 |
+| slow, 1.08 V, 125 C | 0.9 ns | 8.1 ns | 19.5 ns | 7 |
+
+At power-on the boot ROM tries all settings with test data in both RAM chips and takes the middle of the longest
+row that works, for writing and reading separately: 96 trials, 20 ms. After a restart without power loss it keeps the setting.
+The setting is not changed while the system runs. If tests on real chips show that it drifts too far when the chip gets
+warm, the driver has to repeat the trial.
+
+**Tests after manufacture** (`rtl/g1r1_selftest.sv`, `layout/scan.tcl`), over the JTAG pins, without a working CPU:
+
+- **Memory self test.** All 40 memory blocks are written and read by a small tester inside the chip (March C-, with
+  solid and with checkered data), all at the same time, in under a millisecond. The answer is one bit per memory. IHP's blocks have separate test
+  inputs for this, so the normal path gets no slower.
+- **Scan chains.** 75,041 of the 75,747 flip-flops can be joined into eight long chains: a tester shifts any state in, gives one clock,
+  and shifts the result out. Left out are the power-on reset, the test port itself, and the flip-flops on other clocks
+  or the falling edge.
+
+How much the scan test finds, counted by `layout/scan_faults.cpp` on the gates after synthesis (every wire and every
+branch of a wire, always 0 or always 1; 3,532,632 faults that can show at a flip-flop):
+
+| Patterns | Faults found |
+| --- | --- |
+| 1,024 random | 67.9 % |
+| 1,024 random, 3,072 aimed at faults still missing | 83.3 % |
+| 1,024 random, 16,384 aimed (3.4 s per chip at 48 MHz) | 90.9 % |
+
+Factories usually ask for 95 % or more. Some of the missing faults probably cannot be found by any pattern, because the logic
+around them never lets them show: of the CPU's fetch protection check, for example, almost nothing was found. How many
+there are is not known. Another
+59,096 faults lead only to memories, pins or the test port and are not counted. The test does not find wires that are only
+too slow.
+
+`layout/scan.sh` tries both tests on the simulated gates, with a tester that uses only the chip's pins:
+the memory test calls all 40 blocks good, and with one dead bit put into one block it names that block and no other;
+of 15 scan patterns (random ones, ones with the reset pin low, aimed ones) all 1,123,945 known answer bits are right.
+
+For the next layout: order the chains by position (`layout/scan.py` takes a list of places), tell the timing tools that
+the test pins stand still in normal use and which delay setting to measure with, and lock the new delay cells in
+`layout/macros.tcl`, which still expects the old number of them. The scan flip-flops add about 1.1 mm² of cells and a little delay,
+so the slow case, which had almost no room, will need work.
+
+**Secure boot**: [secure-boot.md](secure-boot.md).
+
 ## Before a factory could make it
 
 | Step | State |
@@ -195,10 +255,12 @@ Points 1 to 5 come from the first layout, without pads and without NPU2.
 | Fine wiring, design rules, layout against netlist | done: 0 violations of the main rules, 0 differences |
 | Pad ring with the real pads and pin order | laid out, 0 violations of the minimum rules |
 | 1.8 V use of the pads, cells offered in SG13CMOS | to be confirmed by IHP, see [package.md](package.md) |
-| Adjustable delay for the RAM bus | not started |
-| Clock generator (PLL) or an outside clock; power-on reset | not started |
-| Scan chains or another way to test each chip | not started |
-| Secure boot: the boot ROM only starts software signed by us. The ROM is part of the chip, so this cannot be added later | decided 2026-12-29 for the next round of changes, not started |
+| Adjustable delay for the RAM bus | in the design since the finished layout, needs a new layout; see "What changed since this layout" |
+| Power-on reset | the same |
+| Scan chains and memory self test | the same |
+| Secure boot: the boot ROM only starts software signed by us | the same; see [secure-boot.md](secure-boot.md) |
+| The real signing key, made and kept by the owner of the chip | before the next layout: its public half becomes part of the ROM |
+| Clock | an outside 48 MHz oscillator on the board, no PLL |
 | Projector port for the display that replaces JBD | next round, waits for Himax's interface |
 | 48 MHz in the slow case | 48.2 MHz: reached, with almost no room to spare |
 | Simulation of the finished gates | done without delays |
@@ -208,6 +270,7 @@ Points 1 to 5 come from the first layout, without pads and without NPU2.
 ```
 make SRC=/work test-ihp          # hardware checks with IHP's memory models
 layout/run.sh synth; layout/gatesim.sh   # self test on the finished gates, about 1.5 hours
+layout/scan.sh                   # tests after manufacture, on the gates, about 25 minutes
 layout/run.sh cts                # synthesis to clock tree, about 2 hours on 4 cores
 layout/run.sh route              # wiring; the fine wiring takes many hours
 ```
