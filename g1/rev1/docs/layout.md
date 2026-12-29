@@ -14,7 +14,7 @@ chip: CPU, all blocks, the stronger AI engine (NPU2) and the pads, with every wi
 | Size with pads | 5.68 x 5.69 mm = 32.3 mm2 |
 | Inside the pads | 24.5 mm2, 62 % filled |
 | Transistors, without the pads | 13.3 million (5.8 in cells, 7.5 in memory blocks) |
-| Cells | 593,000, of which 71,072 flip-flops, and 2,350 clock switches; 40 memory blocks |
+| Cells | 599,000 without the 10,500 antenna diodes, of which 71,072 flip-flops, and 2,350 clock switches; 40 memory blocks |
 | Speed, typical chip | 72 MHz |
 | Speed, slow and hot chip | 47.2 MHz; 48 MHz is needed |
 | Power inside the chip at 48 MHz | about 0.13 W in the self test, 0.16 W while the AI engine looks at a photo, without the pads |
@@ -35,8 +35,8 @@ memory blocks and pads are offered there still has to be confirmed by IHP.
 
 What the figures rest on:
 
-- **Speed.** Static timing analysis (OpenSTA) with IHP's library files, wire lengths
-  estimated from the placement. "Typical" is 1.20 V at 25 C, "slow" is a chip with slow
+- **Speed.** Static timing analysis (OpenSTA) with IHP's library files and the resistance and
+  capacitance of every drawn wire. "Typical" is 1.20 V at 25 C, "slow" is a chip with slow
   transistors at 1.08 V and 125 C. A chip sold as 48 MHz has to reach it in the slow case.
 - **Transistors.** Counted from IHP's own transistor netlists of every cell and memory
   block in the layout.
@@ -150,6 +150,9 @@ Points 1 to 5 come from the first layout, without pads and without NPU2.
    the drawing with OpenROAD's own database, where the mistake already was. Only `layout/same.py`, which compares with the
    original design, sees it. It now has to run after every step that changes cells, and `layout/setup.tcl` no longer
    swaps inputs. `CONNECT` in `layout/eco.tcl` put the three back.
+18. **A small change needs only a small part of the chip.** Drawing six short wires again took the whole chip into memory and
+   stopped at the memory of lesson 15, which has nothing to do with them. `layout/window.tcl` cuts out the surroundings, wires them in
+   a minute and puts back only the wires that changed: these six, and no other.
 
 ## Checks
 
@@ -202,6 +205,7 @@ After the wiring, each with what it reads and writes explained at its top:
 | Speed and early data with the real wires | `layout/or.sh timing.tcl 6_final CORNER=slow SPEF=...` |
 | Lists of what to change | `layout/setup.tcl`, `layout/stronger.tcl` (too slow), `layout/early.py` (too early) |
 | Change it and redraw only those wires, antenna diodes | `layout/eco.tcl`, 2 to 4 hours |
+| The same for a few wires close together | `layout/eco.tcl` with `STOP=1`, then `layout/window.tcl`, 10 minutes |
 | The last antenna pins, without changing a wire | `layout/diode.tcl` |
 | Same as the original design? After every step that changes cells | `layout/netlist.tcl`, then `layout/same.py`, 1 minute |
 | Seal ring, then metal fill | `layout/seal.sh`, `layout/fill.py` |

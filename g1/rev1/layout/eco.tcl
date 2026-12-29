@@ -147,6 +147,8 @@ check_placement -verbose
 foreach c $held { $c setPlacementStatus PLACED }
 global_route -end_incremental -allow_congestion
 lead_guides
+# STOP = only this far: for a few local changes layout/window.tcl draws the wires in minutes
+if {[info exists ::env(STOP)]} { write_db $::env(OUT); puts "eco: stopped before the wiring"; exit }
 # where a wire may land on a pin is worked out for the new cells too, and without the wires, or some
 # pins of the memories count as blocked and the router gives up hours later
 set wires {}
