@@ -63,8 +63,13 @@ The sentences of both tables are typed text without mistakes. Speech is not test
 
 | Speed on the simulated chip (board's RAM chips at pin level, no OS) | Clocks | At 48 MHz |
 | --- | --- | --- |
-| "grab a shot of this", 5 words | 16.6 million | 0.35 s |
-| "let headquarters know that the north gate is open and two people went inside", 14 words | 34.6 million | 0.72 s |
+| "grab a shot of this", 5 words | 13.1 million | 0.27 s |
+| "let headquarters know that the north gate is open and two people went inside", 14 words | 27.6 million | 0.58 s |
+
+In Aurora OS on Linux the display and the other programs take their share of the RAM. Measured on the same chip with a
+somewhat slower version of `lang.c`: 0.98 s for the first sentence after start-up, 5 words (the model is not in the cache yet), then
+0.66 s for 8 words and 0.40 s for 5. That version needed 0.35 s for 5 words without an OS. The present version was
+not run under Linux on the simulated chip, only in the emulator.
 
 `sw/os/lang.c` gives the same answers as PyTorch on all 5,546 test sentences (`check.py`).
 

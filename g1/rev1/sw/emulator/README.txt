@@ -24,7 +24,7 @@ The command centre keeps its photos in the folder "received".
 Notes and photos on the glasses are kept in storage.img. Delete that file to start afresh.
 
 What is real: the RISC-V Linux system and the Aurora OS programs, the same as on
-our chip, and so is the language model (on the chip it is slower: under a second).
+our chip, and so is the language model (on the chip it is slower: about a second or less).
 What is not: QEMU stands in for the chip, the camera picture is drawn,
 the AI engine, the person detector and JPEG are simple software stand-ins, and the modem only pretends.
 Texts are not sent to anyone; see modem.log. Nothing leaves this computer.

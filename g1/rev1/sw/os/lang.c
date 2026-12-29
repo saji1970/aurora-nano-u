@@ -10,7 +10,6 @@
 #define HDIM	(DIM / HEADS)
 #define FFN	256
 #define WORDS	40			/* with the start mark in front */
-#define PADDED	((WORDS + 3) & ~3)
 
 struct head {
 	char magic[4];
@@ -73,26 +72,36 @@ static void softmax(float *v, int n)
 	for (int i = 0; i < n; i++) v[i] /= sum;
 }
 
-/* y = W x + b for n words. Four words at a time: each weight is read once for them, and
- * the four sums do not wait for each other in the floating point unit. */
+/* y = W x + b for n words. Eight words at a time: the RAM is slow and shared with the display,
+ * and each weight is read once for all of them. It also keeps the floating point unit busy,
+ * because the eight sums do not wait for each other. */
+#define TOGETHER 8
 static const float *linear(const float *w, const float *x, int in, float *y, int out, int n)
 {
-	static float t[FFN][4];
+	static float t[FFN][TOGETHER];	/* values left over from before only reach sums that are not used */
 	const float *b = w + in * out;
 
-	for (int g = 0; g < n; g += 4) {
+	for (int g = 0; g < n; g += TOGETHER) {
+		int m = n - g < TOGETHER ? n - g : TOGETHER;
 		for (int i = 0; i < in; i++)
-			for (int k = 0; k < 4; k++) t[i][k] = g + k < n ? x[(g + k) * in + i] : 0;
+			for (int k = 0; k < m; k++) t[i][k] = x[(g + k) * in + i];
 		const float *p = w;
-		for (int o = 0; o < out; o++) {
-			float s0 = b[o], s1 = s0, s2 = s0, s3 = s0;
-			for (const float *q = t[0], *end = q + 4 * in; q < end; q += 8, p += 2) {
-				float u = p[0], v = p[1];
-				s0 += u * q[0]; s1 += u * q[1]; s2 += u * q[2]; s3 += u * q[3];
-				s0 += v * q[4]; s1 += v * q[5]; s2 += v * q[6]; s3 += v * q[7];
-			}
-			float s[4] = { s0, s1, s2, s3 };
-			for (int k = 0; k < 4 && g + k < n; k++) y[(g + k) * out + o] = s[k];
+		for (int o = 0; o < out; o++, p += in) {
+			float s0 = b[o], s1 = s0, s2 = s0, s3 = s0, s4 = s0, s5 = s0, s6 = s0, s7 = s0;
+			const float *q = t[0];
+			if (m > 4)
+				for (int i = 0; i < in; i++, q += TOGETHER) {
+					float u = p[i];
+					s0 += u * q[0]; s1 += u * q[1]; s2 += u * q[2]; s3 += u * q[3];
+					s4 += u * q[4]; s5 += u * q[5]; s6 += u * q[6]; s7 += u * q[7];
+				}
+			else
+				for (int i = 0; i < in; i++, q += TOGETHER) {
+					float u = p[i];
+					s0 += u * q[0]; s1 += u * q[1]; s2 += u * q[2]; s3 += u * q[3];
+				}
+			float s[TOGETHER] = { s0, s1, s2, s3, s4, s5, s6, s7 };
+			for (int k = 0; k < m; k++) y[(g + k) * out + o] = s[k];
 		}
 	}
 	return b + out;
@@ -180,7 +189,7 @@ static int split(const char *line, struct lang_word *w, char low[][32])
 
 int lang_read(const char *line, struct lang *r)
 {
-	static float x[PADDED * DIM], y[PADDED * DIM], z[PADDED * 3 * DIM], in[PADDED * DIM];
+	static float x[WORDS * DIM], y[WORDS * DIM], z[WORDS * 3 * DIM], in[WORDS * DIM];
 	static struct lang_word word[WORDS];
 	static char low[WORDS][32];
 
@@ -204,7 +213,7 @@ int lang_read(const char *line, struct lang *r)
 		for (int i = 0; i < n * DIM; i++) x[i] += y[i];
 	}
 	f = layernorm(f, x, y, n);
-	float p[16], s[PADDED * 2];
+	float p[16], s[WORDS * 2];
 	f = linear(f, y, DIM, p, H->intents, 1);
 	linear(f, y, DIM, s, 2, n);
 	softmax(p, H->intents);
@@ -239,7 +248,7 @@ int lang_open(void)
 
 	if (f < 0) return -errno;
 	void *p = MAP_FAILED;
-	if (fstat(f, &s) || (p = mmap(NULL, s.st_size, PROT_READ, MAP_PRIVATE, f, 0)) == MAP_FAILED) e = -errno;
+	if (fstat(f, &s) || (p = mmap(NULL, s.st_size, PROT_READ, MAP_PRIVATE | MAP_POPULATE, f, 0)) == MAP_FAILED) e = -errno;
 	else if ((e = lang_init(p, s.st_size))) munmap(p, s.st_size);
 	close(f);
 	return e;
