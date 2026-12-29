@@ -177,7 +177,7 @@ Points 1 to 5 come from the first layout, without pads and without NPU2.
 - **Same as the original design** (`layout/same.py`, on the finished layout): all 475,405 parts, 0 differences.
 - **The drawing matches the netlist** (LVS, `layout/lvs.py`): 1,535,411 cells, 600,881 nets and 5,148,590 pins, 0 differences.
 - **IHP's main design rules** (DRC, `layout/drc_tiles.py`, on the file with seal ring and fill): all 64 tiles, 0 violations. 2,151 places
-  around the bond pads miss a recommendation about the distance between a pad and other metal, which is not a rule.
+  at the bond pads miss a recommendation (metal should leave a pad with an exit at least 7 um long), which is not a rule.
 - **Antenna rule** (charge collected while the wires are etched): 0 violations.
 - **Speed with the real wires**: no path is too slow in a slow, typical or fast chip. Data comes too early nowhere; two places in the
   slow chip keep 0.07 ns of the 0.10 ns that we want in reserve.
