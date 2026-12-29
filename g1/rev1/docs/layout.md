@@ -1,9 +1,10 @@
-# Trial layout in 130 nm
+# Layout in 130 nm
 
 How big, how fast and how expensive the chip would be in IHP's 130 nm process, from
 a real layout made with free tools instead of a comparison with other chips. It is the whole
-chip: CPU, all blocks, the stronger AI engine (NPU2) and the pads. Its fine wiring is planned
-but not drawn, and it is **not ready to send to a factory**.
+chip: CPU, all blocks, the stronger AI engine (NPU2) and the pads, with every wire drawn, seal ring and
+metal fill. The layout file is finished and passes the [checks](#checks) we can run with free tools. **We should not order this
+chip yet**: a few things are still missing in the design itself, listed [below](#before-a-factory-could-make-it).
 
 ## Result
 
@@ -11,32 +12,32 @@ but not drawn, and it is **not ready to send to a factory**.
 
 | | |
 | --- | --- |
-| Size with pads | 5.68 x 5.69 mm = 32.3 mm2 |
+| Size with pads and seal ring | 5.77 x 5.78 mm = 33.4 mm2 (5.68 x 5.69 mm without the ring) |
 | Inside the pads | 24.5 mm2, 62 % filled |
 | Transistors, without the pads | 13.3 million (5.8 in cells, 7.5 in memory blocks) |
-| Cells | 593,000, of which 71,072 flip-flops, and 2,350 clock switches; 40 memory blocks |
-| Speed, typical chip | 72 MHz |
-| Speed, slow and hot chip | 47.2 MHz; 48 MHz is needed |
+| Cells | 599,000 without the 10,500 antenna diodes, of which 71,072 flip-flops, and 2,350 clock switches; 40 memory blocks |
+| Speed, typical chip | 74.5 MHz |
+| Speed, slow and hot chip | 48.2 MHz; 48 MHz is needed |
 | Power inside the chip at 48 MHz | about 0.13 W in the self test, 0.16 W while the AI engine looks at a photo, without the pads |
-| Wiring | planned (global routing): 49 m of wire, a fifth of the room; about 1,360 crowded spots left between the AI engine's small memories |
-| Price of 20 bare chips | about EUR 32,000 to 48,000 |
+| Wiring | 42 m of wire in four metal layers, no conflicts |
+| Price of 20 bare chips | about EUR 33,000 to 50,000 |
 
 **The AI engine did not make the chip bigger.** The ring of 156 pads sets the size of the square, and
 half of it was free. The chip before had the same size without the engine. NPU2 takes 3.3 mm2
 of that space, most of it memory blocks.
 
-The price is 32.3 mm2 at [IHP's price for open-source
+The price is 33.4 mm2 at [IHP's price for open-source
 designs](https://www.ihp-microelectronics.com/services/research-and-prototyping-service/mpw-prototyping-service/low-cost-open-source-mpw-access-1):
 EUR 1,500 per mm2 in SG13CMOS, EUR 1,000 if all customers together order more than
 150 mm2. Package and board come on top. The layout uses SG13G2 cells, where the
-price is about EUR 2,800 per mm2 (about EUR 90,000). SG13CMOS is described as the
+price is about EUR 2,800 per mm2 (about EUR 94,000). SG13CMOS is described as the
 same without the fast bipolar transistors, which we do not use, but that our cells,
 memory blocks and pads are offered there still has to be confirmed by IHP.
 
 What the figures rest on:
 
-- **Speed.** Static timing analysis (OpenSTA) with IHP's library files, wire lengths
-  estimated from the placement. "Typical" is 1.20 V at 25 C, "slow" is a chip with slow
+- **Speed.** Static timing analysis (OpenSTA) with IHP's library files and the resistance and
+  capacitance of every drawn wire. "Typical" is 1.20 V at 25 C, "slow" is a chip with slow
   transistors at 1.08 V and 125 C. A chip sold as 48 MHz has to reach it in the slow case.
 - **Transistors.** Counted from IHP's own transistor netlists of every cell and memory
   block in the layout.
@@ -104,8 +105,57 @@ Points 1 to 5 come from the first layout, without pads and without NPU2.
    minutes instead of 100.
 8. **The AI engine's eight flat weight memories were in the way.** In two columns, their logic
    sat between them and about 6,100 wires had no way past. In one column at the edge, open to the
-   middle, 1,360 are left and the chip got a little faster. Next: wider gaps there, or fewer and
-   taller blocks.
+   middle, about 1,460 were left: the placer had filled the lanes between the memories with cells.
+   With those lanes kept free of cells, and the rest packed a little looser, 188 were left, and
+   the fine wiring solved those.
+9. **The fine wiring looks hopeless for hours, then works.** It starts with every wire drawn and
+   485,000 conflicts. After three rounds and four hours 247,000 were left, and a run stopped at that
+   point looked like a failure. The fourth round brought it to 18,000 in 40 minutes, and an hour
+   and a half later there were none. The last 450 sat in one
+   lane of 0.12 mm between two cache memories, which the placer had filled with 1,300 cells: the next
+   layout should keep the lanes of the cache free too.
+10. **Comparing the finished layout with the design found what no other check had.** Every wire was
+   drawn without a conflict, and still the memory cells of the AI engine's eight flat memories had no
+   power: their second supply pin sat between two power straps (`layout/flat_power.tcl` adds one).
+   And the clock tree had put 71 delay cells between the pads and their bond wires, where they would
+   have worked against the clocks coming in (`layout/clock_ends.tcl` keeps them out).
+11. **With the real wires, data arrived too early at 405 flip-flops**, by up to 0.5 ns. That is worse
+   than being too slow: such a chip fails at every speed. `layout/eco.tcl` puts 433 delay cells in
+   front of them. `layout/setup.tcl` shortens the paths that are too slow, with estimated wires made
+   12 % slower so that they match the drawn ones; aiming for a large margin instead got stuck on
+   one path. Both keep all other wires.
+12. **IHP's own fill program left too little metal.** The factory polishes every layer flat, which
+   only works when 35 to 60 % of it is metal. Between our wires IHP's squares reach 15 %.
+   `layout/fill.py` packs smaller pieces closer and reaches it on every layer.
+13. **All paths that were too slow after that went through one chain of gates**, from a memory block
+   of the data cache to the CPU's performance counters. Stronger gates alone (`layout/stronger.tcl`,
+   which measures every try with the real wires) were not enough. Giving the counters their clock
+   0.6 ns later, and that memory block earlier, was. A register in front of the counters is
+   the better cure for the next version of the design.
+14. **New cells must not push the old ones aside.** The placer made room for 321 new cells by moving others,
+   some by up to 0.16 mm, which is probably what brought new early paths into the AI engine. `layout/eco.tcl` now holds every
+   old cell in place; the new ones look for a free spot nearby.
+   It also extends the route plan where an older change had left a pin just outside it: the router gives
+   up at such a pin even when its wire is complete.
+15. **One memory sat on the edge of the router's squares.** The router works in squares of 50.4 um. The pins of
+   one weight memory lay exactly on such an edge, and every later change of the wiring stopped there. Drawing that
+   memory's 197 wires afresh got past it (`REWIRE` in `layout/eco.tcl`); the last 150 conflicts then took 25 more rounds.
+   The next layout should shift that memory by a few micrometres.
+16. **While the wires are being etched they collect charge**, which can break the transistor they end at. Diodes
+   lead it away. Three pins were still over IHP's limit after every automatic repair, because the router could not
+   put a diode where it helps: on the same piece of the same metal layer. All three ended in long wires through the empty lanes between
+   the memories, so `layout/diode.tcl` puts a diode straight under each wire, joined by one contact. No wire changed.
+17. **OpenROAD's speed repair broke three parts of the design.** After the wiring, it swapped the inputs of some gates and added
+   buffers at the same time, and left one input of three gates (two in the floating-point unit, one in the data cache) on
+   the wrong wire. The chip would have calculated wrongly. The usual layout check (LVS) had shown 0 differences, because it compares
+   the drawing with OpenROAD's own database, where the mistake already was. Only `layout/same.py`, which compares with the
+   original design, sees it. It now has to run after every step that changes cells, and `layout/setup.tcl` no longer
+   swaps inputs. `CONNECT` in `layout/eco.tcl` put the three back.
+18. **A small change needs only a small part of the chip.** Drawing six short wires again took the whole chip into memory and
+   stopped at the memory of lesson 15, which has nothing to do with them. `layout/window.tcl` cuts out the surroundings, wires them in
+   a minute and puts back only the wires that changed: these six, and no other.
+19. **The voltage drop first looked far too good.** The tool took 505 supply strips all over the chip for perfect sources and found
+   11 mV at worst and almost nothing on average. The current really comes in at 9 pads. `layout/ir.tcl` now says so, and finds 17 mV at worst and 7 mV on average.
 
 ## Checks
 
@@ -124,20 +174,33 @@ Points 1 to 5 come from the first layout, without pads and without NPU2.
   flow's own equivalence check does not know the memory blocks, and without them
   finished without comparing anything.
 - `layout/ring.sh`: the pad ring has 0 violations of IHP's minimum layout rules.
-- Not checked: a simulation with the real delays, design rules of the inside, and layout against
-  netlist. Those come with the fine wiring.
+- **Same as the original design** (`layout/same.py`, on the finished layout): all 475,405 parts, 0 differences.
+- **The drawing matches the netlist** (LVS, `layout/lvs.py`): 1,535,411 cells, 600,881 nets and 5,148,590 pins, 0 differences.
+- **IHP's main design rules** (DRC, `layout/drc_tiles.py`, on the file with seal ring and fill): all 64 tiles, 0 violations. 2,151 places
+  at the bond pads miss a recommendation (metal should leave a pad with an exit at least 7 um long), which is not a rule.
+- **Antenna rule** (charge collected while the wires are etched): 0 violations.
+- **Speed with the real wires**: no path is too slow in a slow, typical or fast chip. Data comes too early nowhere; two places in the
+  slow chip keep 0.07 ns of the 0.10 ns that we want in reserve.
+- **Metal and transistor share** of every layer (`layout/fill.py`): inside IHP's limits, over the whole chip and in every window of 800 um.
+- **Voltage drop** (`layout/ir.tcl`), while the AI engine looks at a photo: at most 17 mV on the 1.2 V side and 10 mV on the ground side,
+  2.2 % together. The slow case of the timing already allows for 10 %. Bond wires and the metal inside the pads are not
+  in this figure. Neither are short peaks: it uses the average current.
+- Not checked: a simulation with the real delays, IHP's extra rules beyond the main set, and
+  IHP's own checks when a design is handed in.
 
 ## Before a factory could make it
 
 | Step | State |
 | --- | --- |
-| Fine wiring, design rules, layout against netlist | wires planned, not drawn |
+| Fine wiring, design rules, layout against netlist | done: 0 violations of the main rules, 0 differences |
 | Pad ring with the real pads and pin order | laid out, 0 violations of the minimum rules |
 | 1.8 V use of the pads, cells offered in SG13CMOS | to be confirmed by IHP, see [package.md](package.md) |
 | Adjustable delay for the RAM bus | not started |
 | Clock generator (PLL) or an outside clock; power-on reset | not started |
 | Scan chains or another way to test each chip | not started |
-| 48 MHz in the slow case | 47.2 MHz; one more repair round after wiring, or shorten the slowest path |
+| Secure boot: the boot ROM only starts software signed by us. The ROM is part of the chip, so this cannot be added later | decided 2026-12-29 for the next round of changes, not started |
+| Projector port for the display that replaces JBD | next round, waits for Himax's interface |
+| 48 MHz in the slow case | 48.2 MHz: reached, with almost no room to spare |
 | Simulation of the finished gates | done without delays |
 
 ## How to run it
@@ -148,6 +211,21 @@ layout/run.sh synth; layout/gatesim.sh   # self test on the finished gates, abou
 layout/run.sh cts                # synthesis to clock tree, about 2 hours on 4 cores
 layout/run.sh route              # wiring; the fine wiring takes many hours
 ```
+
+After the wiring, each with what it reads and writes explained at its top:
+
+| Step | Program |
+| --- | --- |
+| Speed and early data with the real wires | `layout/or.sh timing.tcl 6_final CORNER=slow SPEF=...` |
+| Lists of what to change | `layout/setup.tcl`, `layout/stronger.tcl` (too slow), `layout/early.py` (too early) |
+| Change it and redraw only those wires, antenna diodes | `layout/eco.tcl`, 2 to 4 hours |
+| The same for a few wires close together | `layout/eco.tcl` with `STOP=1`, then `layout/window.tcl`, 10 minutes |
+| The last antenna pins, without changing a wire | `layout/diode.tcl` |
+| Same as the original design? After every step that changes cells | `layout/netlist.tcl`, then `layout/same.py`, 1 minute |
+| Seal ring, then metal fill | `layout/seal.sh`, `layout/fill.py` |
+| Layout against design | `layout/or.sh placed.tcl`, then `layout/lvs.py`, 20 minutes |
+| IHP's main design rules, in 64 tiles | `layout/drc_tiles.py` |
+| Voltage drop | `layout/or.sh ir.tcl 6_final OUT=... ACTIVITY=... NAMES=...`, 25 minutes, 15 GB |
 
 `layout/config.mk` holds the settings, `layout/chip.mk` the pads and the size, `layout/chip.sdc` the clocks,
 `layout/or.sh timing.tcl 4_cts CORNER=slow` measures the speed in one corner, `layout/netlist.tcl` with

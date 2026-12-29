@@ -15,6 +15,16 @@ foreach i [[ord::get_db_block] getInsts] {
     if {[string match *_inv_* [[$gate getMaster] getName]]} { set t [$gate findITerm A] }
     if {[$t getNet] ne "NULL"} { lappend ::ram_cut [list $t [[$t getNet] getName]]; $t disconnect }
 }
+# The bond pad and the pad's circuit are one piece of metal, but two cells on the clock's net. The
+# tool took the bond pad for a second end of the clock and put 51 delay cells in front of it, which
+# would have driven against the clock coming in. layout/lvs.py found it.
+set n 0
+foreach i [[ord::get_db_block] getInsts] {
+    if {![regexp {^IO_BOND_pad_(CLK48|JTAG_TCK|MEM_RWDS)$} [$i getName]]} continue
+    set t [$i findITerm pad]
+    lappend ::ram_cut [list $t [[$t getNet] getName]]; $t disconnect; incr n
+}
+if {$n != 3} { error "clocks: $n bond pads, not 3" }
 if {[llength $::ram_pads] != 22} { error "RAM bus: [llength $::ram_pads] pads, not 22" }
 # The data wires must leave together. One strong buffer goes behind each gate that chooses the
 # byte and one beside each pad: without them a small gate drives up to 5 mm of wire and two
@@ -22,6 +32,7 @@ if {[llength $::ram_pads] != 22} { error "RAM bus: [llength $::ram_pads] pads, n
 proc ram_buffer {name x y} {
     set b [odb::dbInst_create [ord::get_db_block] [[ord::get_db] findMaster sg13g2_buf_16] $name]
     $b setLocation [expr {int($x)}] [expr {int($y)}]; $b setPlacementStatus PLACED
+    foreach p {VDD VSS} { [$b findITerm $p] connect [[ord::get_db_block] findNet $p] }
     return $b
 }
 proc ram_drivers {} {

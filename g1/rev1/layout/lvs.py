@@ -4,6 +4,8 @@ KLayout follows the metal and vias of the finished GDS and finds which cell pins
 the pins' names come from the labels inside IHP's cells. PLACED, written by placed.tcl, says what
 should hang together. Every net must match exactly: nothing open, nothing short.
 The inside of IHP's cells, memory blocks and pads is not compared (IHP's own business).
+The supply rings run through the pad cells and have gaps on purpose: a ring section counts as
+connected if it has a bond pad of its own, since the board joins them.
 --break first removes one via, to show that an open wire is found. Needs pip: klayout."""
 import collections, re, sys, time
 import klayout.db as db
@@ -60,11 +62,14 @@ l2n.extract_netlist()
 nl = l2n.netlist(); nl.make_top_level_pins()
 say("extracted")
 
-c = nl.circuit_by_name(top.name); bad = collections.Counter(); seen = set(); nets = {}; good = 0
+c = nl.circuit_by_name(top.name); bad = collections.Counter(); seen = set(); nets = {}; bonded = collections.defaultdict(list)
 def fault(kind, text):
     bad[kind] += 1
     if bad[kind] <= 12: print(f"  {kind}: {text}")
 names = {}
+on = collections.defaultdict(lambda: collections.defaultdict(list))      # cell -> net -> pins
+for (n, p), net in want.items(): on[n][net].append(p)
+RING = re.compile(r"sg13g2_(IOPad|Filler|Corner)")
 for s in c.each_subcircuit():
     d = s.trans.disp; m = s.circuit_ref().name
     n = cells.get((round(d.x * unit), round(d.y * unit), str(s.trans.s_trans()).split()[0], m))
@@ -81,6 +86,12 @@ for net in c.each_net():
         for p in labels:
             if (n, p) in want: here.add((n, p))
             else: fault("pin not in the design", f"{n} {p}")
+    if here and odd:                # a ring in a pad cell without a label: which net is it here?
+        names_here = {want[h] for h in here}
+        if len(names_here) == 1:
+            net_here = next(iter(names_here))
+            for n, m in odd[:]:
+                if RING.match(m) and on[n].get(net_here): here |= {(n, p) for p in on[n][net_here]}; odd.remove((n, m))
     if odd and (here or len(odd) > 1): fault("wire touches the inside of a cell", f"{odd[:3]} with {sorted(here)[:3]}")
     if not here: continue
     seen |= here
@@ -88,9 +99,12 @@ for net in c.each_net():
     for h in here: group[want[h] or f"(open) {h}"].append(h)
     if len(group) > 1: fault("short", "; ".join(f"{k} at {v[0]}" for k, v in list(group.items())[:4]))
     for k in group: nets.setdefault(k, []).append(sorted(group[k])[:2] + [len(group[k])])
+    for k in group: bonded[k].append(any(n.startswith("IO_BOND_") for n, p in group[k]))
 for k, v in nets.items():
+    if len(v) > 1 and all(bonded[k]): print(f"  {k}: {len(v)} ring sections, each with its own bond pad"); continue
     if len(v) > 1: fault("open", f"{k} is in {len(v)} pieces: {sorted(v, key=lambda a: a[-1])[:3]}")
+ends = collections.Counter(want.values())
 for k in want.keys() - seen:
-    if want[k]: fault("pin without a wire", f"{k} should be on {want[k]}")
+    if want[k] and ends[want[k]] > 1: fault("pin without a wire", f"{k} should be on {want[k]}")
 say(f"{len(nets)} nets and {len(seen)} pins compared")
 print("differences:", dict(bad) or 0); sys.exit(1 if bad else 0)

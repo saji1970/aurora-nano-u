@@ -36,8 +36,10 @@ foreach clk {clk usb_clk rwds tck} {
 }
 speed reset clk -path_group asynchronous
 speed outputs clk -to [all_outputs]
-set h [lindex [find_timing_paths -path_delay min] 0]
-puts "HOLD  $c [get_property $h slack]"
+foreach {what d} {SETUP max HOLD min} {
+    set n [llength [find_timing_paths -path_delay $d -slack_max 0 -group_path_count 100000 -endpoint_path_count 1]]
+    puts "$what $c worst [format %.3f [worst_slack -$d]] ns, $n ends too late or early, together [format %.1f [total_negative_slack -$d]] ns"
+}
 report_checks -path_delay max -from [all_registers -clock_pins] -to [all_registers -data_pins] -format full_clock_expanded -fields {slew cap fanout}
 report_design_area
 
