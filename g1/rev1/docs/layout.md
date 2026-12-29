@@ -230,6 +230,9 @@ branch of a wire, always 0 or always 1; 3,532,632 faults that can show at a flip
 | 1,024 random | 67.9 % |
 | 1,024 random, 3,072 aimed at faults still missing | 83.3 % |
 | 1,024 random, 16,384 aimed (3.4 s per chip at 48 MHz) | 90.9 % |
+| 1,024 random, 41,736 aimed (8.4 s) | 93.7 % |
+
+The last row is as far as this program gets: it has tried each of the 221,350 missing faults three times.
 
 Factories usually ask for 95 % or more. Some of the missing faults probably cannot be found by any pattern, because the logic
 around them never lets them show: of the CPU's fetch protection check, for example, almost nothing was found. How many
@@ -240,6 +243,9 @@ too slow.
 `layout/scan.sh` tries both tests on the simulated gates, with a tester that uses only the chip's pins:
 the memory test calls all 40 blocks good, and with one dead bit put into one block it names that block and no other;
 of 15 scan patterns (random ones, ones with the reset pin low, aimed ones) all 1,123,945 known answer bits are right.
+
+With the chains in, the chip still does its normal work: `layout/gatesim.sh` on these gates checks the signature, starts the
+self test and passes all three parts, with the same clock counts as the design where the test prints them.
 
 For the next layout: order the chains by position (`layout/scan.py` takes a list of places), tell the timing tools that
 the test pins stand still in normal use and which delay setting to measure with, and lock the new delay cells in
