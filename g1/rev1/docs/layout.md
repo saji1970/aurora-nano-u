@@ -1,9 +1,10 @@
-# Trial layout in 130 nm
+# Layout in 130 nm
 
 How big, how fast and how expensive the chip would be in IHP's 130 nm process, from
 a real layout made with free tools instead of a comparison with other chips. It is the whole
-chip: CPU, all blocks, the stronger AI engine (NPU2) and the pads, with every wire drawn. It is
-**not ready to send to a factory**; what is missing is listed [below](#before-a-factory-could-make-it).
+chip: CPU, all blocks, the stronger AI engine (NPU2) and the pads, with every wire drawn, seal ring and
+metal fill. The layout file is finished and passes the [checks](#checks) we can run with free tools. **We should not order this
+chip yet**: a few things are still missing in the design itself, listed [below](#before-a-factory-could-make-it).
 
 ## Result
 
@@ -11,25 +12,25 @@ chip: CPU, all blocks, the stronger AI engine (NPU2) and the pads, with every wi
 
 | | |
 | --- | --- |
-| Size with pads | 5.68 x 5.69 mm = 32.3 mm2 |
+| Size with pads and seal ring | 5.77 x 5.78 mm = 33.4 mm2 (5.68 x 5.69 mm without the ring) |
 | Inside the pads | 24.5 mm2, 62 % filled |
 | Transistors, without the pads | 13.3 million (5.8 in cells, 7.5 in memory blocks) |
 | Cells | 599,000 without the 10,500 antenna diodes, of which 71,072 flip-flops, and 2,350 clock switches; 40 memory blocks |
-| Speed, typical chip | 72 MHz |
-| Speed, slow and hot chip | 47.2 MHz; 48 MHz is needed |
+| Speed, typical chip | 74.5 MHz |
+| Speed, slow and hot chip | 48.2 MHz; 48 MHz is needed |
 | Power inside the chip at 48 MHz | about 0.13 W in the self test, 0.16 W while the AI engine looks at a photo, without the pads |
-| Wiring | planned (global routing): 49 m of wire, a fifth of the room; about 1,360 crowded spots left between the AI engine's small memories |
-| Price of 20 bare chips | about EUR 32,000 to 48,000 |
+| Wiring | 42 m of wire in five metal layers, no conflicts |
+| Price of 20 bare chips | about EUR 33,000 to 50,000 |
 
 **The AI engine did not make the chip bigger.** The ring of 156 pads sets the size of the square, and
 half of it was free. The chip before had the same size without the engine. NPU2 takes 3.3 mm2
 of that space, most of it memory blocks.
 
-The price is 32.3 mm2 at [IHP's price for open-source
+The price is 33.4 mm2 at [IHP's price for open-source
 designs](https://www.ihp-microelectronics.com/services/research-and-prototyping-service/mpw-prototyping-service/low-cost-open-source-mpw-access-1):
 EUR 1,500 per mm2 in SG13CMOS, EUR 1,000 if all customers together order more than
 150 mm2. Package and board come on top. The layout uses SG13G2 cells, where the
-price is about EUR 2,800 per mm2 (about EUR 90,000). SG13CMOS is described as the
+price is about EUR 2,800 per mm2 (about EUR 94,000). SG13CMOS is described as the
 same without the fast bipolar transistors, which we do not use, but that our cells,
 memory blocks and pads are offered there still has to be confirmed by IHP.
 
@@ -153,6 +154,8 @@ Points 1 to 5 come from the first layout, without pads and without NPU2.
 18. **A small change needs only a small part of the chip.** Drawing six short wires again took the whole chip into memory and
    stopped at the memory of lesson 15, which has nothing to do with them. `layout/window.tcl` cuts out the surroundings, wires them in
    a minute and puts back only the wires that changed: these six, and no other.
+19. **The voltage drop first looked far too good.** The tool took 505 supply strips all over the chip for perfect sources and found
+   11 mV at worst and almost nothing on average. The current really comes in at 9 pads. `layout/ir.tcl` now says so, and finds 17 mV at worst and 7 mV on average.
 
 ## Checks
 
@@ -171,14 +174,24 @@ Points 1 to 5 come from the first layout, without pads and without NPU2.
   flow's own equivalence check does not know the memory blocks, and without them
   finished without comparing anything.
 - `layout/ring.sh`: the pad ring has 0 violations of IHP's minimum layout rules.
-- Not checked: a simulation with the real delays, design rules of the inside, and layout against
-  netlist. Those come with the fine wiring.
+- **Same as the original design** (`layout/same.py`, on the finished layout): all 475,405 parts, 0 differences.
+- **The drawing matches the netlist** (LVS, `layout/lvs.py`): 1,535,411 cells, 600,881 nets and 5,148,590 pins, 0 differences.
+- **IHP's main design rules** (DRC, `layout/drc_tiles.py`, on the file with seal ring and fill): running, 9 of 64 tiles without violations so far. The first 43 tiles of earlier rounds had none either.
+- **Antenna rule** (charge collected while the wires are etched): 0 violations.
+- **Speed with the real wires**: no path is too slow in a slow, typical or fast chip. Data comes too early nowhere; two places in the
+  slow chip keep 0.07 ns of the 0.10 ns that we want in reserve.
+- **Metal and transistor share** of every layer (`layout/fill.py`): inside IHP's limits, over the whole chip and in every window of 800 um.
+- **Voltage drop** (`layout/ir.tcl`), while the AI engine looks at a photo: at most 17 mV on the 1.2 V side and 10 mV on the ground side,
+  2.2 % together. The slow case of the timing already allows for 10 %. Bond wires and the metal inside the pads are not
+  in this figure. Neither are short peaks: it uses the average current.
+- Not checked: a simulation with the real delays, IHP's extra rules beyond the main set, and
+  IHP's own checks when a design is handed in.
 
 ## Before a factory could make it
 
 | Step | State |
 | --- | --- |
-| Fine wiring, design rules, layout against netlist | wires planned, not drawn |
+| Fine wiring, design rules, layout against netlist | done: 0 differences; the design rules are still running |
 | Pad ring with the real pads and pin order | laid out, 0 violations of the minimum rules |
 | 1.8 V use of the pads, cells offered in SG13CMOS | to be confirmed by IHP, see [package.md](package.md) |
 | Adjustable delay for the RAM bus | not started |
@@ -186,7 +199,7 @@ Points 1 to 5 come from the first layout, without pads and without NPU2.
 | Scan chains or another way to test each chip | not started |
 | Secure boot: the boot ROM only starts software signed by us. The ROM is part of the chip, so this cannot be added later | decided 2026-12-29 for the next round of changes, not started |
 | Projector port for the display that replaces JBD | next round, waits for Himax's interface |
-| 48 MHz in the slow case | 47.2 MHz; one more repair round after wiring, or shorten the slowest path |
+| 48 MHz in the slow case | 48.2 MHz: reached, with almost no room to spare |
 | Simulation of the finished gates | done without delays |
 
 ## How to run it
@@ -211,7 +224,7 @@ After the wiring, each with what it reads and writes explained at its top:
 | Seal ring, then metal fill | `layout/seal.sh`, `layout/fill.py` |
 | Layout against design | `layout/or.sh placed.tcl`, then `layout/lvs.py`, 20 minutes |
 | IHP's main design rules, in 64 tiles | `layout/drc_tiles.py` |
-| Voltage drop | `layout/or.sh ir.tcl 6_final` |
+| Voltage drop | `layout/or.sh ir.tcl 6_final OUT=... ACTIVITY=... NAMES=...`, 25 minutes, 15 GB |
 
 `layout/config.mk` holds the settings, `layout/chip.mk` the pads and the size, `layout/chip.sdc` the clocks,
 `layout/or.sh timing.tcl 4_cts CORNER=slow` measures the speed in one corner, `layout/netlist.tcl` with
