@@ -37,6 +37,7 @@ OpenSBI, Linux and BusyBox.
 | `sw/bootrom`, `sw/baremetal` | boot ROM and self test |
 | `sw/linux` | device tree, kernel configuration, drivers for projector, camera, image block, built-in storage and both AI engines |
 | `sw/os` | Aurora OS: init, assistant, HUD, modem, network, camera and NPU code |
+| `lang/` | the small language model that understands free wording: training, tests, results |
 | `sw/emulator` | Aurora OS on an ordinary computer: QEMU stands in for the chip, software for our own blocks |
 | `tools/command_centre.py` | a very small command centre to try the data link; `make boot` starts it |
 | `syn/` | FPGA size |

@@ -110,7 +110,9 @@ phone. Nothing has to be plugged in or loaded.
    running, and handles power off.
 4. The assistant (`sw/os/main.c`) takes a line of plain words, picks a
    capability, and answers on the HUD. Sending anything and powering off need a
-   "yes" first. It matches keywords; it does not contain a language model.
+   "yes" first. A small language model of our own
+   ([lang/](../lang)) finds the action in free wording. It runs on the CPU, without a connection; exact
+   commands are matched by keyword.
 
 The SD slot stays for the first installation and for repair: if the built-in
 storage holds no valid system, the boot ROM tries the card. GPIO_IN[1:0] can force the
