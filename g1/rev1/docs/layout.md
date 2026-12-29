@@ -19,7 +19,7 @@ chip yet**: a few things are still missing in the design itself, listed [below](
 | Speed, typical chip | 74.5 MHz |
 | Speed, slow and hot chip | 48.2 MHz; 48 MHz is needed |
 | Power inside the chip at 48 MHz | about 0.13 W in the self test, 0.16 W while the AI engine looks at a photo, without the pads |
-| Wiring | 42 m of wire in five metal layers, no conflicts |
+| Wiring | 42 m of wire in four metal layers, no conflicts |
 | Price of 20 bare chips | about EUR 33,000 to 50,000 |
 
 **The AI engine did not make the chip bigger.** The ring of 156 pads sets the size of the square, and
