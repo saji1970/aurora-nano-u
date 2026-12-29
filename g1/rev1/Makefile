@@ -23,7 +23,7 @@ RTL := $(addprefix rtl/,g1r1_cpu.sv g1r1_axi_bridge.sv g1r1_mem_arb.sv g1r1_plic
          periph/g1_audio.v npu/g1_npu.v gpu/g1_gpu_slot.v) ../../rtl/an_mv_engine.v $(USBV)
 SIM := sim/g1r1_mem_dpi.sv sim/g1r1_sim_top.sv
 
-.PHONY: sim boot-test unit-test npu2-test person-boot jtag-test chip-test image-test sim-fast test test-ihp pins bootsrc linux emulator boot fpga-size print-rtl clean
+.PHONY: sim boot-test unit-test npu2-test lang-test person-boot jtag-test chip-test image-test sim-fast test test-ihp pins bootsrc linux emulator boot fpga-size print-rtl clean
 sim: $(B)/g1r1sim $(B)/bootrom.hex
 sim-fast: $(B)/g1r1sim-fast $(B)/bootrom.hex
 
@@ -164,6 +164,16 @@ npu2-test: $(SIMBIN) $(B)/bootrom.hex
 	$(CROSS)objcopy -O binary $(B)/npu2_test.elf $(B)/npu2_test.bin
 	$(MAKE) $(B)/npu2_test.sig
 	cd $(B) && ./$(notdir $(SIMBIN)) --strap 2 --no-usb --no-modem --load 0x80000000 npu2_test.bin --load 0x87FFE000 npu2_test.sig --load 0x82000000 test.bin --max-cycles 200000000
+
+# The language model of Aurora OS on the chip, without an OS: how long it takes. LANG=lang/lang.net
+lang-test: $(SIMBIN) $(B)/bootrom.hex lang/lang.net
+	riscv64-linux-gnu-gcc $(MARCH) -O2 -fno-math-errno -Wall -DLANG_NO_FILES -U_FORTIFY_SOURCE -static -no-pie -fno-pic -fno-stack-protector -Wl,--build-id=none -ffreestanding -fno-builtin -nostdlib -Wl,--no-warn-rwx-segments -T sw/baremetal/link.ld \
+	  -o $(B)/lang_bench.elf sw/baremetal/start.S sw/baremetal/lang_bench.c sw/os/lang.c -lgcc
+	$(CROSS)objcopy -O binary $(B)/lang_bench.elf $(B)/lang_bench.bin
+	python3 -c 'import os, struct; open("$(B)/lang.size", "wb").write(struct.pack("<Q", os.path.getsize("lang/lang.net")))'
+	$(MAKE) $(B)/lang_bench.sig
+	cd $(B) && ./$(notdir $(SIMBIN)) --strap 2 --no-usb --no-modem --load 0x80000000 lang_bench.bin --load 0x87FFE000 lang_bench.sig \
+	  --load 0x81FFF000 lang.size --load 0x82000000 ../lang/lang.net --max-cycles 200000000
 
 # The same in Aurora OS: "is there a person in view?" for each photo, and the driver's own
 # checks. Linux goes into RAM directly, the storage is there for /data

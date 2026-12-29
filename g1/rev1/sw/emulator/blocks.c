@@ -41,6 +41,18 @@ int camera_grab(uint16_t *px)
 	return 0;
 }
 
+/* Stands in for the person detector: the figure above is the only one with a shirt of that red. */
+int person_in_view(const uint16_t *px, struct person *p)
+{
+	struct box b = { CAM_W, 96, -1, 191 };
+
+	for (int i = 0; i < CAM_W; i++)
+		if (px[130 * CAM_W + i] == (200 >> 3 << 11 | 50 >> 2 << 5 | 45 >> 3)) { if (i < b.x0) b.x0 = i; b.x1 = i; }
+	*p = (struct person){ .best = b.x1 < 0 ? -128 : 127, .threshold = 52 };
+	p->at[0] = b;
+	return b.x1 >= 0;
+}
+
 int npu_open(void) { return 0; }
 void npu_close(int fd) { (void)fd; }
 int npu_run(int fd, struct aurora_npu_job *j)

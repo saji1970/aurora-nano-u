@@ -12,8 +12,8 @@ export LOCALVERSION="" ARCH=riscv CROSS_COMPILE="$CROSS"
 mkdir -p "$B" "$OUT"
 
 O="$REV1/sw/os"
-"${CROSS}gcc" -O2 -Wall -Wextra -static -s -DAURORA_EMULATOR -I"$REV1/sw/linux/drivers" -I"$L/os" -I"$O" -o "$B/aurora" \
-  "$O"/{main,hud,modem,npu,net,pins}.c "$HERE/blocks.c" -lm
+"${CROSS}gcc" -O2 -Wall -Wextra -static -s -fno-math-errno -DAURORA_EMULATOR -I"$REV1/sw/linux/drivers" -I"$L/os" -I"$O" -o "$B/aurora" \
+  "$O"/{main,lang,hud,modem,npu,net,pins}.c "$HERE/blocks.c" -lm
 sed "s|^file /bin/aurora .*|file /bin/aurora $B/aurora 755 0 0|" "$L/initramfs.list" > "$B/initramfs.list"
 
 { grep -vE 'AURORA_|_USB' "$REV1/sw/linux/aurora_g1r1.config"; cat "$HERE/virt.config"; } > "$B/all.config"

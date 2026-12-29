@@ -1,0 +1,261 @@
+# Sentences the model is tested on, never trained on. intent <TAB> sentence <TAB> message, where there is one
+photo	could you grab a shot of this
+photo	snap this for me
+photo	get a pic of that building
+photo	capture what's in front of me
+photo	i want to keep a picture of this door
+photo	save an image of the scene
+photo	quick snapshot please
+photo	photograph the licence plate
+photo	take one more
+photo	can you shoot a photo real quick
+look	show me what's out there
+look	let me see through the camera
+look	open the camera view
+look	what do you see right now
+look	put the camera on the display
+look	give me a live look
+look	turn on the camera for a second
+look	what is the lens pointing at
+person	is somebody standing over there
+person	do you see any humans
+person	am i alone here
+person	anybody around me
+person	check whether there's a guy near the fence
+person	any people hiding in the trees
+person	is the hallway empty
+person	did someone just walk past
+person	tell me if you spot a man
+person	who's out there
+find	can you spot anything red
+find	is there a yellow thing around here
+find	locate the blue bag
+find	where did my green jacket go
+find	search for something red in the picture
+find	point me to the yellow box
+find	do you see a blue car
+find	look for the red one
+send	send what i'm seeing to the command centre
+send	let headquarters see this
+send	share this view with base
+send	transmit a picture to control
+send	get this image over to hq
+send	forward a snapshot to the command center
+send	show base what i'm looking at
+send	upload the photo to the centre
+report	tell the command centre that the road is blocked	the road is blocked
+report	let base know we have reached the bridge	we have reached the bridge
+report	inform hq two vehicles are approaching	two vehicles are approaching
+report	radio in that everything is quiet here	everything is quiet here
+report	advise control i need backup	i need backup
+report	message headquarters the gate was left open	the gate was left open
+report	pass on to the command center the fire is out	the fire is out
+report	update base that my shift is done	my shift is done
+report	say to control that the lights are off in sector four	the lights are off in sector four
+report	can you let hq know the package has arrived	the package has arrived
+text	send a message to +15550123 saying i'll be home late	i'll be home late
+text	let 5550199 know that dinner is ready	dinner is ready
+text	tell +445550100 i am outside	i am outside
+text	shoot 5550142 a text that says call me back	call me back
+text	message 5550117 where are you	where are you
+text	write to +915550188 that the meeting moved to monday	the meeting moved to monday
+text	drop a line to 5550155 saying happy birthday	happy birthday
+text	can you text the number 5550133 and say we are leaving now	we are leaving now
+note	write down that the back door is broken	the back door is broken
+note	don't let me forget the spare keys are in the drawer	the spare keys are in the drawer
+note	make a note that the meter reads forty two	the meter reads forty two
+note	jot this down the car is parked on level three	the car is parked on level three
+note	keep in mind that the delivery comes at noon	the delivery comes at noon
+note	save this for later call the electrician	call the electrician
+note	record that i checked the pump	i checked the pump
+note	put in my notes that room six needs a new lamp	room six needs a new lamp
+note	i need to remember to lock the shed	lock the shed
+note	add a memo buy more batteries	buy more batteries
+notes	read back what i wrote down
+notes	what did i ask you to remember
+notes	show me my reminders
+notes	pull up everything i noted
+notes	list what i saved earlier
+notes	what's in my notebook
+notes	go over my memos
+notes	what was i supposed to remember
+signal	do i have reception
+signal	how many bars have i got
+signal	are we online
+signal	is the internet working
+signal	how strong is the connection
+signal	am i connected to the network
+signal	why is there no coverage here
+signal	check my mobile data
+time	what's the hour
+time	how late is it
+time	tell me today's date
+time	which day is it today
+time	got the time
+time	is it past noon yet
+time	what day of the week is it
+time	do you know what time it is
+status	how are you holding up
+status	run a self check
+status	is everything working properly
+status	how much storage do i have left
+status	how much memory is free
+status	give me a system report
+status	how long have you been running
+status	any problems with the glasses
+off	you can go to sleep now switch yourself off
+off	turn the glasses off
+off	shut down please
+off	i'm done for today power down
+off	switch off
+off	kill the power
+off	time to turn off
+off	please shut yourself down
+help	what are you able to do
+help	how do i use this
+help	which commands do you know
+help	i don't know what to say
+help	give me some examples of what i can ask
+help	what can i say to you
+help	show me the options
+help	what features do you have
+none	who won the world cup in 1998
+none	play some music
+none	what's the capital of france
+none	how do i bake bread
+none	call my mother
+none	translate good morning into spanish
+none	what will the weather be like tomorrow
+none	set an alarm for six
+none	navigate to the train station
+none	tell me a joke
+none	how old is the moon
+none	turn the volume up
+none	i love pizza
+none	what is seven times eight
+none	book me a table for two
+none	open the garage door
+none	how tall is mount everest
+none	good evening
+none	the weather is nice today
+none	order a taxi
+none	is this plant poisonous
+none	read me the news
+none	who wrote hamlet
+none	what's the meaning of life
+photo	can i get a picture of that sunset
+photo	take three pictures
+photo	shoot
+photo	please document the damage
+photo	i'd like a snap of the license plate
+photo	quickly get this on camera
+photo	photo of the menu please
+look	let's see what is over there
+look	bring the camera up
+look	camera on
+look	show the video picture
+look	i can't see much show me the camera
+look	what's in front of the glasses
+look	let me have a look
+person	is there anybody in that car
+person	how many people do you count
+person	do you notice any person near the entrance
+person	is someone coming towards me
+person	am i being followed
+person	see if anyone is at the window
+person	is the parking lot deserted
+person	can you see my friend standing there
+find	where's the red umbrella
+find	is something green lying on the floor
+find	help me find my blue backpack
+find	spot the yellow helmet
+find	which way is the red door
+find	any green cars in sight
+send	send a photo to headquarters
+send	the command centre should see this
+send	give base a look at this
+send	share a picture with the control room
+send	please forward this image
+send	can hq take a look at what i see
+report	tell headquarters we need an ambulance	we need an ambulance
+report	report that two windows are smashed	two windows are smashed
+report	please inform the command centre that i am starting my break	i am starting my break
+report	let the control room know the elevator is stuck	the elevator is stuck
+report	send word to base that the visitors have left	the visitors have left
+report	call in that the south entrance is flooded	the south entrance is flooded
+report	hey aurora tell control everything is fine	everything is fine
+report	notify base there is a strange smell in the lobby	there is a strange smell in the lobby
+text	text 5550123 i'm stuck in traffic	i'm stuck in traffic
+text	send 5550144 a message saying the keys are under the mat	the keys are under the mat
+text	let +15550166 know i will be ten minutes late	i will be ten minutes late
+text	please tell 5550178 that the doctor is here	the doctor is here
+text	write a text to 5550121 that says see you at eight	see you at eight
+text	reply to 5550109 yes i can come	yes i can come
+text	sms 5550190 please bring some water	please bring some water
+note	remember that the blue key opens the cellar	the blue key opens the cellar
+note	take a note the tank is half empty	the tank is half empty
+note	please write this down fourteen boxes delivered	fourteen boxes delivered
+note	remind me to call the insurance company	call the insurance company
+note	note to self wear warmer gloves	wear warmer gloves
+note	add to my notes the lift needs oil	the lift needs oil
+note	don't forget that the shop closes at six	the shop closes at six
+note	save a note saying the hinge is loose	the hinge is loose
+notes	what have i noted so far
+notes	read my notes aloud
+notes	are there any notes from this morning
+notes	show everything i told you to remember
+notes	open my notebook
+notes	do i have anything written down
+signal	is there any signal in here
+signal	how good is my reception
+signal	did we lose the network
+signal	do we have internet right now
+signal	what network am i using
+signal	is the modem connected
+time	what time do you have
+time	is it late
+time	what's today's date
+time	give me the time please
+time	what month are we in
+time	tell me what day it is
+status	are all systems running
+status	is your memory full
+status	do a health check
+status	how much space is left for photos
+status	is anything broken
+status	what software version is this
+off	turn yourself off please
+off	power the glasses down
+off	shut everything down
+off	you can switch off now
+off	okay that's it shut down
+help	what kind of things can you do
+help	how does this thing work
+help	i need some help here
+help	list your commands
+help	what should i say to take pictures
+help	what else can you do
+none	how far is it to delhi
+none	play the next song
+none	who is the prime minister of india
+none	make the room warmer
+none	how many calories are in an apple
+none	what is the square root of eighty one
+none	find me a cheap hotel
+none	thanks a lot
+none	you are really clever
+none	start a timer for ten minutes
+none	call the police
+none	what does this sign say
+none	my foot hurts
+none	switch the lights on
+none	is my flight on time
+none	what colour is the sky
+none	tell my wife i love her
+none	i saw a red car yesterday
+none	who painted the mona lisa
+none	delete all my photos
+none	record a video
+none	how do i get to the airport
+none	the soup is too salty
+none	what's on television tonight

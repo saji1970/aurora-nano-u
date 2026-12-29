@@ -38,6 +38,7 @@ dir /data 755 0 0
 dir /bin 755 0 0
 dir /lib 755 0 0
 file /lib/person.net $REV1/build/person.net 644 0 0
+file /lib/lang.net $REV1/lang/lang.net 644 0 0
 file /init $OUT/os/init 755 0 0
 file /bin/aurora $OUT/os/aurora 755 0 0
 file /bin/npu2-check $OUT/os/npu2-check 755 0 0
