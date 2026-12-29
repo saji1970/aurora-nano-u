@@ -12,7 +12,7 @@ cat > "$OUT/synth.ys" <<Y
 read_liberty -lib -ignore_miss_dir $STD
 read_liberty -lib -ignore_miss_dir $R11
 read_liberty -lib -ignore_miss_dir $R6
-read_slang --top g1_npu2 -G RQ=$RQ -DIHP_SRAM -DSYNTHESIS --ignore-initial --allow-use-before-declare rtl/g1_npu2_sram.sv rtl/g1_npu2.sv
+read_slang --top g1_npu2 -G RQ=$RQ -DIHP_SRAM -DSYNTHESIS --ignore-initial --allow-use-before-declare ../rev1/rtl/g1r1_selftest.sv rtl/g1_npu2_sram.sv rtl/g1_npu2.sv
 hierarchy -top g1_npu2
 synth -top g1_npu2 -flatten -run begin:fine
 synth -top g1_npu2 -noabc -run fine:check

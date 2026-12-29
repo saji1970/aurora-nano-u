@@ -21,10 +21,10 @@ verilator --cc --exe --build -j 3 -O3 --no-timing --x-assign fast --x-initial fa
   -CFLAGS "$(pkg-config --cflags slirp)" -LDFLAGS "$(pkg-config --libs slirp)" -MAKEFLAGS "OPT_FAST=-O1 OPT_SLOW=-O0" \
   "$O/gates.v" "$M"/RM_IHPSG13_*_bm_bist.v "$M/RM_IHPSG13_1P_core_behavioral_bm_bist.v" "$M/RM_IHPSG13_2P_core_behavioral_bm_bist_ideal.v" \
   $TOP sim/g1r1_mem_dpi.sv "$PWD/sim/g1r1_tb.cpp" > "$O/build.log" 2>&1
-make -s $(for p in $PARTS; do echo "build/tests-$p.bin"; done)
+make -s $(for p in $PARTS; do echo "build/tests-$p.sig"; done)
 for p in $PARTS; do
   mkdir -p "$O/run-$p"
-  (cd "$O/run-$p" && "$O/gatesim" --strap 2 --load 0x80000000 "$R/tests-$p.bin" --emmc-blank 1024 --ppm test- \
+  (cd "$O/run-$p" && "$O/gatesim" --strap 2 --load 0x80000000 "$R/tests-$p.bin" --load 0x87FFE000 "$R/tests-$p.sig" --emmc-blank 1024 --ppm test- \
      --max-cycles 60000000 "+activity=$O/activity-$p" > out.txt 2>&1) &
 done
 wait || true
