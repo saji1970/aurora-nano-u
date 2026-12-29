@@ -140,6 +140,10 @@ Points 1 to 5 come from the first layout, without pads and without NPU2.
    one weight memory lay exactly on such an edge, and every later change of the wiring stopped there. Drawing that
    memory's 197 wires afresh got past it (`REWIRE` in `layout/eco.tcl`); the last 150 conflicts then took 25 more rounds.
    The next layout should shift that memory by a few micrometres.
+16. **While the wires are being etched they collect charge**, which can break the transistor they end at. Diodes
+   lead it away. Three pins were still over IHP's limit after every automatic repair, because the router could not
+   put a diode where it helps: on the same piece of the same metal layer. All three ended in long wires through the empty lanes between
+   the memories, so `layout/diode.tcl` puts a diode straight under each wire, joined by one contact. No wire changed.
 
 ## Checks
 
@@ -192,6 +196,7 @@ After the wiring, each with what it reads and writes explained at its top:
 | Speed and early data with the real wires | `layout/or.sh timing.tcl 6_final CORNER=slow SPEF=...` |
 | Lists of what to change | `layout/setup.tcl`, `layout/stronger.tcl` (too slow), `layout/early.py` (too early) |
 | Change it and redraw only those wires, antenna diodes | `layout/eco.tcl`, 2 to 4 hours |
+| The last antenna pins, without changing a wire | `layout/diode.tcl` |
 | Seal ring, then metal fill | `layout/seal.sh`, `layout/fill.py` |
 | Layout against design | `layout/or.sh placed.tcl`, then `layout/lvs.py`, 20 minutes |
 | IHP's main design rules, in 64 tiles | `layout/drc_tiles.py` |
