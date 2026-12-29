@@ -26,7 +26,16 @@ proc out_net {n} {
     return $net
 }
 proc pin {n p net} { set t [[the_inst $n] findITerm $p]; $t disconnect; $t connect $net }
-proc swap {n master} { if {![[the_inst $n] swapMaster [[ord::get_db] findMaster $master]]} { error "scan: $n does not become $master" } }
+# the same cell with more pins: OpenDB cannot exchange it in place
+proc swap {n master} {
+    set old [the_inst $n]; set nets {}
+    foreach t [$old getITerms] { if {[$t getNet] ne "NULL"} { lappend nets [[$t getMTerm] getName] [$t getNet] } }
+    set m [[ord::get_db] findMaster $master]
+    if {$m eq "NULL"} { error "scan: no cell $master in the library" }
+    odb::dbInst_destroy $old
+    set new [odb::dbInst_create $::block $m $n]
+    foreach {p net} $nets { [$new findITerm $p] connect $net }
+}
 proc scan {n master net shift} {
     swap $n $master; set i [the_inst $n]
     [$i findITerm SCD] connect $net; [$i findITerm SCE] connect $shift

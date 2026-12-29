@@ -225,7 +225,7 @@ static int load(int from, uint32_t *entry)
 		const uint32_t *f = h + 8 + 12 * i;
 		uint32_t a = f[0], n = f[2];
 		puts_("  "); hex(a); puts_(", bytes "); hex(n); puts_("\n");
-		if ((a & 7) || a < DRAM || a - DRAM > LIMIT || n > LIMIT - (a - DRAM) || ((n + 511) & ~511u) > LIMIT - (a - DRAM)) return 4;
+		if (!n || (a & 7) || a < DRAM || a - DRAM > LIMIT || n > LIMIT - (a - DRAM) || ((n + 511) & ~511u) > LIMIT - (a - DRAM)) return 4;
 		if (from != 2 && rd(f[1], n, (uint8_t *)(uintptr_t)a)) return 5;
 		if (!right_file(a, n, (const uint8_t *)(f + 4))) return 6;
 		if (a == SPLASH) splash();
@@ -240,7 +240,6 @@ unsigned long main(void)
 	uint32_t from = R32(SYSCON + 0x0C) & 3, entry, tuned = R32(RAMCTL + 0x10);
 	int e = 0;
 
-	R32(SEC + 12) = 0;                              /* the last program may have had the debug port open */
 	uart_init(UART0, 115200);
 	puts_("\nAurora G1 rev 1 boot ROM\n");
 	if (tuned) { puts_(tuned >> 30 & 1 ? "RAM delays " : "RAM delays not found "); hex(R32(RAMCTL + 12)); puts_(" of rows "); hex(tuned & 0x3F003F); puts_("\n"); }

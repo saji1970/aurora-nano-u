@@ -29,11 +29,12 @@ for line in open(netlist):
     insts[name] = (master, p)
     for x in pins:
         if x[0] == ">": driver[x.rsplit("=", 1)[1]] = (name, x[1:].rsplit("=", 1)[0])
-find = lambda text: [n for n in insts if re.search(text, plain(n))]
+test_cells = [n for n in insts if "g_test_" in n]
+find = lambda text: [n for n in test_cells if re.search(text, plain(n))]
 one = lambda text: (lambda f: f[0] if len(f) == 1 else sys.exit(f"scan.py: {text}: {len(f)} cells"))(find(text))
 
 # Three-valued logic in scan mode with RST_N high: which reset pins are surely off?
-known = {}
+known, codes = {}, {}
 def value(net, depth=0):
     if net in known: return known[net]
     known[net] = None                                        # loops: unknown
@@ -46,11 +47,12 @@ def value(net, depth=0):
     elif pin in func[master] and func[master][pin] not in ("IQ", "IQN") and "lgcp" not in master:
         f = func[master][pin]; names = sorted(set(re.findall(r"[A-Za-z_]\w*", f)))
         ins = [value(p[n]) for n in names]; results = set(); free = [i for i, x in enumerate(ins) if x is None]
-        code = compile(re.sub(r"!", " not ", f).replace("*", " and ").replace("+", " or ").replace("^", " != "), "f", "eval")
+        if f not in codes: codes[f] = compile(f.replace("!", "~").replace("*", "&").replace("+", "|"), "f", "eval")
+        code = codes[f]
         for k in range(1 << len(free)):
             env = dict(zip(names, ins))
-            for j, i in enumerate(free): env[names[i]] = bool(k >> j & 1)
-            results.add(bool(eval(code, {}, env)))
+            for j, i in enumerate(free): env[names[i]] = k >> j & 1
+            results.add(bool(eval(code, {}, env) & 1))
         v = results.pop() if len(results) == 1 else None
     known[net] = v
     return v
@@ -95,7 +97,7 @@ for c in range(CHAINS):
 # memories
 mems = sorted({re.match(r"(.*[./])?u_mt[./]", plain(n))[0] for n in insts if "u_mt" in n and "test_in" in n}, key=natural)
 place = {}
-for n in insts:
+for n in test_cells:
     if (m := re.match(r"((?:.*[./])?u_mt[./])u_(in|out)[./]g_test_\w+\[(\d+)\]", plain(n))): place[m[1], m[2], int(m[3])] = n
 for k in range(16):
     W(f"set net [out_net {{{bus('u_bus', k)}}}]")

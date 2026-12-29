@@ -45,9 +45,10 @@ and keep at least two copies of it in different safe places:
 
 ## The debug port
 
-The JTAG port can do anything with the CPU and memory, so it is closed after every reset. While it is
+The JTAG port can do anything with the CPU and memory, so it is closed at power-on and by `RST_N`. While it is
 closed a debugger can read the chip's identity, and every other access is refused (`rtl/g1r1_debug.sv`). Software signed with
-`--debug` opens it. Such an image opens the port of *every* chip with the same key, so it must be
+`--debug` opens it. It then stays open through a restart, so that the start itself can be
+watched, until software without that permission starts. Such an image opens the port of *every* chip with the same key, so it must be
 kept as safely as the key.
 
 For the first 20 trial chips this has a price: if the boot ROM itself does not run on the real chip, the

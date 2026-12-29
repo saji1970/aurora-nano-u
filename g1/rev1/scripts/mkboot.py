@@ -33,6 +33,7 @@ SEC, PART = 512, 65536
 files, table, sector = bytearray(), b"", 3
 for addr, path in entries:
     d = open(path, "rb").read()
+    assert d, f"{path} is empty"
     table += struct.pack("<4I", int(addr, 0), sector, len(d), 0) + hashlib.sha256(d).digest()
     files += d + bytes(-len(d) % SEC)
     sector = 3 + len(files) // SEC

@@ -2,9 +2,9 @@
 //
 //   * SHA-256 of a piece of RAM, read directly from memory: 64 bytes in about 85 clocks.
 //     The whole system (9 MB) takes a quarter of a second; the CPU would need several.
-//   * The lock of the debug port. It is closed after every reset. The boot ROM opens it
-//     only for software whose signed header asks for it, and then fixes the setting: no
-//     later program can change it before the next reset.
+//   * The lock of the debug port. It is closed at power-on. The boot ROM opens it only
+//     for software whose signed header asks for it, closes it for all other software, and then
+//     fixes the setting: no later program can change it before the next reset.
 //
 //   0x00 CTRL    write bit0: start from the beginning; bit1: go on with the hash so far.
 //                read bit0: busy
@@ -113,7 +113,7 @@ module g1r1_secure #(
         end
     end
     // The setting itself outlives a restart by the debugger, so that "stop at the first
-    // instruction" works. The boot ROM sets it anew each time.
+    // instruction" works. The boot ROM sets it anew before it starts a program.
     logic opened;
     assign debug_open = opened || SAMPLE;
     always_ff @(posedge clk)

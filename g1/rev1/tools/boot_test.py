@@ -29,8 +29,8 @@ img = open(f"{D}/good.img", "rb").read()
 put("bad.img", flip(img, 3 * 512 + 40)); put("table.img", flip(img, 512 + 33))
 put("v1.img", img[:512] + b"AURORAG1" + img[520:])                     # an unsigned image of the old format
 # files of awkward lengths, for the padding of the hash, and one that starts the program last
-for k in (0, 1, 55, 56, 63, 64, 65, 119, 120, 4097): put(f"l{k}.bin", bytes((7 * i + k) & 255 for i in range(k)))
-mk("lengths.img", "--image", P, *[f"{0x81000000 + 0x10000 * i:#x}:{D}/l{k}.bin" for i, k in enumerate((0, 1, 55, 56, 63, 64, 65, 119, 120))], "--size", "1M")
+for k in (1, 55, 56, 63, 64, 65, 119, 120, 4097): put(f"l{k}.bin", bytes((7 * i + k) & 255 for i in range(k)))
+mk("lengths.img", "--image", P, *[f"{0x81000000 + 0x10000 * i:#x}:{D}/l{k}.bin" for i, k in enumerate((1, 55, 56, 63, 64, 65, 119, 120))], "--size", "1M")
 mk("long.img", "--image", P, f"0x81000000:{D}/l4097.bin", "--size", "1M")
 
 RAM = lambda sig, prog="hello.bin": ["--strap", "2", "--load", "0x80000000", prog, "--load", "0x87FFE000", f"{D}/{sig}"]
@@ -53,7 +53,7 @@ cases = [  # name, arguments, must appear, must not appear
     ("changed storage, good SD card", ["--emmc", f"{D}/bad.img", "--sd", f"{D}/good.img"], E6 + r"[^$]*SD card[^$]*" + HI, "zzz"),
     ("changed header on storage, no SD card", ["--emmc", f"{D}/table.img"], E7, "HELLO"),
     ("old unsigned format", ["--emmc", f"{D}/v1.img"], r"error 00000003", "HELLO"),
-    ("files of 0 to 120 bytes", ["--emmc", f"{D}/lengths.img"], HI, "boot: error"),
+    ("files of 1 to 120 bytes", ["--emmc", f"{D}/lengths.img"], HI, "boot: error"),
     ("file of 4,097 bytes", ["--emmc", f"{D}/long.img"], HI, "boot: error"),
     # delay settings lo..hi work; expected: the middle of them, or next to it
     ("RAM delays: usual chip", RAM("good.sig"), r"delays 00000c0c rows c00f000f", "zzz"),

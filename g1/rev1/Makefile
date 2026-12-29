@@ -57,9 +57,11 @@ $(B)/g1r1sim-chip: $(B)/cva6.f $(RTL) rtl/g1r1_chip.sv rtl/g1r1_reset.sv rtl/g1r
 	  $(if $(findstring clang,$(HOSTCXX)),--compiler clang) -MAKEFLAGS "CXX=$(HOSTCXX) LINK=$(HOSTCXX) OPT_FAST=-O3 OPT_SLOW=-O1" \
 	  $(CVA6)/verilator_config.vlt -f $(B)/cva6.f $(RTL) rtl/g1r1_uart_line.sv rtl/g1r1_reset.sv rtl/g1r1_chip.sv sim/ihp130_pads.v sim/g1r1_chip_top.sv \
 	  $(CURDIR)/sim/g1r1_tb.cpp > $@.log 2>&1 || { grep -E 'rror' $@.log | head -30; exit 1; }
-chip-test: $(B)/g1r1sim-chip $(B)/tests-1.sig $(B)/tests-2.sig $(B)/tests-4.sig
-	cd $(B) && for p in 1 2 4; do ./g1r1sim-chip --strap 2 --load 0x80000000 tests-$$p.bin --load 0x87FFE000 tests-$$p.sig --emmc-blank 1024 --max-cycles 60000000 > chip-$$p.log 2>&1 & done; wait; \
-	  for p in 1 2 4; do echo "part $$p"; tail -n 14 chip-$$p.log | grep -E "RESULT|checks|broken|errors"; done; ! grep -L "RESULT: PASS" chip-1.log chip-2.log chip-4.log | grep .
+# parts 1, 2 and 4 of the self test, and a power-on with RST_N high from the first moment
+chip-test: $(B)/g1r1sim-chip $(B)/tests-1.sig $(B)/tests-2.sig $(B)/tests-4.sig $(B)/hello.sig
+	cd $(B) && for p in 1 2 4; do ./g1r1sim-chip --strap 2 --load 0x80000000 tests-$$p.bin --load 0x87FFE000 tests-$$p.sig --emmc-blank 1024 --max-cycles 60000000 > chip-$$p.log 2>&1 & done; \
+	  ./g1r1sim-chip --no-reset --strap 2 --load 0x80000000 hello.bin --load 0x87FFE000 hello.sig --max-cycles 6000000 > chip-hello.log 2>&1 & wait; \
+	  for p in 1 2 4; do echo "part $$p"; tail -n 14 chip-$$p.log | grep -E "RESULT|checks|broken|errors"; done; grep HELLO chip-hello.log && ! grep -L "RESULT: PASS" chip-1.log chip-2.log chip-4.log | grep .
 
 # The chip as it goes into the 130 nm layout: IHP's own models of the SRAM blocks
 IHP_PDK ?= $(SRC)/pdk/ihp

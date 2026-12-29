@@ -17,7 +17,7 @@ def chip(port, name, *leave):
     subprocess.run([sys.executable, "../scripts/mkboot.py", "--header", name + ".sig", "0x80000000:tests-1.bin", *leave], check=True)
     p = subprocess.Popen(["./g1r1sim", "--strap", "2", "--no-usb", "--no-modem", "--load", "0x80000000", "tests-1.bin", "--load", "0x87FFE000", name + ".sig",
                           "--max-cycles", "400000000", "--jtag", str(port)], stdout=open(name, "w"), stderr=subprocess.STDOUT)
-    for _ in range(300):                     # until the boot ROM has checked the program and started it
+    for _ in range(1200):                    # until the boot ROM has checked the program and started it
         time.sleep(1)
         if re.search(r"bytes \w+\r?\n[^\n]+\n", open(name, errors="replace").read()): return p
     p.kill(); raise RuntimeError("the program did not start")

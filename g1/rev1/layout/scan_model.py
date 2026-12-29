@@ -27,8 +27,8 @@ tables = {}
 def table(master, pin):
     if (master, pin) not in tables:
         f = func[master][pin]; names = sorted(set(re.findall(r"[A-Za-z_]\w*", f)))
-        code = compile(re.sub(r"!", " not ", f).replace("*", " and ").replace("+", " or ").replace("^", " != "), "f", "eval")
-        t = sum(bool(eval(code, {}, {n: bool(k >> i & 1) for i, n in enumerate(names)})) << k for k in range(1 << len(names)))
+        code = compile(f.replace("!", "~").replace("*", "&").replace("+", "|"), "f", "eval")
+        t = sum((eval(code, {}, {n: k >> i & 1 for i, n in enumerate(names)}) & 1) << k for k in range(1 << len(names)))
         tables[master, pin] = names, t
     return tables[master, pin]
 gates, flops, special, rst = [], {}, 0, None
@@ -73,6 +73,7 @@ for c in sorted(heads):
     while x: l.append(x); x = follow.get(flops[x]["Q"])
     chains.append(l)
 assert sum(map(len, chains)) == len(flops), "a flip-flop is in no chain"
+for p in flops.values(): net(p["Q"]), net(p["D"]), gate_of(p["CLK"])      # number the last wires before they are counted
 with open(out, "w") as f:
     f.write(f"{len(ids)} {len(gates)} {len(flops)} {len(chains)} {rst}\n{' '.join(str(len(c)) for c in chains)}\n")
     for l in chains:

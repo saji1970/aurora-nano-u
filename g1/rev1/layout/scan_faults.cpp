@@ -1,13 +1,18 @@
-// scan_faults MODEL PATTERNS [VECTORS N]: how many faults does the scan test find?
+// scan_faults MODEL RANDOM AIMED [VECTORS N]: how many faults does the scan test find?
 //
 // MODEL is written by scan_model.py. A fault is a wire, or one branch of a wire, that is always
 // 0 or always 1. For each block of 64 patterns the good chip is calculated with three values
 // (0, 1, unknown), then every fault not found yet: its effect is followed through the logic until
 // it dies out or arrives at a flip-flop, whose value the tester sees. Faults are dropped once
-// found. The patterns are random, with different shares of ones and with runs of equal bits,
-// which wide comparisons need. VECTORS receives the first N patterns with the expected answers,
-// for sim/scan_tb.cpp, which tries them on the gates.
+// found. The first RANDOM patterns are random, with different shares of ones and with runs of
+// equal bits, which wide comparisons need. Each of the AIMED patterns after them is made for one
+// fault that is still missing: go back from the wire to the flip-flops that give it the other value,
+// and forward along the easiest way to a flip-flop. Whether it works is for the simulation to say.
+// VECTORS receives the first N patterns with the expected answers, for sim/scan_tb.cpp, which tries
+// them on the gates.
 #include <algorithm>
+#include <array>
+#include <map>
 #include <atomic>
 #include <cstdint>
 #include <cstdio>
@@ -35,8 +40,84 @@ static V eval(const Gate &x, const V *in) {
 static V mux(V s, V a, V b) { return {(s.c1 & a.c0) | (s.c0 & b.c0), (s.c1 & a.c1) | (s.c0 & b.c1)}; }
 static u64 differ(V a, V b) { return (a.c0 & ~a.c1 & b.c1 & ~b.c0) | (a.c1 & ~a.c0 & b.c0 & ~b.c1); }
 
+// For every kind of cell: the smallest sets of inputs that decide the output, and those that
+// let one input through
+struct Cube { int mask, val; };
+struct Kind { std::vector<Cube> give[2], pass[6]; };
+static std::map<std::pair<u64, int>, Kind> kinds;
+static const Kind &kind(const Gate &x) {
+    auto [it, fresh] = kinds.try_emplace({x.t, x.n}); Kind &k = it->second;
+    if (fresh) for (int size = 0; size <= x.n; size++) for (int mask = 0; mask < 1 << x.n; mask++) if (__builtin_popcount(mask) == size)
+        for (int val = mask;; val = (val - 1) & mask) {
+            auto has = [&](std::vector<Cube> &l) { for (auto &c : l) if ((c.mask & mask) == c.mask && (val & c.mask) == c.val) return true; return false; };
+            int seen = 0; for (int m = 0; m < 1 << x.n; m++) if ((m & mask) == val) seen |= 1 << (x.t >> m & 1);
+            if (seen != 3 && !has(k.give[seen >> 1])) k.give[seen >> 1].push_back({mask, val});
+            for (int i = 0; i < x.n; i++) if (!(mask >> i & 1)) {
+                bool ok = true; for (int m = 0; m < 1 << x.n; m++) if ((m & mask) == val && (x.t >> m & 1) == (x.t >> (m ^ 1 << i) & 1)) ok = false;
+                if (ok && !has(k.pass[i])) k.pass[i].push_back({mask, val});
+            }
+            if (!val) break;
+        }
+    return k;
+}
+static const int NEVER = 1 << 28;
+struct Aim {                                            // makes one pattern for one fault
+    const std::vector<int> &drv; const std::vector<V> &init; std::vector<std::array<int, 2>> cost; std::vector<int> out; std::vector<char> free_;
+    std::vector<int> want, mark, trail; int id = 0, budget = 0; std::mt19937 r{7};
+    Aim(const std::vector<int> &d, const std::vector<V> &in, const std::vector<int> &order) : drv(d), init(in), cost(nets, {NEVER, NEVER}), out(nets, NEVER), free_(nets, 0), want(nets), mark(nets, 0) {
+        for (auto &x : f) free_[x.q] = 1;
+        free_[rst] = 1;
+        for (int n = 0; n < nets; n++) if (free_[n]) cost[n] = {1, 1}; else if (init[n].c0 != init[n].c1) cost[n][init[n].c1 != 0] = 0;
+        for (int i : order) for (int v = 0; v < 2; v++) for (auto &c : kind(g[i]).give[v]) cost[g[i].out][v] = std::min(cost[g[i].out][v], price(g[i], c) + 1);
+        for (auto &x : f) { out[x.d] = std::min(out[x.d], x.en < 0 ? 0 : cost[x.en][1]); if (x.en >= 0) out[x.en] = std::min(out[x.en], 2); }
+        for (int k = (int)order.size() - 1; k >= 0; k--) { auto &x = g[order[k]]; if (out[x.out] < NEVER) for (int i = 0; i < x.n; i++) out[x.in[i]] = std::min(out[x.in[i]], through(x, i)); }
+    }
+    int price(const Gate &x, const Cube &c) { int s = 0; for (int i = 0; i < x.n; i++) if (c.mask >> i & 1) s = std::min(NEVER, s + cost[x.in[i]][c.val >> i & 1]); return s; }
+    int through(const Gate &x, int i) { int b = NEVER; for (auto &c : kind(x).pass[i]) b = std::min(b, std::min(NEVER, out[x.out] + price(x, c) + 1)); return b; }
+    void undo(size_t to) { while (trail.size() > to) { mark[trail.back()] = 0; trail.pop_back(); } }
+    bool all(const Gate &x, const Cube &c) { for (int i = 0; i < x.n; i++) if (c.mask >> i & 1 && !set(x.in[i], c.val >> i & 1)) return false; return true; }
+    bool any(const Gate &x, const std::vector<Cube> &l) {        // the cheapest set first, then the others
+        int order[64], cst[64], m = std::min<int>(l.size(), 64);
+        for (int i = 0; i < m; i++) { order[i] = i; cst[i] = price(x, l[i]) + r() % 3; }
+        std::sort(order, order + m, [&](int a, int b) { return cst[a] < cst[b]; });
+        for (int i = 0; i < m && cst[order[i]] < NEVER; i++) { size_t t = trail.size(); if (all(x, l[order[i]])) return true; undo(t); if (budget <= 0) return false; }
+        return false;
+    }
+    bool set(int n, int v) {
+        if (mark[n] == id) return want[n] == v;
+        if (--budget <= 0 || cost[n][v] >= NEVER) return false;
+        mark[n] = id; want[n] = v; trail.push_back(n);
+        if (free_[n] || drv[n] < 0) return true;
+        auto &x = g[drv[n]]; return any(x, kind(x).give[v]);
+    }
+    bool make(const Fault &x) {
+        id++; trail.clear(); budget = 4000;
+        if (!set(x.net, !x.one)) return false;
+        int n = x.net;
+        if (x.sink <= -2) { auto &c = f[-2 - x.sink]; return x.pin || c.en < 0 || set(c.en, 1); }
+        if (x.sink >= 0) { if (!any(g[x.sink], kind(g[x.sink]).pass[x.pin])) return false; n = g[x.sink].out; }
+        for (int hop = 0; hop < 500; hop++) {
+            // the ways on from here, cheapest first
+            std::vector<std::array<int, 3>> ways;
+            for (int s : d_at[n]) ways.push_back({f[s].en < 0 ? 0 : cost[f[s].en][1], -1, s});
+            for (int s : en_at[n]) ways.push_back({2, -2, s});
+            for (int s : gates_at[n]) for (int k = 0; k < g[s].n; k++) if (g[s].in[k] == n && out[g[s].out] < NEVER) ways.push_back({through(g[s], k) + (int)(r() % 4), s, k});
+            std::sort(ways.begin(), ways.end()); bool on = false;
+            for (size_t w = 0; w < ways.size() && w < 8 && ways[w][0] < NEVER; w++) {
+                size_t t = trail.size(); auto [c, s, k] = ways[w];
+                if (s == -1) { if (f[k].en < 0 || set(f[k].en, 1)) return true; }
+                else if (s == -2) return true;
+                else if (any(g[s], kind(g[s]).pass[k])) { n = g[s].out; on = true; break; }
+                undo(t);
+            }
+            if (!on) return false;
+        }
+        return false;
+    }
+};
+
 int main(int argc, char **argv) {
-    FILE *m = fopen(argv[1], "r"); int patterns = atoi(argv[2]); std::vector<int> len;
+    FILE *m = fopen(argv[1], "r"); int randoms = atoi(argv[2]), patterns = randoms + atoi(argv[3]); std::vector<int> len;
     auto num = [&] { long long v; if (fscanf(m, "%lld", &v) != 1) exit(2); return v; };
     nets = num(); ng = num(); nf = num(); nc = num(); rst = num();
     for (int i = 0; i < nc; i++) len.push_back(num());
@@ -72,10 +153,11 @@ int main(int argc, char **argv) {
         }
     }
     std::vector<V> good(nets); std::vector<u64> state(nf); std::mt19937_64 r(2026);
-    FILE *vec = argc > 4 ? fopen(argv[3], "w") : nullptr; int want = argc > 4 ? atoi(argv[4]) : 0;
+    FILE *vec = argc > 5 ? fopen(argv[4], "w") : nullptr; int want = argc > 5 ? atoi(argv[5]) : 0;
     size_t total = 0, found = 0, blind = 0; for (auto &x : faults) (x.reach ? total : blind)++;
     printf("%zu faults that can show at a flip-flop, %zu that only lead to memories, pins or the test port\n", total, blind);
     std::vector<int> todo; for (size_t i = 0; i < faults.size(); i++) if (faults[i].reach) todo.push_back(i);
+    Aim aim(drv, init, order); std::vector<uint8_t> tries(faults.size(), 0); size_t next_target = 0, made = 0;
     for (int b = 0; b * 64 < patterns; b++) {
         // patterns
         static const int share[] = {128, 128, 64, 192, 26, 230, 128, 128};
@@ -85,6 +167,19 @@ int main(int argc, char **argv) {
         u64 prev = 0;
         for (int i = 0; i < nf; i++) { u64 keep = 0; if (run) { u64 a = r(), c = r(), d = r(), e = r(); keep = run == 15 ? a | c | d | e : (a & c) | (d & e & a); }
             prev = state[i] = (word(p1) & ~keep) | (prev & keep); }
+        if (b * 64 >= randoms) {
+            if (b * 64 < randoms + 64) std::shuffle(todo.begin(), todo.end(), r);
+            rmask = ~0ull;
+            for (int k = 0; k < 64; k++) for (int look = 0; look < 400; look++) {
+                if (next_target >= todo.size()) next_target = 0;
+                int t = todo[next_target++]; if (tries[t] >= 3) continue;
+                tries[t]++; if (!aim.make(faults[t])) continue;
+                made++; u64 bit = 1ull << k;
+                for (int n : aim.trail) if (aim.mark[n] == aim.id && n == rst && !aim.want[n]) rmask &= ~bit;
+                for (int i = 0; i < nf; i++) if (aim.mark[f[i].q] == aim.id) state[i] = aim.want[f[i].q] ? state[i] | bit : state[i] & ~bit;
+                break;
+            }
+        }
         std::copy(init.begin(), init.end(), good.begin());
         good[rst] = {~rmask, rmask};
         for (int i = 0; i < nf; i++) { u64 s = f[i].async ? state[i] & rmask : state[i]; good[f[i].q] = {~s, s}; }
@@ -134,5 +229,7 @@ int main(int argc, char **argv) {
         found = total - todo.size();
         if ((b + 1 & b) == 0 || (b + 1) * 64 >= patterns) { printf("%6d patterns: %.2f %% of the faults found\n", (b + 1) * 64, 100.0 * found / total); fflush(stdout); }
     }
+    size_t given_up = 0; for (int i : todo) given_up += tries[i] >= 3;
+    printf("%zu aimed patterns made; %zu faults missing, %zu of them after three attempts\n", made, todo.size(), given_up);
     if (FILE *u = fopen("missed.txt", "w")) { for (int i : todo) fprintf(u, "%d %d %d\n", faults[i].net, faults[i].sink, faults[i].one); fclose(u); }
 }
