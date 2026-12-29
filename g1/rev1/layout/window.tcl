@@ -96,6 +96,7 @@ if {$::env(STEP) eq "route"} {
         lappend changed [$n getName]; puts "window: [$n getName]"
     }
     puts "window: [llength $changed] nets taken over, [llength [missing $block]] still missing, wiring complete [design_is_routed]"
+    write_db $::env(OUT)                 ;# good to go on with; the check of all antennas takes half an hour
+    puts "window: written"
     check_antennas -report_file $::env(OUT).antennas
-    write_db $::env(OUT)
 }
