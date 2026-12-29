@@ -4,7 +4,7 @@
 //
 //   * Memories. All 40 SRAM blocks are written and read at the same time through the test
 //     inputs that IHP builds into them ("March C-", with solid and with checkered data: finds
-//     stuck cells, cells that disturb each other and wrong addressing). 2 ms. One result bit
+//     stuck cells, cells that disturb each other and wrong addressing). 1 ms. One result bit
 //     per block.
 //   * Logic. The chip's flip-flops become eight long shift registers (scan chains): a tester
 //     shifts a pattern in, gives one clock, shifts the result out and compares it.

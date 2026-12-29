@@ -21,11 +21,11 @@ for line in open(lib):
     m = re.match(r"\s*(cell|pin|ff|latch)\s*\(\"?([\w,]+)\"?\)", line)
     if m and m[1] == "cell": cell = cells[m[2]] = {"out": {}, "ff": None, "latch": None, "icg": False}; block = None
     elif m and m[1] == "pin": pin, block = m[2], "pin"
-    elif m: block = m[1]; cell[block] = {}
+    elif m: block = m[1]; cell[block] = cell[block] or {}
     elif cell is not None:
         m = re.match(r'\s*(function|clear|preset|clocked_on|next_state|enable|data_in)\s*:\s*"(.*)"', line)
         if m and m[1] == "function" and block == "pin": cell["out"][pin] = m[2]
-        elif m and block in ("ff", "latch") and m[1] != "function": cell[block][m[1]] = m[2]
+        elif m and block in ("ff", "latch") and m[1] != "function": cell[block].setdefault(m[1], m[2])   # the first: scan cells come again without their scan input
         elif "clock_gating_integrated_cell" in line: cell["icg"] = True
 
 def expr(f, ins):

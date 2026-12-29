@@ -8,8 +8,8 @@
 // equal bits, which wide comparisons need. Each of the AIMED patterns after them is made for one
 // fault that is still missing: go back from the wire to the flip-flops that give it the other value,
 // and forward along the easiest way to a flip-flop. Whether it works is for the simulation to say.
-// VECTORS receives the first N patterns with the expected answers, for sim/scan_tb.cpp, which tries
-// them on the gates.
+// VECTORS receives N patterns with the expected answers, for sim/scan_tb.cpp, which tries them on the
+// gates: a third from the start, a third where the reset pin takes part, a third from the end.
 #include <algorithm>
 #include <array>
 #include <map>
@@ -185,7 +185,7 @@ int main(int argc, char **argv) {
         for (int i = 0; i < nf; i++) { u64 s = f[i].async ? state[i] & rmask : state[i]; good[f[i].q] = {~s, s}; }
         for (int i : order) { V in[6]; for (int k = 0; k < g[i].n; k++) in[k] = good[g[i].in[k]]; good[g[i].out] = eval(g[i], in); }
         auto next = [&](const Flop &x, V q, V d, V en) { V v = x.en < 0 ? d : mux(en, d, q); return x.async ? V{v.c0 | ~rmask, v.c1 & rmask} : v; };
-        if (vec) for (int k = 0; k < 64 && want > 0; k++, want--) {
+        if (vec && (b == 0 || b == 7 || (b + 1) * 64 >= patterns)) for (int k = 0; k < std::min(64, want / 3); k++) {
             // one line for each: reset pin, what is shifted in, what comes out (0, 1, or - for unknown)
             fprintf(vec, "%d ", (int)(rmask >> k & 1)); for (int i = 0; i < nf; i++) fputc('0' + (state[i] >> k & 1), vec); fputc(' ', vec);
             for (int i = 0; i < nf; i++) { V v = next(f[i], good[f[i].q], good[f[i].d], f[i].en < 0 ? V{0, 0} : good[f[i].en]); bool z = v.c0 >> k & 1, o = v.c1 >> k & 1; fputc(z && o ? '-' : o ? '1' : '0', vec); }
@@ -229,7 +229,6 @@ int main(int argc, char **argv) {
         found = total - todo.size();
         if ((b + 1 & b) == 0 || (b + 1) * 64 >= patterns) { printf("%6d patterns: %.2f %% of the faults found\n", (b + 1) * 64, 100.0 * found / total); fflush(stdout); }
     }
-    size_t given_up = 0; for (int i : todo) given_up += tries[i] >= 3;
-    printf("%zu aimed patterns made; %zu faults missing, %zu of them after three attempts\n", made, todo.size(), given_up);
+    printf("%zu aimed patterns; %zu faults still missing, see missed.txt\n", made, todo.size());
     if (FILE *u = fopen("missed.txt", "w")) { for (int i : todo) fprintf(u, "%d %d %d\n", faults[i].net, faults[i].sink, faults[i].one); fclose(u); }
 }

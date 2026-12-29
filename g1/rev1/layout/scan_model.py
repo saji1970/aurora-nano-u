@@ -81,4 +81,5 @@ with open(out, "w") as f:
             p = flops[n]; f.write(f"{net(p['Q'])} {net(p['D'])} {gate_of(p['CLK'])} {int(not tied(p['RESET_B']))}\n")
     for o, t, i in gates: f.write(f"{o} {t} {len(i)} {' '.join(map(str, i))}\n")
     f.write(f"{len(const)}\n" + "".join(f"{k} {v}\n" for k, v in const.items()))
+with open(out + ".names", "w") as f: f.writelines(plain(n) + "\n" for l in chains for n in l)      # line = number in scan_tb's messages
 print(f"scan_model.py: {len(gates):,} logic cells, {len(flops):,} scan flip-flops in {len(chains)} chains of {max(map(len, chains)):,} at most")

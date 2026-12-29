@@ -30,7 +30,7 @@ P
 verilator --cc --exe --build -j 2 -O3 --no-timing --x-assign fast --x-initial fast --noassert \
   -Wno-fatal -Wno-lint -Wno-style -Wno-UNOPTFLAT -Wno-BLKANDNBLK -Wno-MULTIDRIVEN --output-split 20000 --output-split-cfuncs 2000 \
   --top-module scan_top --Mdir "$O/obj" -o "$O/scan_tb" -CFLAGS -march=native -DFUNCTIONAL -DGATES -MAKEFLAGS "OPT_FAST=-O1 OPT_SLOW=-O0" \
-  "$O/gates.v" "$M"/RM_IHPSG13_*_bm_bist.v "$O/ram_1p.v" "$M/RM_IHPSG13_2P_core_behavioral_bm_bist_ideal.v" \
+  "$O/gates.v" $(ls "$M"/RM_IHPSG13_*_bm_bist.v | grep -v 1P_core) "$O/ram_1p.v" "$M/RM_IHPSG13_2P_core_behavioral_bm_bist_ideal.v" \
   sim/scan_top.sv "$PWD/sim/scan_tb.cpp" > "$O/build.log" 2>&1
 wait $FAULTS; cat "$O/faults.log"; L=$(sed -n 2p "$O/model.txt")
 (BROKEN=1 "$O/scan_tb" none +break=17 > "$O/broken.log" 2>&1 &); "$O/scan_tb" "$O/vectors.txt" $L | tee "$O/good.log"

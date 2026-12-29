@@ -215,7 +215,36 @@ warm, the driver has to repeat the trial.
 
 **Tests after manufacture** (`rtl/g1r1_selftest.sv`, `layout/scan.tcl`), over the JTAG pins, without a working CPU:
 
-@SCAN@
+- **Memory self test.** All 40 memory blocks are written and read by a small tester inside the chip (March C-, with
+  solid and with checkered data), all at the same time, in under a millisecond. The answer is one bit per memory. IHP's blocks have separate test
+  inputs for this, so the normal path gets no slower.
+- **Scan chains.** 75,041 of the 75,747 flip-flops can be joined into eight long chains: a tester shifts any state in, gives one clock,
+  and shifts the result out. Left out are the power-on reset, the test port itself, and the flip-flops on other clocks
+  or the falling edge.
+
+How much the scan test finds, counted by `layout/scan_faults.cpp` on the gates after synthesis (every wire and every
+branch of a wire, always 0 or always 1; 3,532,632 faults that can show at a flip-flop):
+
+| Patterns | Faults found |
+| --- | --- |
+| 1,024 random | 67.9 % |
+| 1,024 random, 3,072 aimed at faults still missing | 83.3 % |
+| 1,024 random, 16,384 aimed (3.4 s per chip at 48 MHz) | 90.9 % |
+
+Factories usually ask for 95 % or more. Some of the missing faults probably cannot be found by any pattern, because the logic
+around them never lets them show: of the CPU's fetch protection check, for example, almost nothing was found. How many
+there are is not known. Another
+59,096 faults lead only to memories, pins or the test port and are not counted. The test does not find wires that are only
+too slow.
+
+`layout/scan.sh` tries both tests on the simulated gates, with a tester that uses only the chip's pins:
+the memory test calls all 40 blocks good, and with one dead bit put into one block it names that block and no other;
+of 15 scan patterns (random ones, ones with the reset pin low, aimed ones) all 1,123,945 known answer bits are right.
+
+For the next layout: order the chains by position (`layout/scan.py` takes a list of places), tell the timing tools that
+the test pins stand still in normal use and which delay setting to measure with, and lock the new delay cells in
+`layout/macros.tcl`, which still expects the old number of them. The scan flip-flops add about 1.1 mm² of cells and a little delay,
+so the slow case, which had almost no room, will need work.
 
 **Secure boot**: [secure-boot.md](secure-boot.md).
 
@@ -241,6 +270,7 @@ warm, the driver has to repeat the trial.
 ```
 make SRC=/work test-ihp          # hardware checks with IHP's memory models
 layout/run.sh synth; layout/gatesim.sh   # self test on the finished gates, about 1.5 hours
+layout/scan.sh                   # tests after manufacture, on the gates, about 25 minutes
 layout/run.sh cts                # synthesis to clock tree, about 2 hours on 4 cores
 layout/run.sh route              # wiring; the fine wiring takes many hours
 ```

@@ -37,7 +37,7 @@ int main(int argc, char **argv) {
             // the last flip-flop of a chain is at its output; the first bit in ends up there
             t->clk = 0; t->eval(); t->si = 0;
             for (size_t c = 0; c < len.size(); c++) {
-                if (i < len[c]) { char w = was[first[c] + len[c] - 1 - i]; if (w != '-') { compared++; wrong += (w == '1') != (bool)(t->so >> c & 1); } }
+                if (i < len[c]) { char w = was[first[c] + len[c] - 1 - i]; if (w != '-') { compared++; if ((w == '1') != (bool)(t->so >> c & 1) && ++wrong <= 100) printf("      pattern %d: flip-flop %d should be %c\n", k, first[c] + len[c] - 1 - i, w); } }
                 int pos = longest - 1 - i; if (next && pos < len[c]) t->si |= ((*next)[first[c] + pos] == '1') << c;
             }
             clk();
@@ -46,7 +46,7 @@ int main(int argc, char **argv) {
     char fmt[40]; snprintf(fmt, sizeof fmt, "%%d %%%ds %%%ds", total, total);
     while (fscanf(f, fmt, &rst, a.data(), b.data()) == 3) {
         in = a.data(); out = b.data(); shift(&in);
-        t->shift = 0; t->rst_n = rst; clk(); t->rst_n = 1;
+        t->shift = 0; t->si = 0; t->rst_n = rst; clk(); t->rst_n = 1;
         was = out; k++;
     }
     shift(nullptr);
