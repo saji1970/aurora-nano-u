@@ -136,6 +136,10 @@ Points 1 to 5 come from the first layout, without pads and without NPU2.
    old cell in place; the new ones look for a free spot nearby.
    It also extends the route plan where an older change had left a pin just outside it: the router gives
    up at such a pin even when its wire is complete.
+15. **One memory sat on the edge of the router's squares.** The router works in squares of 50.4 um. The pins of
+   one weight memory lay exactly on such an edge, and every later change of the wiring stopped there. Drawing that
+   memory's 197 wires afresh got past it (`REWIRE` in `layout/eco.tcl`); the last 150 conflicts then took 25 more rounds.
+   The next layout should shift that memory by a few micrometres.
 
 ## Checks
 
@@ -167,6 +171,8 @@ Points 1 to 5 come from the first layout, without pads and without NPU2.
 | Adjustable delay for the RAM bus | not started |
 | Clock generator (PLL) or an outside clock; power-on reset | not started |
 | Scan chains or another way to test each chip | not started |
+| Secure boot: the boot ROM only starts software signed by us. The ROM is part of the chip, so this cannot be added later | decided 2026-12-29 for the next round of changes, not started |
+| Projector port for the display that replaces JBD | next round, waits for Himax's interface |
 | 48 MHz in the slow case | 47.2 MHz; one more repair round after wiring, or shorten the slowest path |
 | Simulation of the finished gates | done without delays |
 
