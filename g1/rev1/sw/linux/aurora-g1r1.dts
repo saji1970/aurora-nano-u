@@ -8,7 +8,7 @@
 
 	aliases { serial0 = &uart0; serial1 = &uart1; mmc0 = &emmc; mmc1 = &sdslot; i2c0 = &i2c_camera; i2c1 = &i2c_system; };
 	chosen {
-		bootargs = "console=ttyS0,115200 earlycon=sbi lpj=240000";
+		bootargs = "console=ttyS0,115200 earlycon=sbi lpj=240000 spidev.bufsiz=65536";
 		stdout-path = "serial0:115200n8";
 	};
 
