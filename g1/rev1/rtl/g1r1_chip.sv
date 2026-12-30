@@ -73,6 +73,20 @@ module g1r1_chip #(
     inout  wire DISP_D1,
     inout  wire DISP_D2,
     inout  wire DISP_D3,
+    output wire DISP_D4,
+    output wire DISP_D5,
+    output wire DISP_D6,
+    output wire DISP_D7,
+    output wire DISP_D8,
+    output wire DISP_D9,
+    output wire DISP_D10,
+    output wire DISP_D11,
+    output wire DISP_D12,
+    output wire DISP_D13,
+    output wire DISP_D14,
+    output wire DISP_D15,
+    output wire DISP_D16,
+    output wire DISP_D17,
     output wire DISP_RST_N,
     input  wire DISP_TE,
     output wire MIC_CLK,
@@ -92,6 +106,10 @@ module g1r1_chip #(
     output wire SD_MOSI,
     input  wire SD_MISO,
     output wire SD_CS_N,
+    output wire SPI_SCK,
+    output wire SPI_MOSI,
+    input  wire SPI_MISO,
+    output wire SPI_CS_N,
     output wire CON_TX,
     input  wire CON_RX,
     input  wire JTAG_TCK,
@@ -124,10 +142,11 @@ module g1r1_chip #(
     wire  [7:0]  emmc_dat_o, emmc_dat_i;
     wire         usb_dp_o, usb_dp_oe, usb_dp_i, usb_dm_o, usb_dm_oe, usb_dm_i;
     wire         disp_sck, disp_cs_n;
-    wire  [3:0]  disp_d_o, disp_d_oe, disp_d_i;
+    wire  [17:0] disp_d_o, disp_d_oe;
+    wire  [3:0]  disp_d_i;
     wire         cam_xclk, pdm_clk, pdm_dat, i2s_bclk, i2s_lrclk, i2s_sdo;
     wire  [10:0] cam_a;                       // PCLK, VSYNC, HREF, D7..D0 as they arrive
-    wire         sd_sck, sd_mosi, sd_miso, sd_cs_n;
+    wire         sd_sck, sd_mosi, sd_miso, sd_cs_n, spi_sck, spi_mosi, spi_miso, spi_cs_n;
     wire         jtag_tck, jtag_tms, jtag_tdi, jtag_trst_n, jtag_tdo, jtag_tdo_oe, poweroff;
     wire  [31:0] gpio_out, gpio_oe, gpio_in;
     wire  [7:0]  slow_o;                      // console output and GPIO 13 to 19, or the scan chains
@@ -213,6 +232,20 @@ module g1r1_chip #(
     sg13g2_IOPadInOut16mA      pad_DISP_D1 (.pad(DISP_D1), .c2p(disp_d_o[1]), .c2p_en(disp_d_oe[1]), .p2c(disp_d_i[1]));
     sg13g2_IOPadInOut16mA      pad_DISP_D2 (.pad(DISP_D2), .c2p(disp_d_o[2]), .c2p_en(disp_d_oe[2]), .p2c(disp_d_i[2]));
     sg13g2_IOPadInOut16mA      pad_DISP_D3 (.pad(DISP_D3), .c2p(disp_d_o[3]), .c2p_en(disp_d_oe[3]), .p2c(disp_d_i[3]));
+    sg13g2_IOPadTriOut16mA     pad_DISP_D4 (.pad(DISP_D4), .c2p(disp_d_o[4]), .c2p_en(disp_d_oe[4]));
+    sg13g2_IOPadTriOut16mA     pad_DISP_D5 (.pad(DISP_D5), .c2p(disp_d_o[5]), .c2p_en(disp_d_oe[5]));
+    sg13g2_IOPadTriOut16mA     pad_DISP_D6 (.pad(DISP_D6), .c2p(disp_d_o[6]), .c2p_en(disp_d_oe[6]));
+    sg13g2_IOPadTriOut16mA     pad_DISP_D7 (.pad(DISP_D7), .c2p(disp_d_o[7]), .c2p_en(disp_d_oe[7]));
+    sg13g2_IOPadTriOut16mA     pad_DISP_D8 (.pad(DISP_D8), .c2p(disp_d_o[8]), .c2p_en(disp_d_oe[8]));
+    sg13g2_IOPadTriOut16mA     pad_DISP_D9 (.pad(DISP_D9), .c2p(disp_d_o[9]), .c2p_en(disp_d_oe[9]));
+    sg13g2_IOPadTriOut16mA     pad_DISP_D10 (.pad(DISP_D10), .c2p(disp_d_o[10]), .c2p_en(disp_d_oe[10]));
+    sg13g2_IOPadTriOut16mA     pad_DISP_D11 (.pad(DISP_D11), .c2p(disp_d_o[11]), .c2p_en(disp_d_oe[11]));
+    sg13g2_IOPadTriOut16mA     pad_DISP_D12 (.pad(DISP_D12), .c2p(disp_d_o[12]), .c2p_en(disp_d_oe[12]));
+    sg13g2_IOPadTriOut16mA     pad_DISP_D13 (.pad(DISP_D13), .c2p(disp_d_o[13]), .c2p_en(disp_d_oe[13]));
+    sg13g2_IOPadTriOut16mA     pad_DISP_D14 (.pad(DISP_D14), .c2p(disp_d_o[14]), .c2p_en(disp_d_oe[14]));
+    sg13g2_IOPadTriOut16mA     pad_DISP_D15 (.pad(DISP_D15), .c2p(disp_d_o[15]), .c2p_en(disp_d_oe[15]));
+    sg13g2_IOPadTriOut16mA     pad_DISP_D16 (.pad(DISP_D16), .c2p(disp_d_o[16]), .c2p_en(disp_d_oe[16]));
+    sg13g2_IOPadTriOut16mA     pad_DISP_D17 (.pad(DISP_D17), .c2p(disp_d_o[17]), .c2p_en(disp_d_oe[17]));
     sg13g2_IOPadOut4mA         pad_DISP_RST_N (.pad(DISP_RST_N), .c2p(slow_o[6]));
     sg13g2_IOPadIn             pad_DISP_TE (.pad(DISP_TE), .p2c(gpio_in[20]));
     sg13g2_IOPadOut4mA         pad_MIC_CLK (.pad(MIC_CLK), .c2p(pdm_clk));
@@ -234,6 +267,10 @@ module g1r1_chip #(
     sg13g2_IOPadOut4mA         pad_SD_MOSI (.pad(SD_MOSI), .c2p(sd_mosi));
     sg13g2_IOPadIn             pad_SD_MISO (.pad(SD_MISO), .p2c(sd_miso));
     sg13g2_IOPadOut4mA         pad_SD_CS_N (.pad(SD_CS_N), .c2p(sd_cs_n));
+    sg13g2_IOPadOut16mA        pad_SPI_SCK (.pad(SPI_SCK), .c2p(spi_sck));
+    sg13g2_IOPadOut4mA         pad_SPI_MOSI (.pad(SPI_MOSI), .c2p(spi_mosi));
+    sg13g2_IOPadIn             pad_SPI_MISO (.pad(SPI_MISO), .p2c(spi_miso));
+    sg13g2_IOPadOut4mA         pad_SPI_CS_N (.pad(SPI_CS_N), .c2p(spi_cs_n));
     sg13g2_IOPadOut4mA         pad_CON_TX (.pad(CON_TX), .c2p(slow_o[7]));
     sg13g2_IOPadIn             pad_CON_RX (.pad(CON_RX), .p2c(con_rxd));
     sg13g2_IOPadIn             pad_JTAG_TCK (.pad(JTAG_TCK), .p2c(jtag_tck));
@@ -260,8 +297,8 @@ module g1r1_chip #(
     // ------------------------------------------------------------ supplies
     // The ring is cut into seven parts, because its pads run at different voltages. Each part
     // has its own pad supply and ground, and pads for the core supply. They have no logic pins.
-    (* keep *) sg13g2_IOPadIOVdd pwr_FRONT_IOVdd0 (), pwr_FRONT_IOVdd1 ();
-    (* keep *) sg13g2_IOPadIOVss pwr_FRONT_IOVss0 (), pwr_FRONT_IOVss1 ();
+    (* keep *) sg13g2_IOPadIOVdd pwr_FRONT_IOVdd0 (), pwr_FRONT_IOVdd1 (), pwr_FRONT_IOVdd2 ();
+    (* keep *) sg13g2_IOPadIOVss pwr_FRONT_IOVss0 (), pwr_FRONT_IOVss1 (), pwr_FRONT_IOVss2 ();
     (* keep *) sg13g2_IOPadVdd pwr_FRONT_Vdd0 (), pwr_FRONT_Vdd1 ();
     (* keep *) sg13g2_IOPadVss pwr_FRONT_Vss0 (), pwr_FRONT_Vss1 ();
     (* keep *) sg13g2_IOPadIOVdd pwr_MEM_IOVdd0 (), pwr_MEM_IOVdd1 (), pwr_MEM_IOVdd2 (), pwr_MEM_IOVdd3 ();
@@ -341,10 +378,9 @@ module g1r1_chip #(
         .uart_tx_valid(ctv), .uart_tx_data(ctd), .uart_tx_ready(ctr), .uart_rx_valid(crv), .uart_rx_data(crd), .uart_divisor(cdiv),
         .modem_tx_valid(mtv), .modem_tx_data(mtd), .modem_tx_ready(mtr), .modem_rx_valid(mrv), .modem_rx_data(mrd), .modem_divisor(mdiv),
         .modem_cts_n, .modem_rts_n,
-        .sd_sck, .sd_mosi, .sd_miso, .sd_cs_n,
+        .sd_sck, .sd_mosi, .sd_miso, .sd_cs_n, .spi_sck, .spi_mosi, .spi_miso, .spi_cs_n,
         .emmc_clk, .emmc_rst_n, .emmc_cmd_i, .emmc_cmd_o, .emmc_cmd_oe, .emmc_dat_i, .emmc_dat_o, .emmc_dat_oe,
         .disp_sck, .disp_cs_n, .disp_d_o, .disp_d_oe, .disp_d_i,
-        .pix_valid(), .pix_de(), .pix_hsync(), .pix_vsync(), .pix_rgb(),
         .cam_xclk, .cam_pclk(cam_s[10]), .cam_vsync(cam_s[9]), .cam_href(cam_s[8]), .cam_data(cam_s[7:0]),
         .i2s_bclk, .i2s_lrclk, .i2s_sdo, .pdm_clk, .pdm_dat,
         .usb_clk(clk), .usb_dp_i, .usb_dp_o, .usb_dp_oe, .usb_dm_i, .usb_dm_o, .usb_dm_oe,

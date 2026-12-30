@@ -42,6 +42,7 @@ file /lib/lang.net $REV1/lang/lang.net 644 0 0
 file /init $OUT/os/init 755 0 0
 file /bin/aurora $OUT/os/aurora 755 0 0
 file /bin/npu2-check $OUT/os/npu2-check 755 0 0
+file /bin/scanner-check $OUT/os/scanner-check 755 0 0
 file /bin/netd $REV1/sw/os/netd.sh 755 0 0
 file /bin/netup $REV1/sw/os/netup.sh 755 0 0
 file /bin/busybox $OUT/busybox/busybox 755 0 0
@@ -53,6 +54,10 @@ rm -rf "$SRC/linux/drivers/aurora"; cp -r "$HERE/drivers" "$SRC/linux/drivers/au
 cp "$REV1/sw/jpeg.h" "$SRC/linux/drivers/aurora/"
 grep -q drivers/aurora "$SRC/linux/drivers/Kconfig" || sed -i 's|^endmenu|source "drivers/aurora/Kconfig"\n\nendmenu|' "$SRC/linux/drivers/Kconfig"
 grep -q aurora/ "$SRC/linux/drivers/Makefile" || echo 'obj-y += aurora/' >> "$SRC/linux/drivers/Makefile"
+# The scanner's port is open to programs as /dev/spidev1.0 until a scanner is chosen.
+grep -q aurora,scanner "$SRC/linux/drivers/spi/spidev.c" || sed -i \
+  -e '/^static const struct of_device_id spidev_dt_ids/a\\t{ .compatible = "aurora,scanner", .data = \&spidev_of_check },' \
+  -e '/^static const struct spi_device_id spidev_spi_ids/a\\t{ .name = "scanner" },' "$SRC/linux/drivers/spi/spidev.c"
 # Uncached DMA memory comes from a fixed pool (our core has no page-based memory
 # types). Linux allows that, but not together with Zicbom, which we also have.
 sed -i '/^config DMA_GLOBAL_POOL/,/^$/{/DMA_DIRECT_REMAP/d}' "$SRC/linux/kernel/dma/Kconfig"

@@ -10,8 +10,8 @@ module g1r1_sim_top (
     input  wire         modem_rx_valid, input  wire [7:0]  modem_rx_data,
     input  wire         modem_cts_n, output wire modem_rts_n,
     output wire         sd_sck, output wire sd_mosi, input wire sd_miso, output wire sd_cs_n,
-    output wire         disp_sck, output wire disp_cs_n, output wire [3:0] disp_d_o, output wire [3:0] disp_d_oe, input wire [3:0] disp_d_i,
-    output wire         pix_valid, output wire pix_de, output wire pix_vsync, output wire [23:0] pix_rgb,
+    output wire         spi_sck, output wire spi_mosi, input wire spi_miso, output wire spi_cs_n,
+    output wire         disp_sck, output wire disp_cs_n, output wire [17:0] disp_d_o, output wire [17:0] disp_d_oe, input wire [3:0] disp_d_i,
     output wire         cam_xclk,
     input  wire         cam_pclk, input wire cam_vsync, input wire cam_href, input wire [7:0] cam_data,
     input  wire         usb_clk, input wire usb_dp_i, input wire usb_dm_i,
@@ -28,7 +28,7 @@ module g1r1_sim_top (
     // the lines between chip and board: whoever drives, or the board's pull-up
     tri1 [7:0]  dq, emmc_d;
     tri1        rwds, emmc_c, dp, dm, scl0, sda0, scl1, sda1;
-    tri1 [3:0]  disp_d;
+    tri1 [17:0] disp_d;
     tri1 [30:25] io;
     wire        con_tx, con_rx, mod_tx, mod_rx;
     assign ram_dq_o   = dq;      assign ram_dq_oe   = u_chip.ram_dq_oe;   assign dq   = ram_dq_oe ? 'z : ram_dq_i;
@@ -46,7 +46,6 @@ module g1r1_sim_top (
     for (genvar i = 25; i < 31; i++) begin : g_io assign io[i] = gpio_oe[i] ? 1'bz : gpio_in[i]; end
     wire [19:13] po;
     assign gpio_out = {1'b0, io, sda1, scl1, sda0, scl0, 1'b0, po, 13'd0};
-    assign {pix_valid, pix_de, pix_vsync, pix_rgb} = '0;
     assign reboot = 1'b0; // no pins for these
 `ifdef GATES
     assign sys_code = 16'h5555;               // the gates have no such name: the console tells the result
@@ -79,9 +78,11 @@ module g1r1_sim_top (
         .CAM_PCLK(cam_pclk), .CAM_VSYNC(cam_vsync), .CAM_HREF(cam_href), .CAM_D0(cam_data[0]), .CAM_D1(cam_data[1]), .CAM_D2(cam_data[2]), .CAM_D3(cam_data[3]),
         .CAM_D4(cam_data[4]), .CAM_D5(cam_data[5]), .CAM_D6(cam_data[6]), .CAM_D7(cam_data[7]), .CAM_XCLK(cam_xclk), .CAM_RST_N(po[18]), .CAM_PWR_EN(po[17]),
         .CAM_SCL(scl0), .CAM_SDA(sda0), .DISP_SCK(disp_sck), .DISP_CS_N(disp_cs_n), .DISP_D0(disp_d[0]), .DISP_D1(disp_d[1]), .DISP_D2(disp_d[2]), .DISP_D3(disp_d[3]),
+        .DISP_D4(disp_d[4]), .DISP_D5(disp_d[5]), .DISP_D6(disp_d[6]), .DISP_D7(disp_d[7]), .DISP_D8(disp_d[8]), .DISP_D9(disp_d[9]), .DISP_D10(disp_d[10]), .DISP_D11(disp_d[11]), .DISP_D12(disp_d[12]), .DISP_D13(disp_d[13]), .DISP_D14(disp_d[14]), .DISP_D15(disp_d[15]), .DISP_D16(disp_d[16]), .DISP_D17(disp_d[17]),
         .DISP_RST_N(po[19]), .DISP_TE(gpio_in[20]), .MIC_CLK(), .MIC_DAT(1'b0),
         .BOOT0(gpio_in[0]), .BOOT1(gpio_in[1]), .KEY_POWER_N(gpio_in[2]), .KEY_VOL_UP_N(gpio_in[3]), .KEY_VOL_DOWN_N(gpio_in[4]),
         .KEY_HOME_N(gpio_in[5]), .KEY_BACK_N(gpio_in[6]), .KEY_ENTER_N(gpio_in[7]), .SD_SCK(sd_sck), .SD_MOSI(sd_mosi), .SD_MISO(sd_miso), .SD_CS_N(sd_cs_n),
+        .SPI_SCK(spi_sck), .SPI_MOSI(spi_mosi), .SPI_MISO(spi_miso), .SPI_CS_N(spi_cs_n),
         .CON_TX(con_tx), .CON_RX(con_rx), .JTAG_TCK(jtag_tck), .JTAG_TMS(jtag_tms), .JTAG_TDI(jtag_tdi), .JTAG_TDO(jtag_tdo), .JTAG_TRST_N(jtag_trst_n),
         .SPK_BCLK(), .SPK_LRCLK(), .SPK_DAT(), .SPK_EN(po[16]), .I2C_SCL(scl1), .I2C_SDA(sda1), .TOUCH_INT(gpio_in[8]), .GYRO_INT(gpio_in[9]), .POWER_INT(gpio_in[10]),
         .GPIO25(io[25]), .GPIO26(io[26]), .GPIO27(io[27]), .GPIO28(io[28]), .GPIO29(io[29]), .GPIO30(io[30]));

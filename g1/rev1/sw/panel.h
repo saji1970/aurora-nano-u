@@ -1,8 +1,10 @@
-/* Micro-LED projector on the QSPI display port: start-up and pictures. */
+/* The first display on the serial display port: JBD 0.13" green micro-LED projector, JBD4010
+ * inside. Everything that is particular to it is here, not in the hardware. */
 #ifndef PANEL_H
 #define PANEL_H
 #include "g1r1.h"
 
+#define PANEL_LINES 0xE4                              /* D3 = high bit; not confirmed by JBD */
 static inline void panel_wait(void) { while (R32(PANEL + 4) & 1) ; }
 static uint8_t panel_byte(uint8_t b, int more)
 {
@@ -34,7 +36,9 @@ static const uint8_t panel_start[] = {
 };
 static uint32_t panel_init(void)
 {
-	R32(PANEL) = 1 << 8;                          /* SCK 12.5 MHz for the commands */
+	R32(PANEL) = 1 << 8;                          /* SCK 12 MHz for the commands */
+	R32(PANEL + 0x14) = 31 << 16 | PANEL_LINES << 8 | 3;    /* SPI mode 3, 32 clocks between commands */
+	if (panel_id() != 0x4010) return 0;           /* another display: none of these commands is for it */
 	for (unsigned i = 0; i < sizeof panel_start; ) {
 		uint8_t op = panel_start[i++], n = panel_start[i++];
 		if (!op) { panel_us(1000 * n); continue; }
@@ -48,8 +52,10 @@ static uint32_t panel_init(void)
 static void panel_show(uint32_t fb, int rows, int quad, int irq)
 {
 	panel_wait();
-	R32(PANEL + 0x08) = fb; R32(PANEL + 0x0C) = 1280; R32(PANEL + 0x10) = rows << 16 | 640; R32(PANEL + 0x14) = 0;
-	R32(PANEL + 0x18) = 0x9700 | (quad ? 0x62 : 0x02); R32(PANEL + 0x04) = 2;
-	R32(PANEL) = 8 | (quad ? 4 : 0) | (irq ? 2 : 0) | 1;  /* SCK 25 MHz, brightest colour */
+	R32(PANEL + 0x08) = fb; R32(PANEL + 0x0C) = 1280; R32(PANEL + 0x10) = rows << 16 | 640;
+	/* header: pixels, row 0 << 10 | column 0, empty byte; one closing byte; then "show" */
+	R32(PANEL + 0x18) = quad ? 0x62 : 0x02; R32(PANEL + 0x28) = 0xFF; R32(PANEL + 0x2C) = 5;
+	R32(PANEL + 0x30) = 0x97; R32(PANEL + 0x34) = 1 << 8 | 1; R32(PANEL + 0x04) = 2;
+	R32(PANEL) = 8 | (quad ? 4 : 0) | (irq ? 2 : 0) | 1;  /* SCK 24 MHz, 4-bit grey, brightest colour */
 }
 #endif

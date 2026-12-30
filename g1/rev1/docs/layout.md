@@ -267,7 +267,7 @@ so the slow case, which had almost no room, will need work.
 | Secure boot: the boot ROM only starts software signed by us | the same; see [secure-boot.md](secure-boot.md) |
 | The real signing key, made and kept by the owner of the chip | before the next layout: its public half becomes part of the ROM |
 | Clock | an outside 48 MHz oscillator on the board, no PLL |
-| Projector port for the display that replaces JBD | next round, waits for Himax's interface |
+| Serial display port with commands from software, scanner port, parallel display in 16-bit colour | in the design since the finished layout; 18 more pads, which fit without a larger chip |
 | 48 MHz in the slow case | 48.2 MHz: reached, with almost no room to spare |
 | Simulation of the finished gates | done without delays |
 

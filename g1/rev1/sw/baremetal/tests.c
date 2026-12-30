@@ -38,6 +38,7 @@ uint64_t trap(uint64_t cause, uint64_t epc)
 			if (t_claim == 11) R32(PANEL) &= ~3u;
 			if (t_claim == 7) R32(CAMERA + 4) = 7;
 			if (t_claim == 14) { gpio_seen = R32(GPIO + 0x40); R32(GPIO + 0x4C) = gpio_seen; R32(GPIO + 0x34) |= gpio_seen; }
+			if (t_claim == 15) R32(SPI1 + 0x70) = 0;
 			if (t_claim == 10) R32(EMMC + 0x1C) = 0;
 			if (t_claim == 9) R32(USB + 0x14) = 1u << 31;            /* HcInterruptDisable, all */
 			R32(PLIC + 0x200004) = t_claim;
@@ -167,9 +168,9 @@ static void t_npu(void)
 	eq("NPU matrix x vector", bad, 0);
 }
 
-static void t_camera_display(void)
+static void t_camera(void)
 {
-	/* one camera frame straight into the frame buffer, then onto the screen */
+	/* one camera frame straight into RAM */
 	uintptr_t fb = 0x82000000ul;
 	uint64_t *u = (uint64_t *)UNCACHED(fb);
 	for (int i = 0; i < 320 * 240 / 4; i++) u[i] = 0;
@@ -184,21 +185,32 @@ static void t_camera_display(void)
 	eq("sky pixel", px[5 * 320 + 200], (122 >> 3) << 11 | (162 >> 2) << 5 | 215 >> 3);
 	eq("road pixel", px[239 * 320 + 319], (102 >> 3) << 11 | (102 >> 2) << 5 | 102 >> 3);
 	R32(CAMERA) = 0;
+}
 
-	if (R32(DISPLAY + 0x28) != 0x44535031) return;        /* no parallel RGB on the glasses' chip */
-	puts_("  with parallel RGB\n");
-	R32(DISPLAY + 0x08) = fb; R32(DISPLAY + 0x0C) = 640;
-	R32(DISPLAY + 0x10) = 8 << 16 | 320; R32(DISPLAY + 0x14) = 24 << 16 | 48;
-	R32(DISPLAY + 0x18) = 3 << 16 | 240; R32(DISPLAY + 0x1C) = 8 << 16 | 4;
+/* Parallel display, 640 x 400 at 60 Hz: the pins change over, and no pixel comes late while camera and
+ * CPU use the RAM too. tools/rgb_check.py compares the picture that arrived at the pins. */
+static void t_parallel(void)
+{
+	uint64_t *fb = (uint64_t *)UNCACHED(0x82400000ul), b, t; unsigned n = 0;
+	eq("parallel display id", R32(DISPLAY + 0x28), 0x44535032);
+	for (int y = 0; y < 400; y++) for (int x = 0; x < 640; x += 4) {
+		uint64_t w = 0;
+		for (int k = 3; k >= 0; k--) w = w << 16 | (((x + k) * 73 + y * 1579) & 0xFFFF);
+		*fb++ = w;
+	}
+	asm volatile("fence");
+	R32(DISPLAY + 0x08) = 0x82400000; R32(DISPLAY + 0x0C) = 1280;
+	R32(DISPLAY + 0x10) = 16 << 16 | 640; R32(DISPLAY + 0x14) = 48 << 16 | 96;
+	R32(DISPLAY + 0x18) = 10 << 16 | 400; R32(DISPLAY + 0x1C) = 88 << 16 | 2;
 	R32(DISPLAY + 0x20) = 1; R32(DISPLAY + 0x04) = 3;
+	R32(CAMERA + 0x0C) = 320 * 240 * 2; R32(CAMERA) = 5; R32(CAMERA + 0x08) = 0x82000000;
 	plic_on(6); b = irq_seen[11];
-	R32(DISPLAY) = 5;
+	R32(DISPLAY) = 0x85; t = cycles();
 	eq("vblank irq", wait_irq(11, b, 1000000), 1); eq("vblank source", t_claim, 6);
-	/* load the memory port while the display reads */
-	uint64_t t = cycles(); while (R32(DISPLAY + 0x24) < 4 && cycles() - t < 3000000) for (int i = 0; i < 8192; i += 64) big[i]++;
-	eq("frames shown", R32(DISPLAY + 0x24) >= 4, 1);
-	eq("no display underflow", R32(DISPLAY + 4) & 2, 0);
-	R32(DISPLAY) = 0;
+	while (R32(DISPLAY + 0x24) < 3 && cycles() - t < 3000000) for (int i = 0; i < 8192; i += 64) { big[i]++; n++; }
+	eq("frames shown", R32(DISPLAY + 0x24) >= 3, 1);
+	eq("no pixel late", R32(DISPLAY + 4) & 2, 0);
+	R32(DISPLAY) = 0; R32(CAMERA) = 0; (void)n;
 }
 
 /* RAM chips at pin level: identities, and a word at both ends of each die. */
@@ -225,7 +237,7 @@ static void t_ram(void)
 static void t_panel(void)
 {
 	uint16_t *px = (uint16_t *)UNCACHED(0x82400000ul);
-	eq("panel port id", R32(PANEL + 0x24), 0x504E4C31);
+	eq("panel port id", R32(PANEL + 0x24), 0x504E4C32);
 	eq("projector identity", panel_init(), 0x4010);
 	for (int x = 0; x < 640; x += 4) {                /* 16 bars; the upper half in green, the lower in red */
 		uint64_t g = x / 40, hi = (g << 2 | g >> 2) << 5, lo = (g << 1 | g >> 3) << 11;
@@ -241,6 +253,40 @@ static void t_panel(void)
 		puts_(quad ? "  picture on four lines, clocks " : "  32 rows on one line, clocks "); dec(cycles() - t); puts_("\n");
 	}
 	eq("pictures sent", R32(PANEL + 0x20), 2);
+}
+
+/* The scanner's port: the stand-in for a fingerprint reader gives its identity and a picture. */
+static uint8_t spi1(uint8_t b)
+{
+	uint32_t v;
+	R32(SPI1 + 0x48) = b;
+	while ((v = R32(SPI1 + 0x4C)) & 0x80000000u) ;
+	return v;
+}
+static void t_scanner(void)
+{
+	const uint32_t INT = 1u << 28;
+	unsigned bad = 0, n = 0; uint64_t t;
+	R32(SPI1) = 1; R32(SPI1 + 4) = 0; R32(SPI1 + 0x40) = 8u << 16;      /* 12 MHz, mode 0 */
+	R32(SPI1 + 0x18) = 2; spi1(0); eq("scanner identity", spi1(0), 0xA5); R32(SPI1 + 0x18) = 0;
+	eq("scanner quiet", R32(GPIO + 0x50) & INT, 0);
+	plic_on(14); R32(GPIO + 0x38) = 0; R32(GPIO + 0x3C) = INT; R32(GPIO + 0x34) = 0; R32(GPIO + 0x30) = INT;
+	uint64_t b = irq_seen[11];
+	R32(SPI1 + 0x18) = 2; spi1(0x81); spi1(1); R32(SPI1 + 0x18) = 0;
+	eq("scanner irq", wait_irq(11, b, 100000), 1); eq("scanner irq pin", gpio_seen, INT); R32(GPIO + 0x30) = 0;
+	/* the picture by the port's own interrupt level: eight bytes at a time */
+	R32(SPI1 + 0x18) = 2; spi1(2); t = cycles();
+	for (unsigned i = 0; i < 4096; i += 8) {
+		for (int k = 0; k < 8; k++) R32(SPI1 + 0x48) = 0;
+		for (int k = 0; k < 8; k++, n++) {
+			uint32_t v; while ((v = R32(SPI1 + 0x4C)) & 0x80000000u) ;
+			bad += v != (((n % 64) * (n % 64) + (n / 64) * (n / 64)) / 8 & 255);
+		}
+	}
+	R32(SPI1 + 0x18) = 0; eq("scanner picture", bad, 0);
+	puts_("  64 x 64 picture, clocks "); dec(cycles() - t); puts_("\n");
+	plic_on(15); R32(SPI1 + 0x50) = 1; b = irq_seen[11]; R32(SPI1 + 0x70) = 1;
+	eq("scanner port irq", wait_irq(11, b, 1000), 1); eq("scanner port irq source", t_claim, 15);
 }
 
 static void t_modem(void)
@@ -454,7 +500,9 @@ int main(void)
 	puts_("built-in storage\n"); t_emmc();
 	puts_("image block\n"); t_image();
 	puts_("projector\n"); t_panel();
-	puts_("camera\n"); t_camera_display();
+	puts_("scanner port\n"); t_scanner();
+	puts_("camera\n"); t_camera();
+	puts_("parallel display\n"); t_parallel();
 	}
 	if (PARTS & 4) { puts_("usb\n"); t_usb(); }
 	puts_(fails ? "RESULT: FAIL\n" : "RESULT: PASS\n");

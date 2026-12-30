@@ -64,9 +64,11 @@ pin("CAM_PWR_EN", "O", "VDDIO_FRONT", "switch for the camera supply", "gpio_out[
     "wire the privacy light to the switched supply, so software cannot run the camera with the light off; low at reset")
 pin("CAM_SCL", "OD", "VDDIO_FRONT", "camera SIOC", "gpio_out[21] gpio_in[21]", RTL, "I2C in software (Linux i2c-gpio); pull-up on the board")
 pin("CAM_SDA", "OD", "VDDIO_FRONT", "camera SIOD", "gpio_out[22] gpio_in[22]", RTL, "I2C in software (Linux i2c-gpio); pull-up on the board")
-pin("DISP_SCK", "O", "VDDIO_FRONT", "projector QSPI clock", "disp_sck", RTL)
-pin("DISP_CS_N", "O", "VDDIO_FRONT", "projector QSPI select", "disp_cs_n", RTL)
-for i in range(4): pin(f"DISP_D{i}", "IO", "VDDIO_FRONT", f"projector QSPI data {i}", f"disp_d_o[{i}] disp_d_oe[{i}] disp_d_i[{i}]", RTL)
+pin("DISP_SCK", "O", "VDDIO_FRONT", "projector QSPI clock", "disp_sck", RTL, "with a parallel display the pixel clock, 24 MHz")
+pin("DISP_CS_N", "O", "VDDIO_FRONT", "projector QSPI select", "disp_cs_n", RTL, "with a parallel display DE")
+for i in range(4): pin(f"DISP_D{i}", "IO", "VDDIO_FRONT", f"projector QSPI data {i}", f"disp_d_o[{i}] disp_d_oe[{i}] disp_d_i[{i}]", RTL, f"with a parallel display RGB565 bit {i}")
+for i in range(4, 18): pin(f"DISP_D{i}", "O", "VDDIO_FRONT", "parallel display only: " + (f"RGB565 bit {i}" if i < 16 else "HSYNC" if i == 16 else "VSYNC"),
+    f"disp_d_o[{i}] disp_d_oe[{i}]", RTL, "switched off unless software uses a parallel display, so it may be left open or grounded")
 pin("DISP_RST_N", "O", "VDDIO_FRONT", "projector reset", "gpio_out[19]", RTL)
 pin("DISP_TE", "I", "VDDIO_FRONT", "projector frame sync, if it has one", "gpio_in[20]", RTL)
 pin("MIC_CLK", "O", "VDDIO_FRONT", "both microphones, clock", "pdm_clk", RTL)
@@ -93,24 +95,28 @@ pin("SPK_DAT", "O", "VDDIO_SYS", "speaker amplifier DIN", "i2s_sdo", RTL)
 pin("SPK_EN", "O", "VDDIO_SYS", "speaker amplifier SD_MODE", "gpio_out[16]", RTL)
 pin("I2C_SCL", "OD", "VDDIO_SYS", "touchpad, gyro, power chip", "gpio_out[23] gpio_in[23]", RTL, "I2C in software (Linux i2c-gpio); pull-up on the board")
 pin("I2C_SDA", "OD", "VDDIO_SYS", "touchpad, gyro, power chip", "gpio_out[24] gpio_in[24]", RTL, "I2C in software (Linux i2c-gpio); pull-up on the board")
+SC = "fingerprint or iris scanner, "
+pin("SPI_SCK", "O", "VDDIO_SYS", SC + "SPI clock", "spi_sck", RTL, "at most 24 MHz")
+pin("SPI_MOSI", "O", "VDDIO_SYS", SC + "SPI data to it", "spi_mosi", RTL)
+pin("SPI_MISO", "I", "VDDIO_SYS", SC + "SPI data from it", "spi_miso", RTL, "needs a pull-up on the board")
+pin("SPI_CS_N", "O", "VDDIO_SYS", SC + "select", "spi_cs_n", RTL)
 for n, b, t in (("TOUCH_INT", 8, "touchpad ready"), ("GYRO_INT", 9, "gyro INT1"), ("POWER_INT", 10, "power chip interrupt")):
     pin(n, "I", "VDDIO_SYS", t, f"gpio_in[{b}]", RTL, "can give an interrupt")
 for i in range(25, 31):
     card = i in (26, 27)      # two links on the compute card say which chip it carries
-    pin(f"GPIO{i}", "IO", "VDDIO_SYS", f"compute card ID link {i - 26}" if card else "spare", f"gpio_out[{i}] gpio_in[{i}]", RTL,
+    pin(f"GPIO{i}", "IO", "VDDIO_SYS", f"compute card ID link {i - 26}" if card else {28: SC + "interrupt", 29: SC + "reset"}.get(i, "spare"), f"gpio_out[{i}] gpio_in[{i}]", RTL,
         "input after reset; can give an interrupt" + ("; use as an input only" if card else ""))
 
 # ports of the chip design that do not reach a ball, and why
 INSIDE = {
     "mem_": "FPGA and fast simulation only (HYPERRAM=0)", "ram_phase": "FPGA and simulation only; delay cells on the chip",
-    "pix_": "parallel RGB, FPGA and simulation only (RGB=1)",
     "scan_mode": "from the test block inside the chip", "reboot": "resets the chip inside", "gpio_oe": "direction of the GPIO pads", "sys_code": "simulation only",
 }
 
 # Ball order per side, two rows deep, outermost ball first. Each side faces the parts it serves on the
 # glasses board: west the front flex, east the memory, storage and modem, south the arm flex and modem.
 WEST = ("DISP_SCK DISP_CS_N DISP_D0 DISP_D1 DISP_D2 DISP_D3 DISP_RST_N DISP_TE MIC_CLK MIC_DAT CAM_PWR_EN CAM_RST_N "
-        "CAM_SCL CAM_SDA CAM_XCLK - CAM_PCLK - CAM_VSYNC CAM_HREF CAM_D7 CAM_D6 CAM_D5 CAM_D4 CAM_D3 CAM_D2 CAM_D1 CAM_D0 - - - -").split()
+        "CAM_SCL CAM_SDA CAM_XCLK - CAM_PCLK - CAM_VSYNC CAM_HREF CAM_D7 CAM_D6 CAM_D5 CAM_D4 CAM_D3 CAM_D2 CAM_D1 CAM_D0 SPI_SCK SPI_MISO SPI_CS_N SPI_MOSI").split()
 EAST = ("MEM_RST_N MEM_CS0_N MEM_DQ0 MEM_DQ1 MEM_DQ2 MEM_DQ3 MEM_CK MEM_CK_N MEM_RWDS MEM_CS1_N MEM_DQ4 MEM_DQ5 MEM_DQ6 MEM_DQ7 "
         "EMMC_D0 EMMC_D1 EMMC_D2 EMMC_D3 EMMC_CLK - EMMC_CMD EMMC_RST_N EMMC_D4 EMMC_D5 EMMC_D6 EMMC_D7 "
         "MODEM_TX MODEM_RX MODEM_RTS_N MODEM_CTS_N MODEM_DTR_N MODEM_RI_N").split()
@@ -119,12 +125,15 @@ NORTH = ("KEY_POWER_N KEY_VOL_UP_N KEY_VOL_DOWN_N KEY_HOME_N KEY_BACK_N KEY_ENTE
 SOUTH = ("I2C_SCL I2C_SDA TOUCH_INT SPK_EN SPK_BCLK SPK_LRCLK SPK_DAT GYRO_INT POWER_INT GPIO25 GPIO26 GPIO27 GPIO28 GPIO29 GPIO30 - "
          "MODEM_STATUS MODEM_PWRKEY MODEM_RESET - USB_DP USB_DM - -").split()           # "-" is ground
 
+# signals on balls of the third and fourth row, which else are ground
+INNER = {"D5": "DISP_D4", "D4": "DISP_D5", "E3": "DISP_D6", "E4": "DISP_D7", "F4": "DISP_D8", "G4": "DISP_D9", "H4": "DISP_D10", "J3": "DISP_D11", "J4": "DISP_D12", "K4": "DISP_D13", "L4": "DISP_D14", "M4": "DISP_D15", "N4": "DISP_D16", "P4": "DISP_D17"}
+
 SUPPLY = {
     "VDD": "core supply, 1.2 V on a 130 nm chip", "VSS": "ground",
     "VDDIO_MEM": "pads of the RAM bus", "VDDIO_EMMC": "pads of the eMMC", "VDDIO_MODEM": "pads of the modem's signals",
     "VDDIO_FRONT": "pads of camera, projector and microphones", "VDDIO_SYS": "pads of everything else", "VDD_USB": "USB pads, always 3.3 V",
 }
-FAST = re.compile(r"MEM_|EMMC_(CLK|CMD|D)|CAM_(PCLK|XCLK|D)|DISP_(SCK|D)|USB_|CLK48|SPK_BCLK")
+FAST = re.compile(r"MEM_|EMMC_(CLK|CMD|D)|CAM_(PCLK|XCLK|D)|DISP_(SCK|D)|USB_|CLK48|SPK_BCLK|SPI_SCK")
 
 def balls():
     """{(row, column) from 0: name}"""
@@ -147,7 +156,7 @@ def balls():
                 else: n = "VDDIO_SYS"
             else:
                 n = "VDD" if 5 <= r <= 10 and 5 <= c <= 10 and (r + c) % 2 == 0 else "VSS"
-            b[r, c] = n
+            b[r, c] = INNER.get(f"{ROWS[r]}{c+1}", n)
     return b
 
 def table(b):
@@ -170,9 +179,12 @@ RING = {"FRONT": "VDDIO_FRONT", "MEM": "VDDIO_MEM", "EMMC": "VDDIO_EMMC", "SYSN"
 def ring(pads, chip):
     """layout/padring.tcl: where every pad goes"""
     bank = lambda names, b: [n for n in names if n != "-" and S[n][1] == b]
-    sides = {"WEST": [("FRONT", bank(WEST, "VDDIO_FRONT")[::-1])], "EAST": [("EMMC", bank(EAST, "VDDIO_EMMC")[::-1]), ("MEM", bank(EAST, "VDDIO_MEM")[::-1])],
+    # the inner balls' pads next to the pads of the balls beside them
+    front = list(WEST)
+    for ball, n in sorted(INNER.items(), key=lambda x: ROWS.index(x[0][0]), reverse=True): front.insert(2 * ROWS.index(ball[0]) + 2, n)
+    sides = {"WEST": [("FRONT", bank(front, "VDDIO_FRONT")[::-1])], "EAST": [("EMMC", bank(EAST, "VDDIO_EMMC")[::-1]), ("MEM", bank(EAST, "VDDIO_MEM")[::-1])],
              "NORTH": [("SYSN", bank(NORTH, "VDDIO_SYS"))],
-             "SOUTH": [("SYSS", bank(SOUTH, "VDDIO_SYS")), ("USB", bank(SOUTH, "VDD_USB")), ("MODEM", bank(SOUTH, "VDDIO_MODEM") + bank(EAST, "VDDIO_MODEM")[::-1])]}
+             "SOUTH": [("SYSS", bank(WEST, "VDDIO_SYS") + bank(SOUTH, "VDDIO_SYS")), ("USB", bank(SOUTH, "VDD_USB")), ("MODEM", bank(SOUTH, "VDDIO_MODEM") + bank(EAST, "VDDIO_MODEM")[::-1])]}
     out = ["# Written by tools/pinmap.py. Pads per side, bottom to top or left to right; {part of the ring} {pads}"]
     for side, parts in sides.items():
         out.append(f"set ring_{side} {{")
