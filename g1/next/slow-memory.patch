@@ -1,5 +1,5 @@
 diff --git a/src/main/resources/testchipip/csrc/mm.cc b/src/main/resources/testchipip/csrc/mm.cc
-index cae52d0..d385a30 100644
+index cae52d0..e2f5eb1 100644
 --- a/src/main/resources/testchipip/csrc/mm.cc
 +++ b/src/main/resources/testchipip/csrc/mm.cc
 @@ -72,7 +72,9 @@ void mm_magic_t::tick(
@@ -20,7 +20,7 @@ index cae52d0..d385a30 100644
    }
  
    if (w_fire) {
-@@ -93,23 +96,23 @@ void mm_magic_t::tick(
+@@ -93,23 +96,27 @@ void mm_magic_t::tick(
  
      if (store_count == 0) {
        store_inflight = false;
@@ -38,6 +38,10 @@ index cae52d0..d385a30 100644
 -    rresp.pop();
 +    { rresp.pop(); rtime.pop(); }
  
++  // AURORA_MEM_STAT=n: bytes that crossed the RAM's port in every n clocks
++  { static const long every = getenv("AURORA_MEM_STAT") ? atol(getenv("AURORA_MEM_STAT")) : 0; static uint64_t rd = 0, wr = 0;
++    if (r_fire) rd += word_size; if (w_fire) wr += word_size;
++    if (every && cycle % every == every - 1) { fprintf(stderr, "RAM clock %lu read %lu written %lu\n", (unsigned long) cycle + 1, (unsigned long) rd, (unsigned long) wr); rd = wr = 0; } }
    cycle++;
  
    if (reset) {

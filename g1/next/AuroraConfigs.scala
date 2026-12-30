@@ -82,3 +82,11 @@ class AuroraSmallBoomNoL2Config extends Config(
   new boom.v3.common.WithNSmallBooms(1) ++
   new freechips.rocketchip.subsystem.WithoutTLMonitors ++
   new chipyard.config.AbstractConfig)
+
+// Medium BOOM with the eye (g1/next/eye): the processor sleeps until a person is seen
+class AuroraBoomEyeConfig extends Config(
+  new chipyard.example.WithAuroraEye ++
+  new boom.v3.common.WithNMediumBooms(1) ++
+  new chipyard.harness.WithHarnessBinderClockFreqMHz(500.0) ++
+  new freechips.rocketchip.subsystem.WithoutTLMonitors ++
+  new chipyard.config.AbstractConfig)

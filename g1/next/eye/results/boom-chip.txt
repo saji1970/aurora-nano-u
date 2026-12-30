@@ -1,0 +1,33 @@
+[UART] UART0 is here (stdin/stdout).
+RAM clock 1000000 read 218048 written 0
+RAM clock 2000000 read 218368 written 0
+loading: 2147593 clocks, timer 2148
+RAM clock 3000000 read 33344 written 64
+RAM clock 4000000 read 0 written 0
+RAM clock 5000000 read 0 written 0
+RAM clock 6000000 read 0 written 0
+RAM clock 7000000 read 0 written 0
+RAM clock 8000000 read 0 written 0
+RAM clock 9000000 read 0 written 0
+RAM clock 10000000 read 0 written 0
+RAM clock 11000000 read 0 written 0
+RAM clock 12000000 read 0 written 0
+RAM clock 13000000 read 0 written 0
+RAM clock 14000000 read 0 written 0
+RAM clock 15000000 read 0 written 0
+woken at picture 3: about 13272714 clocks passed, core awake 156, instructions 16, interrupt 1
+cells with a person: 23, as TensorFlow Lite says
+RAM clock 16000000 read 1088 written 0
+RAM clock 17000000 read 0 written 0
+RAM clock 18000000 read 0 written 0
+RAM clock 19000000 read 0 written 0
+RAM clock 20000000 read 0 written 0
+RAM clock 21000000 read 0 written 0
+RAM clock 22000000 read 0 written 0
+RAM clock 23000000 read 76736 written 1152
+RAM clock 24000000 read 112960 written 20672
+photo in RAM: 12287 pixels covered, 0 wrong; status 46
+hash 775765967 1880816668 2304972272 1147115117 3905650669 3314145319 3280969570 1702979548
+RESULT PASS
+- /work/chipyard/sims/verilator/generated-src/chipyard.harness.TestHarness.AuroraBoomEyeConfig/gen-collateral/TestDriver.v:158: Verilog $finish
+exit 0

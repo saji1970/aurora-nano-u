@@ -1,0 +1,13 @@
+eye memory: 87616 words = 684 KB, of it commands and weights 457 KB; the detector alone 64 KB more
+net 98c6684b 12ff0f75 923343ab df4d1480 412925d3 2e0d6167 7d6e67fa 43e86bfa
+loaded after 687491 clocks
+picture 0: overrun 0, engine busy 6541461 clocks so far
+picture 1: overrun 0, engine busy 13082944 clocks so far
+picture 2: overrun 0, engine busy 19624427 clocks so far
+totals: 3 pictures, RAM bytes 614912, eye memory reads 1304892 writes 366000, ring reads 141760 writes 76800, multiplier clocks 21766400, engine busy 26165910
+ 
+000000000139.jpg: 0 cells with a person, same as TensorFlow Lite
+000000000285.jpg: 0 cells with a person, same as TensorFlow Lite
+000000000632.jpg: 0 cells with a person, same as TensorFlow Lite
+4 of 4 photos in RAM: right pixels, people covered, hash and statement right
+PASS

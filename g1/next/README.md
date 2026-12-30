@@ -1,5 +1,7 @@
 # The next Aurora chip: a trial with Chipyard
 
+**The next chip starts in [`eye/`](eye/README.md):** a camera and an AI engine behind one wall, working in simulation, with a proof that raw pictures cannot get out.
+
 A trial of [Chipyard](https://github.com/ucb-bar/chipyard) 1.14.0 (June 2026) and its BOOM
 processor as the base of a stronger Aurora chip, against our present core: CVA6 as it is in
 `g1/rev1`. Nothing here changes rev 1 or NPU2. All figures are from simulation, 26 December 2026.

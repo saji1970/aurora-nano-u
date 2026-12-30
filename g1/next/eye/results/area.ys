@@ -1,0 +1,6 @@
+read_slang --top g1n_eye --blackboxed-module g1_npu2 --blackboxed-module g1n_ram npu_box.v g1n_sha256.sv g1n_gate.sv g1n_eye.sv
+synth -top g1n_eye -flatten -run begin:check
+dfflibmap -liberty /OpenROAD-flow-scripts/flow/platforms/ihp-sg13g2/lib/sg13g2_stdcell_typ_1p20V_25C.lib
+abc -liberty /OpenROAD-flow-scripts/flow/platforms/ihp-sg13g2/lib/sg13g2_stdcell_typ_1p20V_25C.lib
+opt_clean
+tee -o stat.txt stat -liberty /OpenROAD-flow-scripts/flow/platforms/ihp-sg13g2/lib/sg13g2_stdcell_typ_1p20V_25C.lib

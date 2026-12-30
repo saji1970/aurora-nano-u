@@ -1,0 +1,2 @@
+cd /work/chipyard/sims/verilator; export LD_LIBRARY_PATH=/work/env/riscv-tools/lib:/work/env/lib
+AURORA_MEM_LAT=40 AURORA_MEM_BPC=8 AURORA_MEM_PIPE=1 AURORA_MEM_STAT=1000000 stdbuf -oL ./simulator-chipyard.harness-AuroraBoomEyeConfig +permissive +verilator+error+limit+20 +max-cycles=60000000 +eye_count=2 +eye_pictures=/work/eye/pictures.hex +loadmem=/work/eye/eye_boom.elf +permissive-off /work/eye/eye_boom.elf </dev/null > /work/eye/run.txt 2>&1; echo "exit $?" >> /work/eye/run.txt
