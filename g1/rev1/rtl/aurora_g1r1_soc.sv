@@ -11,18 +11,21 @@
 //           0x1000_0000  UART0 console       0x4300_0000  display controller
 //           0x1001_0000  UART1 5G modem      0x4301_0000  camera capture
 //           0x1010_0000  system control, GPIO
+//           0x1011_0000  GPIO, 32 pins with direction and interrupts
 //           0x1020_0000  audio (I2S out, PDM microphones)
 //           0x1040_0000  USB 1.1 host (OHCI), 5G modem data
 //           0x1050_0000  eMMC host, built-in storage
+//           0x1070_0000  SHA-256 and debug lock, for the boot ROM
+//           0x4304_0000  NPU2, runs whole networks from RAM
 //   DRAM: 0x8000_0000 cached, 0xC000_0000 the same bytes uncached (for DMA buffers)
 //
 // The 5G modem is a separate chip. Interrupts: 1 UART0, 2 NPU, 3 audio, 4 GPU,
-// 5 SPI, 6 display, 7 camera, 8 UART1, 9 USB, 10 eMMC.
+// 5 SPI, 6 display, 7 camera, 8 UART1, 9 USB, 10 eMMC, 11 projector, 12 image, 13 NPU2, 14 GPIO.
 `default_nettype none
 
 module aurora_g1r1_soc #(
     parameter BOOTROM_FILE = "bootrom.hex",
-    parameter TICK_DIV     = 50,              // clocks per timer tick (50 MHz -> 1 MHz)
+    parameter TICK_DIV     = 48,              // clocks per timer tick (48 MHz -> 1 MHz)
     parameter bit RGB      = 0,               // 1: also a parallel RGB display, for an FPGA board's HDMI
     parameter bit HYPERRAM = 1                // 1: HyperBus RAM chips; 0: the 64-bit port, for a board's own DRAM controller
 ) (
@@ -67,6 +70,8 @@ module aurora_g1r1_soc #(
     input  wire         modem_rx_valid,
     input  wire  [7:0]  modem_rx_data,
     output wire  [15:0] modem_divisor,
+    input  wire         modem_cts_n,
+    output wire         modem_rts_n,
 
     // SD card (SPI mode)
     output wire         sd_sck,
@@ -99,6 +104,7 @@ module aurora_g1r1_soc #(
     output wire  [23:0] pix_rgb,
 
     // camera
+    output wire         cam_xclk,             // clk / 2
     input  wire         cam_pclk,
     input  wire         cam_vsync,
     input  wire         cam_href,
@@ -120,11 +126,22 @@ module aurora_g1r1_soc #(
     output wire         usb_dm_o,
     output wire         usb_dm_oe,
 
+    input  wire         scan_mode,            // test of the finished chip, see g1r1_selftest.sv: resets come from rst_n alone
+
+    // debug port, see g1r1_debug.sv
+    input  wire         jtag_tck,
+    input  wire         jtag_tms,
+    input  wire         jtag_tdi,
+    input  wire         jtag_trst_n,
+    output wire         jtag_tdo,
+    output wire         jtag_tdo_oe,
+
     // system
     output wire         poweroff,
     output wire         reboot,
     output wire  [15:0] sys_code,
     output wire  [31:0] gpio_out,
+    output wire  [31:0] gpio_oe,
     input  wire  [31:0] gpio_in
 );
     // ------------------------------------------------------------ CPU
@@ -137,18 +154,18 @@ module aurora_g1r1_soc #(
     wire [5:0]  awatop;
     wire [1:0]  bresp, rresp;
     wire [1:0]  irq_ext;
-    wire        irq_timer, irq_soft;
+    wire        irq_timer, irq_soft, dbg_halt, dbg_reset;
 
-    // `reboot` restarts the CPU and every device; DRAM contents stay.
+    // `reboot` and the debugger restart the CPU and every device; DRAM contents stay.
     logic [3:0] rst_cnt;
     always_ff @(posedge clk)
-        if (!rst_n || reboot) rst_cnt <= 4'd0;
+        if (!rst_n || reboot || dbg_reset) rst_cnt <= 4'd0;
         else if (rst_cnt != 4'd15) rst_cnt <= rst_cnt + 4'd1;
-    wire sys_rst_n = (rst_cnt == 4'd15);
+    wire sys_rst_n = scan_mode ? rst_n : (rst_cnt == 4'd15);
 
     g1r1_cpu #(.RESET_PC(64'h0001_0000)) u_cpu (
         .clk, .rst_n(sys_rst_n),
-        .irq_m_ext(irq_ext[0]), .irq_s_ext(irq_ext[1]), .irq_soft, .irq_timer,
+        .irq_m_ext(irq_ext[0]), .irq_s_ext(irq_ext[1]), .irq_soft, .irq_timer, .debug_req(dbg_halt),
         .awvalid, .awready, .awid, .awaddr, .awlen, .awsize, .awlock, .awatop,
         .wvalid, .wready, .wdata, .wstrb, .wlast, .bvalid, .bready, .bid, .bresp,
         .arvalid, .arready, .arid, .araddr, .arlen, .arsize, .arlock,
@@ -156,7 +173,7 @@ module aurora_g1r1_soc #(
     );
 
     // ------------------------------------------------------------ memory side
-    localparam int NC = 7;                    // 0 RGB display, 1 camera, 2 USB, 3 eMMC, 4 CPU, 5 projector, 6 image block
+    localparam int NC = 9;                    // 0 RGB display, 1 camera, 2 USB, 3 eMMC, 4 CPU, 5 projector, 6 image block, 7 NPU2, 8 SHA-256
     wire  [NC-1:0]       c_req, c_we, c_gnt, c_rvalid;
     wire  [NC-1:0][31:0] c_addr;
     wire  [NC-1:0][7:0]  c_be;
@@ -165,7 +182,7 @@ module aurora_g1r1_soc #(
     wire  [31:0]         arb_addr;
     wire                 arb_req, arb_gnt, arb_rvalid;
     wire  [63:0]         arb_rdata;
-    localparam int NS = 17;                   // devices on the device bus
+    localparam int NS = 21;                   // devices on the device bus
     wire [NS-1:0]       s_req, s_ack;
     wire [NS-1:0][31:0] s_rdata;
     wire [31:0]         s_addr, s_wdata;
@@ -211,8 +228,8 @@ module aurora_g1r1_soc #(
 
     // The reservation compares DRAM addresses with the alias bit removed.
     // At most one client is granted per clock.
-    wire        dma_we    = c_gnt[1] || (c_gnt[2] && c_we[2]) || (c_gnt[3] && c_we[3]) || (c_gnt[6] && c_we[6]);
-    wire [31:0] dma_addr  = c_gnt[1] ? c_addr[1] : c_gnt[2] ? c_addr[2] : c_gnt[3] ? c_addr[3] : c_addr[6];
+    wire        dma_we    = c_gnt[1] || (c_gnt[2] && c_we[2]) || (c_gnt[3] && c_we[3]) || (c_gnt[6] && c_we[6]) || (c_gnt[7] && c_we[7]);
+    wire [31:0] dma_addr  = c_gnt[1] ? c_addr[1] : c_gnt[2] ? c_addr[2] : c_gnt[3] ? c_addr[3] : c_gnt[6] ? c_addr[6] : c_addr[7];
     wire [31:0] dma_snoop = {dma_addr[31], 1'b0, dma_addr[29:0]};
     g1r1_axi_bridge u_bridge (
         .clk, .rst_n(sys_rst_n),
@@ -228,6 +245,10 @@ module aurora_g1r1_soc #(
 
     // ------------------------------------------------------------ device bus
     localparam logic [32*NS-1:0] BASE = {
+        32'h1070_0000,   // 20 SHA-256 and debug lock
+        32'h4304_0000,   // 19 NPU2
+        32'h0000_0000,   // 18 debug module
+        32'h1011_0000,   // 17 GPIO
         32'h4303_0000,   // 16 image block
         32'h4302_0000,   // 15 projector
         32'h1060_0000,   // 14 RAM controller
@@ -247,6 +268,10 @@ module aurora_g1r1_soc #(
         32'h0001_0000    // 0 boot ROM
     };
     localparam logic [32*NS-1:0] MASK = {
+        32'hFFFF_F000,
+        32'hFFFF_F000,
+        32'hFFFF_F000,
+        32'hFFFF_F000,
         32'hFFFF_F000,
         32'hFFFF_F000,
         32'hFFFF_F000,
@@ -292,20 +317,40 @@ module aurora_g1r1_soc #(
         .clk, .rst_n(sys_rst_n), .req(s_req[2]), .addr(b_addr), .we(s_we), .be(s_be), .wdata(s_wdata),
         .ack(s_ack[2]), .rdata(s_rdata[2]),
         .tx_valid(uart_tx_valid), .tx_data(uart_tx_data), .tx_ready(uart_tx_ready),
-        .rx_valid(uart_rx_valid), .rx_data(uart_rx_data), .irq(uart0_irq), .divisor(uart_divisor));
+        .rx_valid(uart_rx_valid), .rx_data(uart_rx_data), .cts_n(1'b0), .rts_n(), .irq(uart0_irq), .divisor(uart_divisor));
     g1r1_uart16550 u_uart1 (
         .clk, .rst_n(sys_rst_n), .req(s_req[8]), .addr(b_addr), .we(s_we), .be(s_be), .wdata(s_wdata),
         .ack(s_ack[8]), .rdata(s_rdata[8]),
         .tx_valid(modem_tx_valid), .tx_data(modem_tx_data), .tx_ready(modem_tx_ready),
-        .rx_valid(modem_rx_valid), .rx_data(modem_rx_data), .irq(uart1_irq), .divisor(modem_divisor));
+        .rx_valid(modem_rx_valid), .rx_data(modem_rx_data), .cts_n(modem_cts_n), .rts_n(modem_rts_n), .irq(uart1_irq), .divisor(modem_divisor));
 
     // The system controller resets only with the pin, so a reboot can be seen.
     g1_syscon u_sys (
         .clk, .rst_n, .req(s_req[3]), .addr(s_addr), .we(s_we), .be(s_be), .wdata(s_wdata),
         .ack(s_ack[3]), .rdata(s_rdata[3]),
-        .poweroff, .reboot, .code(sys_code), .gpio_out, .gpio_in);
+        .poweroff, .reboot, .code(sys_code), .gpio_out(), .gpio_in);     // here only for the boot pins
 
-    wire npu_irq, gpu_irq, audio_irq, spi_irq, dsp_irq, cam_irq, usb_irq, emmc_irq, pnl_irq, img_irq;
+    // Outputs from reset on, all low: modem DTR, power key and reset, speaker, camera supply
+    // and reset, projector reset (13 to 19). All others start as inputs.
+    wire gpio_irq;
+    g1r1_gpio #(.OUTPUTS(32'h000F_E000)) u_gpio (
+        .clk, .rst_n(sys_rst_n), .req(s_req[17]), .addr(s_addr), .we(s_we), .wdata(s_wdata),
+        .ack(s_ack[17]), .rdata(s_rdata[17]), .irq(gpio_irq), .gpio_out, .gpio_oe, .gpio_in);
+
+    // Only the boot ROM uses this: hash of what it loaded, and the lock of the debug port
+    wire dbg_open;
+    assign c_we[8] = 1'b0; assign c_be[8] = 8'hFF; assign c_wdata[8] = 64'd0;
+    g1r1_secure u_secure (
+        .clk, .rst_n(sys_rst_n), .por_n(rst_n), .req(s_req[20]), .addr(s_addr), .we(s_we), .wdata(s_wdata),
+        .ack(s_ack[20]), .rdata(s_rdata[20]),
+        .m_req(c_req[8]), .m_addr(c_addr[8]), .m_gnt(c_gnt[8]), .m_rvalid(c_rvalid[8]), .m_rdata(c_rdata), .debug_open(dbg_open));
+
+    g1r1_debug u_debug (
+        .clk, .rst_n, .open(dbg_open), .req(s_req[18]), .addr(s_addr), .we(s_we), .be(s_be), .wdata(s_wdata),
+        .ack(s_ack[18]), .rdata(s_rdata[18]), .halt(dbg_halt), .sys_reset(dbg_reset),
+        .tck(jtag_tck), .tms(jtag_tms), .tdi(jtag_tdi), .trst_n(jtag_trst_n), .tdo(jtag_tdo), .tdo_oe(jtag_tdo_oe));
+
+    wire npu_irq, gpu_irq, audio_irq, spi_irq, dsp_irq, cam_irq, usb_irq, emmc_irq, pnl_irq, img_irq, npu2_irq;
     g1_npu u_npu (
         .clk, .rst_n(sys_rst_n), .req(s_req[4]), .addr(s_addr), .we(s_we), .be(s_be), .wdata(s_wdata),
         .ack(s_ack[4]), .rdata(s_rdata[4]), .irq(npu_irq));
@@ -316,7 +361,7 @@ module aurora_g1r1_soc #(
     g1r1_plic #(.NSRC(32), .NCTX(2)) u_plic (
         .clk, .rst_n(sys_rst_n), .req(s_req[6]), .addr(s_addr), .we(s_we), .wdata(s_wdata),
         .ack(s_ack[6]), .rdata(s_rdata[6]),
-        .src({19'd0, img_irq, pnl_irq, emmc_irq, usb_irq, uart1_irq, cam_irq, dsp_irq, spi_irq, gpu_irq, audio_irq, npu_irq, uart0_irq, 1'b0}),
+        .src({17'd0, gpio_irq, npu2_irq, img_irq, pnl_irq, emmc_irq, usb_irq, uart1_irq, cam_irq, dsp_irq, spi_irq, gpu_irq, audio_irq, npu_irq, uart0_irq, 1'b0}),
         .irq(irq_ext));
 
     g1_audio u_audio (
@@ -341,6 +386,12 @@ module aurora_g1r1_soc #(
         .m_req(c_req[6]), .m_addr(c_addr[6]), .m_we(c_we[6]), .m_be(c_be[6]), .m_wdata(c_wdata[6]),
         .m_gnt(c_gnt[6]), .m_rvalid(c_rvalid[6]), .m_rdata(c_rdata));
 
+    g1_npu2 u_npu2 (
+        .clk, .rst_n(sys_rst_n), .req(s_req[19]), .addr(s_addr), .we(s_we), .wdata(s_wdata),
+        .ack(s_ack[19]), .rdata(s_rdata[19]), .irq(npu2_irq),
+        .m_req(c_req[7]), .m_addr(c_addr[7]), .m_we(c_we[7]), .m_be(c_be[7]), .m_wdata(c_wdata[7]),
+        .m_gnt(c_gnt[7]), .m_rvalid(c_rvalid[7]), .m_rdata(c_rdata));
+
     if (RGB) begin : g_rgb
     g1r1_display u_display (
         .clk, .rst_n(sys_rst_n), .req(s_req[10]), .addr(s_addr), .we(s_we), .wdata(s_wdata),
@@ -358,7 +409,7 @@ module aurora_g1r1_soc #(
         .clk, .rst_n(sys_rst_n), .req(s_req[11]), .addr(s_addr), .we(s_we), .wdata(s_wdata),
         .ack(s_ack[11]), .rdata(s_rdata[11]), .irq(cam_irq),
         .m_req(c_req[1]), .m_addr(c_addr[1]), .m_wdata(c_wdata[1]), .m_gnt(c_gnt[1]),
-        .cam_pclk, .cam_vsync, .cam_href, .cam_data);
+        .cam_xclk, .cam_pclk, .cam_vsync, .cam_href, .cam_data);
 
     g1r1_usb u_usb (
         .clk, .rst_n(sys_rst_n), .usb_clk,

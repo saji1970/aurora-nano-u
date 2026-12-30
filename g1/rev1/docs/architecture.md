@@ -17,7 +17,8 @@ spec stays as the long-term target.
 | AXI bridge, atomics, memory arbiter | ours | yes |
 | HyperBus RAM controller, projector port, image block (shrink, JPEG) | ours | yes |
 | Parallel display controller (FPGA only), camera capture, SD/SPI, UART, PLIC, CLINT, audio, system control | ours | yes |
-| AI engine: Aurora-Nano NPU | ours, same engine as the IHP test chip | yes |
+| AI engine: [NPU2](../../npu2), runs whole networks from RAM, 64 multipliers | ours | yes |
+| Small NPU: Aurora-Nano | ours, same engine as the IHP test chip | yes |
 | GPU | empty slot | Vortex (open) on FPGA later |
 | 5G modem | separate certified module, bought | no, it is a sealed part |
 | USB 1.1 host | open source, SpinalHDL (MIT); bus glue ours | yes |
@@ -47,13 +48,14 @@ every driver for our own blocks is ours.
    |  memory arbiter                device bus, 32 bit                    |
    |   ^  ^  |                       |- boot ROM, CLINT, PLIC             |
    |   |  |  |                       |- UART0 console, UART1 modem        |
-   |   |  |  |                       |- SPI (SD slot), audio, GPIO        |
-   |   |  |  |                       |- NPU, GPU slot                     |
+   |   |  |  |                       |- SPI (SD slot), audio, GPIO, debug |
+   |   |  |  |                       |- small NPU, GPU slot               |
    |   |  '--|--- camera capture ----|                                    |
    |   |-----|--- projector port ----|                                    |
    |   '-----|--- image block -------|                                    |
    |         |--- USB host ----------|                                    |
-   |         |--- eMMC host ---------'                                    |
+   |         |--- eMMC host ---------|                                    |
+   |         |--- NPU2 --------------'                                    |
    |     RAM controller                                                   |
    +---------|------------------------------------------------------------+
      2 RAM chips   eMMC   projector   camera   modem   SD slot   microphones, speaker
@@ -63,27 +65,31 @@ every driver for our own blocks is ours.
 
 | Address | Block | PLIC interrupt |
 | --- | --- | --- |
-| `0x0001_0000` | boot ROM, 8 KB | |
+| `0x0000_0000` | debug module's own program, 4 KB, used while the CPU is stopped | |
+| `0x0001_0000` | boot ROM, 8 KB, cached | |
 | `0x0200_0000` | CLINT (timer, software interrupt) | |
 | `0x0C00_0000` | PLIC, contexts: 0 machine, 1 supervisor | |
 | `0x1000_0000` | UART0, console (16550A) | 1 |
 | `0x1001_0000` | UART1, 5G modem (16550A) | 8 |
-| `0x1010_0000` | system control and GPIO | |
+| `0x1010_0000` | system control | |
+| `0x1011_0000` | GPIO, 32 pins with direction, interrupts and debounce (DesignWare register map) | 14 |
 | `0x1020_0000` | audio | 3 |
 | `0x1030_0000` | SPI, SD card (SiFive register map) | 5 |
 | `0x1040_0000` | USB host (OHCI), 5G modem data | 9 |
 | `0x1050_0000` | eMMC host, built-in storage | 10 |
-| `0x1060_0000` | RAM controller status | |
-| `0x4000_0000` | NPU | 2 |
+| `0x1060_0000` | RAM controller status and delay settings | |
+| `0x1070_0000` | SHA-256 and debug lock, for the boot ROM | |
+| `0x4000_0000` | small NPU | 2 |
 | `0x4100_0000` | GPU slot | 4 |
 | `0x4300_0000` | parallel display controller, FPGA only (`RGB=1`) | 6 |
 | `0x4301_0000` | camera capture | 7 |
 | `0x4302_0000` | projector port | 11 |
 | `0x4303_0000` | image block | 12 |
+| `0x4304_0000` | NPU2 | 13 |
 | `0x8000_0000` | DRAM, cached | |
 | `0xC000_0000` | the same DRAM, uncached, for DMA buffers | |
 
-UART, PLIC, CLINT, SPI and USB use register maps that Linux already knows, so the
+UART, PLIC, CLINT, SPI, GPIO and USB use register maps that Linux already knows, so the
 stock drivers run them. Registers of our own blocks are described at the top of
 each file in `rtl/`.
 
@@ -92,10 +98,11 @@ each file in `rtl/`.
 Aurora OS lives on built-in storage: an eMMC chip soldered to the board, as in a
 phone. Nothing has to be plugged in or loaded.
 
-1. At power-on the CPU starts in the boot ROM, which reads a boot table from
-   sector 1 of the built-in storage. It loads the start-up picture first and puts
-   it on the screen, then OpenSBI, Linux and the device tree. A sum over each file
-   catches read errors; it is not a security check. Signed boot is not there yet.
+1. At power-on the chip resets itself (`rtl/g1r1_reset.sv`) and the CPU starts in the boot ROM. It
+   finds the best delays for the RAM bus, reads a header from sector 1 of the built-in storage, and
+   checks that the header is signed with our key. Then it loads the start-up picture and puts it on
+   the screen, then OpenSBI, Linux and the device tree. Every file must have the hash that the signed
+   header gives; otherwise the chip does not start it. [secure-boot.md](secure-boot.md) has the details.
 2. OpenSBI sets up machine mode and starts Linux. The display driver takes over
    the start-up picture, so the screen does not go dark.
 3. Linux starts `/init` (`sw/os/init.c`), which mounts the data partition of the
@@ -103,21 +110,42 @@ phone. Nothing has to be plugged in or loaded.
    running, and handles power off.
 4. The assistant (`sw/os/main.c`) takes a line of plain words, picks a
    capability, and answers on the HUD. Sending anything and powering off need a
-   "yes" first. It matches keywords; it does not contain a language model.
+   "yes" first. A small language model of our own
+   ([lang/](../lang)) finds the action in free wording. It runs on the CPU, without a connection; exact
+   commands are matched by keyword.
 
 The SD slot stays for the first installation and for repair: if the built-in
-storage holds no system, the boot ROM tries the card. GPIO_IN[1:0] can force the
-card (1) or software already in DRAM (2). An installer that copies the system
+storage holds no valid system, the boot ROM tries the card. GPIO_IN[1:0] can force the
+card (1) or software already in DRAM (2), which must be signed too. An installer that copies the system
 from the card to a new board's storage is not written yet.
 
 The eMMC controller (`rtl/g1r1_emmc.sv`) and its Linux driver are ours. It uses
 8 data lines at 25 MHz, 25 MB/s at most; the faster eMMC modes are not there.
 
+## Buttons, sensors and debugging
+
+- **Buttons and interrupt pins** hang on `rtl/g1r1_gpio.sv` and Linux's own drivers
+  (`gpio-dwapb`, `gpio-keys`). In Aurora OS a button says a line, as if it was spoken: Enter
+  takes a photo or answers "yes", Back answers "no", Home gives the status, Power asks
+  whether to power off. The volume buttons reach Linux but do nothing yet.
+- **I2C** for the camera and for touchpad, motion sensor and power chip is done in software
+  on two pins each (`i2c-gpio`), about 100 kbit/s.
+- **Modem port:** the UART stops sending by itself when the modem says so (CTS) and holds the
+  modem back when its own buffer fills (RTS).
+- **Debug port:** a standard RISC-V debug module
+  ([riscv-dbg](https://github.com/pulp-platform/riscv-dbg)) behind JTAG. OpenOCD and GDB stop
+  the CPU, read and write registers and memory, load programs and set breakpoints
+  (`tools/openocd.cfg`). `make jtag-test` tries all that on the simulated chip.
+
+## Clock
+
+One 48 MHz clock from the board runs the chip and its USB port. There is no PLL.
+
 ## Memory
 
 `rtl/g1r1_hyperram.sv` drives two Infineon S80KS5122 RAM chips (64 MB each) on
 one 8-bit HyperBus. The bus runs at the chip clock with data on both edges:
-100 MB/s at most at 50 MHz, shared by everything on the chip. No PLL is
+96 MB/s at most, shared by everything on the chip. No PLL is
 needed; two quarter-period delays shift the clock and the RAM's strobe. They are
 simple cells in the design today and have to be set for the real process.
 
@@ -155,7 +183,7 @@ It takes RGB565. A sensor that gives raw data needs one more stage in front
 ## Why one core
 
 A second to sixth core would share the same 100 MB/s of RAM, and each one adds
-about the size of the present core (8 mm2 with its caches) to a chip that already needs about 30 mm2 in
+about the size of the present core (8 mm2 with its caches) to a chip that already needs about 32 mm2 in
 130 nm. The work on large pictures is done by the image block instead, and
 recognition and stitching run on the command centre computer.
 
@@ -192,7 +220,7 @@ Yosys is usually larger than the vendor tool, so treat it as an upper estimate.
 | --- | --- | --- |
 | 1. Simulation | everything works, very slowly: one second on the chip takes about 10 to 15 minutes | free, **done** |
 | 2. FPGA board | the same chip in real time, around 50 MHz, with a real screen, camera and modem | a board with at least 135,000 LUTs. The Arty A7-100T (63,400 LUTs) is too small. The Digilent Nexys Video (134,600 LUTs, HDMI, 512 MB DDR3) should fit, but tightly; Farnell UK lists it at GBP 535. The Genesys 2 (203,800 LUTs) has room, and upstream CVA6 already runs Linux on it. Still to do: DRAM controller for the board's memory, HDMI output, timing closure |
-| 3. 130 nm test chip | our own silicon that boots Linux | [trial layout](layout.md) done: about 30 mm2 with pads, 8.9 million transistors, 72 MHz typical, 46 MHz slow and 0.12 W. At the EUR 1,000 to 1,500 per mm2 IHP quotes for open-source designs, roughly EUR 30,000 to 45,000 for 20 bare chips, before package and board. Still to do: pads, clock generator, test access, fine wiring and checks. |
+| 3. 130 nm test chip | our own silicon that boots Linux | [layout](layout.md) finished and checked with free tools, with pads and the AI engine NPU2: 33.4 mm2, 13.3 million transistors, 74.5 MHz typical, 48.2 MHz slow (48 needed) and 0.13 W inside. At the EUR 1,000 to 1,500 per mm2 IHP quotes for open-source designs, roughly EUR 33,000 to 50,000 for 20 bare chips, before package and board. Pads and debug port are designed. Added to the design since then: power-on reset, adjustable RAM delay, secure boot and tests after manufacture. Still to do before an order: the projector port, a new layout with all of it, the signing key and IHP's answers. |
 | 4. Product chip | phone-class speed, low power | a newer process and licensed memory, camera and display interfaces: millions, see the [6 nm spec](../../docs/aurora-g1-soc-spec.md) |
 
 ## What a real product still needs
@@ -207,5 +235,5 @@ Yosys is usually larger than the vendor tool, so treat it as an upper estimate.
 | Several cameras, video decoding | the 360 degree view | stitch on the server, send one stream; hardware decoder is licensed IP |
 | MIPI camera and display links | small sensors and micro-displays | bridge chips on the board first |
 | GPU | 3D graphics | the HUD is drawn by the CPU; Vortex later |
-| Secure boot, encrypted storage, system updates | police use, and a phone-like update that cannot brick the glasses | OpenTitan blocks; two copies of the system on the eMMC |
+| Encrypted storage, system updates (secure boot is done) | police use, and a phone-like update that cannot brick the glasses | OpenTitan blocks; two copies of the system on the eMMC |
 | Secure link to command and control, drones | the product goal; today only plain text messages and photos | TLS with a device certificate, then live video |

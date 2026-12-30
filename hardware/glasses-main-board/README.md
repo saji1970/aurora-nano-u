@@ -8,7 +8,7 @@ The left-arm board is fully wired in KiCad, but **it cannot be ordered yet**: th
 
 ![The wired board](wiring.png)
 
-**Next step:** a plug-in chip card, so the chip can be swapped for a Qualcomm one. It fits on paper: [SWAP.md](SWAP.md). The redraw also replaces the parts from Chinese companies: [SUPPLY.md](SUPPLY.md).
+**Next step:** a plug-in chip card, so the chip can be swapped for a Qualcomm one. It fits on paper: [SWAP.md](SWAP.md). Our own card is wired as a trial: [glasses-chip-card](../glasses-chip-card/README.md). The redraw also replaces the parts from Chinese companies: [SUPPLY.md](SUPPLY.md).
 
 ## What was checked
 
@@ -35,19 +35,19 @@ Assumed or estimated sizes: chip package 13 × 13 × 1.2 mm (up to 15 × 15 mm w
 
 JBD [Hummingbird Mini II](https://www.jb-display.com/product_des/5.html): green, 640 × 480, 30° field of view, 0.15 cm³, 0.3 g, about 60 mW. It is a projector only. It also needs a lens with a waveguide in it, matched to the projector, and that sets the shape of the front. JBD publishes no price and sells by enquiry.
 
-It takes MIPI or QSPI. The board uses QSPI, straight from the chip, so the chip needs a QSPI display port, which is still to be built.
+It takes MIPI or QSPI. The board uses QSPI, straight from the chip, and the chip has a QSPI port for it that passes its tests in simulation.
 
 ## Battery life (estimate, `power.py`)
 
-640 mAh in total, about 2.1 Wh usable. The chip's 0.4 W is a guess; no one has measured it.
+640 mAh in total, about 2.1 Wh usable. The figures are for the planned non-Chinese projector and modem ([SUPPLY.md](SUPPLY.md)). The chip is taken as 0.25 W: its trial layout gives 0.12 W for the core in simulation, and we add as much again for its pads, camera and image blocks. Nothing has been measured.
 
 | Use | Power | Time |
 | --- | --- | --- |
-| Display on, connected, camera off | 0.6 W | about 3 h |
+| Display on, connected, camera off | 0.6 W | about 3.5 h |
 | Display and camera on | 1.0 W | about 2 h |
-| Live video over LTE with a weak signal | 2.9 W | about 45 min |
+| Live video over LTE with a weak signal | 3.0 W | about 40 min |
 
-The last row draws about 870 mA. The cells are rated for 640 mA together (1C), so continuous video in a weak signal needs higher-rate cells or a lower bit rate.
+The last row draws about 910 mA. The cells are rated for 640 mA together (1C), so continuous video in a weak signal needs higher-rate cells or a lower bit rate.
 
 ## LTE or 5G
 
@@ -77,8 +77,8 @@ Freerouting left one connection open. `close.cpp` closed it by moving four other
 
 ## Must be settled before ordering
 
-1. **The chip.** No package has been ordered, and 28 of its 99 signals have no logic behind them yet.
-2. **1.8 V pads.** The board assumes them. The open 130 nm pads are modelled at 3.3 V, and the 64 MB memory only exists at 1.8 V, so 3.3 V pads would mean different memory and a changed board.
+1. **The chip.** No package has been ordered, and 8 of its 99 signals have no logic behind them yet.
+2. **1.8 V pads.** The board assumes them. The open 130 nm pads are specified for 3.3 V. In simulation they also work at 1.8 V, but IHP has to confirm that (`g1/rev1/docs/package.md`). Otherwise level shifters are needed, because the 64 MB memory only exists at 1.8 V.
 3. **The projector and camera connector.** The 40-pin order is ours. The flex to the front, the projector's supply voltages and signal level, and the camera module are not chosen.
 4. **eSIM pin order**, taken from the MFF2 standard from memory: check it against the SIM you buy.
 5. **Modem spacing.** Quectel asks for 3 mm around the modem and a battery track at least 2 mm wide. There is about 0.5 mm around it here, and the battery runs in a plane.

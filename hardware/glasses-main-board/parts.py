@@ -53,3 +53,16 @@ NOTCH = {"J3": (22.4, 31.54, 9.3, 1.2)}
 
 COLOUR = {"U1": "#2a78d6", "U5": "#eb6834", "J3": "#8a8d93", "J1": "#8a8d93", "J2": "#8a8d93", "J4": "#8a8d93",
           "U2": "#4a3aa7", "U3": "#4a3aa7", "U4": "#4a3aa7", "U8": "#1baf7a", "U9": "#1baf7a", "L1": "#1baf7a", "L2": "#1baf7a", "L3": "#1baf7a"}
+
+# For place.py and route.py
+NAME = "aurora-glasses-main"
+REACH = 16                                  # furthest a small part may sit from its pin
+ROOM, TIGHT = {}, {}                                   # small parts keep the usual room around them
+HOLE_GAP = 0.2                              # factory limit from a via's hole to any other copper
+MICRO = False                               # one kind of via, through the whole board
+CORE = (6.2, 3.6, 19.3, 13.6)               # the +1V2 island in the battery layer
+# Copper areas for the heavy currents (net, x0, y0, x1, y1), on every signal layer
+POURS = [
+    ("VBAT", 53.0, 0.3, 61.7, 16.7), ("VBAT", 0.3, 9.0, 6.0, 13.0), ("VBAT", 39.5, 3.0, 45.0, 6.8),
+    ("VBUS", 24.0, 6.6, 44.0, 10.4), ("+1V2", 16.0, 3.0, 25.0, 9.0), ("VSYS", 33.0, 6.6, 37.5, 8.4),
+]

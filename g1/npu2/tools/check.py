@@ -2,6 +2,7 @@
 with the TensorFlow Lite reference kernels, bit for bit.
 
   check.py                      random pictures: every layer, both memory models
+  check.py --net FILE           another network, for example ../nets/person_320x240.tflite
   check.py --photos DIR --n N   N photos from DIR (DIR/labels.json: name -> 0/1, optional)
 """
 import argparse, json, os, pathlib, re, subprocess, sys, urllib.request
@@ -47,9 +48,28 @@ def simulate(net, words, exe="npu2sim-hyper", extra=(), tag="0", dump=False):
     o = np.frombuffer((d / "out.bin").read_bytes(), np.int8).reshape(len(words), n)
     return o, [tuple(map(int, re.findall(r"\d+", l)[1:])) for l in r.stdout.splitlines() if l.startswith("run")]
 
+def check_net(path, dump):
+    """any network whose output is a picture of scores: test pictures, all layers if `dump`, else the end"""
+    net = compile_net(path, dump=dump); _, h, w, _ = net.in_shape; rng = np.random.default_rng(1); yy, xx = np.mgrid[0:h, 0:w]
+    pics = [rng.integers(0, 256, (h, w, 3), np.uint8), np.stack([xx * 255 // w, yy * 255 // h, (xx + yy) % 256], -1).astype(np.uint8)]
+    ww, back = zip(*map(to565, pics)); x = (np.array(back).astype(np.int16) - 128).astype(np.int8)
+    i = Interpreter(path, experimental_op_resolver_type=OpResolverType.BUILTIN_REF, experimental_preserve_all_tensors=dump); i.allocate_tensors(); bad = 0
+    with ThreadPoolExecutor(2) as ex: res = list(ex.map(lambda p: simulate(net, ww[p][None], "npu2sim" if dump else "npu2sim-hyper", tag=f"net{p}{dump}", dump=dump), range(2)))
+    for p in range(2):
+        i.set_tensor(i.get_input_details()[0]["index"], x[p][None]); i.invoke(); o, runs = res[p]
+        want = i.get_tensor(i.get_output_details()[0]["index"]).reshape(-1, net.out_channels); bad += (o[0, :net.out_bytes].reshape(-1, net.out_bytes // len(want))[:, :net.out_channels] != want).any()
+        at = net.dump_addr - net.out_addr
+        for q, (t, n, shape, c) in enumerate(net.dumps):
+            got = o[0, at:at + n].reshape(shape)[..., :c]; at += n; d = (got != i.get_tensor(t).reshape(got.shape)).sum()
+            if d: bad += 1; print(f"picture {p} layer {q} {net.stages[q].name} {net.stages[q].shape}: {d} of {got.size} values differ")
+        print(f"picture {p}, {'every layer on its own' if dump else 'layers in bands'}: {'identical' if not bad else 'DIFFERENT'}, {runs[0][0]} clocks = {runs[0][0] / 50e3:.0f} ms, multipliers busy {runs[0][1] / runs[0][0]:.0%}, {runs[0][2] / 1024:.0f} KB of RAM traffic (planned {net.clocks:.0f} clocks)")
+    return bad
+
 def main():
     a = argparse.ArgumentParser(); a.add_argument("--photos"); a.add_argument("--n", type=int, default=200); a.add_argument("--jobs", type=int, default=os.cpu_count())
-    a = a.parse_args(); path = model(); bad = 0
+    a.add_argument("--net"); a = a.parse_args(); bad = 0
+    if a.net: sys.exit("FAIL" if check_net(a.net, False) + check_net(a.net, True) else 0)
+    path = model()
     if not a.photos:
         rng = np.random.default_rng(1); yy, xx = np.mgrid[0:96, 0:96]
         pics = [rng.integers(0, 256, (96, 96, 3), np.uint8), np.stack([xx * 2, yy * 2, (xx + yy)], -1).astype(np.uint8), np.zeros((96, 96, 3), np.uint8), np.full((96, 96, 3), 255, np.uint8)]

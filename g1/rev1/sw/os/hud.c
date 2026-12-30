@@ -88,8 +88,7 @@ void hud_draw(const struct hud *h)
 	if (h->photo) {
 		for (int y = 0; y < CAM_H; y++) memcpy(&s[66 + y][20], h->photo + y * CAM_W, CAM_W * 2);
 		frame(18, 64, CAM_W + 4, CAM_H + 4, 2, CYAN);
-		if (h->have_box) {
-			const struct box *b = &h->box;
+		for (const struct box *b = h->box; b < h->box + h->boxes; b++) {
 			frame(20 + b->x0, 66 + b->y0, b->x1 - b->x0 + 1, b->y1 - b->y0 + 1, 3, AMBER);
 			text(&font_small, 20 + b->x0, 66 + b->y0 - 20 < 66 ? 66 + b->y1 + 4 : 66 + b->y0 - 20, h->tag, AMBER);
 		}

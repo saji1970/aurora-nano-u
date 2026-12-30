@@ -8,6 +8,9 @@ NAMES receives the instance names of the counters below. Use it on the netlist a
 With +activity=FILE the simulation writes, for one clock in 61, how often each flip-flop
 changed, and each switch and each enable of a memory block was on, for layout/power.tcl.
 
+The netlist is the design alone (aurora_g1r1_soc) or the whole chip (g1r1_chip). The chip gets
+the simulation's extra port ram_phase and the names that sim/g1r1_chip_top.sv looks at.
+
 The delay cells of g1r1_quarter_delay get the same quarter clock of delay as in the RTL
 simulation; all other cells have none."""
 import collections, re, sys
@@ -18,11 +21,11 @@ for line in open(lib):
     m = re.match(r"\s*(cell|pin|ff|latch)\s*\(\"?([\w,]+)\"?\)", line)
     if m and m[1] == "cell": cell = cells[m[2]] = {"out": {}, "ff": None, "latch": None, "icg": False}; block = None
     elif m and m[1] == "pin": pin, block = m[2], "pin"
-    elif m: block = m[1]; cell[block] = {}
+    elif m: block = m[1]; cell[block] = cell[block] or {}
     elif cell is not None:
         m = re.match(r'\s*(function|clear|preset|clocked_on|next_state|enable|data_in)\s*:\s*"(.*)"', line)
         if m and m[1] == "function" and block == "pin": cell["out"][pin] = m[2]
-        elif m and block in ("ff", "latch") and m[1] != "function": cell[block][m[1]] = m[2]
+        elif m and block in ("ff", "latch") and m[1] != "function": cell[block].setdefault(m[1], m[2])   # the first: scan cells come again without their scan input
         elif "clock_gating_integrated_cell" in line: cell["icg"] = True
 
 def expr(f, ins):
@@ -40,7 +43,14 @@ for line in open(netlist):
     if master.startswith("sg13g2_tie"):
         for k, v in p: tie[v] = "1'b1" if "hi" in master else "1'b0"
     elif re.match(r"sg13g2_(buf|inv)_\d+$", master): buf[ins["Y" if "inv" in master else "X"]] = (ins["A"], "inv" in master)
-    elif cells.get(master, {}).get("icg"): icg[ins["GCLK"]] = (ins["CLK"], ins["GATE"], name)
+    elif cells.get(master, {}).get("icg"): icg[ins["GCLK"]] = (ins["CLK"], ins["GATE"], name) if ins.get("SCE", "-") == "-" else (ins["CLK"], f"icg{len(icg)}", name, ins["GATE"], ins["SCE"])
+
+CHIP = "CLK48" in ports
+pads = {name: (master, ins) for name, master, ins in insts if master.startswith("sg13g2_IOPad")}
+if CHIP:
+    outside = {bits[None]: n for n, (_, bits) in ports.items()}
+    CLK, PHASE = pads["pad_CLK48"][1]["p2c"], "ram_phase"
+else: CLK, PHASE = ports["clk"][1][None], "n" + ports["ram_phase"][1][None]
 
 def net(n): return "1'b0" if n == "-" else tie.get(n, "n" + n)
 def clock(n):
@@ -50,11 +60,19 @@ def clock(n):
         if n in buf: n, i = buf[n]; flip ^= i
         else:
             assert not flip and en is None, "switch behind an inverter or another switch"
-            n, en, _ = icg[n]
+            n, en = icg[n][:2]
     return n, flip, en
 
 out = sys.stdout; decl = set(); body = []; flops = collections.defaultdict(list); act = []; ram = []; quarter = 0
 W = body.append
+for _, en, _, *test in icg.values():                       # a switch with a test input
+    if test: decl.add(en); W(f"assign {net(en)} = {net(test[0])} | {net(test[1])};")
+for name, (master, ins) in pads.items():
+    assert name.startswith(("pad_", "pwr_")), f"{name}: a pad used as ordinary logic"
+    if "pad" not in ins: continue                          # a supply pad
+    pin = outside[ins["pad"]]
+    if "c2p" in ins: W(f"assign {pin} = {net(ins['c2p_en']) + ' ? ' + net(ins['c2p']) + chr(32) + ': 1' + chr(39) + 'bz' if 'c2p_en' in ins else net(ins['c2p'])};")
+    if ins.get("p2c", "-") != "-": decl.add(ins["p2c"]); W(f"assign {net(ins['p2c'])} = {pin};")
 for name, master, ins in insts:
     if master.startswith("RM_"):
         v = collections.defaultdict(dict)
@@ -62,7 +80,7 @@ for name, master, ins in insts:
             m = re.match(r"(\w+?)(?:\[(\d+)\])?$", k); v[m[1]][int(m[2] or 0)] = n
         c = []; ram += [(name, k, net(v[k][0])) for k in v if re.match(r"[AB]_[MWR]EN$", k)]
         for k, bits in v.items():
-            if k.endswith("CLK") and not k.endswith("BIST_CLK"):
+            if k.endswith("CLK"):
                 root, flip, en = clock(bits[0]); assert en is None and not flip; bits = {0: root}
             dout = k.endswith("DOUT")
             if dout: decl.update(n for n in bits.values() if n != "-")
@@ -88,7 +106,7 @@ for name, master, ins in insts:
         else: W(f"always_latch {'if (' + clr + ') ' + reg + ' = 0; else ' if clr else ''}if ({expr(s['enable'], g)}) {reg} = {expr(s['data_in'], g)};")
         continue
     if (m := re.search(r"u_(ck|rwds)\W.*g_delay\W+0\W", name)):
-        phase = net(ports["ram_phase"][1][None]); clk = net(ports["clk"][1][None]); quarter += 1
+        phase = PHASE; clk = net(CLK); quarter += 1
         W(f"logic quarter{quarter}; assign {net(ins['X'])} = quarter{quarter};")
         W(f"always @(edge {phase}{' or edge ' + clk if m[1] == 'rwds' else ''}) quarter{quarter} <= {g['A']};"); decl.add(ins["X"]); continue
     for p, f in c["out"].items():
@@ -103,22 +121,30 @@ for (root, flip, clr, en), ff in flops.items():
     W("  end")
 
 head = []
-print("`default_nettype wire\n// Generated by layout/gates.py\nmodule aurora_g1r1_soc #(parameter BOOTROM_FILE = \"\", TICK_DIV = 50, parameter bit RGB = 0, HYPERRAM = 1) (")
+print("`default_nettype wire\n// Generated by layout/gates.py\nmodule " + ("g1r1_chip (" if CHIP else
+      "aurora_g1r1_soc #(parameter BOOTROM_FILE = \"\", TICK_DIV = 48, parameter bit RGB = 0, HYPERRAM = 1) ("))
+if CHIP: head.append("  input wire ram_phase")
 for n, (io, bits) in ports.items():
     head.append(f"  {io.lower()} wire {'' if None in bits else f'[{max(bits)}:0] '}{n}")
     for i, b in bits.items():
         sig = n if i is None else f"{n}[{i}]"
-        if b == "-": continue
+        if b == "-" or CHIP: continue
         if io == "INPUT": decl.add(b); W(f"assign {net(b)} = {sig};")
         else: W(f"assign {sig} = {net(b)};")
 print(",\n".join(head) + "\n);")
 for n in sorted(decl):
     if n not in tie: print(f"wire {net(n)};")
 print("\n".join(body))
+if CHIP:
+    en = lambda p: net(pads["pad_" + p][1]["c2p_en"])
+    for n, p in (("ram_dq_oe", "MEM_DQ0"), ("ram_rwds_oe", "MEM_RWDS"), ("emmc_dat_oe", "EMMC_D0"), ("emmc_cmd_oe", "EMMC_CMD"), ("usb_dp_oe", "USB_DP")):
+        print(f"wire {n} = {en(p)};")
+    print(f"wire [3:0] disp_d_oe = {{{', '.join(en(f'DISP_D{i}') for i in (3, 2, 1, 0))}}};")
+    print(f"wire [31:0] gpio_oe = {{1'b0, {', '.join(en(f'GPIO{i}') for i in range(30, 24, -1))}, {en('I2C_SDA')}, {en('I2C_SCL')}, {en('CAM_SDA')}, {en('CAM_SCL')}, 21'h0FE000}};")
 
 # activity counters, on the main clock
-main = net(ports["clk"][1][None])
-mine = [a for a in act if net(a[4]) == main]; sw = [(n, g) for c, g, n in icg.values() if net(clock(c)[0]) == main]
+main = net(CLK)
+mine = [a for a in act if net(a[4]) == main]; sw = [(n, g) for c, g, n, *_ in icg.values() if net(clock(c)[0]) == main]
 on = [g for _, g in sw] + [n for _, _, n in ram]
 print(f"`ifdef ACTIVITY\nint unsigned seen = 0, tick = 0; int unsigned tq [{len(mine)}], ts [{len(on)}];")
 def parts(rows):

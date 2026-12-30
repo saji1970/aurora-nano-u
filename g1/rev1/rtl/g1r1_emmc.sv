@@ -1,6 +1,6 @@
 // Aurora G1 rev 1: host controller for the built-in storage, an eMMC chip
 // soldered to the board. 1 or 8 data lines, one edge per clock, 512-byte
-// blocks moved by DMA. At clk = 50 MHz the bus runs at 25 MHz: 25 MB/s.
+// blocks moved by DMA. At clk = 48 MHz the bus runs at 24 MHz: 24 MB/s.
 //
 //   0x00 CLKDIV  bus clock = clk / (2 * (CLKDIV + 1))
 //   0x04 CFG     bit0 8 data lines, bit1 hold the chip in reset, bit2 write 1: abandon the data transfer

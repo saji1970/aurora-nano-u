@@ -70,6 +70,8 @@ J1_ROWS = (_top, _bot)
 J2_ROWS = (["VBAT", "VBAT", "VBAT", "GND", "I2C_SCL", "I2C_SDA", "TOUCH_INT", "GND", "SPK_P", "SPK_P"],
            ["GND", "GND", "GND", "BAT_NTC", "+1V8", "GPIO25", "GND", "GND", "SPK_N", "SPK_N"])
 
+ROWS = {"J1": J1_ROWS, "J2": J2_ROWS}
+
 # ---- small parts: (value, size, net 1, net 2, placed near this pin, side)
 SMALL = []
 
@@ -147,6 +149,7 @@ TEST = {"SD_SCK": "U1.T10", "SD_MISO": "U1.T9", "SD_MOSI": "U1.R9", "SD_CS_N": "
         "MODEM_BOOT": "U5.82", "+1V8": "U1.T12", "GND": "U1.T6"}
 
 POWER = {"+1V2", "+3V0", "VSYS", "VBAT", "VBUS", "CAM_2V8", "SW_1V8", "SW_3V0", "SW_1V2", "SPK_P", "SPK_N", "MODEM_1V8", "SIM_VDD", "VBUS_OUT", "EMMC_VDDI"}
+FIXED = {"GND", "+1V8", "+1V2", "VBAT", "SW_1V8", "SW_3V0", "SW_1V2"}     # close.cpp leaves these alone
 
 
 def check():
