@@ -17,6 +17,7 @@ static std::vector<uint8_t> slurp(const char *p) {
     std::vector<uint8_t> v; uint8_t b[65536]; size_t n; while ((n = fread(b, 1, sizeof b, f)) > 0) v.insert(v.end(), b, b + n); fclose(f); return v;
 }
 int main(int argc, char **argv) {
+    Verilated::commandArgs(argc, argv);                 // the RAM model reads its settings from here
     if (argc < 9) { fprintf(stderr, "usage: see npu2_tb.cpp\n"); return 2; }
     std::vector<uint8_t> mem(128u << 20, 0), img = slurp(argv[1]), in = slurp(argv[5]);
     memcpy(mem.data(), img.data(), img.size());
