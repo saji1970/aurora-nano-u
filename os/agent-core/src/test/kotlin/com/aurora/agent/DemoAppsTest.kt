@@ -66,8 +66,10 @@ class DemoAppsTest {
         val p = phone()
         val c = p.ask("look up barcode 885911475129").cards.filterIsInstance<Card.Product>().single()
         assertEquals("Prices seen in the past" to "79.5 to 199 USD", c.facts[0].label to c.facts[0].value); assertNull(c.picture)
+        val usual = web; web = ProductFetcher { u -> if ("lookup?upc=" in u) drill.replace("79.5", "1").replace("199", "22999").toByteArray() else null }
+        assertTrue(p.ask("look up barcode 4006381333931").cards.filterIsInstance<Card.Product>().single().facts.none { "Prices" in it.label }); web = usual
         assertTrue(asked.none { "10.0.0.1" in it }) // pictures from other sites are never fetched
-        assertTrue("don't have it" in p.ask("look up barcode 4006381333931").reply)
+        assertTrue("don't have it" in p.ask("look up barcode 3600523417889").reply)
         assertTrue("isn't a product barcode" in p.ask("look up barcode 4006381333932").reply)
         p.apps.camera.see(byteArrayOf(-1, -40, 0, 0), real = true)
         assertEquals(1, p.ask("scan the barcode").cards.filterIsInstance<Card.Scan>().size)

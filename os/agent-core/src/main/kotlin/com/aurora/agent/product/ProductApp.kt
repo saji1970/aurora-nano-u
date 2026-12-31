@@ -136,11 +136,11 @@ class ProductApp(private val dir: File, private val codes: CodeReader, private v
     private fun goods(code: String): Product? {
         val i = fetch.get("https://api.upcitemdb.com/prod/trial/lookup?upc=$code")?.let { ((parse(it) as? JsonObject)?.get("items") as? JsonArray)?.firstOrNull() as? JsonObject } ?: return null
         val name = i.text("title"); if (name.isEmpty()) return null
-        // Old prices are kept in that list for years, so they are named as a range seen, never as today's price.
+        // Old prices are kept in that list for years, so they are named as a range seen, never as today's price. A range as wide as 1 to 22999 is a mistake in the list.
         val low = i.text("lowest_recorded_price").toDoubleOrNull()?.takeIf { it > 0 }; val high = i.text("highest_recorded_price").toDoubleOrNull()?.takeIf { it > 0 }
         val cur = i.text("currency").ifEmpty { "USD" }
         val facts = listOfNotNull(
-            if (low != null && high != null) Product.Fact("Prices seen in the past", "${num(low)} to ${num(high)} $cur") else null,
+            if (low != null && high != null && high <= low * 10) Product.Fact("Prices seen in the past", "${num(low)} to ${num(high)} $cur") else null,
             i.text("model").ifEmpty { null }?.let { Product.Fact("Model", it) }, i.text("color").ifEmpty { null }?.let { Product.Fact("Colour", it) }, i.text("size").ifEmpty { null }?.let { Product.Fact("Size", it) },
             i.text("weight").ifEmpty { null }?.let { Product.Fact("Weight", it) }, i.text("category").substringAfterLast('>').trim().ifEmpty { null }?.let { Product.Fact("Kind", it) })
         return Product(code, name.take(120), i.text("brand").take(60), null, facts, i.text("description").take(600), "UPCitemdb")
