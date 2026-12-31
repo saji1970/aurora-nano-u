@@ -156,6 +156,16 @@ Points 1 to 5 come from the first layout, without pads and without NPU2.
    a minute and puts back only the wires that changed: these six, and no other.
 19. **The voltage drop first looked far too good.** The tool took 505 supply strips all over the chip for perfect sources and found
    11 mV at worst and almost nothing on average. The current really comes in at 9 pads. `layout/ir.tcl` now says so, and finds 17 mV at worst and 7 mV on average.
+20. **Look at the wire plan before the hours of fine wiring.** The second layout, with the test circuits, had 39 % more wire. After the
+    clock tree the plan was short of 2,407 wire places (`layout/groute.tcl`, "Wire Ovf"); a layout with 188 had been wired without
+    trouble, one with 1,179 got stuck. The shortage was in a few lanes between memory blocks, not over the chip. Four changes
+    brought it to 50 without a larger chip: the first AI engine's weights in a memory block, wide gaps in the cache's rows, the cache's
+    tag blocks in one column, and lanes between memory blocks closed for cells while the placer works.
+21. **Open the closed lanes again before the clock tree.** Cells also settle in the narrow strips around the memory blocks and fill them to the
+    last place. The clock tree's and the antenna repair's few new cells then found no spot, and both steps stopped. `layout/clock_ends.tcl`
+    removes the lanes' blockages after the placement.
+22. **Repair antennas in the wire plan already**, although it takes hours: bridges and diodes brought 4,393 places down to about 30 before
+    any wire was drawn.
 
 ## Checks
 
@@ -218,31 +228,31 @@ warm, the driver has to repeat the trial.
 - **Memory self test.** All 41 memory blocks are written and read by a small tester inside the chip (March C-, with
   solid and with checkered data), all at the same time, in under a millisecond. The answer is one bit per memory. IHP's blocks have separate test
   inputs for this, so the normal path gets no slower.
-- **Scan chains.** 75,041 of the 75,747 flip-flops can be joined into eight long chains: a tester shifts any state in, gives one clock,
+- **Scan chains.** 71,679 of the 72,386 flip-flops can be joined into eight long chains: a tester shifts any state in, gives one clock,
   and shifts the result out. Left out are the power-on reset, the test port itself, and the flip-flops on other clocks
   or the falling edge.
 
 How much the scan test finds, counted by `layout/scan_faults.cpp` on the gates after synthesis (every wire and every
-branch of a wire, always 0 or always 1; 3,532,632 faults that can show at a flip-flop):
+branch of a wire, always 0 or always 1; 3,453,004 faults that can show at a flip-flop):
 
 | Patterns | Faults found |
 | --- | --- |
-| 1,024 random | 67.9 % |
-| 1,024 random, 3,072 aimed at faults still missing | 83.3 % |
-| 1,024 random, 16,384 aimed (3.4 s per chip at 48 MHz) | 90.9 % |
-| 1,024 random, 41,736 aimed (8.4 s) | 93.7 % |
+| 1,024 random | 67.4 % |
+| 1,024 random, 3,072 aimed at faults still missing | 81.9 % |
+| 1,024 random, 16,384 aimed (3.4 s per chip at 48 MHz) | 89.1 % |
 
-The last row is as far as this program gets: it has tried each of the 221,350 missing faults three times.
+More aimed patterns find more: on the gates before the last changes, 41,736 of them (8.4 s) reached 93.7 %, and that is as far as
+this program gets: it had tried each missing fault three times.
 
 Factories usually ask for 95 % or more. Some of the missing faults probably cannot be found by any pattern, because the logic
 around them never lets them show: of the CPU's fetch protection check, for example, almost nothing was found. How many
 there are is not known. Another
-59,096 faults lead only to memories, pins or the test port and are not counted. The test does not find wires that are only
+60,052 faults lead only to memories, pins or the test port and are not counted. The test does not find wires that are only
 too slow.
 
 `layout/scan.sh` tries both tests on the simulated gates, with a tester that uses only the chip's pins:
-the memory test calls all 40 blocks good, and with one dead bit put into one block it names that block and no other;
-of 15 scan patterns (random ones, ones with the reset pin low, aimed ones) all 1,123,945 known answer bits are right.
+the memory test calls all 41 blocks good, and with one dead bit put into one block it names that block and no other;
+of 12 scan patterns (random and aimed ones) all 858,916 known answer bits are right.
 
 With the chains in, the chip still does its normal work: `layout/gatesim.sh` on these gates checks the signature, starts the
 self test and passes all three parts, with the same clock counts as the design where the test prints them.
