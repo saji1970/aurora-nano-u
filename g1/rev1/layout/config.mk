@@ -54,3 +54,5 @@ export SKIP_REPORT_METRICS = 1
 export INFER_CLKGATES   = 1
 export INFER_CLKGATES_MIN_NET_SIZE = 8
 export POS_CLKGATE_AND_PORTS = sg13g2_lgcp_1 GATE:CLK:GCLK
+# The strips along the memory blocks are full: a cell pushed out of one by the clock cells has to go further
+export DETAIL_PLACEMENT_ARGS = -max_displacement {4000 400}

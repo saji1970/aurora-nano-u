@@ -25,6 +25,10 @@ proc keep_free {x0 y0 x1 y1} {
     odb::dbBlockage_create $::block {*}[lmap v [list $x0 $y0 $x1 $y1] { expr {int($v * $::um)} }]
 }
 
+# keeps the cells out of the lane above a block whose pins point up, but for a strip along the pins where buffers fit.
+# Else the placer fills the lanes with logic, whose wires then have only one way out
+proc keep_lane {i x y} { keep_free $x [expr {$y + [h $i] + 30}] [expr {$x + [w $i]}] [expr {$y + [h $i] + $::lane - 5}] }
+
 # a row over the full width; y is the bottom of the blocks (pins up, MX) or their top (pins down, R0)
 proc row {insts y orient} {
     set sum 0; foreach i $insts { set sum [expr {$sum + [w $i]}] }
@@ -48,11 +52,12 @@ set yb [expr {$y0 + $edge}]
 # Four blocks in a row, not six: the wires of the first row have to pass the second, and through gaps of 119 um
 # they did not fit once the test circuits were in
 row [lrange $dd 0 3] $yb MX
+foreach i [lrange $dd 0 3] { keep_lane $i [expr {[[$i getBBox] xMin] / double($um)}] $yb }
 row [lrange $dd 4 7] [expr {$yb + 191.34 + $lane}] MX
 row [concat [lrange $id 0 1] [lrange $it 0 1] [lrange $id 2 3]] [expr {$y1 - $edge}] R0
 set y [expr {$yb + 2 * (191.34 + $lane)}]
 # The tags all in one column at the edge: in two columns the wires of the inner one did not fit between its blocks
-foreach i [concat [lrange $dt 4 7] [lrange $dt 0 3]] { put $i [expr {$x0 + $edge}] $y MX; set y [expr {$y + [h $i] + $lane}] }
+foreach i [concat [lrange $dt 4 7] [lrange $dt 0 3]] { put $i [expr {$x0 + $edge}] $y MX; keep_lane $i [expr {$x0 + $edge}] $y; set y [expr {$y + [h $i] + $lane}] }
 set y [expr {$y + 100}]
 foreach i [concat [pick {u_image}] [pick {u_npu/.*wmem}]] { put $i [expr {$x0 + $edge}] $y MX; set y [expr {$y + [h $i] + $lane}] }
 set y [expr {$y1 - $edge - 191.34 - $lane}]
