@@ -35,6 +35,16 @@ def load(path, spoil=False):
         while net in through: net, i = through[net]; flip ^= i
         return ("not " if flip else "") + driver.get(net, "open")
     cells = {k: (c, {p: root(n) for p, n in i.items()}) for k, (c, i) in cells.items()}
+    # The clock tree doubles a clock switch when its flip-flops are far apart ("clone_1_name"). A copy with the same
+    # function and the same inputs is the same switch; any other one stays in the list and shows up as a difference
+    copy = {k: m[1] for k in cells if (m := re.match(r"clone_\d+_(.+)", k)) and cells.get(m[1]) == cells[k]}
+    if copy:
+        for k in copy: del cells[k]
+        def first(s):
+            flip, d = ("not ", s[4:]) if s.startswith("not ") else ("", s)
+            n, _, pin = d.rpartition("/"); return f"{flip}{copy[n]}/{pin}" if n in copy else s
+        cells = {k: (c, {p: first(d) for p, d in i.items()}) for k, (c, i) in cells.items()}
+        print(f"{len(copy)} doubled clock switches, each with the inputs of the first")
     if spoil:
         n = next(k for k, v in cells.items() if v[0] == "sg13g2_a21oi"); p = cells[n][1]
         p["A1"], p["B1"] = p["B1"], p["A1"]; print("broken on purpose:", n)
