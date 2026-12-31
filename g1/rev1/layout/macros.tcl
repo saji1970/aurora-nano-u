@@ -51,11 +51,8 @@ row [lrange $dd 0 3] $yb MX
 row [lrange $dd 4 7] [expr {$yb + 191.34 + $lane}] MX
 row [concat [lrange $id 0 1] [lrange $it 0 1] [lrange $id 2 3]] [expr {$y1 - $edge}] R0
 set y [expr {$yb + 2 * (191.34 + $lane)}]
-foreach i [lrange $dt 0 3] j [lrange $dt 4 7] {
-    put $i [expr {$x0 + $edge + [w $j] + $lane}] $y MX; put $j [expr {$x0 + $edge}] $y MX
-    keep_free [expr {$x0 + $edge + [w $j] + 1}] $y [expr {$x0 + $edge + [w $j] + $lane - 1}] [expr {$y + [h $i]}]
-    set y [expr {$y + [h $i] + $lane}]
-}
+# The tags all in one column at the edge: in two columns the wires of the inner one did not fit between its blocks
+foreach i [concat [lrange $dt 4 7] [lrange $dt 0 3]] { put $i [expr {$x0 + $edge}] $y MX; set y [expr {$y + [h $i] + $lane}] }
 set y [expr {$y + 100}]
 foreach i [concat [pick {u_image}] [pick {u_npu/.*wmem}]] { put $i [expr {$x0 + $edge}] $y MX; set y [expr {$y + [h $i] + $lane}] }
 set y [expr {$y1 - $edge - 191.34 - $lane}]
