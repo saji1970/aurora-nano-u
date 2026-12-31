@@ -6,8 +6,13 @@ import com.aurora.agent.capability.CapabilityManifest
 import com.aurora.agent.capability.CapabilityProvider
 import com.aurora.agent.capability.CapabilityRegistry
 import com.aurora.agent.capability.ToolResult
+import com.aurora.agent.chat.TeamChat
+import com.aurora.agent.drone.DroneApp
+import com.aurora.agent.drone.SimDrone
 import com.aurora.agent.phone.MessagesApp
 import com.aurora.agent.phone.PhoneBookApp
+import com.aurora.agent.product.ProductApp
+import com.aurora.agent.product.ProductFetcher
 import com.aurora.agent.store.AppInstaller
 import com.aurora.agent.ui.Card
 import kotlinx.serialization.json.JsonObject
@@ -30,6 +35,7 @@ class SimApps(
     eyes: Eyes = Eyes { null },
     map: RealMap = RealMap(),
     chrome: ChromeView? = null,
+    products: ProductFetcher = ProductFetcher(ProductApp::download),
 ) {
     private val storage = AppStorage(dataDir)
     val photos = PhotosApp(storage, clock)
@@ -41,6 +47,10 @@ class SimApps(
     val messages = MessagesApp(phone, phone, clock, zone, practice = true)
     val phoneBook = PhoneBookApp(phone, phone, zone, practice = true)
     val camera = CameraApp(photos, File(dataDir, "videos"), clock, eyes)
+    val simDrone = SimDrone(clock)
+    val drone = DroneApp(simDrone) { gps.heading }
+    val team = TeamChat(clock) { camera.picture() }
+    val product = ProductApp(File(dataDir, "products"), Barcodes(), { jpeg -> eyes.look(jpeg)?.text }, products) { camera.picture() }
     private val working: Map<String, CapabilityProvider> = mapOf(
         "com.aurora.navigate" to gps,
         "com.aurora.clock" to clockApp,
@@ -52,13 +62,18 @@ class SimApps(
         "com.aurora.messages" to messages,
         "com.aurora.videos" to videos,
         "com.aurora.browser" to BrowserApp(web, chrome),
+        "com.aurora.drone" to drone,
+        "com.aurora.product" to product,
+        "com.aurora.chat" to team,
     )
 
-    val builtIn = listOf("navigate", "clock", "calendar", "notes", "photos", "phonebook", "videos", "browser", "camera", "messages", "music")
+    val builtIn = listOf("drone", "product", "chat", "navigate", "clock", "calendar", "notes", "photos", "phonebook", "videos", "browser", "camera", "messages", "music")
 
     /** What is running right now, polled by the simulator page every second. */
     fun live(): Live { val c = clockApp.live(); val g = gps.live(); val r = camera.live(); val missed = phone.missed()?.let { listOf("Missed call from ${com.aurora.agent.phone.Directory(phone).person(it).name}.") }.orEmpty()
-        val new = phone.arrivals().map { messages.arrived(it.number, it.text) }; return c.copy(unread = messages.unread(), incoming = new, call = phoneBook.now(), nav = g.nav, recording = r, events = c.events + g.events + camera.news() + missed) }
+        val new = phone.arrivals().map { messages.arrived(it.number, it.text) }; return c.copy(team = team.arrivals().map { it.text.ifEmpty { "a picture" } }, teamUnread = team.state(0, false).unread, drone = droneLine(), unread = messages.unread(), incoming = new, call = phoneBook.now(), nav = g.nav, recording = r, events = c.events + g.events + camera.news() + drone.news() + missed) }
+    /** Shown at the top of the lens while another app is open. */
+    private fun droneLine() = drone.state().takeIf { it.flying }?.let { "Simulated drone ${it.z.toInt()} m up, ${it.mode}" }
 
     fun registerBuiltIns(registry: CapabilityRegistry) {
         for (name in builtIn) {

@@ -77,7 +77,9 @@ internal fun overlap(query: String, text: String): Int {
 /** Something the glasses show or say on their own, without being asked: a timer ringing, the next turn. */
 @Serializable
 data class Live(val timer: String? = null, val stopwatch: String? = null, val nav: String? = null, val recording: CameraApp.Recording? = null, val events: List<String> = emptyList(),
-    val unread: Int = 0, val incoming: List<MessagesApp.Incoming> = emptyList(), val call: PhoneBookApp.Now? = null)
+    val unread: Int = 0, val incoming: List<MessagesApp.Incoming> = emptyList(), val call: PhoneBookApp.Now? = null,
+    /** New live chat messages, and what the drone is doing. */
+    val team: List<String> = emptyList(), val teamUnread: Int = 0, val drone: String? = null)
 
 class ClockApp(private val store: AppStorage, private val clock: () -> Long, private val zone: ZoneId) : CapabilityProvider {
     private var timerEndsAt: Long? = null

@@ -1,0 +1,12 @@
+{
+  "appId": "com.aurora.product",
+  "appName": "Product lookup",
+  "versionName": "0.1.0",
+  "capabilities": [
+    {"id": "com.aurora.product.look", "title": "What product is this", "description": "Looks at the product in front of the wearer, reads its barcode and shows what it is: name, maker, size, nutrition, allergens, past prices.", "permissions": ["android.permission.CAMERA"], "examples": ["what product is this", "open product lookup", "tell me about this product", "show the details of this product", "show product details", "look at this product", "scan this product", "scan the barcode", "scan a product", "product details", "show me this product"]},
+    {"id": "com.aurora.product.lookup", "title": "Look up a barcode number", "description": "Shows the product with this barcode number.", "params": [{"name": "code", "type": "string", "description": "the digits under the barcode", "required": true}], "examples": ["look up barcode {code}", "find barcode {code}"]},
+    {"id": "com.aurora.product.read_pack", "title": "Read the words on the pack", "description": "Finds a product by the words on the front of its pack, when it has no barcode in view. Only a best guess.", "permissions": ["android.permission.CAMERA"], "examples": ["read the pack", "read the label on this product", "find this product by its name", "read the words on the pack"]},
+    {"id": "com.aurora.product.recent", "title": "Products I looked at", "description": "Lists the products looked at before.", "examples": ["show products i looked at", "show my products", "recent products"]}
+  ],
+  "disclosures": ["The camera picture stays on the glasses. The barcode number, or the words on the pack, is sent to Open Food Facts and UPCitemdb."]
+}

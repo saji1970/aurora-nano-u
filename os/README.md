@@ -26,8 +26,12 @@ gradle :agent-core:run                       # http://localhost:8080
 #   or type commands in the terminal:  gradle :agent-core:run --args="--cli"
 ```
 
-The window shows the conversation on the left and what the glasses display on the right. GPS, Clock, Calendar, Textpad, Photos, Phone book, Video player and Web browser really work; their data, photos and videos are kept in `AURORA_DATA` (default `os/agent-core/build/sim-data`). Messages, calls, music and store apps are simulated.
+The window shows the conversation on the left and what the glasses display on the right. GPS, Product lookup, Chat, Clock, Calendar, Textpad, Photos, Phone book, Video player and Web browser really work; their data, photos and videos are kept in `AURORA_DATA` (default `os/agent-core/build/sim-data`). The drone, messages, calls, music and store apps are simulated.
 
+- **Drone:** a simulated drone over a made-up neighbourhood; the lens says "SIMULATED DRONE" all the time, and no aircraft is connected. Launch (asks first), fly, stop, scan the perimeter, turn the camera with your head, come home. It keeps inside a fence and comes home on a low battery. While it flies, exact phrases such as "stop the drone" skip the AI model, so they work at once. A real aircraft needs its own `DroneLink` (`agent-core/.../drone/Drone.kt`); the app and screen stay the same.
+- **Product lookup:** reads the barcode with ZXing on this computer and gets the details from [Open Food Facts](https://world.openfoodfacts.org) (food, cosmetics, pet food, other products; data under the ODbL, pictures CC BY-SA) or [UPCitemdb](https://www.upcitemdb.com) (other goods). Only the barcode number is sent. Without a barcode, "read the pack" searches for the words on it (Mac only) and says that the answer is a guess. Products seen before work without a connection. "Hold up a sample pack" tries it without a camera. Both services are free but limited to a few lookups a minute or about a hundred a day.
+- **Chat:** a live chat with a second person, who uses a web page in another window ("Open the other person's side") or on a phone on the same Wi-Fi ("Let a phone join"). That page is a separate small server behind a random code with only the chat on it. "Send what I see" sends one camera picture, after asking. Nothing is saved.
+- **Display:** "Green only" shows every app as it would look on a one-colour green display.
 - **Web browser:** with Google Chrome installed, real pages are drawn by a separate, empty, windowless Chrome whose profile is deleted when the simulator stops. Without Chrome, or with "Text", a reading view is shown. Searches use Wikipedia. Addresses on this computer or the home network are refused.
 - **Camera:** "Use this computer's camera" feeds photos, clips and "what am I looking at" (read by macOS Vision on the Mac; other systems have no description). Otherwise a drawn street is used.
 - **GPS:** a street map to drag, zoom and search, with walking and cycling directions. Name a place ("pretend I'm in Lisbon"), or press "Use my real location", which is off by default. Map pictures come from [OpenStreetMap](https://operations.osmfoundation.org/policies/tiles/), places from [Photon](https://photon.komoot.io) and routes from [FOSSGIS](https://routing.openstreetmap.de). They are free but ask for fair use, so they suit trying things out, not a product with many users; `AURORA_TILES_URL`, `AURORA_PLACES_URL` and `AURORA_ROUTES_URL` point to other servers. `AURORA_MAP=practice` brings back the offline practice town.
@@ -50,10 +54,20 @@ AURORA_LLM_URL=http://localhost:11434 AURORA_LLM_MODEL=qwen3:4b-instruct gradle 
 
 In the simulator the model handles every request while one is connected; untick "Let the AI model handle every request" under Settings to answer exact phrases without it, as the glasses do.
 
+## Show it to someone (about 4 minutes)
+
+Press "Use this computer's camera", have a packaged food product at hand, and open the other person's chat page. Then say or type:
+
+1. "launch the drone", "yes", "scan the perimeter", then "look with my head" and move the head slider, then "bring the drone home".
+2. "what product is this", holding the barcode 15 to 20 cm from the camera.
+3. "open the chat", answer the other person, then "send what I see", "yes".
+4. "pretend I'm in Lisbon", then "find a cafe near me", then "take me to" one of them.
+5. Press "Green only" to show the same screens on a one-colour display.
+
 ## Tests
 
 ```sh
-cd os && gradle :agent-core:test            # agent runtime and basic apps, 38 tests
+cd os && gradle :agent-core:test            # agent runtime and apps, 44 tests
 cd os/store && npm test                      # store, 6 tests
 make -C os/kernel/test                       # touchpad: swipe gestures (6), mouse mode + chip set-up (12)
 ```

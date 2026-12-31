@@ -1,0 +1,12 @@
+{
+  "appId": "com.aurora.chat",
+  "appName": "Chat",
+  "versionName": "0.1.0",
+  "capabilities": [
+    {"id": "com.aurora.chat.open", "title": "Open the live chat", "description": "Opens the live chat with the other person who joined it.", "examples": ["open chat", "open the chat", "show the chat", "chat", "open live chat", "show the live chat", "start a chat"]},
+    {"id": "com.aurora.chat.read", "title": "Read new chat messages", "description": "Reads out what the other person wrote in the live chat.", "examples": ["read the chat", "any new chat messages", "what do they say in the chat"]},
+    {"id": "com.aurora.chat.send", "title": "Write in the live chat", "description": "Sends words to the other person in the live chat. For text messages to a contact's phone, use Messages instead.", "params": [{"name": "text", "type": "string", "description": "what to write, in the user's words", "required": true}], "risk": "sensitive", "confirm": "Send “{text}” to the chat", "examples": ["say in the chat {text}", "write in the chat {text}", "chat {text}", "tell the chat {text}", "send to the chat {text}"]},
+    {"id": "com.aurora.chat.show_view", "title": "Send what I see to the chat", "description": "Sends one picture of what the wearer sees now to the other person in the live chat.", "permissions": ["android.permission.CAMERA"], "risk": "sensitive", "confirm": "Send a picture of what you see to the chat", "examples": ["send what i see", "show them what i see", "share my view", "send what i see to the chat", "share what i see"]}
+  ],
+  "disclosures": ["Chat messages are kept in memory only and are gone when the glasses restart."]
+}

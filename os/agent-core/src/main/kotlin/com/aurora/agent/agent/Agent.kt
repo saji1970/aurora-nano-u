@@ -226,6 +226,9 @@ class Agent(
             is Card.Action -> c.label
             is Card.Image -> c.caption
             is Card.StreetMap -> c.caption
+            is Card.Scan -> c.caption
+            is Card.Drone -> c.caption
+            is Card.TeamChat -> "Chat: " + c.lines.joinToString("; ")
             is Card.Chat -> "Messages with ${c.name}: " + c.lines.takeLast(6).joinToString("; ") { (if (it.mine) "user" else c.name) + ": " + it.text }
             is Card.Inbox -> "Conversations: " + c.rows.joinToString("; ") { "${it.name}: ${it.text}" }
             is Card.Page -> c.title + ": " + c.blocks.joinToString("; ") { it.text }
@@ -308,6 +311,10 @@ class Agent(
         is Card.Call -> c.copy(source = s)
         is Card.Page -> c.copy(source = s)
         is Card.Web -> c.copy(source = s)
+        is Card.Product -> c.copy(source = s)
+        is Card.Scan -> c.copy(source = s)
+        is Card.Drone -> c.copy(source = s)
+        is Card.TeamChat -> c.copy(source = s)
         is Card.Confirm -> c.copy(source = s)
         is Card.Action -> c.copy(source = s)
     }

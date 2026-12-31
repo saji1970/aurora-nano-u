@@ -7,6 +7,9 @@ import com.aurora.agent.agent.Memory
 import com.aurora.agent.agent.ModelRouter
 import com.aurora.agent.agent.Policy
 import com.aurora.agent.capability.CapabilityRegistry
+import com.aurora.agent.chat.TeamChat
+import com.aurora.agent.drone.DroneState
+import com.aurora.agent.drone.SimDrone
 import com.aurora.agent.llm.ChatMessage
 import com.aurora.agent.llm.GenerateOptions
 import com.aurora.agent.llm.LlmEngine
@@ -51,7 +54,8 @@ class AuroraSim(env: Map<String, String> = System.getenv(), dataDir: File = File
     val registry = CapabilityRegistry()
     val chrome = ChromeView(online = { device.online })
     private val eyes = MacEyes(File(dataDir, "tools"))
-    val apps = SimApps(dataDir = dataDir, web = { online(); PublicWeb().get(it) }, eyes = eyes, map = RealMap({ online(); RealMap.download(it) }, streets = env["AURORA_MAP"] != "practice", env = env), chrome = chrome)
+    val apps = SimApps(dataDir = dataDir, web = { online(); PublicWeb().get(it) }, eyes = eyes, map = RealMap({ online(); RealMap.download(it) }, streets = env["AURORA_MAP"] != "practice", env = env), chrome = chrome, products = { online(); com.aurora.agent.product.ProductApp.download(it) })
+    val door = ChatDoor(apps.team)
     /** "No connection" in the simulator's settings cuts the apps off from the internet. */
     private fun online() { if (!device.online) throw java.io.IOException(ChromeView.NO_INTERNET) }
     /** Slow first steps, done before the first request: building the picture reader. */
@@ -68,7 +72,7 @@ class AuroraSim(env: Map<String, String> = System.getenv(), dataDir: File = File
     val agent = Agent(registry, models, Policy(), memory, { device }, log = { line ->
         synchronized(log) { log.addLast(line); while (log.size > 200) log.removeFirst() }
         println("[agent] $line")
-    }, preferFastPath = { !modelFirst || apps.phone.now() != null })
+    }, preferFastPath = { !modelFirst || apps.phone.now() != null || apps.drone.state().flying })
 
     init {
         SystemCapabilities(registry, memory, object : SystemHooks {
@@ -137,6 +141,10 @@ private fun route(sim: AuroraSim, ex: HttpExchange) {
         path == "/api/frame" && ex.requestMethod == "POST" -> {
             val jpeg = ex.requestBody.readNBytes(8_000_001); require(jpeg.size <= 8_000_000) { "the picture is too big" }
             sim.apps.camera.see(jpeg, real = ex.requestURI.query == "real=1"); return send(ex, 200, "{}")
+        }
+        path == "/api/scan" && ex.requestMethod == "POST" -> { // only looks for a barcode; the picture is not kept
+            val jpeg = ex.requestBody.readNBytes(8_000_001); require(jpeg.size <= 8_000_000) { "the picture is too big" }
+            return send(ex, 200, """{"code":${sim.apps.product.scan(jpeg)?.let { "\"$it\"" }}}""")
         }
         path == "/api/clip" && ex.requestMethod == "POST" -> {
             val id = ex.requestURI.query.orEmpty().removePrefix("id=").toInt()
@@ -207,6 +215,13 @@ private fun route(sim: AuroraSim, ex: HttpExchange) {
             }
             send(ex, 200, """{"ok":$ok}""")
         }
+        path == "/api/drone" -> { val app = sim.apps.drone; send(ex, 200, """{"follow":${app.follow},"state":${json.encodeToString(DroneState.serializer(), app.state())}}""") }
+        path == "/api/drone/scene" -> send(ex, 200, json.encodeToString(SimDrone.Scene.serializer(), sim.apps.simDrone.scene))
+        path == "/api/chat" && ex.requestMethod == "GET" -> send(ex, 200, json.encodeToString(TeamChat.State.serializer(), sim.apps.team.state(ex.requestURI.query.orEmpty().removePrefix("after=").toIntOrNull() ?: 0, true)))
+        path == "/api/chat" && ex.requestMethod == "POST" -> { sim.apps.team.add(true, Json.parseToJsonElement(body).jsonObject["text"]!!.jsonPrimitive.content); send(ex, 200, "{}") } // typed on the lens and sent by hand
+        path == "/api/chat/door" && ex.requestMethod == "POST" -> send(ex, 200, json.encodeToString(ChatDoor.Address.serializer(), sim.door.open(Json.parseToJsonElement(body).jsonObject["network"]!!.jsonPrimitive.boolean)))
+        path.startsWith("/chat/picture/") -> { val p = sim.apps.team.picture(path.substringAfterLast('/').toIntOrNull() ?: 0); if (p == null) send(ex, 404, "{}") else sendImage(ex, "image/jpeg", p) }
+        path.startsWith("/product/") -> { val p = sim.apps.product.picture(path.removePrefix("/product/")); if (p == null) send(ex, 404, "{}") else sendImage(ex, p.first, p.second) }
         path == "/api/live" -> send(ex, 200, json.encodeToString(Live.serializer(), sim.apps.live()))
         path == "/map.svg" -> sendImage(ex, "image/svg+xml", sim.apps.gps.svg().toByteArray())
         path.startsWith("/photo/") -> {

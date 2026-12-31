@@ -96,13 +96,32 @@
   .call i { width:76px; height:76px; border-radius:50%; background:#12495a; color:#fff; display:grid; place-items:center; font-style:normal; font-size:32px; font-weight:600; } .call.ring i { animation:ringing 1s infinite; } @keyframes ringing { 50% { box-shadow:0 0 0 14px #5ee0ff33; } }
   .call b { font-size:24px; color:#fff; margin-top:6px; } .call span { color:var(--dim); font-variant-numeric:tabular-nums; } .call small { color:var(--dim); font-size:12px; margin-top:8px; } .call .row { gap:14px; } .call .row button { border-radius:22px; padding:8px 20px; color:#fff; } .call .up { background:#137a43; border-color:#2a8a5b; } .call .down { background:#c5221f; border-color:#e25f5c; }
   .toast { position:absolute; z-index:5; left:26px; right:26px; top:38px; display:flex; gap:10px; align-items:center; padding:9px 14px; border-radius:16px; background:#16212cf5; border:1.5px solid var(--accent); box-shadow:0 6px 20px #000a; } .toast p { flex:1; min-width:0; margin:0; font-size:15px; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; } .toast b { display:block; font-size:13px; color:var(--accent); } .toast button { font-size:13px; padding:4px 11px; border-radius:16px; }
+  /* Product details */
+  .display.detail .you { display:none; } .display.detail .reply { font-size:14px; min-height:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .product { display:grid; grid-template-columns:auto 1fr; gap:0 14px; } .product .pic { width:104px; height:132px; object-fit:contain; border-radius:8px; background:#fff; } .product .who { min-width:0; } .product h3 { font-size:20px; color:#fff; line-height:1.2; margin:0; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  .product.bare { grid-template-columns:1fr; } .product .brand { color:var(--accent); font-size:15px; } .product .big { margin-top:6px; font-size:17px; color:#fff; font-weight:600; } .product .guess { border:1.5px dashed currentColor; border-radius:8px; padding:4px 9px; margin-top:6px; font-size:14px; }
+  .product dl { grid-column:1/-1; display:grid; grid-template-columns:1fr 1fr; gap:3px 18px; margin:9px 0 0; } .product dl div { display:flex; justify-content:space-between; gap:8px; border-bottom:1px solid #9fd8ff33; padding:3px 0; font-size:14px; } .product dl div.wide { grid-column:1/-1; } .product dt { color:var(--dim); flex-shrink:0; } .product dd { margin:0; text-align:right; }
+  .product .about { grid-column:1/-1; font-size:13px; margin-top:8px; color:var(--ink); } .product .src { grid-column:1/-1; text-transform:none; letter-spacing:0; font-size:12px; }
+  .scan { text-align:center; } .scan canvas { display:block; width:auto; height:min(230px, 19vw); aspect-ratio:4/3; margin:0 auto 8px; border-radius:10px; border:1.5px solid var(--accent); }
+  /* The drone's picture fills the lens */
+  .drone { position:relative; background:#000; } .drone canvas { flex:1; min-height:0; width:100%; background:#000; outline:none; } .drone canvas:focus-visible { box-shadow:inset 0 0 0 2px var(--accent); }
+  .drone .tag { position:absolute; left:10px; top:8px; border:1.5px solid var(--warn); color:var(--warn); background:#000c; border-radius:7px; font-size:12px; font-weight:700; letter-spacing:.05em; padding:2px 8px; }
+  .drone .nums { position:absolute; right:10px; top:8px; font-size:14px; font-weight:600; background:#000c; border-radius:7px; padding:2px 9px; font-variant-numeric:tabular-nums; }
+  .drone .found { position:absolute; left:10px; top:38px; font-size:14px; background:#000c; border-radius:7px; padding:2px 9px; } .drone .found:empty { display:none; }
+  .drone .fly { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; padding:6px 26px 9px; background:#0b1117; } .drone .fly button { font-size:14px; padding:5px 11px; border-radius:16px; } .drone .fly .halt { border-color:#fff; color:#fff; font-weight:700; } .drone .fly [aria-pressed=true] { background:#12495a; border-color:var(--accent); }
+  .bub img { display:block; width:100%; max-width:220px; border-radius:10px; margin-bottom:3px; }
+  .hw a { color:var(--accent); }
+  /* A display with one colour: everything becomes brightness of green, and light areas turn dark so they don't block the view. */
+  .display.green > * { filter:url(#greenlight); } .display.green #streetmap > div, .display.green .web:not(.map):not(.drone) canvas { filter:invert(1) brightness(2.2); }
+  .display.green .map, .display.green .web { background:#000; } .display.green .map button, .display.green .map .sheet, .display.green .map form input, .display.green .map .turn, .display.green .map .by { background:#0a0f14; color:#fff; border:1px solid #fff8; } .display.green .map .sheet { border-width:1px 0 0; } .display.green .map .sheet small, .display.green .map .found small { color:#ccc; } .display.green .map .found button { border:0; } .display.green .map .by { border:0; color:#bbb; }
+  .display.green .map button.main, .display.green button.yes { background:#fff; color:#000; } .display.green .bub.mine { background:#ddd; color:#000; } .display.green { --dim:#b4c2cf; }
   .notice { color:var(--warn); font-size:14px; margin:10px 0 0; } .notice:empty { display:none; }
   .row { display:flex; gap:10px; margin-top:8px; }
   button { font:inherit; color:var(--ink); background:#1b2633; border:1px solid #2f4256; border-radius:9px; padding:7px 13px; cursor:pointer; }
   button:hover { border-color:var(--accent); }
   button.yes { background:#12452f; border-color:#2a8a5b; } button.no { background:#3a1c1c; border-color:#7a3a3a; }
   .action h3 { margin:0; }
-  .tiles { display:grid; grid-template-columns:repeat(4, 1fr); gap:9px; }
+  .tiles { display:grid; grid-template-columns:repeat(5, 1fr); gap:9px; }
   .app { display:flex; flex-direction:column; align-items:center; gap:4px; background:#00000088; border:1.5px solid #9fd8ff55; border-radius:14px; padding:9px 4px; font-size:14px; overflow-wrap:anywhere; }
   .app span { font-size:26px; line-height:1.2; }
   .action { cursor:pointer; } .action:hover { border-color:var(--accent); }
@@ -123,6 +142,7 @@
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="greenlight" color-interpolation-filters="sRGB"><feColorMatrix values=".03 .07 .01 0 0  .33 .72 .12 0 0  .07 .15 .03 0 0  0 0 0 1 0"/></filter></svg>
 <header><h1>Aurora OS</h1><span>glasses simulator</span></header>
 <main>
   <div>
@@ -177,13 +197,17 @@
       <div class="line"><span>Phone</span><button type="button" id="getText">Get a practice message</button><button type="button" id="getCall">Get a practice call</button></div>
       <div class="line"><span>Head</span><input type="range" id="turn" min="-180" max="180" value="0" aria-label="Turn your head"><button type="button" id="nod">Nod (yes)</button><button type="button" id="shake">Shake (no)</button></div>
       <div class="line"><span>Real life</span><button type="button" id="cam" aria-pressed="false">Use this computer's camera</button><button type="button" id="loc" aria-pressed="false">Use my real location</button></div>
+      <div class="line"><span>In hand</span><button type="button" id="pack" aria-pressed="false">Hold up a sample pack</button></div>
+      <div class="line"><span>Chat</span><button type="button" id="join">Open the other person's side</button><button type="button" id="joinPhone">Let a phone join</button></div>
+      <p id="joinNote"></p>
+      <div class="line"><span>Display</span><button type="button" id="colour" aria-pressed="true">Full colour</button><button type="button" id="green" aria-pressed="false">Green only</button></div>
       <p id="realNote"></p>
     </div>
   </div>
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
-const SUGGEST = ["show all apps", "open GPS", "show Lisbon on the map", "pretend I'm in Lisbon", "find a cafe near me", "set a timer for 5 minutes", "what time is it in Tokyo", "what's on my calendar",
+const SUGGEST = ["show all apps", "open the drone", "launch the drone", "scan the perimeter", "bring the drone home", "what product is this", "open the chat", "send what I see", "open GPS", "show Lisbon on the map", "pretend I'm in Lisbon", "find a cafe near me", "set a timer for 5 minutes", "what time is it in Tokyo", "what's on my calendar",
   "add dentist to my calendar tomorrow at 3 pm", "show my notes", "take a note call the plumber", "show my photos", "take a photo", "open phone book", "call Priya", "show my recent calls", "open messages", "text Sam I'm on my way", "play a video", "pause the video", "search the web for solar eclipse", "open website bbc.com"];
 let state = null;
 
@@ -204,6 +228,11 @@ function renderCard(c) {
     case "web": return `<div class="card web"><div class="bar"><button type="button" data-web="back" aria-label="Previous page">‹</button><b>${esc(c.site)}</b><button type="button" class="action" data-utter="show it as text">Text</button></div><canvas id="webpage" tabindex="0" aria-label="${esc(c.title)}"></canvas></div>`;
     case "map": return `<div class="card web map"><div id="streetmap" tabindex="0" role="application" aria-label="Map"></div></div>`;
     case "chat": return `<div class="card sms" data-chat="${esc(c.name)}"><div class="top"><button type="button" data-sms="list" aria-label="All conversations">‹</button><b>${esc(c.name)}</b><small>${c.name === c.number ? "" : esc(c.number)}</small></div><div class="chatlog">${c.lines.map(l => bub(l.text, l.time, l.mine)).join("") || `<small class="note">No messages yet</small>`}</div><form data-reply="${esc(c.name === c.number ? c.number : c.name)}"><input placeholder="Write to ${esc(c.name)}" aria-label="Write a message" autocomplete="off" maxlength="1000"><button>Send</button></form>${c.note ? `<div class="note">${esc(c.note)}</div>` : ""}</div>`;
+    case "product": return `<div class="card product${c.picture ? "" : " bare"}" tabindex="0">${/^\/product\/\d+\.img$/.test(c.picture || "") ? `<img class="pic" src="${esc(c.picture)}" alt="">` : ""}<div class="who"><h3>${esc(c.name)}</h3><div class="brand">${esc(c.brand)}</div>${c.note ? `<div class="guess">${esc(c.note)}</div>` : ""}${c.facts[0] ? `<div class="big">${esc(c.facts[0].label)}: ${esc(c.facts[0].value)}</div>` : ""}</div>` +
+        `<dl>${c.facts.slice(1).map(f => `<div class="${f.label.length + f.value.length > 32 ? "wide" : ""}"><dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd></div>`).join("")}</dl>${c.about ? `<p class="about">${esc(c.about)}</p>` : ""}<div class="src">Barcode ${esc(c.code)} · from ${esc(c.from)}</div></div>`;
+    case "scan": return `<div class="card scan" data-scan><canvas width="640" height="480"></canvas><p>${esc(c.caption)}…</p></div>`;
+    case "drone": return `<div class="card web drone" data-sim="${c.simulated ? 1 : 0}"><canvas id="droneview" tabindex="0" aria-label="The drone's picture"></canvas>${c.simulated ? `<div class="tag">SIMULATED DRONE</div>` : ""}<div class="nums"></div><div class="found"></div><div class="fly"></div></div>`;
+    case "team": return `<div class="card sms" id="team"><div class="top"><b>Chat</b><small></small><button type="button" class="action" data-utter="send what I see">Send what I see</button></div><div class="chatlog"></div><form data-team><input placeholder="Write a message" aria-label="Write a message" autocomplete="off" maxlength="1000"><button>Send</button></form><div class="note"></div></div>`;
     case "call": return ""; // drawn over the whole lens while it lasts
     case "inbox": return `<div class="card sms"><div class="top"><b>Messages</b></div><div class="rows">${c.rows.map(r => `<button type="button" data-person="${esc(r.name)}" class="${r.unread ? "new" : ""}"><i>${esc([...r.name][0].toUpperCase())}</i><b>${esc(r.name)}</b><time>${esc(r.time)}</time><span>${esc(r.text)}</span>${r.unread ? `<em>${+r.unread}</em>` : ""}</button>`).join("")}</div>${c.note ? `<div class="note">${esc(c.note)}</div>` : ""}</div>`;
     case "page": return `<div class="card page" tabindex="0"><div class="site"><span>${esc(c.site)}</span><span>${c.parts > 1 ? `${+c.part} of ${+c.parts}` : ""}</span></div><h3>${esc(c.title)}</h3>` +
@@ -226,13 +255,13 @@ function bubble(text, me, note) {
   if (note) { const n = document.createElement("small"); n.textContent = note; d.append(n); }
   $("chat").append(d); $("chat").scrollTop = $("chat").scrollHeight; return d;
 }
-const ICON = { Camera: "📷", Messages: "💬", Music: "🎵", GPS: "🧭", Clock: "⏰", Calendar: "📅", Textpad: "📝", Photos: "🖼️", "Phone book": "📇", "Video player": "🎬", "Web browser": "🌐" };
+const ICON = { Camera: "📷", Messages: "💬", Music: "🎵", GPS: "🧭", Clock: "⏰", Calendar: "📅", Textpad: "📝", Photos: "🖼️", "Phone book": "📇", "Video player": "🎬", "Web browser": "🌐", Drone: "🛸", "Product lookup": "🏷️", Chat: "👥" };
 const isApp = (c) => c.type === "action" && c.source === "Apps";
 function renderCards(cards) {
   const apps = cards.filter(isApp);
   const tiles = apps.map(c => `<button type="button" class="action app" data-utter="${esc(c.utterance || "")}"><span>${ICON[c.label] || "🧩"}</span>${esc(c.label)}</button>`).join("");
   // Below a web page, small buttons leave the room to the text.
-  const web = cards.some(c => c.type === "page" || c.type === "web" || c.type === "map"), small = web ? cards.filter(c => c.type === "action" && !isApp(c)) : [];
+  const web = cards.some(c => c.type === "product" || c.type === "page" || c.type === "web" || c.type === "map"), small = web ? cards.filter(c => c.type === "action" && !isApp(c)) : [];
   const pills = small.map(c => `<button type="button" class="action" data-utter="${esc(c.utterance || "")}">${esc(c.label)}</button>`).join("");
   return (tiles && `<div class="tiles">${tiles}</div>`) + cards.filter(c => !isApp(c) && !small.includes(c)).map(renderCard).join("") + (pills && `<div class="pills">${pills}</div>`);
 }
@@ -240,7 +269,7 @@ function renderCards(cards) {
 let shownPage = null, watchingPage = null;
 const toPage = (o) => post("/api/web/input", o).catch(() => ({}));
 function pageView() {
-  const c = $("webpage"); $("display").classList.toggle("browsing", !!(c || $("streetmap") || $("cards").querySelector(".sms"))); if (c === shownPage) return; shownPage = c;
+  const c = $("webpage"); $("display").classList.toggle("browsing", !!(c || $("streetmap") || $("droneview") || $("cards").querySelector(".sms"))); if (c === shownPage) return; shownPage = c;
   watchingPage?.abort(); watchingPage = null; if (!c) return; // an unfinished request would keep its connection
   const mine = watchingPage = new AbortController();
   const g = c.getContext("2d"), box = () => c.getBoundingClientRect(); let queue = Promise.resolve();
@@ -258,7 +287,7 @@ function pageView() {
     if (r.status === 200) { n = +r.headers.get("X-Number"); const p = await createImageBitmap(await r.blob()); if (c.width !== p.width || c.height !== p.height) { c.width = p.width; c.height = p.height; } g.drawImage(p, 0, 0); p.close(); } else if (r.status !== 204) throw 0;
   } catch { if (!mine.signal.aborted) await new Promise(ok => setTimeout(ok, 1000)); } } })();
 }
-new MutationObserver(() => { pageView(); mapView(); const l = $("cards").querySelector(".chatlog"); if (l) l.scrollTop = l.scrollHeight; }).observe($("cards"), { childList: true });
+new MutationObserver(() => { $("display").classList.toggle("detail", !!$("cards").querySelector(".product")); pageView(); mapView(); droneView(); teamView(); scanView(); const l = $("cards").querySelector(".chatlog"); if (l) l.scrollTop = l.scrollHeight; }).observe($("cards"), { childList: true });
 // ---- the street map: OpenStreetMap's pictures, drawn here so it can be dragged and zoomed ----
 let look = { lat: 25, lon: 10, z: 2 }; try { look = JSON.parse(localStorage.mapLook) || look; } catch { /* first time */ } // stays in this browser
 let maps = { view: 0, route: 0, pins: [] }, mapLine = [], fitted = 0, follow = false, shownMap = null, drawMap = () => {};
@@ -343,6 +372,98 @@ function mapView() {
   };
   new ResizeObserver(() => drawMap()).observe(e); sheet(); drawMap(); mapNews();
 }
+// ---- the drone: its picture is drawn here from what it reports, so the same screen works for any aircraft ----
+let bird = null, birdScene = null, flown = null, shownBird = null; // bird: the last report; flown: where it is drawn, moving smoothly between reports
+const TILT = 22 * Math.PI / 180, near = (a, b, k) => a + (b - a) * k, turnTo = (a, b, k) => a + (((b - a + 540) % 360) - 180) * k;
+const flyIt = async (what, args = {}) => { const t = await post("/api/direct", { capability: "com.aurora.drone." + what, args }); $("reply").textContent = t.reply || "Something went wrong."; return birdNews(); };
+async function birdNews() { try { const r = await (await fetch("/api/drone")).json(); bird = { ...r.state, follow: r.follow }; birdPanel(); } catch { /* try again */ } }
+function birdPanel() {
+  const card = $("droneview")?.parentElement; if (!card) return; const b = bird, up = b.mode !== "ground", bar = card.querySelector(".fly"), key = up + "|" + b.follow;
+  card.querySelector(".nums").textContent = `${b.mode === "patrol" ? `scan ${b.patrol}%` : b.mode} · ${Math.round(b.z)} m up · ${Math.round(b.speed * 3.6)} km/h · 🔋 ${b.battery}%`;
+  const n = (k) => b.found.filter(f => f.kind === k).length; card.querySelector(".found").textContent = up ? `Found: people ${n("Person")} · vehicles ${n("Vehicle")}` : "";
+  if (bar.dataset.key === key) return; bar.dataset.key = key;
+  const k = (what, label, args, name, cls) => `<button type="button" class="${cls || ""}" data-fly="${what}" data-args='${JSON.stringify(args || {})}' aria-label="${name || label}">${label}</button>`;
+  bar.innerHTML = !up ? k("take_off", "Launch", null, "Launch the drone") : k("stop", "Stop", null, "Stop in the air", "halt") + k("turn", "↺", { direction: "left", degrees: 30 }, "Turn left") + k("move", "Forward", { direction: "forward" }) + k("move", "Back", { direction: "back" }) + k("turn", "↻", { direction: "right", degrees: 30 }, "Turn right")
+    + k("move", "Up", { direction: "up" }) + k("move", "Down", { direction: "down" }) + k("patrol", "Perimeter", null, "Scan the perimeter") + k("look", "My head", { on: !b.follow }, "Look with my head").replace("<button", `<button aria-pressed="${b.follow}"`) + k("home", "Home", null, "Bring the drone home");
+}
+function droneView() {
+  const c = $("droneview"); if (c === shownBird) return; shownBird = c; if (!c) return; const g = c.getContext("2d");
+  if (!birdScene) fetch("/api/drone/scene").then(r => r.json()).then(s => birdScene = s).catch(() => {});
+  (async () => { while (c === shownBird && c.isConnected) { await birdNews(); await new Promise(ok => setTimeout(ok, 200)); } })();
+  let then = performance.now();
+  const frame = (t) => { if (c !== shownBird || !c.isConnected) return; const k = 1 - Math.exp(-(t - then) / 160); then = t; if (bird) {
+      flown = flown ? { x: near(flown.x, bird.x, k), y: near(flown.y, bird.y, k), z: near(flown.z, bird.z, k), h: turnTo(flown.h, bird.heading, k) } : { x: bird.x, y: bird.y, z: bird.z, h: bird.heading };
+      const r = devicePixelRatio || 1, w = Math.round(c.clientWidth * r), h = Math.round(c.clientHeight * r); if (w > 50 && h > 50) { if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } paintBird(g, w, h, r); } }
+    requestAnimationFrame(frame); };
+  requestAnimationFrame(frame);
+}
+function paintBird(g, W, H, r) {
+  const h = flown.h * Math.PI / 180, sh = Math.sin(h), ch = Math.cos(h), st = Math.sin(TILT), ct = Math.cos(TILT), cx = flown.x, cy = flown.y, cz = Math.max(1.6, flown.z), F = W / 2 / Math.tan(32 * Math.PI / 180);
+  const cam = (x, y, z) => { x -= cx; y -= cy; z -= cz; const f = x * sh + y * ch; return [x * ch - y * sh, f * st + z * ct, f * ct - z * st]; }; // right, up, ahead
+  const flat = (p) => [W / 2 + p[0] / p[2] * F, H / 2 - p[1] / p[2] * F], NEAR = .5;
+  const shape = (pts, fill, line, open) => { // cuts off what is behind the camera, then draws
+    const q = [], n = pts.length; for (let i = 0; i < (open ? n - 1 : n); i++) { const a = pts[i], b = pts[(i + 1) % n]; if (a[2] >= NEAR) q.push(a); if ((a[2] < NEAR) !== (b[2] < NEAR)) { const k = (NEAR - a[2]) / (b[2] - a[2]); q.push(a.map((v, j) => v + (b[j] - v) * k)); } if (open && i === n - 2 && b[2] >= NEAR) q.push(b); }
+    if (q.length < 2) return; g.beginPath(); q.map(flat).forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); if (!open) g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (line) { g.strokeStyle = line; g.stroke(); } };
+  g.lineWidth = r; g.fillStyle = "#04090d"; g.fillRect(0, 0, W, H); const sky = H / 2 - Math.tan(TILT) * F; if (sky > 0) { g.fillStyle = "#0b1a26"; g.fillRect(0, 0, W, sky); g.strokeStyle = "#8fb6cc"; g.beginPath(); g.moveTo(0, sky); g.lineTo(W, sky); g.stroke(); }
+  for (let i = -200; i <= 200; i += 20) { shape([cam(i, -200, 0), cam(i, 200, 0)], null, "#17303f", true); shape([cam(-200, i, 0), cam(200, i, 0)], null, "#17303f", true); }
+  for (const s of [-60, 60]) { shape([cam(s - 5, -200, 0), cam(s + 5, -200, 0), cam(s + 5, 200, 0), cam(s - 5, 200, 0)], "#1c2a34", "#48616f"); shape([cam(-200, s - 5, 0), cam(-200, s + 5, 0), cam(200, s + 5, 0), cam(200, s - 5, 0)], "#1c2a34", "#48616f"); }
+  if (bird.route.length) { g.lineWidth = 2.5 * r; g.setLineDash([9 * r, 7 * r]); shape(bird.route.map(p => cam(p.x, p.y, 0)), null, "#5ee0ff", true); g.setLineDash([]); g.lineWidth = r; }
+  shape([...Array(16)].map((_, i) => cam(3 * Math.cos(i * Math.PI / 8), 3 * Math.sin(i * Math.PI / 8), 0)), "#12495a", "#5ee0ff");
+  const box = (b, side, lit, top, edge) => { const x0 = b.x - b.w / 2, x1 = b.x + b.w / 2, y0 = b.y - b.d / 2, y1 = b.y + b.d / 2, wall = (a, c, d, e, fill) => shape([cam(a, c, 0), cam(d, e, 0), cam(d, e, b.h), cam(a, c, b.h)], fill, edge);
+    if (cy > y1) wall(x0, y1, x1, y1, side); if (cy < y0) wall(x0, y0, x1, y0, side); if (cx > x1) wall(x1, y0, x1, y1, lit); if (cx < x0) wall(x0, y0, x0, y1, lit); if (cz > b.h) shape([cam(x0, y0, b.h), cam(x1, y0, b.h), cam(x1, y1, b.h), cam(x0, y1, b.h)], top, edge); };
+  const things = [...(birdScene?.blocks || []).map(b => [b, 0]), ...(birdScene?.trees || []).map(b => [b, 1]), ...bird.seen.map(s => [{ x: s.x, y: s.y, w: s.kind === "Person" ? .8 : 2.2, d: s.kind === "Person" ? .8 : 4.2, h: s.kind === "Person" ? 1.8 : 1.5 }, 2])];
+  things.sort((a, b) => Math.hypot(b[0].x - cx, b[0].y - cy) - Math.hypot(a[0].x - cx, a[0].y - cy));
+  for (const [b, kind] of things) kind === 0 ? box(b, "#22313c", "#2c3f4c", "#3b5363", "#8fb6cc") : kind === 1 ? box(b, "#12301f", "#173c27", "#1f5134", "#4f9c70") : box(b, "#fff", "#fff", "#fff", "#fff");
+  g.font = `600 ${13 * r}px system-ui, sans-serif`; g.textBaseline = "alphabetic"; g.textAlign = "left"; g.lineWidth = 2 * r;
+  for (const s of bird.seen) { const a = cam(s.x, s.y, 0), b = cam(s.x, s.y, 2); if (a[2] < 2) continue; const [x, y1] = flat(a), y0 = flat(b)[1], tall = Math.max(16 * r, y1 - y0 + 8 * r), wide = Math.max(14 * r, tall * (s.kind === "Person" ? .7 : 1.9)), m = (y0 + y1) / 2;
+    g.strokeStyle = g.fillStyle = "#ffe08a"; g.strokeRect(x - wide / 2, m - tall / 2, wide, tall); g.fillText(`${s.kind} ${s.metres} m`, x - wide / 2, m - tall / 2 - 5 * r); }
+  // Small map, north up.
+  const R = 52 * r, mx0 = W - R - 10 * r, my0 = H - R - 10 * r, k = R / 108, at = (p) => [mx0 + p.x * k, my0 - p.y * k]; g.lineWidth = r; g.fillStyle = "#000c"; g.fillRect(mx0 - R, my0 - R, 2 * R, 2 * R); g.strokeStyle = "#8fb6cc"; g.strokeRect(mx0 - R, my0 - R, 2 * R, 2 * R);
+  g.fillStyle = "#2c3f4c"; for (const b of birdScene?.blocks || []) { const [x, y] = at(b); g.fillRect(x - b.w * k / 2, y - b.d * k / 2, b.w * k, b.d * k); }
+  if (bird.route.length) { g.strokeStyle = "#5ee0ff"; g.beginPath(); bird.route.forEach((p, i) => g[i ? "lineTo" : "moveTo"](...at(p))); g.stroke(); }
+  g.strokeStyle = "#fff"; g.beginPath(); g.arc(...at({ x: 0, y: 0 }), 4 * r, 0, 7); g.stroke();
+  g.fillStyle = "#ffe08a"; for (const f of bird.found) { const [x, y] = at(f); f.kind === "Person" ? (g.beginPath(), g.arc(x, y, 3 * r, 0, 7), g.fill()) : g.fillRect(x - 3 * r, y - 3 * r, 6 * r, 6 * r); }
+  g.save(); g.translate(...at(flown)); g.rotate(h); g.fillStyle = "#5ee0ff33"; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 34 * r, -Math.PI / 2 - .56, -Math.PI / 2 + .56); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.moveTo(0, -7 * r); g.lineTo(5 * r, 6 * r); g.lineTo(-5 * r, 6 * r); g.fill(); g.restore();
+}
+$("cards").addEventListener("click", (e) => { const b = e.target.closest("[data-fly]"); if (!b) return; if (b.dataset.fly === "take_off") run("launch the drone", "/api/direct", { capability: "com.aurora.drone.take_off", args: {} }); else flyIt(b.dataset.fly, JSON.parse(b.dataset.args)); });
+// ---- the live chat ----
+let shownTeam = null;
+function teamView() {
+  const e = $("team"); if (e === shownTeam) return; shownTeam = e; if (!e) return; const log = e.querySelector(".chatlog"); log.innerHTML = ""; let last = 0;
+  e.look = async () => { try { const s = await (await fetch("/api/chat?after=" + last)).json(); if (e !== shownTeam) return;
+    e.querySelector("small").textContent = s.here ? "● they are here" : "○ nobody has joined yet"; e.querySelector(".note").textContent = s.here ? "" : "Use “Open the other person's side” below the glasses.";
+    for (const l of s.lines) if (l.id > last) { last = l.id; const at = new Date(l.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); log.insertAdjacentHTML("beforeend", l.picture ? bub(l.text, at, l.mine).replace(">", `><img src="/chat/picture/${+l.id}" alt="">`) : bub(l.text, at, l.mine)); log.scrollTop = log.scrollHeight; log.lastElementChild.querySelector("img")?.addEventListener("load", () => log.scrollTop = log.scrollHeight); }
+  } catch { /* try again */ } };
+  (async () => { while (e === shownTeam && e.isConnected) { await e.look(); await new Promise(ok => setTimeout(ok, 700)); } })();
+}
+$("cards").addEventListener("submit", async (e) => { const f = e.target.closest("[data-team]"); if (!f) return; e.preventDefault(); const i = f.querySelector("input"), text = i.value.trim(); if (!text) return; i.value = ""; const r = await post("/api/chat", { text }).catch(() => ({ error: 1 })); if (r.error) { i.value = text; $("reply").textContent = "The message wasn't sent. Try again."; } else $("team")?.look(); });
+async function door(network) {
+  const a = await post("/api/chat/door", { network }), n = $("joinNote"); n.textContent = "";
+  if (!a.url) { n.textContent = "This computer isn't on a local network, so a phone can't join."; return; }
+  const l = document.createElement("a"); l.href = a.url; l.target = "_blank"; l.rel = "noreferrer"; l.textContent = a.url; n.append(network ? "On a phone on the same Wi-Fi, open " : "The other person's side: ", l); if (!network) l.click();
+}
+$("join").onclick = () => door(false);
+$("joinPhone").onclick = () => { if (confirm("Let a phone join the chat?\n\nWhile this simulator runs, anyone on your Wi-Fi who has the address with its secret code can read the chat and write in it. They can't reach the camera, your location or the other apps.")) door(true); };
+// ---- looking for a barcode: pictures go to the simulator on this computer until one can be read ----
+let shownScan = null;
+function scanView() {
+  const e = $("cards").querySelector("[data-scan]"); if (e === shownScan) return; shownScan = e; if (!e) return;
+  const g = e.querySelector("canvas").getContext("2d"), alive = () => e === shownScan && e.isConnected, until = Date.now() + 25000; $("led").classList.add("on");
+  const see = () => { if (!alive()) return; drawView(); g.drawImage(world, 0, 0, 640, 480); g.strokeStyle = "#fff"; g.lineWidth = 4; g.strokeRect(120, 130, 400, 220); setTimeout(see, 60); }; see();
+  (async () => {
+    while (alive() && Date.now() < until) {
+      if (!busy) try { const b = await new Promise(ok => world.toBlob(ok, "image/jpeg", .9)), r = await (await fetch("/api/scan", { method: "POST", body: b })).json();
+        if (r.code && alive() && !busy) { $("led").classList.remove("on"); beepOnce(); return run(`barcode ${r.code}`, "/api/direct", { capability: "com.aurora.product.lookup", args: { code: r.code } }); } } catch { /* the next picture may work */ }
+      await new Promise(ok => setTimeout(ok, 250));
+    }
+    if (!clip) $("led").classList.remove("on"); if (!alive() || busy) return;
+    $("reply").textContent = "I couldn't find a barcode."; $("cards").innerHTML = renderCards([{ type: "action", label: "Try again", utterance: "what product is this" }, { type: "action", label: "Read the words on the pack", utterance: "read the pack" }]);
+  })();
+}
+function beepOnce() { try { tone ??= new AudioContext(); const o = tone.createOscillator(), g = tone.createGain(); o.frequency.value = 1200; g.gain.value = .05 * volume; o.connect(g).connect(tone.destination); o.start(); o.stop(tone.currentTime + .09); } catch { /* no sound */ } }
+// ---- one colour or all: some small displays only have green light ----
+function display(green) { $("display").classList.toggle("green", green); $("green").setAttribute("aria-pressed", green); $("colour").setAttribute("aria-pressed", !green); try { localStorage.greenOnly = green ? 1 : ""; } catch { /* private window */ } }
+$("green").onclick = () => display(true); $("colour").onclick = () => display(false); try { display(!!localStorage.greenOnly); } catch { /* private window */ }
 // ---- messages: pressing and typing go straight to the app, which still asks before anything is sent ----
 const sms = (what, args, said) => { hush(); return run(said, "/api/direct", { capability: "com.aurora.messages." + what, args }); };
 const openChat = (name) => sms("read", { name }, `open messages with ${name}`);
@@ -369,6 +490,11 @@ function liveCall(c) {
   if (c.state !== "active") beep();
 }
 $("call").onclick = (e) => { const b = e.target.closest("[data-call]"); if (b) { b.disabled = true; phoneDo(b.dataset.call); } };
+function teamArrived(text) {
+  hush(); bubble(`Chat: ${text}`, false, "alert"); say(`New chat message: ${text}`); $("display").classList.remove("dim");
+  const t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.innerHTML = `<p><b>👥 Chat</b>${esc(text)}</p><button type="button">Open</button><button type="button" aria-label="Close">✕</button>`;
+  const [show, close] = t.querySelectorAll("button"); show.onclick = () => { if (!busy) { hush(); run("open the chat", "/api/direct", { capability: "com.aurora.chat.open", args: {} }); } }; close.onclick = hush; $("display").append(t); hushing = setTimeout(hush, 12000);
+}
 let hushing = 0; function hush() { clearTimeout(hushing); $("display").querySelector(".toast")?.remove(); }
 function arrived(m) {
   hush(); bubble(`New message from ${m.name}: ${m.text}`, false, "alert"); say(`${m.name} says: ${m.text}`); $("display").classList.remove("dim");
@@ -437,6 +563,7 @@ const STREET = [ // degrees from north, width in degrees, height, colour, sign
 function drawView() {
   const g = paint2d, W = world.width, H = world.height;
   if (camera && eye.videoWidth) { const k = Math.max(W / eye.videoWidth, H / eye.videoHeight), w = eye.videoWidth * k, h = eye.videoHeight * k; g.drawImage(eye, (W - w) / 2, (H - h) / 2, w, h); return; }
+  g.textBaseline = "middle";
   const sky = g.createLinearGradient(0, 0, 0, 560); sky.addColorStop(0, "#3d5666"); sky.addColorStop(1, "#6d8289"); g.fillStyle = sky; g.fillRect(0, 0, W, 560);
   g.fillStyle = "#33383a"; g.fillRect(0, 560, W, H - 560); g.fillStyle = "#4a5052"; g.fillRect(0, 560, W, 46);
   const deg = W / 60; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "600 24px sans-serif";
@@ -446,13 +573,22 @@ function drawView() {
     g.fillStyle = "#ffe9a822"; for (let r = 0; r < h / 90 - 2; r++) for (let c = 0; c < 3; c++) g.fillRect(x - w * deg / 2 + (c + .5) * w * deg / 3 - 20, 620 - h + r * 90, 40, 52);
     if (sign) { const sw = g.measureText(sign).width + 40; g.fillStyle = "#1d5a3a"; g.fillRect(x - sw / 2, 470, sw, 48); g.fillStyle = "#eafff2"; g.fillText(sign, x, 495); }
   }
+  if (sample) samplePack(g);
 }
+let sample = false;
+function samplePack(g) { // a plain pack with a real product's barcode, for trying the lookup without a camera
+  g.fillStyle = "#c9a77a"; g.fillRect(400, 250, 480, 560); g.fillStyle = "#e6d3b3"; g.fillRect(424, 274, 432, 512); g.fillStyle = "#3a2a18"; g.textAlign = "center"; g.font = "700 44px sans-serif"; g.fillText("SAMPLE PACK", 640, 350); g.font = "500 24px sans-serif"; g.fillText("for trying product lookup", 640, 398);
+  const code = "3017620422003", L = "0001101 0011001 0010011 0111101 0100011 0110001 0101111 0111011 0110111 0001011".split(" "), flip = (s) => [...s].map(b => 1 - b).join(""), G = L.map(s => [...flip(s)].reverse().join("")), mix = "LLLLLL LLGLGG LLGGLG LLGGGL LGLLGG LGGLLG LGGGLL LGLGLG LGLGGL LGGLGL".split(" ")[+code[0]];
+  const bars = "101" + [...code.slice(1, 7)].map((d, i) => (mix[i] === "L" ? L : G)[+d]).join("") + "01010" + [...code.slice(7)].map(d => flip(L[+d])).join("") + "101";
+  g.fillStyle = "#fff"; g.fillRect(465, 470, 350, 230); g.fillStyle = "#000"; [...bars].forEach((b, i) => { if (b === "1") g.fillRect(498 + i * 3, 490, 3, 160); }); g.font = "600 26px monospace"; g.fillText(code, 640, 676);
+}
+$("pack").onclick = () => { sample = !sample; $("pack").setAttribute("aria-pressed", sample); $("realNote").textContent = sample && camera ? "Turn off this computer's camera to see the sample pack." : ""; drawView(); };
 function tick() { clearInterval(ticking); ticking = camera || clip ? setInterval(drawView, 40) : 0; drawView(); }
 async function sendView() { // stays on this computer, in memory, unless a photo is taken
   try { drawView(); const b = await new Promise(ok => world.toBlob(ok, "image/jpeg", .88)); if (b) await fetch("/api/frame?real=" + (camera ? 1 : 0), { method: "POST", body: b }); } catch { /* the request still works without a picture */ }
 }
 function light(calls) {
-  const id = calls.find(c => /camera\.(photo|describe)$/.test(c)); if (!id) return;
+  const id = calls.find(c => /(camera\.(photo|describe)|product\.(look|read_pack)|chat\.show_view)$/.test(c)); if (!id) return;
   $("led").classList.add("on"); setTimeout(() => { if (!clip) $("led").classList.remove("on"); }, id.endsWith("photo") ? 500 : 1500);
 }
 const why = (e, what) => e.name === "NotAllowedError" || e.code === 1 ? `The browser was not allowed to use ${what}. Allow it from the icon beside the address, and in System Settings under Privacy & Security.` : `I couldn't use ${what}: ${e.message || e.name}.`;
@@ -497,9 +633,10 @@ $("nod").onclick = () => gesture("nod"); $("shake").onclick = () => gesture("sha
 let focusAt = -1; const past = [];
 const stops = () => [...$("cards").querySelectorAll(".card, .app, .pills button, .page button, .rows button, button[data-token]")].filter(e => !(e.classList.contains("card") && e.querySelector("button")));
 function mark(i) { const all = stops(); $("cards").querySelectorAll(".focus").forEach(e => e.classList.remove("focus")); if (!all.length) { focusAt = -1; return null; } focusAt = Math.max(0, Math.min(all.length - 1, i)); all[focusAt].classList.add("focus"); all[focusAt].scrollIntoView({ block: "nearest" }); return all[focusAt]; }
-const move = (d) => $("streetmap") ? $("streetmap").step(d) : $("webpage") ? toPage({ do: "key", key: "Tab", shift: d < 0 }) : mark(focusAt < 0 ? 0 : focusAt + d);
+const move = (d) => $("droneview") && bird?.mode !== "ground" ? flyIt("turn", { direction: d < 0 ? "left" : "right", degrees: 30 }) : $("streetmap") ? $("streetmap").step(d) : $("webpage") ? toPage({ do: "key", key: "Tab", shift: d < 0 }) : mark(focusAt < 0 ? 0 : focusAt + d);
 function choose() {
   if (calling?.state === "ringing") return phoneDo("answer");
+  if ($("droneview")) return bird?.mode === "ground" ? $("cards").querySelector("[data-fly]")?.click() : flyIt("stop"); // a tap always stops it
   if ($("streetmap")) return $("streetmap").me();
   if ($("webpage")) return toPage({ do: "key", key: "Enter" });
   const e = stops()[focusAt]; if (!e || !e.classList.contains("focus")) return mark(0);
@@ -531,6 +668,7 @@ $("back").onclick = goBack;
 document.addEventListener("keydown", (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest("input, select, textarea, video, summary, #webpage")) return;
   if ((e.key === "Enter" || e.key === " ") && e.target.closest("button")) return;
+  if ($("droneview") && bird?.mode !== "ground" && (e.key === "ArrowUp" || e.key === "ArrowDown")) { e.preventDefault(); return flyIt("move", { direction: e.key === "ArrowUp" ? "forward" : "back" }); }
   const act = { ArrowRight: () => move(1), ArrowDown: () => move(1), ArrowLeft: () => move(-1), ArrowUp: () => move(-1), Enter: choose, Escape: goBack, Backspace: goBack, Home: home, " ": listen }[e.key];
   if (act && !(e.repeat && e.key === " ")) { e.preventDefault(); act(); }
 });
@@ -633,9 +771,9 @@ async function live() {
     if (l.recording && !clip && l.recording.id !== lastClip && !l.recording.stop) { lastClip = l.recording.id; startClip(l.recording); }
     if (l.recording?.stop) clip?.stop?.();
     $("record").textContent = clip ? "Stop recording" : "Record";
-    $("live").innerHTML = [clip && `● REC ${Math.max(0, Math.ceil(clip.seconds - (Date.now() - clip.start) / 1000))} s`, l.nav && !$("streetmap") && `${l.nav}`, l.timer && `⏱ ${l.timer}`, l.stopwatch && `Stopwatch ${l.stopwatch}`, l.unread && !$("cards").querySelector(".sms") && `💬 ${l.unread} new`].filter(Boolean).map(t => `<span>${esc(t)}</span>`).join("");
+    $("live").innerHTML = [clip && `● REC ${Math.max(0, Math.ceil(clip.seconds - (Date.now() - clip.start) / 1000))} s`, l.nav && !$("streetmap") && `${l.nav}`, l.timer && `⏱ ${l.timer}`, l.stopwatch && `Stopwatch ${l.stopwatch}`, l.unread && !$("cards").querySelector(".sms") && `💬 ${l.unread} new`, l.teamUnread && !$("team") && `👥 ${l.teamUnread} new`, l.drone && !$("droneview") && l.drone].filter(Boolean).map(t => `<span>${esc(t)}</span>`).join("");
     if (l.nav !== lastNav || (l.nav && watching === null) || l.events.length) redrawMaps(); else mapNews(); lastNav = l.nav;
-    liveCall(l.call); for (const m of l.incoming || []) arrived(m);
+    liveCall(l.call); for (const m of l.incoming || []) arrived(m); for (const t of l.team || []) if (!$("team")) teamArrived(t);
     for (const e of l.events) { if (!busy) { $("you").textContent = ""; $("reply").textContent = e; } $("display").classList.remove("dim"); bubble(e, false, "alert"); say(e); }
   } catch { /* the simulator was stopped; try again next second */ }
   clearTimeout(liveAgain); liveAgain = setTimeout(live, 1000);

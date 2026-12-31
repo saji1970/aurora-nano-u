@@ -203,6 +203,10 @@ class ShellActivity : ComponentActivity() {
                 is Card.Image -> Text("📷 ${c.caption ?: ""}", color = Ink, fontSize = 17.sp)
                 is Card.StreetMap -> Text("🗺 ${c.caption}", color = Ink, fontSize = 17.sp)
                 is Card.Chat -> { Title(c.name); c.lines.takeLast(8).forEach { Text((if (it.mine) "You: " else "") + it.text, color = if (it.mine) Dim else Ink, fontSize = 17.sp) }; c.note?.let { Text(it, color = Dim, fontSize = 13.sp) } }
+                is Card.Product -> { Title(c.name); if (c.brand.isNotEmpty()) Text(c.brand, color = Ink, fontSize = 15.sp); c.note?.let { Text(it, color = Dim, fontSize = 14.sp) }; c.facts.take(6).forEach { Text("${it.label}: ${it.value}", color = Ink, fontSize = 17.sp) }; Text("From ${c.from}", color = Dim, fontSize = 13.sp) }
+                is Card.Scan -> Text(c.caption, color = Ink, fontSize = 17.sp)
+                is Card.Drone -> { if (c.simulated) Text("SIMULATED DRONE", color = Accent, fontSize = 13.sp); Text(c.caption, color = Ink, fontSize = 17.sp) }
+                is Card.TeamChat -> { Title("Chat"); c.lines.forEach { Text(it, color = Ink, fontSize = 17.sp) } }
                 is Card.Call -> {
                     Text(c.name, color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
                     Text(if (c.state == "ringing") "is calling" else if (c.state == "dialing") "Calling…" else if (c.muted) "On a call · muted" else "On a call", color = Dim, fontSize = 16.sp)

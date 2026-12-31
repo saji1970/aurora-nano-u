@@ -60,6 +60,24 @@ sealed class Card {
         @Serializable data class Row(val name: String, val text: String, val time: String, val unread: Int)
     }
 
+    /** One product: facts are short label and value pairs, most useful first. [note] warns when it is only a guess. */
+    @Serializable @SerialName("product")
+    data class Product(
+        val name: String, val brand: String, val picture: String?, val facts: List<Fact>, val about: String, val code: String, val from: String, val note: String? = null, override val source: String? = null,
+    ) : Card() { @Serializable data class Fact(val label: String, val value: String) }
+
+    /** The camera is looking for a barcode; the shell keeps sending pictures until one is found. */
+    @Serializable @SerialName("scan")
+    data class Scan(val caption: String, override val source: String? = null) : Card()
+
+    /** The drone's live picture and controls. [simulated] must always be shown. */
+    @Serializable @SerialName("drone")
+    data class Drone(val caption: String, val simulated: Boolean, override val source: String? = null) : Card()
+
+    /** The live chat, drawn by the shell; [lines] are the latest messages in words. */
+    @Serializable @SerialName("team")
+    data class TeamChat(val lines: List<String>, override val source: String? = null) : Card()
+
     /**
      * The agent needs a yes/no before a sensitive action. The shell shows it with
      * the two choices focusable; voice "yes"/"no" also answers it.

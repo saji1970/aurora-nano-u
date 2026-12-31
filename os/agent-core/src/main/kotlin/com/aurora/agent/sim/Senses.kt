@@ -78,6 +78,9 @@ class CameraApp(private val photos: PhotosApp, private val videosDir: File, priv
     /** An old picture is not what the wearer sees now. */
     @Synchronized private fun view() = frame?.takeIf { clock() - it.at < 60_000 }
 
+    /** What is in front of the lens, for other apps on the glasses. */
+    fun picture(): ByteArray? = view()?.jpeg
+
     override fun invoke(capabilityId: String, args: JsonObject): ToolResult = when (capabilityId.substringAfterLast('.')) {
         "photo" -> { val f = photos.take(view()?.jpeg); ToolResult.ok("Photo taken and saved as ${f.name}.", cards = listOf(photos.card(f, "Saved ${f.name}"))) }
         "video" -> record((args.num("seconds") ?: 30.0).toInt().coerceIn(5, 180))

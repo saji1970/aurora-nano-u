@@ -273,7 +273,7 @@ class BasicAppsTest {
         val sim = AuroraSim(emptyMap(), dir)
         for (q in listOf("show all apps", "show all the apps", "show me all my apps", "what apps do I have", "open apps", "go home")) assertEquals(listOf("aurora.system.apps"), sim.agent.handle(q).calls, q)
         val tiles = sim.agent.handle("show all apps").cards.filterIsInstance<Card.Action>()
-        assertEquals(setOf("GPS", "Clock", "Calendar", "Textpad", "Photos", "Phone book", "Video player", "Web browser", "Camera", "Messages", "Music"), tiles.map { it.label }.toSet())
+        assertEquals(setOf("Drone", "Product lookup", "Chat", "GPS", "Clock", "Calendar", "Textpad", "Photos", "Phone book", "Video player", "Web browser", "Camera", "Messages", "Music"), tiles.map { it.label }.toSet())
         for (t in tiles) {
             val id = sim.registry.installedApps().entries.first { it.value == t.label }.key
             assertTrue(sim.agent.handle(t.utterance!!).calls.single().startsWith("$id."), "${t.label}: ${t.utterance}")
