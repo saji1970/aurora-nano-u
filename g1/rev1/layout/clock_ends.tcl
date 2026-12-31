@@ -1,8 +1,8 @@
 # The lanes between the memory blocks were closed so that no logic settled there. That is done: now the few cells of the
-# clock tree, the repairs and the antenna protection may use them. The strips along the blocks are too full for these
+# clock tree, the repairs and the antenna protection may use them. The strips at the edge of the core, 12 um high or wide, stay closed
 foreach b [[ord::get_db_block] getBlockages] {
     set r [$b getBBox]
-    if {[$r xMax] - [$r xMin] > 2 * ([$r yMax] - [$r yMin])} { odb::dbBlockage_destroy $b }
+    if {[$r xMax] - [$r xMin] > 2 * ([$r yMax] - [$r yMin]) && [$r yMax] - [$r yMin] > 20000} { odb::dbBlockage_destroy $b }
 }
 # Before the clock tree. In the RAM block the clock is also a signal: it chooses the byte at the
 # data pins, and behind 12 delay cells it is the RAM's own clock. The tool counts that delayed

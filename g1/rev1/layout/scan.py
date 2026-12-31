@@ -85,7 +85,7 @@ if len(sys.argv) > 5:
         else: at[n] = last; missing += 1
     if missing > len(chain) // 50: sys.exit(f"scan.py: {missing} flip-flops have no place: is this the right placement?")
     # columns from left to right, up and down in turn, so that neighbours follow each other
-    W = 100.0; chain.sort(key=lambda n: (int(at[n][0] // W), at[n][1] * (1 if int(at[n][0] // W) % 2 else -1)))
+    W = 25.0; chain.sort(key=lambda n: (int(at[n][0] // W), at[n][1] * (1 if int(at[n][0] // W) % 2 else -1)))
 else: chain.sort(key=natural)
 
 T = open(out, "w"); W = lambda s: T.write(s + "\n")

@@ -25,9 +25,14 @@ proc keep_free {x0 y0 x1 y1} {
     odb::dbBlockage_create $::block {*}[lmap v [list $x0 $y0 $x1 $y1] { expr {int($v * $::um)} }]
 }
 
-# keeps the cells out of the lane above a block whose pins point up, but for a strip along the pins where buffers fit.
-# Else the placer fills the lanes with logic, whose wires then have only one way out
-proc keep_lane {i x y} { keep_free $x [expr {$y + [h $i] + 30}] [expr {$x + [w $i]}] [expr {$y + [h $i] + $::lane - 5}] }
+# keeps the cells out of the lane above a block at x, y. Else the placer fills the lanes with logic, and its wires all
+# squeeze past the corners of the blocks. layout/clock_ends.tcl opens the lanes again after the placement
+proc keep_lane {i x y} { keep_free $x [expr {$y + [h $i] + 1}] [expr {$x + [w $i]}] [expr {$y + [h $i] + $::lane - 1}] }
+
+# The narrow strips between the blocks and the supply ring stay closed: from there, wires lead only over a block or round it
+foreach {a b c d} [list $x0 $y0 $x1 [expr {$y0 + $edge}]  $x0 [expr {$y1 - $edge}] $x1 $y1 \
+                        $x0 [expr {$y0 + $edge}] [expr {$x0 + $edge}] [expr {$y1 - $edge}] \
+                        [expr {$x1 - $edge}] [expr {$y0 + $edge}] $x1 [expr {$y1 - $edge}]] { keep_free $a $b $c $d }
 
 # a row over the full width; y is the bottom of the blocks (pins up, MX) or their top (pins down, R0)
 proc row {insts y orient} {
@@ -59,9 +64,9 @@ set y [expr {$yb + 2 * (191.34 + $lane)}]
 # The tags all in one column at the edge: in two columns the wires of the inner one did not fit between its blocks
 foreach i [concat [lrange $dt 4 7] [lrange $dt 0 3]] { put $i [expr {$x0 + $edge}] $y MX; keep_lane $i [expr {$x0 + $edge}] $y; set y [expr {$y + [h $i] + $lane}] }
 set y [expr {$y + 100}]
-foreach i [concat [pick {u_image}] [pick {u_npu/.*wmem}]] { put $i [expr {$x0 + $edge}] $y MX; set y [expr {$y + [h $i] + $lane}] }
+foreach i [concat [pick {u_image}] [pick {u_npu/.*wmem}]] { put $i [expr {$x0 + $edge}] $y MX; keep_lane $i [expr {$x0 + $edge}] $y; set y [expr {$y + [h $i] + $lane}] }
 set y [expr {$y1 - $edge - 191.34 - $lane}]
-foreach i [lrange $it 2 3] { put $i [expr {$x0 + $edge}] [expr {$y - [h $i]}] R0; set y [expr {$y - [h $i] - $lane}] }
+foreach i [lrange $it 2 3] { put $i [expr {$x0 + $edge}] [expr {$y - [h $i]}] R0; keep_lane $i [expr {$x0 + $edge}] [expr {$y - [h $i]}]; set y [expr {$y - [h $i] - $lane}] }
 set y [expr {$yb + 2 * (191.34 + $lane)}]
 foreach i [pick {u_usb}] { put $i [expr {$x1 - $edge - [w $i]}] $y MX; set y [expr {$y + [h $i] + $lane}] }
 
@@ -74,22 +79,28 @@ if {[llength $big]} {
         put [lindex $big [expr {2 * $col}]] $x $y MX
         set y [expr {$y + [h [lindex $big 0]] + $facing}]
         put [lindex $big [expr {2 * $col + 1}]] $x $y R0
-        set y [expr {$y + [h [lindex $big 0]] + 40}]
+        set y [expr {$y + [h [lindex $big 0]]}]
     }
+    # No cells beside these blocks, in the channel between them and above them: with a lane of only 40 um to the first
+    # weight memory and cells in it, 1,500 places at its two ends found no way
+    set xc [expr {$x + [w [lindex $big 0]]}]
+    foreach {a b} [list $y0n [expr {$y0n + [h [lindex $big 0]]}]  [expr {$y - [h [lindex $big 0]]}] $y] { keep_free [expr {$xc + 1}] $a [expr {$xc + 89}] $b }
+    keep_free [expr {$xc + 90}] [expr {$y + 1}] [expr {$x1 - $edge}] [expr {$y + $lane - 1}]
+    set y [expr {$y + $lane}]
     # The weights in one column at the edge, open to the middle: in two columns their logic sat
     # between them and its wires had no way past the blocks. The lanes between them carry about
     # 200 wires each, so the image block's memories moved to the left to make them wider
     set x [expr {$x1 - $edge - [w [lindex $flat 0]]}]; set top [expr {$y1 - $edge - 191.34 - 20}]
     set step [expr {($top - $y) / [llength $flat]}]
     # The placer filled the lanes with the engine's multipliers, whose wires then had only one way
-    # out. Keep the lanes for the wires, but for a strip along the pins where buffers fit
+    # out. Keep the lanes for the wires
     foreach i $flat {
         # The detailed router works in squares of 50.4 um. A block whose pins lie on the edge of one stopped every
         # later change of its wires: stay 6 um away
         set at $y; set off [expr {fmod($at + [h $i] + 6, 50.4) - 6}]
         if {abs($off) < 6} { set at [expr {$at + ($off < 0 ? -6 : 6) - $off}]; puts "NPU2: [$i getName] moved by [format %.1f [expr {$at - $y}]] um" }
         put $i $x $at MX; set top [expr {$at + [h $i]}]; set y [expr {$y + $step}]
-        keep_free $x [expr {$top + 30}] [expr {$x1 - 1}] [expr {$y - 5}]
+        keep_free $x [expr {$top + 1}] [expr {$x1 - $edge}] [expr {$y - 1}]
     }
     puts "NPU2: from [format %.0f $y0n] to [format %.0f $y] um, top row starts at [format %.0f [expr {$y1 - $edge - 191.34}]]"
 }

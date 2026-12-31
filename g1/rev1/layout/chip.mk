@@ -23,3 +23,5 @@ export POST_PDN_TCL = $(REV1)/layout/flat_power.tcl
 export GLOBAL_ROUTE_ARGS = -allow_congestion -congestion_iterations 15 -verbose
 # The router takes hours: say how many rule violations are left after every round
 export DETAILED_ROUTE_ARGS = -drc_report_iter_step 1
+# Each round of the antenna repair in the wire plan takes up to an hour. Two bring 4,393 places down to about 160
+export MAX_REPAIR_ANTENNAS_ITER_GRT = 2
