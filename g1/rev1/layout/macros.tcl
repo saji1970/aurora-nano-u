@@ -1,4 +1,4 @@
-# Places the 40 memory blocks. The flow's own placer stacks them with lanes too narrow
+# Places the 41 memory blocks. The flow's own placer stacks them with lanes too narrow
 # for their wires. Here: one row at the bottom edge and one at the top, pins towards the
 # middle; a second row at the bottom with gaps for the wires of the first; the rest in
 # columns at the left and right edge, open to the middle. Data cache at the bottom,
@@ -36,7 +36,7 @@ proc row {insts y orient} {
         set x [expr {$x + [w $i] + $gap}]
         # The lanes to the next block are for wires: 1,300 cells in one of them left 450
         # places where the fine wiring found no way
-        if {$i ne [lindex $insts end]} {
+        if {$i ne [lindex $insts end] && $gap < 200} {
             set b [$i getBBox]
             keep_free [expr {$x - $gap + 1}] [expr {[$b yMin] / double($::um)}] [expr {$x - 1}] [expr {[$b yMax] / double($::um)}]
         }
@@ -45,13 +45,19 @@ proc row {insts y orient} {
 set dd [pick {i_dcache.*data_sram}]; set dt [pick {i_dcache.*dir_sram}]
 set id [pick {i_icache.*data_sram}]; set it [pick {i_icache.*dir_sram}]
 set yb [expr {$y0 + $edge}]
-row [concat [lrange $dd 0 1] [lrange $dt 0 1] [lrange $dd 2 3]] $yb MX
-row [concat [lrange $dd 4 5] [lrange $dt 2 3] [lrange $dd 6 7]] [expr {$yb + 191.34 + $lane}] MX
+# Four blocks in a row, not six: the wires of the first row have to pass the second, and through gaps of 119 um
+# they did not fit once the test circuits were in
+row [lrange $dd 0 3] $yb MX
+row [lrange $dd 4 7] [expr {$yb + 191.34 + $lane}] MX
 row [concat [lrange $id 0 1] [lrange $it 0 1] [lrange $id 2 3]] [expr {$y1 - $edge}] R0
 set y [expr {$yb + 2 * (191.34 + $lane)}]
-foreach i [lrange $dt 4 7] { put $i [expr {$x0 + $edge}] $y MX; set y [expr {$y + [h $i] + $lane}] }
+foreach i [lrange $dt 0 3] j [lrange $dt 4 7] {
+    put $i [expr {$x0 + $edge + [w $j] + $lane}] $y MX; put $j [expr {$x0 + $edge}] $y MX
+    keep_free [expr {$x0 + $edge + [w $j] + 1}] $y [expr {$x0 + $edge + [w $j] + $lane - 1}] [expr {$y + [h $i]}]
+    set y [expr {$y + [h $i] + $lane}]
+}
 set y [expr {$y + 100}]
-foreach i [pick {u_image}] { put $i [expr {$x0 + $edge}] $y MX; set y [expr {$y + [h $i] + $lane}] }
+foreach i [concat [pick {u_image}] [pick {u_npu/.*wmem}]] { put $i [expr {$x0 + $edge}] $y MX; set y [expr {$y + [h $i] + $lane}] }
 set y [expr {$y1 - $edge - 191.34 - $lane}]
 foreach i [lrange $it 2 3] { put $i [expr {$x0 + $edge}] [expr {$y - [h $i]}] R0; set y [expr {$y - [h $i] - $lane}] }
 set y [expr {$yb + 2 * (191.34 + $lane)}]

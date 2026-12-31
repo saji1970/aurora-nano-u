@@ -78,8 +78,12 @@ for n, (m, p) in insts.items():
 natural = lambda s: [int(x) if x.isdigit() else x for x in re.split(r"(\d+)", plain(s))]
 if len(sys.argv) > 5:
     at = {f[0]: (int(f[1]) / 1000, int(f[2]) / 1000) for f in (l.rstrip("\n").split("\t") for l in open(sys.argv[5])) if len(f) == 6}
-    missing = [n for n in chain if n not in at]
-    if missing: sys.exit(f"scan.py: {len(missing)} flip-flops have no place, such as {missing[0]}")
+    # flip-flops that are newer than the placement sit where their neighbour by name does
+    last = (0.0, 0.0); missing = 0
+    for n in sorted(chain, key=natural):
+        if n in at: last = at[n]
+        else: at[n] = last; missing += 1
+    if missing > len(chain) // 50: sys.exit(f"scan.py: {missing} flip-flops have no place: is this the right placement?")
     # columns from left to right, up and down in turn, so that neighbours follow each other
     W = 100.0; chain.sort(key=lambda n: (int(at[n][0] // W), at[n][1] * (1 if int(at[n][0] // W) % 2 else -1)))
 else: chain.sort(key=natural)

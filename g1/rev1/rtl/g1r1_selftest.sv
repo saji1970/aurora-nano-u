@@ -2,7 +2,7 @@
 //
 // Two tests, both started over the JTAG pins, neither needs the CPU to work:
 //
-//   * Memories. All 40 SRAM blocks are written and read at the same time through the test
+//   * Memories. All 41 SRAM blocks are written and read at the same time through the test
 //     inputs that IHP builds into them ("March C-", with solid and with checkered data: finds
 //     stuck cells, cells that disturb each other and wrong addressing). 1 ms. One result bit
 //     per block.
@@ -81,7 +81,7 @@ module g1r1_memtest_at #(parameter int AW = 9, DW = 64) (
     g1r1_test_out #(1) u_out (.t(fail));
 endmodule
 
-module g1r1_selftest #(parameter int NMEM = 40) (
+module g1r1_selftest #(parameter int NMEM = 41) (
     input  wire             clk,
     input  wire             alive,            // from the power-on reset
     input  wire             tck, tms, tdi, trst_n,

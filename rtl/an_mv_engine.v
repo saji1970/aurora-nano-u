@@ -13,7 +13,8 @@
 module an_mv_engine #(
     parameter WAW  = 7,   // weight word address width
     parameter KW   = 3,   // column-chunk counter width (max K = 2^KW)
-    parameter RW   = 5    // row counter width (max rows = 2^RW)
+    parameter RW   = 5,   // row counter width (max rows = 2^RW)
+    parameter WSYNC = 0   // 1: the weight memory has its own output register (w_data comes one clock after w_addr)
 ) (
     input  wire               clk,
     input  wire               rst_n,
@@ -24,7 +25,7 @@ module an_mv_engine #(
     input  wire [KW:0]        chunks,    // 1 .. 2^KW  (columns / 8)
     input  wire [4:0]         shift,
     input  wire [WAW-1:0]     wbase,
-    // weight memory read port (combinational data, registered here)
+    // weight memory read port (combinational data, registered here unless WSYNC)
     output wire [WAW-1:0]     w_addr,
     input  wire [63:0]        w_data,
     // activation chunk read port
@@ -80,12 +81,14 @@ module an_mv_engine #(
         end
     endfunction
 
+    wire [63:0] a_ww = WSYNC ? w_data : a_w;
+
     integer j;
     reg signed [19:0] tree;
     always @(*) begin
         tree = 20'sd0;
         for (j = 0; j < 8; j = j + 1)
-            tree = tree + $signed(wsel(a_w, int4, a_half, j[2:0])) * $signed(a_x[8*j +: 8]);
+            tree = tree + $signed(wsel(a_ww, int4, a_half, j[2:0])) * $signed(a_x[8*j +: 8]);
     end
 
     // requantise the finished accumulator

@@ -22,12 +22,12 @@ int main(int argc, char **argv) {
     for (int i = 0; i < 6; i++) tck(1, 1);
     tck(0, 1);
     check("identity over JTAG", (dr(0, 32) & 0xFFFFFFFF) == 0x0A610001);
-    ir(0x18); check("test register", (dr(1, 48) & 0xFF) == 0x50);
-    dr(3, 48); uint64_t r; int n = 0; do { for (int i = 0; i < 2000; i++) clk(); r = dr(3, 48); } while (!(r & 8) && ++n < 60);
+    ir(0x18); check("test register", (dr(1, 49) & 0xFF) == 0x50);
+    dr(3, 49); uint64_t r; int n = 0; do { for (int i = 0; i < 2000; i++) clk(); r = dr(3, 49); } while (!(r & 8) && ++n < 60);
     printf("      memory test finished after %llu clocks, failing memories: 0x%010llx\n", (unsigned long long)clocks, (unsigned long long)(r >> 8));
-    check(broken ? "the broken memory is found, and only that" : "all 40 memories are good", (r & 0xFF) == 0x5B && __builtin_popcountll(r >> 8) == broken);
+    check(broken ? "the broken memory is found, and only that" : "all 41 memories are good", (r & 0xFF) == 0x5B && __builtin_popcountll(r >> 8) == broken);
     if (len.empty()) { printf("RESULT: %s\n", bad ? "FAIL" : "PASS"); return bad != 0; }
-    dr(4, 48); t->tck = 0;
+    dr(4, 49); t->tck = 0;
     // vectors: "reset in out" per line; while an answer is shifted out, the next pattern goes in
     FILE *f = fopen(argv[1], "r"); std::string in, out, was(total, '-'); std::vector<char> a(total + 1), b(total + 1); int rst, k = 0; long wrong = 0, compared = 0;
     std::vector<int> first; { int s = 0; for (int l : len) { first.push_back(s); s += l; } }
@@ -52,6 +52,6 @@ int main(int argc, char **argv) {
     shift(nullptr);
     printf("      %d patterns, %ld bits compared, %ld wrong\n", k, compared, wrong);
     check("every known answer is right", k > 0 && compared > 1000 && wrong == 0);
-    t->shift = 0; dr(0, 48);
+    t->shift = 0; dr(0, 49);
     printf("RESULT: %s\n", bad ? "FAIL" : "PASS"); return bad != 0;
 }

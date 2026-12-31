@@ -215,7 +215,7 @@ warm, the driver has to repeat the trial.
 
 **Tests after manufacture** (`rtl/g1r1_selftest.sv`, `layout/scan.tcl`), over the JTAG pins, without a working CPU:
 
-- **Memory self test.** All 40 memory blocks are written and read by a small tester inside the chip (March C-, with
+- **Memory self test.** All 41 memory blocks are written and read by a small tester inside the chip (March C-, with
   solid and with checkered data), all at the same time, in under a millisecond. The answer is one bit per memory. IHP's blocks have separate test
   inputs for this, so the normal path gets no slower.
 - **Scan chains.** 75,041 of the 75,747 flip-flops can be joined into eight long chains: a tester shifts any state in, gives one clock,
@@ -250,6 +250,10 @@ self test and passes all three parts, with the same clock counts as the design w
 In the next layout the chains follow the positions of the flip-flops: `layout/run.sh place` once, `layout/or.sh places.tcl 3_place OUT=...`, delete
 `1_synth.odb`, and run again with `PLACES=` that file. The timing tools measure the RAM bus with one setting of its delays (`layout/ram_delay.sdc`).
 The scan flip-flops add about 1.1 mm² of cells and a little delay.
+
+**The first AI engine's weights in a memory block** (`../rtl/npu/g1_npu.v`). They were 8,192 flip-flops, 0.7 mm² of cells and 6 % of
+all wires. With the test circuits in, the cells filled the free space to 63 % (50 % before), and the wires beside the caches no longer fitted.
+Now they are in one of IHP's blocks, with the same timing for the software. A read of the weights while the engine runs waits until it is done.
 
 **Secure boot**: [secure-boot.md](secure-boot.md). The owner's key is not part of the logic: it goes into the finished layout
 as two contacts per bit (`layout/keybit.py`, `layout/key.py`), so the layout can be made and checked before the key exists.
