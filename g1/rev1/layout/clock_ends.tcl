@@ -15,6 +15,21 @@ foreach i [[ord::get_db_block] getInsts] {
     if {[string match *_inv_* [[$gate getMaster] getName]]} { set t [$gate findITerm A] }
     if {[$t getNet] ne "NULL"} { lappend ::ram_cut [list $t [[$t getNet] getName]]; $t disconnect }
 }
+# The adjustable delays themselves (rtl/g1r1_hyperram.sv) also stay out of the tree: a clock buffer between two
+# of their cells would change the settings. Both are taken off at their start. Behind the one for reading, the RAM's
+# strobe is the clock of some registers: for the time of the building, it starts there.
+foreach i [[ord::get_db_block] getInsts] {
+    if {![regexp {(u_ck|u_rwds)/g_delay\W+0\W+u_d$} [$i getName]]} continue
+    set net [[$i findITerm A] getNet]
+    foreach t [$net getITerms] {
+        if {[$t getIoType] ne "INPUT" || ![regexp {g_delay} [[$t getInst] getName]]} continue
+        lappend ::ram_cut [list $t [$net getName]]
+        set j [$t getInst]; set fixed [$j isDoNotTouch]; $j setDoNotTouch 0; $t disconnect; $j setDoNotTouch $fixed
+    }
+}
+foreach i [[ord::get_db_block] getInsts] {
+    if {[regexp {u_rwds/g_delay_sel\W+4\W.*u_m$} [$i getName]]} { create_clock -name rwds_tree -period 20.833 [get_pins "[$i getName]/X"] }
+}
 # The bond pad and the pad's circuit are one piece of metal, but two cells on the clock's net. The
 # tool took the bond pad for a second end of the clock and put 51 delay cells in front of it, which
 # would have driven against the clock coming in. layout/lvs.py found it.
@@ -37,7 +52,11 @@ proc ram_buffer {name x y} {
 }
 proc ram_drivers {} {
     set block [ord::get_db_block]; set core [$block getCoreArea]; set n 0
-    foreach cut $::ram_cut { [lindex $cut 0] connect [$block findNet [lindex $cut 1]] }
+    foreach cut $::ram_cut {
+        set i [[lindex $cut 0] getInst]; set fixed [$i isDoNotTouch]; $i setDoNotTouch 0
+        [lindex $cut 0] connect [$block findNet [lindex $cut 1]]; $i setDoNotTouch $fixed
+    }
+    delete_clock [get_clocks rwds_tree]; set_propagated_clock [all_clocks]
     foreach pin $::ram_pads {
         set net [$pin getNet]
         if {![regexp {ram_(dq|rwds|ck)} [$net getName]]} { error "RAM bus: [[$pin getInst] getName] is on [$net getName]" }

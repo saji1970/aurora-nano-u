@@ -87,7 +87,8 @@ if {[llength $big]} {
 }
 
 # The delay cells of the RAM bus are there for their delay. Placement starts with removing
-# buffers, and took them for some: keep them
+# buffers, and took them for some: keep them. Their selectors stay free, or the wires that
+# carry the setting could not get a buffer
 set n 0
-foreach i [$block getInsts] { if {[string match "*g_delay*" [$i getName]]} { $i setDoNotTouch 1; incr n } }
-if {$n != 124} { error "RAM bus: $n delay cells and selectors instead of 124" }
+foreach i [$block getInsts] { if {[regexp {g_delay\W+\d+\W+u_d$} [$i getName]]} { $i setDoNotTouch 1; incr n } }
+if {$n != 62} { error "RAM bus: $n delay cells instead of 62" }
