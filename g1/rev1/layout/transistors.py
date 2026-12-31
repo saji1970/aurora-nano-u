@@ -15,6 +15,8 @@ for f in glob.glob(f"{pdk}/ihp-sg13g2/libs.ref/sg13g2_stdcell/cdl/*.cdl") + glob
         elif w[0].lower() == ".ends": name = None
         elif name: subckts[name].append(line)
 
+subckts["aurora_keybit"] = ["X1 sg13g2_tiehi", "X2 sg13g2_tielo"]      # layout/keybit.py
+
 @functools.lru_cache(None)
 def count(name):
     n = 0

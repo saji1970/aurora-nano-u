@@ -13,9 +13,10 @@ the simulation's extra port ram_phase and the names that sim/g1r1_chip_top.sv lo
 
 The delay cells of g1r1_quarter_delay get the same quarter clock of delay as in the RTL
 simulation; all other cells have none."""
-import collections, re, sys
+import collections, os, re, sys
 
 lib, netlist = sys.argv[1:3]
+KEY = [int(x, 16) for x in open(os.environ.get("KEY", "build/boot_key.hex")).read().split()]      # the bits of rtl/g1r1_key.sv
 cells, cell, pin = {}, None, None
 for line in open(lib):
     m = re.match(r"\s*(cell|pin|ff|latch)\s*\(\"?([\w,]+)\"?\)", line)
@@ -42,6 +43,7 @@ for line in open(netlist):
     ins = {k: v for k, v in p}; insts.append((name, master, ins))
     if master.startswith("sg13g2_tie"):
         for k, v in p: tie[v] = "1'b1" if "hi" in master else "1'b0"
+    elif master == "aurora_keybit": i = int(re.search(r"g_key\W+(\d+)", name)[1]); tie[ins["Q"]] = f"1'b{KEY[i // 32] >> i % 32 & 1}"
     elif re.match(r"sg13g2_(buf|inv)_\d+$", master): buf[ins["Y" if "inv" in master else "X"]] = (ins["A"], "inv" in master)
     elif cells.get(master, {}).get("icg"): icg[ins["GCLK"]] = (ins["CLK"], ins["GATE"], name) if ins.get("SCE", "-") == "-" else (ins["CLK"], f"icg{len(icg)}", name, ins["GATE"], ins["SCE"])
 
@@ -90,7 +92,7 @@ for name, master, ins in insts:
             c.append(f".{k}({{{', '.join(net(bits[i]) for i in range(hi, -1, -1))}}})")
         W(f"{master} \\{name.replace(chr(92), '')} ({', '.join(c)});"); continue
     c = cells.get(master)
-    if c is None or master.startswith("sg13g2_tie") or c["icg"] or not c["out"]: continue
+    if c is None or master.startswith(("sg13g2_tie", "aurora_")) or c["icg"] or not c["out"]: continue
     g = {k: net(v) for k, v in ins.items()}
     if c["ff"] or c["latch"]:
         q = next(ins[p] for p, f in c["out"].items() if f == "IQ") if "IQ" in c["out"].values() else "-"

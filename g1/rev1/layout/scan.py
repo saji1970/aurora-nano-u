@@ -8,7 +8,7 @@ Reads the netlist after synthesis (netlist.tcl) and writes the changes as Tcl fo
   * All clock switches get their test input, so that shifting reaches every flip-flop.
   * The memory self test's wires between its controller and the SRAM blocks.
 
-With PLACES (lines "name x y", from a placed design) the chains follow the positions."""
+With PLACES (from layout/places.tcl on a placed design) the chains follow the positions."""
 import collections, re, sys
 netlist, lib, out, memories = sys.argv[1:5]
 CHAINS = 8
@@ -77,7 +77,9 @@ for n, (m, p) in insts.items():
     else: chain.append(n)
 natural = lambda s: [int(x) if x.isdigit() else x for x in re.split(r"(\d+)", plain(s))]
 if len(sys.argv) > 5:
-    at = {n: (float(x), float(y)) for n, x, y in (l.rstrip("\n").rsplit(" ", 2) for l in open(sys.argv[5]))}
+    at = {f[0]: (int(f[1]) / 1000, int(f[2]) / 1000) for f in (l.rstrip("\n").split("\t") for l in open(sys.argv[5])) if len(f) == 6}
+    missing = [n for n in chain if n not in at]
+    if missing: sys.exit(f"scan.py: {len(missing)} flip-flops have no place, such as {missing[0]}")
     # columns from left to right, up and down in turn, so that neighbours follow each other
     W = 100.0; chain.sort(key=lambda n: (int(at[n][0] // W), at[n][1] * (1 if int(at[n][0] // W) % 2 else -1)))
 else: chain.sort(key=natural)

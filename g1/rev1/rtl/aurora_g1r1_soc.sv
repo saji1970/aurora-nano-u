@@ -27,6 +27,7 @@
 
 module aurora_g1r1_soc #(
     parameter BOOTROM_FILE = "bootrom.hex",
+    parameter KEY_FILE = "boot_key.hex",
     parameter TICK_DIV     = 48,              // clocks per timer tick (48 MHz -> 1 MHz)
     parameter bit HYPERRAM = 1                // 1: HyperBus RAM chips; 0: the 64-bit port, for a board's own DRAM controller
 ) (
@@ -307,8 +308,12 @@ module aurora_g1r1_soc #(
     wire [31:0] b_addr = {s_addr[31:2], lane};
 
     // ------------------------------------------------------------ devices
+    wire [6:0]  key_word;
+    wire [31:0] key_data;
+    wire        key_debug;
+    g1r1_key #(.KEY_FILE(KEY_FILE)) u_key (.word(key_word), .data(key_data), .debug_open(key_debug));
     g1r1_bootrom #(.INIT_FILE(BOOTROM_FILE)) u_rom (
-        .clk, .rst_n(sys_rst_n), .req(s_req[0]), .addr(s_addr), .ack(s_ack[0]), .rdata(s_rdata[0]));
+        .clk, .rst_n(sys_rst_n), .req(s_req[0]), .addr(s_addr), .key_word, .key_data, .ack(s_ack[0]), .rdata(s_rdata[0]));
 
     wire [63:0] mtime;
     g1_clint #(.TICK_DIV(TICK_DIV)) u_clint (
@@ -344,7 +349,7 @@ module aurora_g1r1_soc #(
     wire dbg_open;
     assign c_we[8] = 1'b0; assign c_be[8] = 8'hFF; assign c_wdata[8] = 64'd0;
     g1r1_secure u_secure (
-        .clk, .rst_n(sys_rst_n), .por_n(rst_n), .req(s_req[20]), .addr(s_addr), .we(s_we), .wdata(s_wdata),
+        .sample(key_debug), .clk, .rst_n(sys_rst_n), .por_n(rst_n), .req(s_req[20]), .addr(s_addr), .we(s_we), .wdata(s_wdata),
         .ack(s_ack[20]), .rdata(s_rdata[20]),
         .m_req(c_req[8]), .m_addr(c_addr[8]), .m_gnt(c_gnt[8]), .m_rvalid(c_rvalid[8]), .m_rdata(c_rdata), .debug_open(dbg_open));
 

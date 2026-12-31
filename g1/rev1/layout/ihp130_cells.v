@@ -1,4 +1,8 @@
 // Port lists of the IHP cells and SRAM blocks used by hand; the library supplies the contents.
+// one bit of the owner's key, our own cell (layout/keybit.py)
+(* blackbox *)
+module aurora_keybit (output Q);
+endmodule
 (* blackbox *)
 module sg13g2_dlygate4sd3_1 (input A, output X);
 endmodule

@@ -14,7 +14,7 @@
  */
 #include "../emmc.h"
 #include "../panel.h"
-#include "boot_key.h"
+static const uint64_t *const key_n = (const uint64_t *)0x11E80;    /* 48 words, rtl/g1r1_key.sv */
 
 #define SEC    0x10700000ul           /* rtl/g1r1_secure.sv */
 #define HEADER 0x87FFE000ul           /* 512 bytes, then 384 of signature */
@@ -135,11 +135,13 @@ static int below_n(const uint64_t *a)
 }
 static void mont(uint64_t *r, const uint64_t *a, const uint64_t *b)
 {
-	uint64_t t[L], top = 0;
+	uint64_t t[L], top = 0, key_inv = key_n[0];
+	for (int i = 0; i < 5; i++) key_inv *= 2 - key_n[0] * key_inv;     /* 1 / n mod 2^64: 3 bits, 6, 12, ... */
+	key_inv = -key_inv;
 	for (int i = 0; i < L; i++) t[i] = 0;
 	for (int i = 0; i < L; i++) {
 		u128 x = (u128)a[i] * b[0] + t[0], y;
-		uint64_t m = (uint64_t)x * KEY_INV, c = x >> 64, d;
+		uint64_t m = (uint64_t)x * key_inv, c = x >> 64, d;
 		y = (u128)m * key_n[0] + (uint64_t)x; d = y >> 64;
 		for (int j = 1; j < L; j++) {
 			x = (u128)a[i] * b[j] + t[j] + c; c = x >> 64;

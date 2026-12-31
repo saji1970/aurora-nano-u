@@ -6,6 +6,7 @@ should hang together. Every net must match exactly: nothing open, nothing short.
 The inside of IHP's cells, memory blocks and pads is not compared (IHP's own business).
 The supply rings run through the pad cells and have gaps on purpose: a ring section counts as
 connected if it has a bond pad of its own, since the board joins them.
+Each bit of the owner's key (layout/key.py) is read from the wires too, and written to PLACED.key.
 --break first removes one via, to show that an open wire is found. Needs pip: klayout."""
 import collections, re, sys, time
 import klayout.db as db
@@ -44,7 +45,8 @@ place = [(i.cell, t) for i in top.each_inst() if i.cell.cell_index() in helpers 
 for cell, t in place:
     for l in keep:
         if not cell.shapes(l).is_empty(): top.shapes(l).insert(cell.shapes(l), t)
-del place; ly.delete_cells(list(helpers))
+del place
+if helpers: ly.delete_cells(list(helpers))
 if "--break" in sys.argv:
     v = top.shapes(ly.layer(29, 0))        # a via standing alone, so of a signal and not of the supply
     s = next(s for s in v.each() if sum(1 for _ in v.each_touching(s.bbox().enlarged(2000, 2000))) == 1)
@@ -82,6 +84,9 @@ for net in c.each_net():
         s = r.subcircuit(); n = names[s.id()]
         labels = [pin(p) for p in r.pin().name().split(",") if p]
         if s.circuit_ref().name.startswith("bondpad"): labels = ["pad"]     # has no label
+        if s.circuit_ref().name == "aurora_keybit":      # joined to its one or its zero by layout/key.py: which?
+            labels = [p for p in labels if not p.startswith("L_")]
+            if not labels: continue
         if not labels: odd.append((n, s.circuit_ref().name)); continue
         for p in labels:
             if (n, p) in want: here.add((n, p))
@@ -103,6 +108,24 @@ for net in c.each_net():
 for k, v in nets.items():
     if len(v) > 1 and all(bonded[k]): print(f"  {k}: {len(v)} ring sections, each with its own bond pad"); continue
     if len(v) > 1: fault("open", f"{k} is in {len(v)} pieces: {sorted(v, key=lambda a: a[-1])[:3]}")
+KEYS = [n for n, m in ((v, k[3]) for k, v in cells.items()) if m == "aurora_keybit"]
+if KEYS:
+    q = {}                          # a cell's Q hangs together with exactly one of its two halves
+    for net in c.each_net():
+        here = collections.defaultdict(set)
+        for p in net.each_subcircuit_pin():
+            if p.subcircuit().circuit_ref().name == "aurora_keybit": here[names[p.subcircuit().id()]] |= {x for x in p.pin().name().split(",")}
+        for n, pins in here.items():
+            if "Q" in pins: q[n] = pins - {"Q"}
+    none = [n for n in KEYS if not q.get(n)]
+    if len(none) == len(KEYS): print(f"  no key in this layout ({len(KEYS)} bits open)")
+    else:
+        w = [0] * 97
+        for n in KEYS:
+            v = q.get(n)
+            if v not in ({"L_HI"}, {"L_LO"}): fault("key bit", f"{n}: {v}"); continue
+            b = int(re.search(r"g_key\W+(\d+)", n)[1]); w[b // 32] |= (v == {"L_HI"}) << b % 32
+        open(sys.argv[2] + ".key", "w").write("".join(f"{x:08x}\n" for x in w)); print(f"  key: {len(KEYS)} bits, written to {sys.argv[2]}.key")
 ends = collections.Counter(want.values())
 for k in want.keys() - seen:
     if want[k] and ends[want[k]] > 1: fault("pin without a wire", f"{k} should be on {want[k]}")

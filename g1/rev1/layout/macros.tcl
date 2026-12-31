@@ -20,6 +20,11 @@ proc w {i} { expr {[[$i getMaster] getWidth] / double($::um)} }
 proc h {i} { expr {[[$i getMaster] getHeight] / double($::um)} }
 set edge 12; set lane 130
 
+# keeps the cells out of a rectangle (um), so that its wires fit
+proc keep_free {x0 y0 x1 y1} {
+    odb::dbBlockage_create $::block {*}[lmap v [list $x0 $y0 $x1 $y1] { expr {int($v * $::um)} }]
+}
+
 # a row over the full width; y is the bottom of the blocks (pins up, MX) or their top (pins down, R0)
 proc row {insts y orient} {
     set sum 0; foreach i $insts { set sum [expr {$sum + [w $i]}] }
@@ -29,6 +34,12 @@ proc row {insts y orient} {
     foreach i $insts {
         put $i $x [expr {$orient eq "R0" ? $y - [h $i] : $y}] $orient
         set x [expr {$x + [w $i] + $gap}]
+        # The lanes to the next block are for wires: 1,300 cells in one of them left 450
+        # places where the fine wiring found no way
+        if {$i ne [lindex $insts end]} {
+            set b [$i getBBox]
+            keep_free [expr {$x - $gap + 1}] [expr {[$b yMin] / double($::um)}] [expr {$x - 1}] [expr {[$b yMax] / double($::um)}]
+        }
     }
 }
 set dd [pick {i_dcache.*data_sram}]; set dt [pick {i_dcache.*dir_sram}]
@@ -65,8 +76,12 @@ if {[llength $big]} {
     # The placer filled the lanes with the engine's multipliers, whose wires then had only one way
     # out. Keep the lanes for the wires, but for a strip along the pins where buffers fit
     foreach i $flat {
-        put $i $x $y MX; set top [expr {$y + [h $i]}]; set y [expr {$y + $step}]
-        odb::dbBlockage_create $block {*}[lmap v [list $x [expr {$top + 30}] [expr {$x1 - 1}] [expr {$y - 5}]] { expr {int($v * $um)} }]
+        # The detailed router works in squares of 50.4 um. A block whose pins lie on the edge of one stopped every
+        # later change of its wires: stay 6 um away
+        set at $y; set off [expr {fmod($at + [h $i] + 6, 50.4) - 6}]
+        if {abs($off) < 6} { set at [expr {$at + ($off < 0 ? -6 : 6) - $off}]; puts "NPU2: [$i getName] moved by [format %.1f [expr {$at - $y}]] um" }
+        put $i $x $at MX; set top [expr {$at + [h $i]}]; set y [expr {$y + $step}]
+        keep_free $x [expr {$top + 30}] [expr {$x1 - 1}] [expr {$y - 5}]
     }
     puts "NPU2: from [format %.0f $y0n] to [format %.0f $y] um, top row starts at [format %.0f [expr {$y1 - $edge - 191.34}]]"
 }
@@ -75,4 +90,4 @@ if {[llength $big]} {
 # buffers, and took them for some: keep them
 set n 0
 foreach i [$block getInsts] { if {[string match "*g_delay*" [$i getName]]} { $i setDoNotTouch 1; incr n } }
-if {$n != 24} { error "RAM bus: $n delay cells instead of 24" }
+if {$n != 124} { error "RAM bus: $n delay cells and selectors instead of 124" }

@@ -10,15 +10,17 @@ set_clock_groups -asynchronous -group clk -group rwds -group tck
 # Storage, SD card and projector work with a clock that the chip sends them, at most half as
 # fast as its own. Their answer has two clocks: 17 ns until our clock edge is outside and 14 ns
 # in the eMMC chip. Everything else that comes in passes two flip-flops
-set answers [get_ports {EMMC_CMD EMMC_D* DISP_D0 DISP_D1 DISP_D2 DISP_D3 SD_MISO}]
+set answers [get_ports {EMMC_CMD EMMC_D* DISP_D0 DISP_D1 DISP_D2 DISP_D3 SD_MISO SPI_MISO}]
 set_input_delay 32 -clock clk $answers
 set_multicycle_path 2 -setup -from $answers
 set_multicycle_path 1 -hold -from $answers
+source $::env(REV1)/layout/ram_delay.sdc
+ram_delay 12
 source $::env(REV1)/layout/rambus.sdc
 set_input_delay 20 -clock tck [get_ports {JTAG_TMS JTAG_TDI}]
 set_false_path -from [get_ports {RST_N BOOT* KEY_* GPIO* I2C_* CAM_* TOUCH_INT GYRO_INT POWER_INT MODEM_* USB_* CON_RX MIC_DAT DISP_TE JTAG_TRST_N}]
 # These change at most every second clock, together with the clock that goes with them
-set beside [get_ports {EMMC_CMD EMMC_D* EMMC_CLK DISP_D* DISP_SCK DISP_CS_N SD_* USB_* SPK_* MIC_CLK CAM_XCLK}]
+set beside [get_ports {EMMC_CMD EMMC_D* EMMC_CLK DISP_D* DISP_SCK DISP_CS_N SD_* SPI_SCK SPI_MOSI SPI_CS_N USB_* SPK_* MIC_CLK CAM_XCLK}]
 set_output_delay 14 -clock clk $beside
 set_multicycle_path 2 -setup -to $beside
 set_multicycle_path 1 -hold -to $beside

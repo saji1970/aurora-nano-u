@@ -18,9 +18,11 @@ export SYNTH_SLANG_ARGS = -f $(REV1)/build/layout/cva6.f -D AURORA_IHP130 -D AUR
 export VERILOG_TOP_PARAMS = BOOTROM_FILE {"$(REV1)/build/bootrom.hex"}
 export SDC_FILE         = $(REV1)/layout/constraint.sdc
 
-export ADDITIONAL_LEFS  = $(foreach m,$(SRAMS),$(SRAMDIR)/lef/$(m).lef)
-export ADDITIONAL_GDS   = $(foreach m,$(SRAMS),$(SRAMDIR)/gds/$(m).gds)
-export ADDITIONAL_LIBS  = $(foreach m,$(SRAMS),$(SRAMDIR)/lib/$(m)_typ_1p20V_25C.lib)
+# and our own cell for a bit of the key, made by layout/keybit.py
+KEYBIT = $(REV1)/build/layout/aurora_keybit
+export ADDITIONAL_LEFS  = $(foreach m,$(SRAMS),$(SRAMDIR)/lef/$(m).lef) $(KEYBIT).lef
+export ADDITIONAL_GDS   = $(foreach m,$(SRAMS),$(SRAMDIR)/gds/$(m).gds) $(KEYBIT).gds
+export ADDITIONAL_LIBS  = $(foreach m,$(SRAMS),$(SRAMDIR)/lib/$(m)_typ_1p20V_25C.lib) $(KEYBIT)_typ_1p20V_25C.lib
 
 export SYNTH_HIERARCHICAL = 1
 export SYNTH_MEMORY_MAX_BITS = 70000
@@ -41,8 +43,8 @@ export SKIP_REPAIR_TIE_FANOUT = 1
 export TNS_END_PERCENT  = 0
 # Aim at 50 MHz in the slow corner (1.08 V, 125 C), check hold times in the fast one
 export CORNERS          = slow fast
-export ADDITIONAL_SLOW_LIBS = $(foreach m,$(SRAMS),$(SRAMDIR)/lib/$(m)_slow_1p08V_125C.lib)
-export ADDITIONAL_FAST_LIBS = $(foreach m,$(SRAMS),$(SRAMDIR)/lib/$(m)_fast_1p32V_m55C.lib)
+export ADDITIONAL_SLOW_LIBS = $(foreach m,$(SRAMS),$(SRAMDIR)/lib/$(m)_slow_1p08V_125C.lib) $(KEYBIT)_slow_1p08V_125C.lib
+export ADDITIONAL_FAST_LIBS = $(foreach m,$(SRAMS),$(SRAMDIR)/lib/$(m)_fast_1p32V_m55C.lib) $(KEYBIT)_fast_1p32V_m40C.lib
 # The flow's own equivalence check does not know the SRAM blocks. layout/same.py
 # compares the netlists instead (see docs/layout.md)
 export LEC_CHECK        = 0
