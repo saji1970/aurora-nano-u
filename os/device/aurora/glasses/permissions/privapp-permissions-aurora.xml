@@ -3,6 +3,7 @@
     <privapp-permissions package="com.aurora.os.agent">
         <permission name="android.permission.INSTALL_PACKAGES" />
         <permission name="android.permission.WRITE_SECURE_SETTINGS" />
+        <permission name="android.permission.CALL_PRIVILEGED" />
     </privapp-permissions>
     <privapp-permissions package="com.aurora.os.shell">
         <permission name="android.permission.STATUS_BAR" />

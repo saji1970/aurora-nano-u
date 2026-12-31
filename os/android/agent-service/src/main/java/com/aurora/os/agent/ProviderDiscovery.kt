@@ -41,6 +41,7 @@ class ProviderDiscovery(private val context: Context, private val registry: Capa
     }
 
     private fun load(pkg: String, serviceClass: String) {
+        if (pkg in AndroidPermissionChecker.BUILT_IN) { Log.w(TAG, "$pkg: the name belongs to a built-in app; skipped"); return }
         val si = runCatching { pm.getServiceInfo(ComponentName(pkg, serviceClass), 0) }.getOrNull() ?: return
         if (si.permission != BIND_PERMISSION) {
             Log.w(TAG, "$pkg: capability service must require $BIND_PERMISSION; skipped"); return
@@ -58,7 +59,7 @@ class ProviderDiscovery(private val context: Context, private val registry: Capa
         } catch (e: IllegalArgumentException) { Log.w(TAG, e.message ?: "rejected") }
     }
 
-    private fun drop(pkg: String) { registry.unregister(pkg); providers.remove(pkg)?.unbind() }
+    private fun drop(pkg: String) { if (pkg in AndroidPermissionChecker.BUILT_IN) return; registry.unregister(pkg); providers.remove(pkg)?.unbind() }
 
     /** Listens for installs, updates and removals. */
     fun watch(): BroadcastReceiver {

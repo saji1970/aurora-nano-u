@@ -96,6 +96,14 @@ data class ToolResult(
 /** Implemented by each app (on Android, via a bound service; in tests and the simulator, in-process). */
 fun interface CapabilityProvider {
     fun invoke(capabilityId: String, args: JsonObject): ToolResult
+
+    /**
+     * Called before the user is asked to agree to something sensitive, so the question names exactly
+     * what will happen: the app can fill in who "Sam" is, or say why it can't be done. It must not act.
+     */
+    fun prepare(capabilityId: String, args: JsonObject): Prepared = Prepared(args)
+    /** [args] are what the user is asked about and what then runs. With [problem], nothing is asked or run. */
+    class Prepared(val args: JsonObject, val problem: ToolResult? = null)
 }
 
 /** The file an app ships in its assets. */
@@ -134,4 +142,4 @@ data class CapabilityManifest(
 }
 
 private val APP_ID = Regex("^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$")
-internal val SLOT = Regex("\\{([a-zA-Z_][a-zA-Z0-9_]*)}")
+internal val SLOT = Regex("\\{([a-zA-Z_][a-zA-Z0-9_]*)\\}")

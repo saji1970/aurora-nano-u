@@ -49,9 +49,11 @@ class AndroidSystemHooks(private val context: Context) : SystemHooks {
 }
 
 /** Whether an app holds a runtime permission (CAMERA, RECORD_AUDIO, location...). */
-class AndroidPermissionChecker(private val pm: PackageManager) : PermissionChecker {
-    override fun granted(appId: String, permission: String): Boolean =
-        appId == "aurora.system" || pm.checkPermission(permission, appId) == PackageManager.PERMISSION_GRANTED
+class AndroidPermissionChecker(private val pm: PackageManager, private val ownPackage: String) : PermissionChecker {
+    override fun granted(appId: String, permission: String): Boolean = // the built-in apps run inside the agent, with its permissions
+        appId == "aurora.system" || pm.checkPermission(permission, if (appId in BUILT_IN) ownPackage else appId) == PackageManager.PERMISSION_GRANTED
+
+    companion object { val BUILT_IN = setOf("com.aurora.messages", "com.aurora.phonebook") }
 }
 
 /**

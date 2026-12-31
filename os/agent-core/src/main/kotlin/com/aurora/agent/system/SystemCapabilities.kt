@@ -82,8 +82,9 @@ class SystemCapabilities(
         }
         "apps" -> {
             val apps = registry.installedApps().filterKeys { it != "aurora.system" }
-            val items = apps.map { (id, name) -> "$name: " + registry.all().filter { it.appId == id }.joinToString(", ") { it.title.lowercase() } }
-            ToolResult.ok("You have ${apps.size} apps: ${apps.values.joinToString(", ")}.", cards = listOf(Card.ListCard("Installed apps", items)))
+            // One selectable card per app; selecting it says the phrase that opens the app.
+            ToolResult.ok("You have ${apps.size} apps: ${apps.values.joinToString(", ")}.",
+                cards = apps.map { (id, name) -> Card.Action(name, utterance = registry.launchPhrase(id), source = "Apps") })
         }
         "store_search" -> storeSearch(args.str("need").orEmpty())
         "store_install" -> storeInstall(args.str("app").orEmpty())

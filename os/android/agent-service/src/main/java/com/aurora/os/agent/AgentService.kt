@@ -15,10 +15,16 @@ import com.aurora.agent.agent.AgentTurn
 import com.aurora.agent.agent.Memory
 import com.aurora.agent.agent.ModelRouter
 import com.aurora.agent.agent.Policy
+import com.aurora.agent.capability.CapabilityManifest
 import com.aurora.agent.capability.CapabilityRegistry
 import com.aurora.agent.llm.OpenAiCompatEngine
+import com.aurora.agent.phone.Directory
+import com.aurora.agent.phone.MessagesApp
+import com.aurora.agent.phone.PhoneBookApp
 import com.aurora.agent.store.StoreClient
 import com.aurora.agent.system.SystemCapabilities
+import android.telecom.DisconnectCause
+import com.aurora.agent.ui.Card
 import com.aurora.sdk.IAgentListener
 import com.aurora.sdk.IAuroraAgent
 import kotlinx.serialization.json.Json
@@ -26,6 +32,7 @@ import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.io.File
+import java.time.ZoneId
 import java.util.concurrent.Executors
 
 /**
@@ -39,6 +46,8 @@ class AgentService : Service() {
     private lateinit var registry: CapabilityRegistry
     @Volatile private lateinit var models: ModelRouter
     private lateinit var hooks: AndroidSystemHooks
+    private lateinit var messages: MessagesApp
+    private lateinit var phone: PhoneBookApp
     private var discoveryReceiver: BroadcastReceiver? = null
     private val listeners = RemoteCallbackList<IAgentListener>()
     private val json = Json { encodeDefaults = true }
@@ -56,6 +65,13 @@ class AgentService : Service() {
 
         val storeUrl = Props.get("ro.aurora.store.url", "https://store.aurora.example")
         SystemCapabilities(registry, memory, hooks, StoreClient(storeUrl), SessionInstaller(this)).register()
+        // Messages and the Phone book are part of the OS: the same apps as in the simulator, on the glasses' own SIM.
+        val contacts = AndroidContacts(this); val zone = ZoneId.systemDefault()
+        messages = MessagesApp(SimTexts(this), contacts, System::currentTimeMillis, zone)
+        phone = PhoneBookApp(contacts, SimCalls(this), zone)
+        for ((name, app) in listOf("messages" to messages, "phonebook" to phone))
+            registry.register(CapabilityManifest.parse(MessagesApp::class.java.getResourceAsStream("/aurora/sim-apps/$name.json")!!.bufferedReader().use { it.readText() }), app)
+        running = this
         val discovery = ProviderDiscovery(this, registry)
         discovery.scanAll()
         discoveryReceiver = discovery.watch()
@@ -75,7 +91,7 @@ class AgentService : Service() {
     }
 
     private fun buildAgent(memory: Memory) = Agent(
-        registry, models, Policy(AndroidPermissionChecker(packageManager)), memory, hooks::deviceState,
+        registry, models, Policy(AndroidPermissionChecker(packageManager, packageName)), memory, hooks::deviceState,
         log = { Log.d(TAG, it) },
     )
 
@@ -100,11 +116,37 @@ class AgentService : Service() {
         listeners.finishBroadcast()
     }
 
+    // ---- the phone: alerts nobody asked for. Contact look-ups are slow, so never on the main thread.
+
+    private val phoneWork = Executors.newSingleThreadExecutor()
+    private fun later(what: () -> Unit) { phoneWork.execute { runCatching(what).onFailure { Log.w(TAG, "phone alert failed", it) } } }
+
+    fun textArrived(number: String, text: String) = later { val m = messages.arrived(number, text); pushProactive(AgentTurn("${m.name} says: ${m.text}", listOf(messages.card(number)))) }
+
+    private var shown = ""
+    fun showCall() = later {
+        val c = phone.now() ?: return@later
+        if (shown == c.number + c.state) return@later else shown = c.number + c.state
+        pushProactive(AgentTurn(when (c.state) { "ringing" -> "${c.name} is calling."; "dialing" -> "Calling ${c.name}."; else -> "On a call with ${c.name}." }, listOfNotNull(phone.card())))
+    }
+
+    fun callEnded(number: String, cause: Int) = later {
+        shown = ""
+        val name = Directory(AndroidContacts(this)).person(number).name
+        val again = listOf(Card.Action("Call $name", utterance = "call $name", source = "Phone book"))
+        pushProactive(when (cause) {
+            DisconnectCause.MISSED -> AgentTurn("Missed call from $name.", again)
+            DisconnectCause.BUSY -> AgentTurn("$name is busy.", again)
+            DisconnectCause.ERROR -> AgentTurn("The call with $name didn't go through. There may be no mobile signal.", again)
+            else -> AgentTurn("Call ended.")
+        })
+    }
+
     override fun onBind(intent: Intent): IBinder = binder
 
     override fun onDestroy() {
         discoveryReceiver?.let { unregisterReceiver(it) }
-        loader.shutdownNow()
+        loader.shutdownNow(); phoneWork.shutdownNow(); running = null
         super.onDestroy()
     }
 
@@ -114,5 +156,8 @@ class AgentService : Service() {
         return Notification.Builder(this, "agent").setContentTitle("Aurora").setSmallIcon(android.R.drawable.ic_btn_speak_now).build()
     }
 
-    companion object { private const val TAG = "AuroraAgent" }
+    companion object {
+        private const val TAG = "AuroraAgent"
+        @Volatile var running: AgentService? = null; private set
+    }
 }
