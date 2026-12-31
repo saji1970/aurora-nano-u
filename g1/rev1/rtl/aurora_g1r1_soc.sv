@@ -386,15 +386,17 @@ module aurora_g1r1_soc #(
     wire        rgb_on, pix_clk, pix_de, pix_hsync, pix_vsync, ser_sck, ser_cs_n;
     wire [15:0] pix_rgb;
     wire [3:0]  ser_o, ser_oe;
+    wire        ser_dir, ser_dir_en;          // for a level shifter: which way D1 points, on D4
     assign disp_sck  = rgb_on ? pix_clk : ser_sck;
     assign disp_cs_n = rgb_on ? pix_de : ser_cs_n;
-    assign disp_d_o  = rgb_on ? {pix_vsync, pix_hsync, pix_rgb} : {14'd0, ser_o};
-    assign disp_d_oe = rgb_on ? 18'h3FFFF : {14'd0, ser_oe};       // D4 to D17 are switched off unless used
+    assign disp_d_o  = rgb_on ? {pix_vsync, pix_hsync, pix_rgb} : {13'd0, ser_dir, ser_o};
+    assign disp_d_oe = rgb_on ? 18'h3FFFF : {13'd0, ser_dir_en, ser_oe};       // D4 to D17 are switched off unless used
     g1r1_panel u_panel (
         .clk, .rst_n(sys_rst_n), .req(s_req[15]), .addr(s_addr), .we(s_we), .wdata(s_wdata),
         .ack(s_ack[15]), .rdata(s_rdata[15]), .irq(pnl_irq),
         .m_req(c_req[5]), .m_addr(c_addr[5]), .m_gnt(c_gnt[5]), .m_rvalid(c_rvalid[5]), .m_rdata(c_rdata),
-        .disp_sck(ser_sck), .disp_cs_n(ser_cs_n), .disp_d_o(ser_o), .disp_d_oe(ser_oe), .disp_d_i);
+        .disp_sck(ser_sck), .disp_cs_n(ser_cs_n), .disp_d_o(ser_o), .disp_d_oe(ser_oe), .disp_d_i,
+        .disp_dir(ser_dir), .disp_dir_en(ser_dir_en));
 
     g1r1_image u_image (
         .clk, .rst_n(sys_rst_n), .req(s_req[16]), .addr(s_addr), .we(s_we), .wdata(s_wdata),

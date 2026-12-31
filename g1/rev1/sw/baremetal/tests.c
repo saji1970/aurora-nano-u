@@ -238,7 +238,7 @@ static void t_panel(void)
 {
 	uint16_t *px = (uint16_t *)UNCACHED(0x82400000ul);
 	eq("panel port id", R32(PANEL + 0x24), 0x504E4C32);
-	eq("projector identity", panel_init(), 0x4010);
+	eq("projector identity", panel_init(0x82400000u), 0x4010);
 	for (int x = 0; x < 640; x += 4) {                /* 16 bars; the upper half in green, the lower in red */
 		uint64_t g = x / 40, hi = (g << 2 | g >> 2) << 5, lo = (g << 1 | g >> 3) << 11;
 		for (int y = 0; y < 480; y++) *(uint64_t *)&px[y * 640 + x] = (y < 240 ? hi : lo) * 0x0001000100010001ull;
@@ -251,8 +251,9 @@ static void t_panel(void)
 		if (quad) for (int i = 0; i < 8192; i += 64) big[i]++;
 		eq("panel irq", wait_irq(11, b, 8000000), 1); eq("panel irq source", t_claim, 11);
 		puts_(quad ? "  picture on four lines, clocks " : "  32 rows on one line, clocks "); dec(cycles() - t); puts_("\n");
+		panel_us(PANEL_REST);
 	}
-	eq("pictures sent", R32(PANEL + 0x20), 2);
+	eq("pictures sent", R32(PANEL + 0x20), 3);         /* with the black one at start */
 }
 
 /* The scanner's port: the stand-in for a fingerprint reader gives its identity and a picture. */

@@ -67,7 +67,9 @@ pin("CAM_SDA", "OD", "VDDIO_FRONT", "camera SIOD", "gpio_out[22] gpio_in[22]", R
 pin("DISP_SCK", "O", "VDDIO_FRONT", "projector QSPI clock", "disp_sck", RTL, "with a parallel display the pixel clock, 24 MHz")
 pin("DISP_CS_N", "O", "VDDIO_FRONT", "projector QSPI select", "disp_cs_n", RTL, "with a parallel display DE")
 for i in range(4): pin(f"DISP_D{i}", "IO", "VDDIO_FRONT", f"projector QSPI data {i}", f"disp_d_o[{i}] disp_d_oe[{i}] disp_d_i[{i}]", RTL, f"with a parallel display RGB565 bit {i}")
-for i in range(4, 18): pin(f"DISP_D{i}", "O", "VDDIO_FRONT", "parallel display only: " + (f"RGB565 bit {i}" if i < 16 else "HSYNC" if i == 16 else "VSYNC"),
+pin("DISP_D4", "O", "VDDIO_FRONT", "direction of DISP_D1 for a level shifter: high = chip to display", "disp_d_o[4] disp_d_oe[4]", RTL,
+    "the boot ROM switches it on, so do not ground it; pull-down on the board; with a parallel display RGB565 bit 4")
+for i in range(5, 18): pin(f"DISP_D{i}", "O", "VDDIO_FRONT", "parallel display only: " + (f"RGB565 bit {i}" if i < 16 else "HSYNC" if i == 16 else "VSYNC"),
     f"disp_d_o[{i}] disp_d_oe[{i}]", RTL, "switched off unless software uses a parallel display, so it may be left open or grounded")
 pin("DISP_RST_N", "O", "VDDIO_FRONT", "projector reset", "gpio_out[19]", RTL)
 pin("DISP_TE", "I", "VDDIO_FRONT", "projector frame sync, if it has one", "gpio_in[20]", RTL)

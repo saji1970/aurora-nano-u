@@ -29,7 +29,7 @@ Each group of pads has its own supply, so a group can match the part it talks to
 | `VDDIO_MEM` | RAM | 1.8 V |
 | `VDDIO_EMMC` | built-in storage | 1.8 V (3.3 V also works for eMMC) |
 | `VDDIO_MODEM` | modem signals | 1.8 V, fixed by the modem |
-| `VDDIO_FRONT` | camera, display, microphones | 1.8 V; the projector's level is not confirmed |
+| `VDDIO_FRONT` | camera, display, microphones | 1.8 V, with a level shifter to 2.5 V in front of the JBD display; 2.5 V also works for the pads |
 | `VDDIO_SYS` | buttons, sound, I2C, SD, console | 1.8 V or 3.3 V |
 | `VDD_USB` | USB | 3.3 V |
 
@@ -64,8 +64,15 @@ level shifters.
   `DISP_D3`, `DISP_RST_N`, `DISP_TE`); its commands are a matter of software. The first is the JBD 0.13 inch panel.
   A **parallel display** (16-bit colour, no picture memory) uses the same pins and 14 more: `DISP_SCK` = pixel
   clock, `DISP_CS_N` = DE, `DISP_D0` to `DISP_D15` = RGB565 with `DISP_D15` the highest bit of red, `DISP_D16` = HSYNC,
-  `DISP_D17` = VSYNC. `DISP_D4` to `DISP_D17` are switched off unless software uses them, so a board without
+  `DISP_D17` = VSYNC. `DISP_D5` to `DISP_D17` are switched off unless software uses them, so a board without
   such a display leaves them open or keeps them on ground.
+- **Signal voltage of the JBD panel:** 2.4 to 2.6 V, and a high level of at least 0.7 times that (1.68 to 1.82 V),
+  so 1.8 V has no margin. A level shifter goes in between. Six signals run one way; `DISP_D1` also carries the
+  display's answers, and **`DISP_D4` (ball D5) says which way**: high = chip to display. It follows the pad of
+  `DISP_D1` in hardware. The boot ROM switches it on before it asks the display who it is, so this ball must not be
+  grounded; a pull-down keeps the shifter pointing at the chip until then. SCK is 24 MHz at most.
+  The panel also needs 1.2 V and a negative supply of -1.3 to -3 V, switched on in this order: 2.5 V, 1.2 V, panel
+  1.2 V, negative, 1 ms apart, and 5 ms before the first command. A finished module may do all this itself.
 - **Fingerprint or iris scanner:** `SPI_SCK`, `SPI_MOSI`, `SPI_MISO`, `SPI_CS_N` on the four corner balls R1, R2,
   T1, T2, with `GPIO28` as interrupt and `GPIO29` as reset. **These four balls were ground before**: a board that
   still grounds them shorts outputs of the chip.

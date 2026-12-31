@@ -201,7 +201,8 @@ static int right_file(uint32_t addr, uint32_t bytes, const uint8_t *hash)
 
 static void splash(void)
 {
-	if (panel_init() == 0x4010) panel_show(SPLASH, 480, 1, 0);
+	/* the row for the black picture: free bytes behind the header */
+	if (panel_init(HEADER + 1024) == 0x4010) panel_show(SPLASH, 480, 1, 0);
 }
 
 /* Load everything from one source and check it: 0, or an error code. */

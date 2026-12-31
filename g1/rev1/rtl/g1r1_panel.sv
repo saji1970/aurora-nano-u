@@ -20,7 +20,7 @@
 //   0x08 ADDR    first row in RAM, 8-byte aligned
 //   0x0C STRIDE  bytes per row in RAM, multiple of 8
 //   0x10 SIZE    [11:0] width, multiple of 4   [27:16] rows
-//   0x14 BUS     [0] CPHA, [1] CPOL, bit2 low bit first, [15:8] order of the four lines: two
+//   0x14 BUS     [0] CPHA, [1] CPOL, bit2 low bit first, bit3 direction signal on, [15:8] order of the four lines: two
 //                bits for each of D0 to D3, the bit it carries; [23:16] clocks between two
 //                commands, minus 1; [27:24] extra clocks from select to the first bit
 //   0x18 HEAD0   header, bytes 0 to 3, byte 0 in [7:0]        0x28 HEAD1   bytes 4 to 7
@@ -36,6 +36,10 @@
 //
 // One line: D0 out, D1 in, D3 high, and D2 is the data/command line that many displays
 // want: low for bytes marked as commands, else high. Line order 0xE4: D3 is the high bit.
+//
+// A level shifter between chip and display has to know which way D1 points. disp_dir tells
+// it: high = the chip drives D1. It goes high while the byte before four lines is still
+// going out, before the chip drives D1, and low one clock after the chip has let go.
 `default_nettype none
 
 module g1r1_panel #(
@@ -61,7 +65,9 @@ module g1r1_panel #(
     output logic        disp_cs_n,
     output logic [3:0]  disp_d_o,
     output logic [3:0]  disp_d_oe,
-    input  wire  [3:0]  disp_d_i
+    input  wire  [3:0]  disp_d_i,
+    output logic        disp_dir,
+    output logic        disp_dir_en           // the board has a use for it (BUS bit 3)
 );
     logic        ie, quad, peak, swap, done, cpol, cpha, lsb;
     logic [1:0]  fmt;
@@ -229,6 +235,7 @@ module g1r1_panel #(
         take = b_load && b_ready && st == PIXELS;
     end
     assign in_d0 = man[12];
+    always_ff @(posedge clk) disp_dir <= rst_n && ((b_quad && !b_rel) || disp_d_oe[1]);
 
     wire acc = req && !ack;
     wire wr  = acc && we;
@@ -237,7 +244,7 @@ module g1r1_panel #(
         if (!rst_n) begin
             st <= IDLE; nxt <= IDLE; n <= '0; gap <= '0; ending <= 1'b0; keep <= 1'b0; {picture, second} <= '0; man <= '0; disp_cs_n <= 1'b1;
             ack <= 1'b0; rdata <= '0; {ie, quad, peak, swap, fmt, done} <= '0; div <= 8'd1;
-            {cpol, cpha} <= 2'b11; lsb <= 1'b0; map <= 8'hE4; gapn <= 8'd31; lead <= '0;
+            {cpol, cpha} <= 2'b11; lsb <= 1'b0; disp_dir_en <= 1'b0; map <= 8'hE4; gapn <= 8'd31; lead <= '0;
             head <= '0; hlen <= '0; hquad <= '0; hcmd <= '0; after <= '0; alen <= '0; aquad <= 1'b0; acmd <= '0; clen <= '0; cval <= '0;
             base <= '0; frames <= '0; stride <= '0; width <= '0; rows <= '0;
         end else begin
@@ -276,7 +283,7 @@ module g1r1_panel #(
                 4'd2:    rdata <= base;
                 4'd3:    rdata <= {16'd0, stride};
                 4'd4:    rdata <= {4'd0, rows, 4'd0, width};
-                4'd5:    rdata <= {4'd0, lead, gapn, map, 5'd0, lsb, cpol, cpha};
+                4'd5:    rdata <= {4'd0, lead, gapn, map, 4'd0, disp_dir_en, lsb, cpol, cpha};
                 4'd6:    rdata <= head[31:0];
                 4'd7:    rdata <= {24'd0, lsb ? turn(rx) : rx};
                 4'd8:    rdata <= frames;
@@ -293,7 +300,7 @@ module g1r1_panel #(
                 4'd2: base   <= {wdata[31:3], 3'b000};
                 4'd3: stride <= {wdata[15:3], 3'b000};
                 4'd4: begin width <= {wdata[11:2], 2'b00}; rows <= wdata[27:16]; end
-                4'd5: {lead, gapn, map, lsb, cpol, cpha} <= {wdata[27:8], wdata[2:0]};
+                4'd5: {lead, gapn, map, disp_dir_en, lsb, cpol, cpha} <= {wdata[27:8], wdata[3:0]};
                 4'd6: head[31:0]  <= wdata;
                 4'd7: if (st == IDLE) begin man <= wdata[12:0]; keep <= wdata[8]; end
                 4'd10: head[63:32] <= wdata;
