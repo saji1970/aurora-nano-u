@@ -7,6 +7,7 @@
 //     '-- device bus, 32 bit
 //           0x0001_0000  boot ROM            0x1030_0000  SPI (SD card)
 //           0x0200_0000  CLINT               0x4000_0000  Aurora-Nano NPU
+//           0x1031_0000  SPI (fingerprint or iris scanner)
 //           0x0C00_0000  PLIC, M + S mode    0x4100_0000  GPU slot (empty)
 //           0x1000_0000  UART0 console       0x4300_0000  display controller
 //           0x1001_0000  UART1 5G modem      0x4301_0000  camera capture
@@ -20,13 +21,13 @@
 //   DRAM: 0x8000_0000 cached, 0xC000_0000 the same bytes uncached (for DMA buffers)
 //
 // The 5G modem is a separate chip. Interrupts: 1 UART0, 2 NPU, 3 audio, 4 GPU,
-// 5 SPI, 6 display, 7 camera, 8 UART1, 9 USB, 10 eMMC, 11 projector, 12 image, 13 NPU2, 14 GPIO.
+// 5 SPI, 6 display, 7 camera, 8 UART1, 9 USB, 10 eMMC, 11 projector, 12 image, 13 NPU2, 14 GPIO,
+// 15 SPI of the scanner.
 `default_nettype none
 
 module aurora_g1r1_soc #(
     parameter BOOTROM_FILE = "bootrom.hex",
     parameter TICK_DIV     = 48,              // clocks per timer tick (48 MHz -> 1 MHz)
-    parameter bit RGB      = 0,               // 1: also a parallel RGB display, for an FPGA board's HDMI
     parameter bit HYPERRAM = 1                // 1: HyperBus RAM chips; 0: the 64-bit port, for a board's own DRAM controller
 ) (
     input  wire         clk,
@@ -79,6 +80,12 @@ module aurora_g1r1_soc #(
     input  wire         sd_miso,
     output wire         sd_cs_n,
 
+    // fingerprint or iris scanner
+    output wire         spi_sck,
+    output wire         spi_mosi,
+    input  wire         spi_miso,
+    output wire         spi_cs_n,
+
     // built-in storage (eMMC)
     output wire         emmc_clk,
     output wire         emmc_rst_n,
@@ -89,19 +96,13 @@ module aurora_g1r1_soc #(
     output wire  [7:0]  emmc_dat_o,
     output wire         emmc_dat_oe,
 
-    // projector, SPI or QSPI
+    // display. Serial: SPI or QSPI on D0 to D3. Parallel, if software switches the pins over: SCK = pixel
+    // clock, CS_N = DE, D0 to D15 = RGB565 (D15 = highest bit of red), D16 = HSYNC, D17 = VSYNC
     output wire         disp_sck,
     output wire         disp_cs_n,
-    output wire  [3:0]  disp_d_o,
-    output wire  [3:0]  disp_d_oe,
+    output wire  [17:0] disp_d_o,
+    output wire  [17:0] disp_d_oe,
     input  wire  [3:0]  disp_d_i,
-
-    // parallel RGB (RGB = 1)
-    output wire         pix_valid,
-    output wire         pix_de,
-    output wire         pix_hsync,
-    output wire         pix_vsync,
-    output wire  [23:0] pix_rgb,
 
     // camera
     output wire         cam_xclk,             // clk / 2
@@ -182,7 +183,7 @@ module aurora_g1r1_soc #(
     wire  [31:0]         arb_addr;
     wire                 arb_req, arb_gnt, arb_rvalid;
     wire  [63:0]         arb_rdata;
-    localparam int NS = 21;                   // devices on the device bus
+    localparam int NS = 22;                   // devices on the device bus
     wire [NS-1:0]       s_req, s_ack;
     wire [NS-1:0][31:0] s_rdata;
     wire [31:0]         s_addr, s_wdata;
@@ -245,6 +246,7 @@ module aurora_g1r1_soc #(
 
     // ------------------------------------------------------------ device bus
     localparam logic [32*NS-1:0] BASE = {
+        32'h1031_0000,   // 21 SPI of the scanner
         32'h1070_0000,   // 20 SHA-256 and debug lock
         32'h4304_0000,   // 19 NPU2
         32'h0000_0000,   // 18 debug module
@@ -268,6 +270,7 @@ module aurora_g1r1_soc #(
         32'h0001_0000    // 0 boot ROM
     };
     localparam logic [32*NS-1:0] MASK = {
+        32'hFFFF_F000,
         32'hFFFF_F000,
         32'hFFFF_F000,
         32'hFFFF_F000,
@@ -350,7 +353,7 @@ module aurora_g1r1_soc #(
         .ack(s_ack[18]), .rdata(s_rdata[18]), .halt(dbg_halt), .sys_reset(dbg_reset),
         .tck(jtag_tck), .tms(jtag_tms), .tdi(jtag_tdi), .trst_n(jtag_trst_n), .tdo(jtag_tdo), .tdo_oe(jtag_tdo_oe));
 
-    wire npu_irq, gpu_irq, audio_irq, spi_irq, dsp_irq, cam_irq, usb_irq, emmc_irq, pnl_irq, img_irq, npu2_irq;
+    wire npu_irq, gpu_irq, audio_irq, spi_irq, dsp_irq, cam_irq, usb_irq, emmc_irq, pnl_irq, img_irq, npu2_irq, spi2_irq;
     g1_npu u_npu (
         .clk, .rst_n(sys_rst_n), .req(s_req[4]), .addr(s_addr), .we(s_we), .be(s_be), .wdata(s_wdata),
         .ack(s_ack[4]), .rdata(s_rdata[4]), .irq(npu_irq));
@@ -361,7 +364,7 @@ module aurora_g1r1_soc #(
     g1r1_plic #(.NSRC(32), .NCTX(2)) u_plic (
         .clk, .rst_n(sys_rst_n), .req(s_req[6]), .addr(s_addr), .we(s_we), .wdata(s_wdata),
         .ack(s_ack[6]), .rdata(s_rdata[6]),
-        .src({17'd0, gpio_irq, npu2_irq, img_irq, pnl_irq, emmc_irq, usb_irq, uart1_irq, cam_irq, dsp_irq, spi_irq, gpu_irq, audio_irq, npu_irq, uart0_irq, 1'b0}),
+        .src({16'd0, spi2_irq, gpio_irq, npu2_irq, img_irq, pnl_irq, emmc_irq, usb_irq, uart1_irq, cam_irq, dsp_irq, spi_irq, gpu_irq, audio_irq, npu_irq, uart0_irq, 1'b0}),
         .irq(irq_ext));
 
     g1_audio u_audio (
@@ -374,11 +377,24 @@ module aurora_g1r1_soc #(
         .ack(s_ack[9]), .rdata(s_rdata[9]), .irq(spi_irq),
         .sck(sd_sck), .mosi(sd_mosi), .miso(sd_miso), .cs_n(sd_cs_n));
 
+    g1r1_spi u_spi2 (
+        .clk, .rst_n(sys_rst_n), .req(s_req[21]), .addr(s_addr), .we(s_we), .wdata(s_wdata),
+        .ack(s_ack[21]), .rdata(s_rdata[21]), .irq(spi2_irq),
+        .sck(spi_sck), .mosi(spi_mosi), .miso(spi_miso), .cs_n(spi_cs_n));
+
+    // the two display ports share the pins
+    wire        rgb_on, pix_clk, pix_de, pix_hsync, pix_vsync, ser_sck, ser_cs_n;
+    wire [15:0] pix_rgb;
+    wire [3:0]  ser_o, ser_oe;
+    assign disp_sck  = rgb_on ? pix_clk : ser_sck;
+    assign disp_cs_n = rgb_on ? pix_de : ser_cs_n;
+    assign disp_d_o  = rgb_on ? {pix_vsync, pix_hsync, pix_rgb} : {14'd0, ser_o};
+    assign disp_d_oe = rgb_on ? 18'h3FFFF : {14'd0, ser_oe};       // D4 to D17 are switched off unless used
     g1r1_panel u_panel (
         .clk, .rst_n(sys_rst_n), .req(s_req[15]), .addr(s_addr), .we(s_we), .wdata(s_wdata),
         .ack(s_ack[15]), .rdata(s_rdata[15]), .irq(pnl_irq),
         .m_req(c_req[5]), .m_addr(c_addr[5]), .m_gnt(c_gnt[5]), .m_rvalid(c_rvalid[5]), .m_rdata(c_rdata),
-        .disp_sck, .disp_cs_n, .disp_d_o, .disp_d_oe, .disp_d_i);
+        .disp_sck(ser_sck), .disp_cs_n(ser_cs_n), .disp_d_o(ser_o), .disp_d_oe(ser_oe), .disp_d_i);
 
     g1r1_image u_image (
         .clk, .rst_n(sys_rst_n), .req(s_req[16]), .addr(s_addr), .we(s_we), .wdata(s_wdata),
@@ -392,18 +408,11 @@ module aurora_g1r1_soc #(
         .m_req(c_req[7]), .m_addr(c_addr[7]), .m_we(c_we[7]), .m_be(c_be[7]), .m_wdata(c_wdata[7]),
         .m_gnt(c_gnt[7]), .m_rvalid(c_rvalid[7]), .m_rdata(c_rdata));
 
-    if (RGB) begin : g_rgb
     g1r1_display u_display (
         .clk, .rst_n(sys_rst_n), .req(s_req[10]), .addr(s_addr), .we(s_we), .wdata(s_wdata),
         .ack(s_ack[10]), .rdata(s_rdata[10]), .irq(dsp_irq),
         .m_req(c_req[0]), .m_addr(c_addr[0]), .m_gnt(c_gnt[0]), .m_rvalid(c_rvalid[0]), .m_rdata(c_rdata),
-        .pix_valid, .pix_de, .pix_hsync, .pix_vsync, .pix_rgb);
-    end else begin : g_no_rgb
-        logic nack; always_ff @(posedge clk) nack <= sys_rst_n && s_req[10] && !nack;   // reads as zero
-        assign s_ack[10] = nack; assign s_rdata[10] = 32'd0; assign dsp_irq = 1'b0;
-        assign c_req[0] = 1'b0; assign c_addr[0] = 32'd0;
-        assign {pix_valid, pix_de, pix_hsync, pix_vsync, pix_rgb} = '0;
-    end
+        .on_pins(rgb_on), .pix_clk, .pix_de, .pix_hsync, .pix_vsync, .pix_rgb);
 
     g1r1_camera u_camera (
         .clk, .rst_n(sys_rst_n), .req(s_req[11]), .addr(s_addr), .we(s_we), .wdata(s_wdata),

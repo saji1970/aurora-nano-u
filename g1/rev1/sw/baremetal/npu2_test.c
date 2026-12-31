@@ -1,7 +1,8 @@
 /* NPU2 inside the full chip, without an OS: camera pictures from test.bin
  * (tools/person_net.py, loaded at 0x82000000) through the person detector, all
  * scores against TensorFlow Lite. Checks the bus, the memory port, the interrupt and
- * that a CPU sees results written by the engine. */
+ * that a CPU sees results written by the engine.
+ * -DSCREEN: meanwhile a parallel display of 640 x 400 at 60 Hz, to see what it costs. */
 #include "../g1r1.h"
 #include "../netfile.h"
 #define NPU2  0x43040000ul
@@ -42,6 +43,13 @@ int main(void)
 	for (uint32_t i = 0; ; i += 8) { if ((w[i] & 15) == 0) break; w[i + 4] += WORK; }
 	R32(PLIC + 4 * 13) = 1; R32(PLIC + 0x2000) = 1u << 13; R32(PLIC + 0x200000) = 0;
 	asm volatile("csrs mie, %0; csrsi mstatus, 8" :: "r"(1ul << 11));
+#ifdef SCREEN
+	/* 24 MHz pixels, 800 x 500 with the gaps */
+	R32(DISPLAY + 0x08) = 0x84000000; R32(DISPLAY + 0x0C) = 1280;
+	R32(DISPLAY + 0x10) = 16 << 16 | 640; R32(DISPLAY + 0x14) = 48 << 16 | 96;
+	R32(DISPLAY + 0x18) = 10 << 16 | 400; R32(DISPLAY + 0x1C) = 88 << 16 | 2;
+	R32(DISPLAY + 0x20) = 1; R32(DISPLAY) = 0x81;
+#endif
 	for (uint32_t p = 0; p < t[0]; p++) {
 		const uint64_t *px = (void *)(TEST + t[1] + p * n->in_bytes);
 		const int8_t *want = (void *)(TEST + t[2] + p * cells);
@@ -60,6 +68,9 @@ int main(void)
 		puts_(best >= n->threshold ? "person     " : "no person  "); num(best); puts_(", "); num(wrong); puts_(" of "); num(cells);
 		puts_(" scores differ from TensorFlow Lite, "); num(R32(NPU2 + 0xC)); puts_(" clocks\n");
 	}
+#ifdef SCREEN
+	puts_("screen: "); num(R32(DISPLAY + 0x24)); puts_(" frames, "); puts_(R32(DISPLAY + 4) & 2 ? "PIXELS MISSING\n" : "no pixel missing\n");
+#endif
 	fails += wrong_irq + (irqs != t[0]);
 	puts_(fails ? "FAIL\n" : "PASS\n");
 	R32(SYSCON) = fails ? 0xFA01 : 0x3333;

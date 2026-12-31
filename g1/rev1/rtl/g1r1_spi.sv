@@ -1,5 +1,5 @@
 // Aurora G1 rev 1: SPI master with the register map of the SiFive SPI, so the
-// stock Linux driver (spi-sifive) runs it. Used for the SD card. Single data
+// stock Linux driver (spi-sifive) runs it. Used twice: SD card and scanner. Single data
 // line, 8-bit words, one chip select.
 //   0x00 sckdiv  SCK = clk / (2 * (sckdiv + 1))    0x04 sckmode (CPOL bit1, CPHA bit0)
 //   0x10 csid    0x14 csdef (idle level)    0x18 csmode (0 auto, 2 hold, 3 off)

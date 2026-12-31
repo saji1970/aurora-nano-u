@@ -1,4 +1,4 @@
-/* Heads-up display on /dev/fb0 (640 x 480; RGB565, or XRGB8888 in the emulator), drawn in ordinary memory and
+/* Heads-up display on /dev/fb0 (640 wide, 400 to 480 high; RGB565, or XRGB8888 in the emulator), drawn in ordinary memory and
  * copied to the hidden buffer, which is then shown at the next frame. */
 #include <errno.h>
 #include <fcntl.h>
@@ -33,7 +33,7 @@ int hud_open(void)
 		return -errno;
 	if (ioctl(fd, FBIOGET_VSCREENINFO, &var) || ioctl(fd, FBIOGET_FSCREENINFO, &fix))
 		return -errno;
-	if (var.xres != W || var.yres != H || (var.bits_per_pixel != 16 && var.bits_per_pixel != 32))
+	if (var.xres != W || var.yres < 400 || var.yres > H || (var.bits_per_pixel != 16 && var.bits_per_pixel != 32))
 		return -EINVAL;
 	stride = fix.line_length;
 	fb = mmap(NULL, fix.smem_len, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
@@ -84,7 +84,7 @@ void hud_draw(const struct hud *h)
 	text(&font_small, W - 20 - text_w(&font_small, h->right), 19, h->right, WHITE);
 	rect(20, 46, W - 40, 1, GREY);
 
-	int tx = 20, ty = 70;
+	int tx = 20, ty = 70, vh = var.yres, foot = vh - 56;	/* the lower line and what the wearer said */
 	if (h->photo) {
 		for (int y = 0; y < CAM_H; y++) memcpy(&s[66 + y][20], h->photo + y * CAM_W, CAM_W * 2);
 		frame(18, 64, CAM_W + 4, CAM_H + 4, 2, CYAN);
@@ -94,23 +94,23 @@ void hud_draw(const struct hud *h)
 		}
 		tx = 362;
 	}
-	for (int i = 0; i < h->lines; i++) text(&font_small, tx, ty + i * 24, h->say[i], WHITE);
+	for (int i = 0; i < h->lines && ty + i * 24 + 20 < foot; i++) text(&font_small, tx, ty + i * 24, h->say[i], WHITE);
 
-	rect(20, 424, W - 40, 1, GREY);
+	rect(20, foot, W - 40, 1, GREY);
 	if (h->you[0]) {
-		int x = text(&font_small, 20, 438, "You: ", CYAN);
-		text(&font_small, x, 438, h->you, WHITE);
+		int x = text(&font_small, 20, foot + 14, "You: ", CYAN);
+		text(&font_small, x, foot + 14, h->you, WHITE);
 	}
 
-	if (var.yres_virtual >= 2 * H) page ^= 1;		/* else there is only one buffer */
-	uint8_t *d = fb + page * H * stride;
-	for (int y = 0; y < H; y++)
+	if (var.yres_virtual >= 2 * var.yres) page ^= 1;		/* else there is only one buffer */
+	uint8_t *d = fb + page * vh * stride;
+	for (int y = 0; y < vh; y++)
 		if (var.bits_per_pixel == 16) memcpy(d + y * stride, s[y], W * 2);
 		else for (int x = 0; x < W; x++) {
 			unsigned p = s[y][x], r = p >> 11, g = p >> 5 & 63, b = p & 31;
 			((uint32_t *)(d + y * stride))[x] = (r << 3 | r >> 2) << 16 | (g << 2 | g >> 4) << 8 | (b << 3 | b >> 2);
 		}
-	var.yoffset = page * H;
+	var.yoffset = page * vh;
 	ioctl(fd, FBIOPAN_DISPLAY, &var);
 	int zero = 0;
 	ioctl(fd, FBIO_WAITFORVSYNC, &zero);		/* the old buffer is free after this */

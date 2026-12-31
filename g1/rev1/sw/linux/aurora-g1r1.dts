@@ -8,7 +8,7 @@
 
 	aliases { serial0 = &uart0; serial1 = &uart1; mmc0 = &emmc; mmc1 = &sdslot; i2c0 = &i2c_camera; i2c1 = &i2c_system; };
 	chosen {
-		bootargs = "console=ttyS0,115200 earlycon=sbi lpj=240000";
+		bootargs = "console=ttyS0,115200 earlycon=sbi lpj=240000 spidev.bufsiz=65536";
 		stdout-path = "serial0:115200n8";
 	};
 
@@ -159,6 +159,19 @@
 				non-removable;
 			};
 		};
+		spi@10310000 {			/* fingerprint or iris scanner; which one is not decided */
+			compatible = "sifive,spi0";
+			reg = <0x10310000 0x1000>;
+			interrupts = <15>;
+			clocks = <&clk48>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			scanner@0 {		/* interrupt on GPIO28, reset on GPIO29 */
+				compatible = "aurora,scanner";
+				reg = <0>;
+				spi-max-frequency = <12000000>;
+			};
+		};
 		usb@10400000 {
 			compatible = "generic-ohci";
 			reg = <0x10400000 0x1000>;
@@ -181,15 +194,19 @@
 		};
 		display@43000000 {
 			compatible = "aurora,g1-display";
-			status = "disabled";		/* parallel RGB, for an FPGA board's HDMI */
+			status = "disabled";		/* parallel RGB, for a display without own memory; then disable panel@43020000 */
 			reg = <0x43000000 0x1000>;
 			interrupts = <6>;
 			memory-region = <&dma_pool>;
-			/* 640x480 at 24 MHz, 57 Hz */
-			aurora,timing = <640 16 96 48  480 10 2 33  2>;
+			/* 640 x 400, 60 Hz, 24 MHz. A display's own data sheet has the exact numbers */
+			aurora,timing = <640 16 96 48  400 10 2 88  2>;
+			aurora,polarity = <0>;	/* 1 clock, 2 HSYNC, 4 VSYNC, 8 DE upside down */
 		};
 		panel@43020000 {
-			compatible = "aurora,g1-panel";
+			compatible = "aurora,g1-panel";	/* serial display port */
+			aurora,display = "jbd013vga";
+			aurora,lines = <4>;		/* 1 also works, at a quarter of the speed */
+			aurora,line-order = <0xe4>;	/* the bit on each of D0 to D3; JBD has not confirmed it */
 			reg = <0x43020000 0x1000>;
 			interrupts = <11>;
 			memory-region = <&dma_pool>;

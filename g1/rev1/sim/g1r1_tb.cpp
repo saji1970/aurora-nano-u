@@ -19,7 +19,8 @@
 //   It is a model: no radio. Its data link is on USB, see g1r1_usb_modem.h.
 // * Camera: a 320 x 240 RGB565 DVP sensor showing a street scene with a moving
 //   figure, pixel clock = clk / 4.
-// * Projector: see g1r1_panel.h. The fast model also has the parallel RGB screen.
+// * Projector: see g1r1_panel.h. On the same pins, when software
+//   switches them over, a screen with parallel RGB.
 //   With --ppm the picture shown when each --send-after line is about to be typed,
 //   or --shot-after TEXT has appeared, is written to PREFIX<n>.ppm, and the last
 //   one to PREFIXlast.ppm.
@@ -253,6 +254,11 @@ struct Camera {
 // ------------------------------------------------------------------ screen
 struct Screen {
     std::vector<uint8_t> cur, last; int w = 0, x = 0, h = 0, lw = 0, lh = 0; bool vs = false; uint64_t frames = 0;
+    bool ck = false; uint64_t first = 0, last_at = 0;
+    void step(bool on, bool c, bool de, uint32_t d, uint64_t now) {      // the pins; pixels are taken when the clock rises
+        if (on && c && !ck) { uint64_t f = frames; pixel(de, d >> 17 & 1, (d >> 11 & 31) * 0x21 / 4 << 16 | (d >> 5 & 63) * 0x41 / 16 << 8 | (d & 31) * 0x21 / 4); if (f != frames) { last_at = now; if (f == 0) first = now; } }
+        ck = on && c;
+    }
     void pixel(bool de, bool vsync, uint32_t rgb) {
         if (de) { cur.push_back(rgb >> 16); cur.push_back(rgb >> 8); cur.push_back(rgb); x++; }
         else if (x) { w = x; x = 0; h++; }
@@ -295,13 +301,34 @@ struct I2cSensor {
     }
 };
 
+// A stand-in for a fingerprint reader, SPI mode 0. First byte: register, bit 7 = write; then data.
+// 0 identity 0xA5, 1 command (1 = take a picture; ready 0.2 ms later, seen on the interrupt line, GPIO28),
+// 2 the picture, 64 x 64 bytes one after the other. No real reader works like this in detail.
+struct Scanner {
+    bool sck = false, cs = true, irq = false; int bits = 0, n = 0; uint8_t in = 0, out = 0, reg = 0, miso = 1; unsigned at = 0; uint64_t ready = 0, pictures = 0, errors = 0;
+    static uint8_t pixel(unsigned i) { unsigned x = i % 64, y = i / 64; return (uint8_t)((x * x + y * y) / 8); }
+    void step(bool c, bool k, bool d, uint64_t now) {
+        if (ready && now >= ready) { ready = 0; irq = true; at = 0; pictures++; }
+        if (c != cs) { if (k) errors++; if (c && bits) errors++; bits = n = 0; out = 0; miso = 1; }
+        else if (!c && k && !sck) {
+            in = in << 1 | d;
+            if (++bits == 8) {
+                bits = 0;
+                if (!n) reg = in; else if (reg == 0x81 && in == 1) { irq = false; ready = now + 10000; }
+                n++; out = reg == 0 ? 0xA5 : reg == 2 && irq ? pixel(at++ & 4095) : 0;
+            }
+        } else if (!c && !k && sck) { miso = out >> 7; out <<= 1; }
+        cs = c; sck = k;
+    }
+};
+
 int main(int argc, char **argv) {
     Verilated::commandArgs(argc, argv);
     const uint32_t UP = 0x01E000FC;             // pull-ups on the board: six buttons, two I2C buses
     uint64_t max_cycles = 20000000000ull;
     std::deque<std::pair<std::string, std::string>> sends;
     std::string ppm; uint32_t strap = 0; bool reset_pin = true;
-    SdCard sd; Emmc emmc; Modem modem; Camera cam; Screen scr; UsbModem usb; HyperRam ram(dram); Panel panel; Jtag jtag; I2cSensor sensor; uint32_t press = 0; uint64_t press_until = 0;
+    SdCard sd; Emmc emmc; Modem modem; Camera cam; Screen scr; UsbModem usb; HyperRam ram(dram); Panel panel; Jtag jtag; I2cSensor sensor; Scanner scanner; uint32_t press = 0; uint64_t press_until = 0;
     for (int i = 1; i < argc; i++) {
         std::string a = argv[i];
         auto need = [&](int n) { if (i + n >= argc) { fprintf(stderr, "g1r1sim: %s needs %d argument(s)\n", a.c_str(), n); exit(2); } };
@@ -334,7 +361,7 @@ int main(int argc, char **argv) {
     }
 
     auto *top = new Vg1r1_sim_top;
-    top->clk = 0; top->rst_n = !reset_pin; top->uart_rx_valid = 0; top->modem_rx_valid = 0; top->sd_miso = 1;
+    top->clk = 0; top->rst_n = !reset_pin; top->uart_rx_valid = 0; top->modem_rx_valid = 0; top->sd_miso = 1; top->spi_miso = 1;
     top->cam_vsync = 1; top->cam_href = 0; top->cam_pclk = 0; top->gpio_in = strap | UP;
     top->emmc_cmd_i = 1; top->emmc_dat_i = 0xFF; top->disp_d_i = 0;
     top->jtag_tck = 0; top->jtag_tms = 1; top->jtag_tdi = 1; top->jtag_trst_n = 0; top->modem_cts_n = 0;
@@ -391,11 +418,12 @@ int main(int argc, char **argv) {
             top->modem_rx_valid = 1; top->modem_rx_data = (uint8_t)modem.tx[0]; modem.tx.erase(0, 1); modem.next = cyc + 4167;
         }
         top->sd_miso = sd.step(top->sd_cs_n, top->sd_sck, top->sd_mosi);
+        scanner.step(top->spi_cs_n, top->spi_sck, top->spi_mosi, cyc); top->spi_miso = scanner.miso;
         emmc.step(top->emmc_clk, top->emmc_rst_n, top->emmc_cmd_oe, top->emmc_cmd_o, top->emmc_dat_oe, top->emmc_dat_o);
         top->emmc_cmd_i = emmc.cmd_i; top->emmc_dat_i = emmc.dat_i;
         // spare pins wired on the simulated board: GPIO30 holds back the modem port's sending, GPIO29 sees its RTS
         top->modem_cts_n = top->gpio_oe >> 30 & top->gpio_out >> 30 & 1;
-        uint32_t pins = ((strap | UP) & ~(1u << 29) & ~press) | (uint32_t)top->modem_rts_n << 29;
+        uint32_t pins = ((strap | UP) & ~(1u << 29) & ~press) | (uint32_t)top->modem_rts_n << 29 | (uint32_t)scanner.irq << 28;
         uint32_t bus = (pins & ~top->gpio_oe) | (top->gpio_out & top->gpio_oe);
         if (sensor.low) bus &= ~(1u << 24);
         sensor.step(bus >> 23 & 1, bus >> 24 & 1);
@@ -403,12 +431,13 @@ int main(int argc, char **argv) {
         jtag.step(top->jtag_tdo);
         top->jtag_tck = jtag.tck; top->jtag_tms = jtag.tms; top->jtag_tdi = jtag.tdi; top->jtag_trst_n = jtag.trst_n;
         cam.step(top);
-        if (top->pix_valid) scr.pixel(top->pix_de, top->pix_vsync, top->pix_rgb);
-        panel.step(top->disp_cs_n, top->disp_sck, top->disp_d_o, top->disp_d_oe); top->disp_d_i = panel.d_i;
+        const bool rgb = top->disp_d_oe >> 17 & 1;          // the pins carry parallel RGB
+        scr.step(rgb, top->disp_sck, top->disp_cs_n, top->disp_d_o, cyc);
+        if (!rgb) panel.step(top->disp_cs_n, top->disp_sck, top->disp_d_o, top->disp_d_oe); top->disp_d_i = panel.d_i;
         if (shot_at && cyc >= shot_at) {
             shot_at = 0; next_type = cyc;
             std::string name = ppm + std::to_string(shots++) + ".ppm";
-            if (panel.frames) panel.save(name); else scr.save(name);
+            if (scr.frames) scr.save(name); else panel.save(name);
         }
         if (top->poweroff) {
             uint16_t code = top->sys_code; rc = (code == 0x5555 || code == 0x3333) ? 0 : 1;
@@ -421,7 +450,7 @@ int main(int argc, char **argv) {
     if (cyc >= max_cycles) fprintf(stderr, "\ng1r1sim: stopped at max cycles\n");
     if (!ppm.empty()) { scr.save(ppm + "rgb-last.ppm"); if (panel.frames) panel.save(ppm + "last.ppm"); }
     fprintf(stderr, "g1r1sim: projector %llu pictures, %llu errors\n", (unsigned long long)panel.frames, (unsigned long long)panel.errors);
-    if (panel.errors) rc = 1;
+    if (panel.errors || scanner.errors) { rc = 1; if (scanner.errors) fprintf(stderr, "g1r1sim: scanner: SCK wrong at select\n"); }
     sd.save(); emmc.save();
     fprintf(stderr, "g1r1sim: %llu cycles, %.1f s, %.0f kcycles/s; %llu frames shown, %d camera frames, SD %llu reads %llu writes, %llu bad DRAM accesses\n",
             (unsigned long long)cyc, secs, cyc / secs / 1e3, (unsigned long long)scr.frames, cam.frame,

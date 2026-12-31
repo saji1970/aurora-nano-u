@@ -13,6 +13,7 @@ make test      # self test of every block, no OS (about 1 minute)
 make chip-test # the same, on the whole chip with its pads, driven at the pins
 make boot-test # signed, forged and damaged software, and RAM delay settings (about 10 minutes)
 make unit-test # power-on reset, hash and memory self test alone
+make panel-test # the serial display port with 3,000 random settings
 make jtag-test # stop, inspect and load the chip through its debug port (OpenOCD, GDB)
 make npu2-test # the AI engine on photos, against TensorFlow Lite (PHOTOS=folder)
 make pins      # check the pin map against the design
@@ -33,7 +34,7 @@ OpenSBI, Linux and BusyBox.
 | Directory | Contents |
 | --- | --- |
 | `rtl/` and `../npu2/rtl` | the chip: `g1r1_chip.sv` is the whole chip with its pads, `aurora_g1r1_soc.sv` the design inside; NPU, audio, CLINT, system control and bus decoder are shared with revision 0 in `../rtl` |
-| `sim/` | test bench with pin-level models of the RAM chips and the projector, and models of built-in storage, SD card, modem (serial and USB) and camera |
+| `sim/` | test bench with pin-level models of the RAM chips and the displays, and models of built-in storage, SD card, modem (serial and USB) and camera |
 | `sw/bootrom`, `sw/baremetal` | boot ROM and self test |
 | `sw/linux` | device tree, kernel configuration, drivers for projector, camera, image block, built-in storage and both AI engines |
 | `sw/os` | Aurora OS: init, assistant, HUD, modem, network, camera and NPU code |

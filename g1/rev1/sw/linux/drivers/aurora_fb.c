@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0
 /*
- * Aurora G1 display controller, as a Linux frame buffer (/dev/fb0): RGB565,
+ * Aurora G1 parallel display port, as a Linux frame buffer (/dev/fb0): RGB565,
  * two buffers for tear-free updates (FBIOPAN_DISPLAY), FBIO_WAITFORVSYNC.
  * A DRM/KMS driver replaces this once the chip has a GPU.
  */
@@ -17,6 +17,8 @@
 #define DSP_CTRL	0x00
 #define  CTRL_ENABLE	BIT(0)
 #define  CTRL_VBL_IRQ	BIT(2)
+#define  CTRL_POLARITY(n) ((n) << 3)	/* 1 clock, 2 HSYNC, 4 VSYNC, 8 DE */
+#define  CTRL_PINS	BIT(7)
 #define DSP_STATUS	0x04
 #define  STATUS_VBLANK	BIT(0)
 #define  STATUS_UNDERFLOW BIT(1)
@@ -28,7 +30,7 @@
 #define DSP_VTIM1	0x1C
 #define DSP_PIXDIV	0x20
 #define DSP_ID		0x28
-#define  DSP_ID_VALUE	0x44535031
+#define  DSP_ID_VALUE	0x44535032
 
 struct aurora_fb {
 	void __iomem *regs;
@@ -36,6 +38,7 @@ struct aurora_fb {
 	size_t size;
 	wait_queue_head_t vbl_wait;
 	unsigned int vbl_count;
+	u32 ctrl;
 	u32 palette[16];
 };
 
@@ -79,10 +82,10 @@ static int aurora_fb_wait_vsync(struct aurora_fb *fb)
 
 	/* the interrupt only runs while somebody waits */
 	writel(STATUS_VBLANK, fb->regs + DSP_STATUS);
-	writel(CTRL_ENABLE | CTRL_VBL_IRQ, fb->regs + DSP_CTRL);
+	writel(fb->ctrl | CTRL_VBL_IRQ, fb->regs + DSP_CTRL);
 	left = wait_event_interruptible_timeout(fb->vbl_wait,
 						READ_ONCE(fb->vbl_count) != now, HZ);
-	writel(CTRL_ENABLE, fb->regs + DSP_CTRL);
+	writel(fb->ctrl, fb->regs + DSP_CTRL);
 	return left < 0 ? left : left ? 0 : -ETIMEDOUT;
 }
 
@@ -114,11 +117,16 @@ static int aurora_fb_probe(struct platform_device *pdev)
 	struct fb_info *info;
 	struct aurora_fb *fb;
 	u32 t[9];		/* hactive hfp hsync hbp vactive vfp vsync vbp clocks-per-pixel */
+	u32 polarity = 0;
 	int irq, ret;
 
 	ret = of_property_read_u32_array(dev->of_node, "aurora,timing", t, ARRAY_SIZE(t));
 	if (ret)
 		return dev_err_probe(dev, ret, "aurora,timing missing\n");
+
+	of_property_read_u32(dev->of_node, "aurora,polarity", &polarity);
+	if (polarity > 15 || t[8] < 2)
+		return dev_err_probe(dev, -EINVAL, "impossible polarity or pixel clock\n");
 
 	info = devm_kzalloc(dev, sizeof(*info) + sizeof(*fb), GFP_KERNEL);
 	if (!info)
@@ -127,6 +135,7 @@ static int aurora_fb_probe(struct platform_device *pdev)
 	info->par = fb;
 	info->device = dev;
 	init_waitqueue_head(&fb->vbl_wait);
+	fb->ctrl = CTRL_ENABLE | CTRL_PINS | CTRL_POLARITY(polarity);
 
 	fb->regs = devm_platform_ioremap_resource(pdev, 0);
 	if (IS_ERR(fb->regs))
@@ -169,19 +178,6 @@ static int aurora_fb_probe(struct platform_device *pdev)
 	if (ret)
 		return ret;
 
-	/* keep the start-up picture of the boot ROM until the OS draws */
-	if ((readl(fb->regs + DSP_CTRL) & CTRL_ENABLE) &&
-	    readl(fb->regs + DSP_STRIDE) == info->fix.line_length &&
-	    readl(fb->regs + DSP_VTIM0) == (t[5] << 16 | t[4])) {
-		size_t n = info->fix.line_length * t[4];
-		void __iomem *old = ioremap_wc(readl(fb->regs + DSP_FBADDR), n);
-
-		if (old) {
-			memcpy_fromio(info->screen_buffer, old, n);
-			iounmap(old);
-		}
-	}
-
 	writel(fb->dma, fb->regs + DSP_FBADDR);
 	writel(info->fix.line_length, fb->regs + DSP_STRIDE);
 	writel(t[1] << 16 | t[0], fb->regs + DSP_HTIM0);
@@ -190,7 +186,7 @@ static int aurora_fb_probe(struct platform_device *pdev)
 	writel(t[7] << 16 | t[6], fb->regs + DSP_VTIM1);
 	writel(t[8] - 1, fb->regs + DSP_PIXDIV);
 	writel(STATUS_VBLANK | STATUS_UNDERFLOW, fb->regs + DSP_STATUS);
-	writel(CTRL_ENABLE, fb->regs + DSP_CTRL);
+	writel(fb->ctrl, fb->regs + DSP_CTRL);
 
 	ret = register_framebuffer(info);
 	if (ret) {
