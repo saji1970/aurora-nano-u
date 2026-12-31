@@ -14,9 +14,8 @@
 //   0x20..0x3C   the hash, first word first
 `default_nettype none
 
-module g1r1_secure #(
-    parameter bit SAMPLE = 0                  // 1: debug port always open, for trial chips only. Software must be signed all the same
-) (
+module g1r1_secure(
+    input  wire         sample,               // debug port always open (g1r1_key.sv)
     input  wire         clk,
     input  wire         rst_n,                // every restart
     input  wire         por_n,                // power-on and the pin only
@@ -115,7 +114,7 @@ module g1r1_secure #(
     // The setting itself outlives a restart by the debugger, so that "stop at the first
     // instruction" works. The boot ROM sets it anew before it starts a program.
     logic opened;
-    assign debug_open = opened || SAMPLE;
+    assign debug_open = opened || sample;
     always_ff @(posedge clk)
         if (!por_n) opened <= 1'b0;
         else if (rst_n && req && !ack && we && addr[5:2] == 4'd3 && !fixed) opened <= wdata[0];

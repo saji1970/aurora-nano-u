@@ -206,7 +206,7 @@
 			compatible = "aurora,g1-panel";	/* serial display port */
 			aurora,display = "jbd013vga";
 			aurora,lines = <4>;		/* 1 also works, at a quarter of the speed */
-			aurora,line-order = <0xe4>;	/* the bit on each of D0 to D3; JBD has not confirmed it */
+			aurora,line-order = <0xe4>;	/* the bit on each of D0 to D3 */
 			reg = <0x43020000 0x1000>;
 			interrupts = <11>;
 			memory-region = <&dma_pool>;

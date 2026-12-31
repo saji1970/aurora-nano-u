@@ -43,6 +43,6 @@ proc scan {n master net shift} {
 }
 set ::scan_nets 0
 scan_netlist
-puts [exec python3 $::env(REV1)/layout/scan.py $::env(OUT) $::env(PLATFORM_DIR)/lib/sg13g2_stdcell_typ_1p20V_25C.lib $scan_dir/scan_plan.tcl $scan_dir/memories.txt]
+puts [exec python3 $::env(REV1)/layout/scan.py $::env(OUT) $::env(PLATFORM_DIR)/lib/sg13g2_stdcell_typ_1p20V_25C.lib $scan_dir/scan_plan.tcl $scan_dir/memories.txt {*}[expr {[info exists ::env(SCAN_PLACES)] ? [list $::env(SCAN_PLACES)] : {}}]]
 source $scan_dir/scan_plan.tcl
 file delete $::env(OUT)

@@ -170,10 +170,13 @@ particular to a display is in registers, so software decides it, not the chip:
 
 The first display is the green 640 x 480 micro-LED panel **JBD 0.13 inch** (JBD4010). Its
 settings are in `sw/panel.h` for the boot ROM and in one table entry of the Linux driver
-(`aurora_panel.c`); the commands match the data sheet that is in public circulation. A full
-picture takes 12.8 ms on four lines at 24 MHz. One thing is not confirmed: which data line
-carries which bit. It is one number in the device tree (`aurora,line-order`), and one line
-works without it, at about 20 pictures a second. The boot ROM asks the display who it is and
+(`aurora_panel.c`) and follow its data sheet (JBD013VGA, version 2.0): line n carries bit n of a
+pixel, four clocks after the last pixel, 1 us of rest after a command and 1 ms after "show", and at
+power-on black at the four extreme positions, or the edge may stay lit. A full picture takes
+12.8 ms on four lines at 24 MHz; one line works too, at about 20 pictures a second. The data sheet
+gives the clock limit as "8 (32) MHz" without saying when which one counts, so a first test starts
+slowly. The panel's signals are 2.5 V, see [package.md](package.md), "Signal voltage".
+The boot ROM asks the display who it is and
 sends the JBD commands only to a JBD; another display stays dark until Linux starts.
 JBD is a Chinese company: it is for the proof of concept, the product is to avoid Chinese suppliers.
 

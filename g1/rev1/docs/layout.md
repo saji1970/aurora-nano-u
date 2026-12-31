@@ -247,12 +247,12 @@ of 15 scan patterns (random ones, ones with the reset pin low, aimed ones) all 1
 With the chains in, the chip still does its normal work: `layout/gatesim.sh` on these gates checks the signature, starts the
 self test and passes all three parts, with the same clock counts as the design where the test prints them.
 
-For the next layout: order the chains by position (`layout/scan.py` takes a list of places), tell the timing tools that
-the test pins stand still in normal use and which delay setting to measure with, and lock the new delay cells in
-`layout/macros.tcl`, which still expects the old number of them. The scan flip-flops add about 1.1 mm² of cells and a little delay,
-so the slow case, which had almost no room, will need work.
+In the next layout the chains follow the positions of the flip-flops: `layout/run.sh place` once, `layout/or.sh places.tcl 3_place OUT=...`, delete
+`1_synth.odb`, and run again with `PLACES=` that file. The timing tools measure the RAM bus with one setting of its delays (`layout/ram_delay.sdc`).
+The scan flip-flops add about 1.1 mm² of cells and a little delay.
 
-**Secure boot**: [secure-boot.md](secure-boot.md).
+**Secure boot**: [secure-boot.md](secure-boot.md). The owner's key is not part of the logic: it goes into the finished layout
+as two contacts per bit (`layout/keybit.py`, `layout/key.py`), so the layout can be made and checked before the key exists.
 
 ## Before a factory could make it
 
@@ -265,7 +265,7 @@ so the slow case, which had almost no room, will need work.
 | Power-on reset | the same |
 | Scan chains and memory self test | the same |
 | Secure boot: the boot ROM only starts software signed by us | the same; see [secure-boot.md](secure-boot.md) |
-| The real signing key, made and kept by the owner of the chip | before the next layout: its public half becomes part of the ROM |
+| The real signing key, made and kept by the owner of the chip | at the very end: its public half goes into the finished layout in a few minutes |
 | Clock | an outside 48 MHz oscillator on the board, no PLL |
 | Serial display port with commands from software, scanner port, parallel display in 16-bit colour | in the design since the finished layout; 18 more pads, which fit without a larger chip |
 | 48 MHz in the slow case | 48.2 MHz: reached, with almost no room to spare |

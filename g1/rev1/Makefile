@@ -17,7 +17,7 @@ THREADS ?= 1
 HOSTCXX := $(shell command -v clang++ || echo g++)
 
 RTL := $(addprefix rtl/,g1r1_cpu.sv g1r1_axi_bridge.sv g1r1_mem_arb.sv g1r1_plic.sv g1r1_display.sv \
-         g1r1_camera.sv g1r1_secure.sv g1r1_selftest.sv g1r1_spi.sv g1r1_gpio.sv g1r1_debug.sv g1r1_bootrom.sv g1r1_uart16550.v g1r1_usb.sv g1r1_emmc.sv g1r1_hyperram.sv g1r1_panel.sv g1r1_ram.sv g1r1_image.sv g1r1_jpeg_huff.sv aurora_g1r1_soc.sv) \
+         g1r1_camera.sv g1r1_secure.sv g1r1_selftest.sv g1r1_spi.sv g1r1_gpio.sv g1r1_debug.sv g1r1_key.sv g1r1_bootrom.sv g1r1_uart16550.v g1r1_usb.sv g1r1_emmc.sv g1r1_hyperram.sv g1r1_panel.sv g1r1_ram.sv g1r1_image.sv g1r1_jpeg_huff.sv aurora_g1r1_soc.sv) \
        ../npu2/rtl/g1_npu2_sram.sv ../npu2/rtl/g1_npu2.sv \
        $(addprefix $(R0)/,bus/g1_bus_decoder.v periph/g1_clint.v periph/g1_syscon.v \
          periph/g1_audio.v npu/g1_npu.v gpu/g1_gpu_slot.v) ../../rtl/an_mv_engine.v $(USBV)
@@ -83,11 +83,13 @@ test-ihp: $(B)/g1r1sim-ihp $(B)/tests.sig
 
 # The key that signs the software. Without BOOT_KEY a trial key is made in build/
 export BOOT_KEY ?= $(CURDIR)/$(B)/boot-key.pem
-$(B)/boot_key.h: scripts/bootkey.py
+# DEBUG_OPEN=1 keeps the debug port open for good (trial chips)
+DEBUG_OPEN ?= 0
+$(B)/boot_key.hex: scripts/bootkey.py
 	@mkdir -p $(B)
-	python3 scripts/bootkey.py $(BOOT_KEY) $@
-$(B)/bootrom.hex: sw/bootrom/start.S sw/bootrom/bootrom.c sw/bootrom/bootrom.ld sw/g1r1.h sw/emmc.h sw/panel.h $(B)/boot_key.h
-	$(CROSS)gcc $(MARCH) -Os -Wall -ffreestanding -fno-builtin -nostdlib -I$(B) -T sw/bootrom/bootrom.ld -o $(B)/bootrom.elf \
+	python3 scripts/bootkey.py $(BOOT_KEY) $@ $(DEBUG_OPEN)
+$(B)/bootrom.hex: sw/bootrom/start.S sw/bootrom/bootrom.c sw/bootrom/bootrom.ld sw/g1r1.h sw/emmc.h sw/panel.h $(B)/boot_key.hex
+	$(CROSS)gcc $(MARCH) -Os -Wall -ffreestanding -fno-builtin -nostdlib -T sw/bootrom/bootrom.ld -o $(B)/bootrom.elf \
 	  sw/bootrom/start.S sw/bootrom/bootrom.c
 	$(CROSS)objcopy -O binary $(B)/bootrom.elf $(B)/bootrom.bin
 	python3 ../scripts/bin2hex.py $(B)/bootrom.bin > $@

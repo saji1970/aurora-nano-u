@@ -51,7 +51,7 @@ D1,-6.0,-3.6,DISP_RST_N,O,VDDIO_FRONT,projector reset,in the design,gpio_out[19]
 D2,-5.2,-3.6,DISP_TE,I,VDDIO_FRONT,"projector frame sync, if it has one",in the design,gpio_in[20],
 D3,-4.4,-3.6,VDDIO_FRONT,power,VDDIO_FRONT,"pads of camera, projector and microphones",,,
 D4,-3.6,-3.6,DISP_D5,O,VDDIO_FRONT,parallel display only: RGB565 bit 5,in the design,disp_d_o[5] disp_d_oe[5],"switched off unless software uses a parallel display, so it may be left open or grounded"
-D5,-2.8,-3.6,DISP_D4,O,VDDIO_FRONT,parallel display only: RGB565 bit 4,in the design,disp_d_o[4] disp_d_oe[4],"switched off unless software uses a parallel display, so it may be left open or grounded"
+D5,-2.8,-3.6,DISP_D4,O,VDDIO_FRONT,direction of DISP_D1 for a level shifter: high = chip to display,in the design,disp_d_o[4] disp_d_oe[4],"the boot ROM switches it on, so do not ground it; pull-down on the board; with a parallel display RGB565 bit 4"
 D6,-2.0,-3.6,VSS,power,VSS,ground,,,
 D7,-1.2,-3.6,VSS,power,VSS,ground,,,
 D8,-0.4,-3.6,VSS,power,VSS,ground,,,

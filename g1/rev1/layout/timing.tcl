@@ -13,6 +13,9 @@ read_liberty $pdk/sg13g2_io/lib/sg13g2_io_[dict get {slow slow_1p08V_3p0V_125C t
 sta::set_crpr_enabled 0   ;# see clock_ends.tcl
 read_db $::env(ODB)
 read_sdc $::env(SDC)
+# the setting of the RAM bus delays that the boot ROM would find in this corner
+source [file dirname [info script]]/ram_delay.sdc
+ram_delay [expr {[info exists ::env(SETTING)] ? $::env(SETTING) : [dict get {slow 7 typ 12 fast 19} $c]}]
 if {[info exists ::env(SPEF)]} { read_spef $::env(SPEF) } else {
     source $::env(PLATFORM_DIR)/setRC.tcl
     if {[info exists ::env(GROUTE)]} {
