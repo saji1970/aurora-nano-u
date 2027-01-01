@@ -59,6 +59,8 @@ set yb [expr {$y0 + $edge}]
 row [lrange $dd 0 3] $yb MX
 foreach i [lrange $dd 0 3] { keep_lane $i [expr {[[$i getBBox] xMin] / double($um)}] $yb }
 row [lrange $dd 4 7] [expr {$yb + 191.34 + $lane}] MX
+# The two at the edges have another block above them: the cells that settled in these lanes left 1,100 places without a way
+foreach i [list [lindex $dd 4] [lindex $dd 7]] { keep_lane $i [expr {[[$i getBBox] xMin] / double($um)}] [expr {$yb + 191.34 + $lane}] }
 row [concat [lrange $id 0 1] [lrange $it 0 1] [lrange $id 2 3]] [expr {$y1 - $edge}] R0
 set y [expr {$yb + 2 * (191.34 + $lane)}]
 # The tags all in one column at the edge: in two columns the wires of the inner one did not fit between its blocks
@@ -72,9 +74,9 @@ foreach i [pick {u_usb}] { put $i [expr {$x1 - $edge - [w $i]}] $y MX; set y [ex
 
 set big [pick {u_npu2.*u_fmem}]; set flat [pick {u_npu2.*g_wb}]
 if {[llength $big]} {
-    set facing 280; set y0n [expr {$y + 60}]
+    set facing 280; set between 200; set y0n [expr {$y + 60}]
     foreach col {0 1} {
-        set x [expr {$x1 - $edge - ($col + 1) * [w [lindex $big 0]] - $col * 90}]
+        set x [expr {$x1 - $edge - ($col + 1) * [w [lindex $big 0]] - $col * $between}]
         set y $y0n
         put [lindex $big [expr {2 * $col}]] $x $y MX
         set y [expr {$y + [h [lindex $big 0]] + $facing}]
@@ -84,8 +86,13 @@ if {[llength $big]} {
     # No cells beside these blocks, in the channel between them and above them: with a lane of only 40 um to the first
     # weight memory and cells in it, 1,500 places at its two ends found no way
     set xc [expr {$x + [w [lindex $big 0]]}]
-    foreach {a b} [list $y0n [expr {$y0n + [h [lindex $big 0]]}]  [expr {$y - [h [lindex $big 0]]}] $y] { keep_free [expr {$xc + 1}] $a [expr {$xc + 89}] $b }
-    keep_free [expr {$xc + 90}] [expr {$y + 1}] [expr {$x1 - $edge}] [expr {$y + $lane - 1}]
+    foreach {a b} [list $y0n [expr {$y0n + [h [lindex $big 0]]}]  [expr {$y - [h [lindex $big 0]]}] $y] { keep_free [expr {$xc + 1}] $a [expr {$xc + $between - 1}] $b }
+    keep_free [expr {$xc + $between}] [expr {$y + 1}] [expr {$x1 - $edge}] [expr {$y + $lane - 1}]
+    # The channel between the facing blocks is for the cells at their pins. Without this, half of the cells there belonged to
+    # the secure start and the CPU, and where the channel meets the gap between the blocks 1,200 places found no way.
+    # A soft blockage only counts while the cells are spread: at most 40 % of the room there is theirs
+    set b [odb::dbBlockage_create $block {*}[lmap v [list $x [expr {$y0n + [h [lindex $big 0]]}] [expr {$x1 - $edge}] [expr {$y - [h [lindex $big 0]]}]] { expr {int($v * $um)} }]]
+    $b setSoft; $b setMaxDensity 40
     set y [expr {$y + $lane}]
     # The weights in one column at the edge, open to the middle: in two columns their logic sat
     # between them and its wires had no way past the blocks. The lanes between them carry about
