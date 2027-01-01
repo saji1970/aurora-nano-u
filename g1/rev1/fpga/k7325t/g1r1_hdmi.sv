@@ -1,10 +1,9 @@
 // Aurora G1 rev 1 on an FPGA board: the chip's parallel RGB picture (640 x 400, g1r1_display.sv)
 // on an HDMI or DVI screen as standard 640 x 480 at 60 Hz, with a black bar above and below.
 //
-// The chip sends 800 x 500 clocks per picture at clk / 2, the screen gets 800 x 525 at pclk. With
-// clk = VCO / 21 and pclk = VCO / 40 both pictures take exactly the same time, so the picture
-// needs no second buffer: the screen starts a line 21 lines after the chip and has nearly caught up at the
-// end of the picture. 25 lines are stored. Other display timings than that do not work here.
+// The newest picture is kept in block RAM (128 of the FPGA's 445), because the chip on this board is slower than
+// on the glasses and sends its pictures slower than a screen wants them. So the two clocks may have any
+// ratio and the chip any display timing. A screen picture can show the end of the picture before.
 `default_nettype none
 
 module g1r1_hdmi (
@@ -20,27 +19,20 @@ module g1r1_hdmi (
     input  wire         prst_n,
     output wire  [9:0]  tmds_r, tmds_g, tmds_b
 );
-    // ------------------------------------------------ chip side: write the pixels, count lines
-    (* ram_style = "block" *) logic [15:0] mem [0:16383];
-    logic [13:0] wa;
-    logic        sck_d, de_d, go, wen;
-    logic [4:0]  line;
+    // ------------------------------------------------ chip side: write the pixels
+    (* ram_style = "block" *) logic [15:0] mem [0:255999];
+    logic [17:0] wa, wa_q;
+    logic        sck_d, wen, any, go;
     logic [15:0] wd;
-    logic [13:0] wa_q;
     wire         px = sck && !sck_d;          // the pins change when the pixel clock falls
     always_ff @(posedge clk) begin
         sck_d <= sck;
-        wen   <= px && de; wd <= rgb; wa_q <= wa;
+        wen   <= px && de && on && wa < 18'd256000; wd <= rgb; wa_q <= wa;
         if (wen) mem[wa_q] <= wd;
-        if (!rst_n) begin wa <= '0; de_d <= 1'b0; go <= 1'b0; line <= '0; end
+        if (!rst_n) begin wa <= '0; any <= 1'b0; go <= 1'b0; end
         else if (px) begin
-            de_d <= de;
-            if (de) wa <= wa + 14'd1;
-            if (vsync) begin wa <= '0; line <= '0; end
-            else if (de_d && !de && line != 5'd31) begin
-                line <= line + 5'd1;
-                if (line == 5'd20 && on) go <= !go;        // 21 lines are there
-            end
+            if (vsync) begin wa <= '0; any <= 1'b0; if (any) go <= !go; end    // a picture is complete
+            else if (de && on) begin any <= 1'b1; if (wa < 18'd256000) wa <= wa + 18'd1; end
         end
     end
 
@@ -48,7 +40,7 @@ module g1r1_hdmi (
     (* ASYNC_REG = "TRUE", keep *) logic [2:0] gs;
     (* ASYNC_REG = "TRUE", keep *) logic [1:0] os;
     logic [9:0]  x, y;
-    logic [13:0] ra;
+    logic [17:0] ra;
     logic [15:0] q;
     logic [6:0]  seen;                        // pictures the chip has not sent, so that an idle chip gives black
     wire         win = x < 10'd640 && y >= 10'd40 && y < 10'd440;
@@ -63,10 +55,8 @@ module g1r1_hdmi (
         else begin
             if (x == 10'd799) begin x <= '0; y <= (y == 10'd524) ? 10'd0 : y + 10'd1; end
             else x <= x + 10'd1;
-            // once per picture the chip says where it is. Move only if that is not the middle of line 39
-            if (start && !(y == 10'd39 && x >= 10'd300 && x < 10'd500)) begin y <= 10'd39; x <= 10'd400; end
             if (start) seen <= 7'd127; else if (x == '0 && y == '0 && seen != '0) seen <= {1'b0, seen[6:1]};
-            if (y == 10'd39) ra <= '0; else if (win) ra <= ra + 14'd1;
+            if (y == 10'd39) ra <= '0; else if (win) ra <= ra + 18'd1;
         end
         v1 <= vis; w1 <= win && os[1] && seen != '0;
         h1 <= !(x >= 10'd656 && x < 10'd752); s1 <= !(y >= 10'd490 && y < 10'd492);

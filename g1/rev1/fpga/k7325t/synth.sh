@@ -16,8 +16,8 @@ sed "s|^.*riscv-dbg/src/dm_mem.sv|$O/dm_mem.sv|" build/cva6.f > $O/cva6.f
 LD=$O/litedram_k7/gateware; cp $LD/*.init .
 trap 'rm -f litedram_k7_*.init' EXIT
 cat > $O/synth.ys <<Y
-read_verilog $LD/litedram_k7.v $O/VexRiscv_Min.v fpga/k7325t/k7_cells.v
-read_slang --extern-modules --top aurora_k7_top -f $O/cva6.f $(make -s print-rtl) rtl/g1r1_uart_line.sv fpga/k7325t/g1r1_litedram.sv fpga/k7325t/g1r1_hdmi.sv fpga/k7325t/aurora_k7_top.sv --allow-use-before-declare --ignore-assertions --ignore-initial
+read_verilog -DCHIP_MHZ=${MHZ:-31} $LD/litedram_k7.v $O/VexRiscv_Min.v fpga/k7325t/k7_cells.v
+read_slang --extern-modules --top aurora_k7_top -G CHIP_MHZ=${MHZ:-31} -f $O/cva6.f $(make -s print-rtl) rtl/g1r1_uart_line.sv fpga/k7325t/g1r1_litedram.sv fpga/k7325t/g1r1_hdmi.sv fpga/k7325t/aurora_k7_top.sv --allow-use-before-declare --ignore-assertions --ignore-initial
 read_verilog -lib +/xilinx/cells_sim.v +/xilinx/cells_xtra.v
 hierarchy -check -top aurora_k7_top
 synth_xilinx -family xc7 -flatten -abc9 -nodsp_disabled -top aurora_k7_top

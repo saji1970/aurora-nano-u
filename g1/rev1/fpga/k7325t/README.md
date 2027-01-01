@@ -10,13 +10,19 @@ With the open tools the chip part is too slow: see the table.**
 
 | File | What |
 | --- | --- |
-| `g1r1_litedram.sv` | bridge from the chip's memory port (48 MHz, 64 bits) to LiteDRAM (100 MHz, 256 bits) |
-| `g1r1_hdmi.sv` | 640 x 400 from the chip to standard 640 x 480 at 60 Hz, DVI codes |
+| `g1r1_litedram.sv` | bridge from the chip's memory port (64 bits) to LiteDRAM (100 MHz, 256 bits) |
+| `g1r1_hdmi.sv` | keeps the chip's 640 x 400 picture and sends it as standard 640 x 480 at 60 Hz, DVI codes |
 | `aurora_k7_top.sv`, `k7_cells.v`, `pins.xdc` | the board: clocks, resets, pins |
 | `litedram.yml` | memory controller settings (two MT41K256M16, as in LiteX-Boards) |
 | `sim/` | tests, and a simulation of the whole chip on LiteDRAM's DDR3 model |
 | `setup.sh`, `synth.sh`, `route.sh` | the build with open tools, in this order |
 | `vivado.tcl` | the build with AMD's tool. Not run yet |
+
+## The chip's clock
+
+The chip on the glasses runs at 48 MHz. Here it runs at 31 MHz, because the open tools do not reach 48. USB keeps its own
+48 MHz. `MHZ=` before `software.sh`, `sim.sh` and `synth.sh` sets another whole number from 24 to 48; for Vivado change
+the 31 in `aurora_k7_top.sv` and `k7_cells.v`. Nothing in `rtl/` or `sw/` changes.
 
 ## Results
 
@@ -54,11 +60,12 @@ cache tags and is mostly wire. nextpnr's delays for this FPGA do not come from A
 ## How to run
 
 ```
-make build/cva6.f build/bootrom.hex          # in g1/rev1, as for the simulation
+make build/cva6.f                            # in g1/rev1, as for the simulation
 fpga/k7325t/setup.sh                         # tools to /work, and the two LiteDRAM cores
+fpga/k7325t/software.sh                      # boot ROM, self-tests and device tree for 31 MHz, in build/fpga/sw
 fpga/k7325t/test.sh                          # bridge and HDMI alone
 fpga/k7325t/sim.sh                           # the whole chip: build/g1r1sim-ddr, used like build/g1r1sim
-make linux; make rgb-boot SIMBIN=build/g1r1sim-ddr   # Aurora OS on DDR3, about 1.5 hours
+make linux; fpga/k7325t/boot.sh              # Aurora OS on it, about 1.5 hours
 docker run --rm -v $REPO:$REPO openroad/orfs $REPO/g1/rev1/fpga/k7325t/synth.sh     # an hour
 PNR="--placer static" fpga/k7325t/route.sh 2         # 45 minutes; ends with build/fpga/seed2.bit
 ```
@@ -69,8 +76,7 @@ nextpnr's usual placer (heap) is far slower on this design and gave a worse plac
 
 Storage is the SD card (boot source 1); there is no eMMC. Buttons: reset, volume up, volume down, home, enter. Console: the
 board's USB serial port, 115200 baud. LEDs 4 to 7: picture on, chip running, memory ready, memory fault.
-For HDMI, `aurora-g1r1.dts` needs `display@43000000` on and `panel@43020000` off, as `make rgb-boot` does.
-Only the timing in that file (800 x 500 clocks) works with the HDMI block.
+The device tree for the board is `build/fpga/sw/board.dtb`: the chip's clock, and the picture on HDMI.
 
 Header J1, in the order of LiteX-Boards' pin list, 3.3 V. **Compare with the maker's drawing before wiring anything.**
 

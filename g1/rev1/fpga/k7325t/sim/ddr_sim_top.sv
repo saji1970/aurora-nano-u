@@ -2,7 +2,7 @@
 // block. Same ports as sim/g1r1_sim_top.sv, so the same C++ harness drives it. The harness's RAM
 // (what --load put there) is copied into the DDR3 model before the chip starts.
 `default_nettype none
-module g1r1_sim_top (
+module g1r1_sim_top #(parameter int CHIP_MHZ = 31) (
     input  wire         clk,
     input  wire         rst_n,
     output wire         uart_tx_valid,  output wire [7:0]  uart_tx_data,
@@ -50,7 +50,7 @@ module g1r1_sim_top (
             if (d == '0 && a == 25'h100_0000) begin started <= 1'b1; $display("DDR3 model: loaded"); end
         end
 
-    aurora_g1r1_soc #(.BOOTROM_FILE("bootrom.hex"), .TICK_DIV(48), .HYPERRAM(0)) u_soc (
+    aurora_g1r1_soc #(.BOOTROM_FILE("bootrom.hex"), .TICK_DIV(CHIP_MHZ), .HYPERRAM(0)) u_soc (
         .clk, .rst_n(rst_n && started),
         .ram_phase(1'b0), .ram_rst_n, .ram_cs_n, .ram_ck, .ram_ck_n(), .ram_dq_o, .ram_dq_oe, .ram_dq_i,
         .ram_rwds_o, .ram_rwds_oe, .ram_rwds_i,
@@ -67,7 +67,7 @@ module g1r1_sim_top (
         .emmc_clk, .emmc_rst_n, .emmc_cmd_i, .emmc_cmd_o, .emmc_cmd_oe, .emmc_dat_i, .emmc_dat_o, .emmc_dat_oe,
         .poweroff, .reboot, .sys_code, .gpio_out, .gpio_oe, .gpio_in(gpio_pin));
 
-    // the memory runs at twice the chip's clock here, 96 MHz; bridge_tb.cpp tries clocks that do not fit together
+    // the memory runs at twice the chip's clock here (on the board at 100 MHz, 3.2 times); bridge_tb.cpp tries clocks that do not fit together
     wire uclk = clk ^ ram_phase;
     logic [1:0] us, rs; always_ff @(posedge uclk) us <= {us[0], rst_n};
     wire rdy; always_ff @(posedge clk) rs <= {rs[0], rdy && rst_n};

@@ -11,8 +11,8 @@ static uint64_t rnd() { rs ^= rs << 13; rs ^= rs >> 7; rs ^= rs << 17; return rs
 int main(int argc, char **argv) {
     Verilated::commandArgs(argc, argv);
     long errors = 0;
-    // half periods in ps: 48 / 100 MHz as on the board, then nearly equal, faster than the memory, much slower
-    static const int P[][2] = {{10417, 5000}, {5003, 5000}, {3700, 5000}, {31000, 5000}};
+    // half periods in ps: 31 / 100 MHz as on the board, 48 / 100, then nearly equal, faster than the memory, much slower
+    static const int P[][2] = {{16129, 5000}, {10417, 5000}, {5003, 5000}, {3700, 5000}, {31000, 5000}};
     for (auto &p : P) {
         Vbridge_top *t = new Vbridge_top;
         std::unordered_map<uint32_t, uint64_t> mem;

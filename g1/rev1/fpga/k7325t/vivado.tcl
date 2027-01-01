@@ -1,5 +1,5 @@
 # The same design with AMD's Vivado (the free Basic licence of 2026.1 covers this FPGA; Windows or Linux).
-# NOT RUN YET. After setup.sh and make build/cva6.f build/bootrom.hex, in g1/rev1:
+# NOT RUN YET. After setup.sh, make build/cva6.f and software.sh, in g1/rev1:
 #   vivado -mode batch -source fpga/k7325t/vivado.tcl
 set O build/fpga
 create_project -in_memory -part xc7k325tffg676-2
@@ -18,8 +18,8 @@ foreach i [glob $O/litedram_k7/gateware/*.init] { file copy -force $i . }
 read_xdc fpga/k7325t/pins.xdc
 read_xdc $O/litedram_k7/gateware/litedram_k7.xdc
 synth_design -top aurora_k7_top -include_dirs $inc -verilog_define $def
-# three groups of clocks that only meet in queues made for it: chip, screen, memory
-set_clock_groups -asynchronous -group [get_clocks -of_objects [get_nets clk]] -group [get_clocks -of_objects [get_nets {pclk bclk}]] -group [get_clocks -of_objects [get_nets uclk]]
+# groups of clocks that only meet in circuits made for it: chip, USB, screen, memory
+set_clock_groups -asynchronous -group [get_clocks -of_objects [get_nets clk]] -group [get_clocks -of_objects [get_nets usb_clk]] -group [get_clocks -of_objects [get_nets {pclk bclk}]] -group [get_clocks -of_objects [get_nets uclk]]
 opt_design; place_design; phys_opt_design; route_design
 report_utilization -file $O/vivado-size.txt
 report_timing_summary -file $O/vivado-timing.txt

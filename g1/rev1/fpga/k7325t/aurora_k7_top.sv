@@ -3,7 +3,7 @@
 // Pins: pins.xdc. What is connected where: README.md.
 `default_nettype none
 
-module aurora_k7_top (
+module aurora_k7_top #(parameter int CHIP_MHZ = 31) (   // software.sh must be run with the same number
     input  wire         clk50,
     input  wire  [4:0]  btn_n,                // 0 reset, 1 volume up, 2 volume down, 3 home, 4 enter
     output wire  [7:0]  led,
@@ -27,10 +27,11 @@ module aurora_k7_top (
     output wire         ddram_clk_p, output wire ddram_clk_n, output wire ddram_cke, output wire ddram_odt, output wire ddram_reset_n
 );
     // ------------------------------------------------ clocks
-    // 1006.25 MHz / 21 = 47.917 MHz chip, / 40 = 25.156 MHz pixels, / 8 = 125.8 MHz HDMI bits (both edges).
-    // 0.17 % slow: the serial ports and full-speed USB allow 2 % and 0.25 %.
-    wire clk, pclk, bclk, locked, clk50_g;
-    k7_clocks u_clocks (.clk50, .clk50_g, .clk, .pclk, .bclk, .locked);
+    // The chip runs at CHIP_MHZ, slower than the 48 MHz on the glasses, because that is what the FPGA reaches.
+    // 1006.25 MHz / 21 = 47.917 MHz for USB, / 40 = 25.156 MHz pixels, / 8 = 125.8 MHz HDMI bits (both edges).
+    // USB is 0.17 % slow, full speed allows 0.25 %.
+    wire clk, usb_clk, pclk, bclk, locked, clk50_g;
+    k7_clocks u_clocks (.clk50, .clk50_g, .clk, .usb_clk, .pclk, .bclk, .locked);
 
     // ------------------------------------------------ resets
     wire uclk, urst, init_done, init_error;
@@ -59,7 +60,7 @@ module aurora_k7_top (
     wire [17:0]  d_o, d_oe; wire sck, csn;
     wire         dpo, dpe, dmo, dme;
     logic [4:0]  b1, b2; always_ff @(posedge clk) begin b1 <= btn_n; b2 <= b1; end
-    aurora_g1r1_soc #(.BOOTROM_FILE("build/bootrom.hex"), .KEY_FILE("build/boot_key.hex"), .TICK_DIV(48), .HYPERRAM(0)) u_soc (
+    aurora_g1r1_soc #(.BOOTROM_FILE("build/fpga/sw/bootrom.hex"), .KEY_FILE("build/boot_key.hex"), .TICK_DIV(CHIP_MHZ), .HYPERRAM(0)) u_soc (
         .clk, .rst_n,
         .ram_phase(1'b0), .ram_rst_n(), .ram_cs_n(), .ram_ck(), .ram_ck_n(), .ram_dq_o(), .ram_dq_oe(), .ram_dq_i(8'd0),
         .ram_rwds_o(), .ram_rwds_oe(), .ram_rwds_i(1'b0),
@@ -73,7 +74,7 @@ module aurora_k7_top (
         .disp_sck(sck), .disp_cs_n(csn), .disp_d_o(d_o), .disp_d_oe(d_oe), .disp_d_i(disp_d),
         .cam_xclk, .cam_pclk, .cam_vsync, .cam_href, .cam_data,
         .i2s_bclk, .i2s_lrclk, .i2s_sdo, .pdm_clk(), .pdm_dat(1'b0),
-        .usb_clk(clk), .usb_dp_i(usb_dp), .usb_dp_o(dpo), .usb_dp_oe(dpe), .usb_dm_i(usb_dm), .usb_dm_o(dmo), .usb_dm_oe(dme),
+        .usb_clk, .usb_dp_i(usb_dp), .usb_dp_o(dpo), .usb_dp_oe(dpe), .usb_dm_i(usb_dm), .usb_dm_o(dmo), .usb_dm_oe(dme),
         .scan_mode(1'b0), .jtag_tck(1'b0), .jtag_tms(1'b1), .jtag_tdi(1'b1), .jtag_trst_n(1'b0), .jtag_tdo(), .jtag_tdo_oe(),
         .poweroff, .reboot, .sys_code(code), .gpio_out, .gpio_oe,
         .gpio_in((gpio_oe & gpio_out) | (~gpio_oe & gpio_ext)));
