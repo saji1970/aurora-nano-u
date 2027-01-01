@@ -17,7 +17,7 @@ export DONT_USE_CELLS  += sg13g2_IOPad*
 export PRE_SYNTH_TCL    = $(REV1)/layout/scan.tcl
 export PRE_CTS_TCL      = $(REV1)/layout/clock_ends.tcl
 export PRE_GLOBAL_ROUTE_TCL = $(REV1)/layout/before_wires.tcl
-export PRE_DETAIL_ROUTE_TCL = $(REV1)/layout/keep_routes.tcl
+export PRE_DETAIL_ROUTE_TCL = $(REV1)/layout/before_route.tcl
 export POST_PDN_TCL = $(REV1)/layout/flat_power.tcl
 # A few crowded spots are for the detailed router, which has more freedom than the plan
 export GLOBAL_ROUTE_ARGS = -allow_congestion -congestion_iterations 15 -verbose

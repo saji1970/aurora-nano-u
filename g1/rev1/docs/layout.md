@@ -170,6 +170,9 @@ Points 1 to 5 come from the first layout, without pads and without NPU2.
 23. **Order the test chains in narrow columns.** Going up and down in columns of 100 um, the chains took 3.4 m of wire, in columns of 25 um 1.5 m (`layout/scan.py`).
 24. **Repair antennas in the wire plan already**, although it takes an hour per round: bridges and diodes removed about 95 % of the places
     before any wire was drawn.
+25. **Save the wiring after every round** (`layout/snapshots.tcl`). The fine wiring takes about eight hours and the router saves
+    only at the end; a restart of the computer in the third hour lost all of it. Going on from a saved round works (tried on a small
+    chip), best from the fourth round on, because the first three redo all wires and are skipped when wires are already there.
 
 ## Checks
 
