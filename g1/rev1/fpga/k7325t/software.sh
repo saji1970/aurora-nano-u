@@ -16,6 +16,9 @@ for p in 1 2 4; do
 done
 # the picture goes to HDMI: parallel display on, serial display off, as in make rgb-boot
 sed "s/clock-frequency = <48000000>/clock-frequency = <${MHZ}000000>/"';/^\t\tdisplay@43000000/,/^\t\t}/s/"disabled"/"okay"/; /^\t\tpanel@43020000/a\\t\t\tstatus = "disabled";' sw/linux/aurora-g1r1.dts > $O/board.dts
+# the board has no built-in storage: the SD card takes its place, also for /data
+sed -i 's/mmc0 = &emmc; mmc1 = &sdslot;/mmc0 = \&sdslot;/; /^\t\temmc: mmc@10500000/a\\t\t\tstatus = "disabled";' $O/board.dts
+[ "$(grep -c 'mmc0 = &sdslot' $O/board.dts)" = 1 ]; [ "$(grep -A1 'emmc: mmc@' $O/board.dts | grep -c disabled)" = 1 ]
 [ "$(grep -c "<${MHZ}000000>" $O/board.dts)" = "$(grep -c 'clock-frequency = <48000000>' sw/linux/aurora-g1r1.dts)" ]
 dtc -q -I dts -O dtb -o $O/board.dtb $O/board.dts
 echo "$O: chip clock $MHZ MHz"
