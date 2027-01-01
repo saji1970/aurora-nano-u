@@ -1,0 +1,117 @@
+# Our chip on a Kintex-7 325T board
+
+The whole rev 1 chip (CVA6, NPU2, image block, display, camera, USB) on the OpenSourceSDRLab
+XC7K325T board. The board's 1 GB of DDR3 takes the place of the two HyperBus chips, through
+[LiteDRAM](https://github.com/enjoy-digital/litedram); the picture goes to an HDMI screen.
+Nothing in `rtl/` is changed for it: the chip's own 64-bit memory port (`HYPERRAM = 0`) is used.
+
+**Status: works in simulation, and builds completely with open tools. It has never run on a board.
+With the open tools the chip part is too slow: see the table.**
+
+| File | What |
+| --- | --- |
+| `g1r1_litedram.sv` | bridge from the chip's memory port (48 MHz, 64 bits) to LiteDRAM (100 MHz, 256 bits) |
+| `g1r1_hdmi.sv` | 640 x 400 from the chip to standard 640 x 480 at 60 Hz, DVI codes |
+| `aurora_k7_top.sv`, `k7_cells.v`, `pins.xdc` | the board: clocks, resets, pins |
+| `litedram.yml` | memory controller settings (two MT41K256M16, as in LiteX-Boards) |
+| `sim/` | tests, and a simulation of the whole chip on LiteDRAM's DDR3 model |
+| `setup.sh`, `synth.sh`, `route.sh` | the build with open tools, in this order |
+| `vivado.tcl` | the build with AMD's tool. Not run yet |
+
+## Results
+
+Simulation, 2027-01-01:
+
+| Check | Result |
+| --- | --- |
+| Bridge alone, 4 clock ratios, 438 restarts in the middle of work | about 120,000 writes and 198,000 reads, 0 errors |
+| Bridge with the restart protection taken out | fails, as it should |
+| Reading in a row at 48 / 100 MHz | 358 MB/s (the glasses' RAM chips: about 96 MB/s) |
+| First answer | 16 chip clocks, 333 ns. LiteDRAM's model, not a real board |
+| HDMI block | 6 pictures, 0 wrong pixels |
+| Whole chip: hello, self-test parts 1, 2 and 4 | pass |
+| Aurora OS (Linux 6.12) | starts, shows its screens, NPU self test passes, powers off |
+
+Build with open tools (Yosys with slang, nextpnr with its static placer, prjxray):
+
+| | Used | Of the FPGA |
+| --- | --- | --- |
+| Logic (LUTs) as counted by Yosys | about 93,000 | 46 % |
+| Logic sites as placed by nextpnr | 114,003 | 55 % |
+| Flip-flops | 48,696 | 11 % |
+| Multipliers (DSP) | 132 | |
+| Block RAM | 58 of 36 Kb, 4 of 18 Kb | |
+
+| Clock after wiring | Needed | Seed 2 | Seed 5, `--tmg-ripup` |
+| --- | --- | --- | --- |
+| Chip | 47.9 MHz | **35.1 MHz, too slow** | **34.8 MHz, too slow** |
+| DDR3 side | 100 MHz | 115.5 MHz | 102.4 MHz |
+
+Both runs end with a complete bitstream. Runs with `timing-opt` (seeds 3 and 4) were stopped unfinished after 1.5 hours.
+The estimate before wiring was 49 MHz for seed 2. Its longest path runs from CVA6's instruction fetch to the instruction
+cache tags and is mostly wire. nextpnr's delays for this FPGA do not come from AMD, so treat all clock numbers as estimates.
+
+## How to run
+
+```
+make build/cva6.f build/bootrom.hex          # in g1/rev1, as for the simulation
+fpga/k7325t/setup.sh                         # tools to /work, and the two LiteDRAM cores
+fpga/k7325t/test.sh                          # bridge and HDMI alone
+fpga/k7325t/sim.sh                           # the whole chip: build/g1r1sim-ddr, used like build/g1r1sim
+make linux; make rgb-boot SIMBIN=build/g1r1sim-ddr   # Aurora OS on DDR3, about 1.5 hours
+docker run --rm -v $REPO:$REPO openroad/orfs $REPO/g1/rev1/fpga/k7325t/synth.sh     # an hour
+PNR="--placer static" fpga/k7325t/route.sh 2         # 45 minutes; ends with build/fpga/seed2.bit
+```
+
+nextpnr's usual placer (heap) is far slower on this design and gave a worse placement; use `static`.
+
+## The board
+
+Storage is the SD card (boot source 1); there is no eMMC. Buttons: reset, volume up, volume down, home, enter. Console: the
+board's USB serial port, 115200 baud. LEDs 4 to 7: picture on, chip running, memory ready, memory fault.
+For HDMI, `aurora-g1r1.dts` needs `display@43000000` on and `panel@43020000` off, as `make rgb-boot` does.
+Only the timing in that file (800 x 500 clocks) works with the HDMI block.
+
+Header J1, in the order of LiteX-Boards' pin list, 3.3 V. **Compare with the maker's drawing before wiring anything.**
+
+| J1 | FPGA pin | Signal |
+| --- | --- | --- |
+| 0 | H14 | `cam_xclk` |
+| 1 | H12 | `cam_pclk` |
+| 2 | H11 | `cam_vsync` |
+| 3 | F14 | `cam_href` |
+| 4 | G14 | `cam_data[0]` |
+| 5 | F13 | `cam_data[1]` |
+| 6 | G12 | `cam_data[2]` |
+| 7 | F12 | `cam_data[3]` |
+| 8 | G11 | `cam_data[4]` |
+| 9 | F10 | `cam_data[5]` |
+| 10 | F8 | `cam_data[6]` |
+| 11 | A8 | `cam_data[7]` |
+| 12 | F9 | `cam_scl` |
+| 13 | B9 | `cam_sda` |
+| 14 | D8 | `modem_tx` |
+| 15 | A9 | `modem_rx` |
+| 16 | E13 | `modem_rts_n` |
+| 17 | C9 | `modem_cts_n` |
+| 18 | E10 | `usb_dp` |
+| 19 | B11 | `usb_dm` |
+| 20 | E11 | `disp_sck` |
+| 21 | C11 | `disp_cs_n` |
+| 22 | D10 | `disp_d[0]` |
+| 23 | C13 | `disp_d[1]` |
+| 24 | D9 | `disp_d[2]` |
+| 25 | A14 | `disp_d[3]` |
+| 26 | D11 | `disp_dir` |
+| 27 | D14 | `i2s_bclk` |
+| 28 | E12 | `i2s_lrclk` |
+| 29 | B12 | `i2s_sdo` |
+| 30 | C12 | `mem_uart_tx` |
+
+## Still open
+
+- The chip part must reach 48 MHz. First try: Vivado, whose free Basic licence covers this FPGA.
+- Linux uses 112 MB of the 1 GB. The rest needs only a larger `memory` entry in the device tree, but the DMA pools stay where they are.
+- Aurora OS looks for its storage on the eMMC; starting completely from the SD card is not tried.
+- The debug port (JTAG) is tied off, because the bridge cannot see a restart that the debugger makes.
+- LiteDRAM measures the DDR3 delays on the real board. The simulation model has no delays, so only a board can test that.
