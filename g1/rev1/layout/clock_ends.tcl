@@ -1,8 +1,11 @@
 # The lanes between the memory blocks were closed so that no logic settled there. That is done: now the few cells of the
-# clock tree, the repairs and the antenna protection may use them. The strips at the edge of the core, 12 um high or wide, stay closed
+# clock tree, the repairs and the antenna protection may use them. The strips at the edge of the core, 12 um high or wide,
+# are only opened while the clock tree is built: closed all round, they made it put its buffers far away (20 m more wire)
+set ::strips {}
 foreach b [[ord::get_db_block] getBlockages] {
-    set r [$b getBBox]
-    if {[$r xMax] - [$r xMin] > 2 * ([$r yMax] - [$r yMin]) && [$r yMax] - [$r yMin] > 20000} { odb::dbBlockage_destroy $b }
+    set r [$b getBBox]; set box [list [$r xMin] [$r yMin] [$r xMax] [$r yMax]]
+    if {min([$r xMax] - [$r xMin], [$r yMax] - [$r yMin]) < 20000} { lappend ::strips $box; odb::dbBlockage_destroy $b
+    } elseif {[$r xMax] - [$r xMin] > 2 * ([$r yMax] - [$r yMin])} { odb::dbBlockage_destroy $b }
 }
 # Before the clock tree. In the RAM block the clock is also a signal: it chooses the byte at the
 # data pins, and behind 12 delay cells it is the RAM's own clock. The tool counts that delayed
@@ -89,6 +92,7 @@ proc ram_drivers {} {
 rename detailed_placement_helper place_after_clock
 proc detailed_placement_helper {args} {
     if {$::ram_pads ne ""} { ram_drivers; set ::ram_pads {} }
+    foreach box $::strips { odb::dbBlockage_create [ord::get_db_block] {*}$box }; set ::strips {}
     place_after_clock {*}$args
 }
 # The layout's stages carry the constraints of the synthesis along; these are the current ones.
