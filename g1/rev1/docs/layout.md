@@ -158,14 +158,18 @@ Points 1 to 5 come from the first layout, without pads and without NPU2.
    11 mV at worst and almost nothing on average. The current really comes in at 9 pads. `layout/ir.tcl` now says so, and finds 17 mV at worst and 7 mV on average.
 20. **Look at the wire plan before the hours of fine wiring.** The second layout, with the test circuits, had 39 % more wire. After the
     clock tree the plan was short of 2,407 wire places (`layout/groute.tcl`, "Wire Ovf"); a layout with 188 had been wired without
-    trouble, one with 1,179 got stuck. The shortage was in a few lanes between memory blocks, not over the chip. Four changes
-    brought it to 50 without a larger chip: the first AI engine's weights in a memory block, wide gaps in the cache's rows, the cache's
-    tag blocks in one column, and lanes between memory blocks closed for cells while the placer works.
-21. **Open the closed lanes again before the clock tree.** Cells also settle in the narrow strips around the memory blocks and fill them to the
-    last place. The clock tree's and the antenna repair's few new cells then found no spot, and both steps stopped. `layout/clock_ends.tcl`
-    removes the lanes' blockages after the placement.
-22. **Repair antennas in the wire plan already**, although it takes hours: bridges and diodes brought 4,393 places down to about 30 before
-    any wire was drawn.
+    trouble, one with 1,179 got stuck. The shortage was in a few lanes between memory blocks, not over the chip. The first AI engine's
+    weights in a memory block, wide gaps in the cache's rows and the cache's tag blocks in one column brought it to 50 without a larger chip.
+21. **A good wire plan is not enough: no cells behind the memory blocks.** The fine wiring of that plan stopped improving at about 7,000 conflicts,
+    nearly all at the corners of memory blocks. The placer had put logic into the lanes, along the blocks and into the 12 um
+    strips at the edge of the core, and all its wires had to squeeze past the corners. Now all these places are closed for cells during the placement
+    (`layout/macros.tcl`). The rest of the chip gets fuller, 66 % instead of 59 %, but the wires got 6 % shorter and the shortage fell to 0.06.
+22. **Open the closed lanes again before the clock tree** (`layout/clock_ends.tcl`). Otherwise the clock tree's and the antenna repair's few new cells
+    find no spot, and both steps stop. The strips all round the core must be open while the clock tree is built: with them closed, the tool
+    put its buffers far away and needed 20 m more wire.
+23. **Order the test chains in narrow columns.** Going up and down in columns of 100 um, the chains took 3.4 m of wire, in columns of 25 um 1.5 m (`layout/scan.py`).
+24. **Repair antennas in the wire plan already**, although it takes an hour per round: bridges and diodes removed about 95 % of the places
+    before any wire was drawn.
 
 ## Checks
 
