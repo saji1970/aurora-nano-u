@@ -2,7 +2,9 @@
 // one wall. The rest of the chip, software included, can learn two things only:
 //   * the map: one bit for each of the 300 cells of 16 x 16 pixels, "a person is here",
 //     at a time fixed by the camera, not by the detector. 300 bits per picture at most.
-//   * a recorded photo, through g1n_gate: lamp on, people covered, hash of every byte.
+//   * a recorded photo, through g1n_gate: lamp on, hash of every byte, people covered.
+//     People are uncovered in one photo only if software asks for it and the wearer holds the switch on the
+//     glasses (`allow_key`) as the picture starts. Software cannot do it alone, and the photo's statement says so.
 // The camera's pixels have no other way out: formal/cone.py checks this on the netlist.
 // If the detector is late or fails, every cell counts as a person.
 //
@@ -11,10 +13,11 @@
 // come from a small ring. External RAM is not used and can sleep.
 //
 // Registers, 32 bit:
-//   0x00 CTRL    bit0 see, bit1 record the next picture (clears itself), [11:8] a picture is
+//   0x00 CTRL    bit0 see, bit1 record the next picture, bit2 with people uncovered (both clear themselves), [11:8] a picture is
 //                looked at every n camera pictures, [15:12] the map comes after n of them
 //   0x04 STATUS  bit0 new map with a person, bit1 photo complete (write 1 to clear);
-//                bit2 locked, bit3 lamp, bit4 RAM was too slow for the photo, bit5 interrupt enable (write with bit 7)
+//                bit2 locked, bit3 lamp, bit4 RAM was too slow for the photo, bit5 interrupt enable (write with bit 7),
+//                bit6 this photo shows people
 //   0x08 LOAD_LO, 0x0C LOAD_HI   next word of commands and weights, only before LOCK
 //   0x10 LOCK    ends loading until the next reset: [16:0] word address of the scores, [31:24] threshold
 //   0x14 PHOTO   where the photo goes in RAM (128 bytes of statement, then the pixels)
@@ -44,6 +47,7 @@ module g1n_eye #(
     output logic [31:0] rdata,
     output wire         irq,
     output wire         lamp,
+    input  wire         allow_key,            // the wearer's switch, synchronous to clk, wired to the pin and nothing else
     // camera, RGB565, at least 4 clocks per pixel
     input  wire         cam_sof,
     input  wire         cam_valid,
@@ -57,12 +61,13 @@ module g1n_eye #(
     localparam int N = 300;
 
     // ------------------------------------------------ control, all from the bus and the camera's timing
-    logic        see, rec, locked, st_map, st_photo, slow, ie, hashed;
+    logic        see, rec, bare, locked, st_map, st_photo, slow, ie, hashed;
     logic [3:0]  every, after, cnt;
     logic [31:0] cfg, count, photo_at;
     logic [N-1:0] map;
     logic [255:0] net_hash;
     wire  [255:0] sha_hash;
+    wire         open;
     wire         sha_ready, sha_done;
     logic [31:0] lo;
     logic [16:0] load_a;
@@ -129,7 +134,7 @@ module g1n_eye #(
 
     always_ff @(posedge clk) begin
         if (!rst_n) begin
-            {see, rec, locked, st_map, ie, hashed} <= '0; every <= 4'd1; after <= 4'd1; cnt <= '0;
+            {see, rec, bare, locked, st_map, ie, hashed} <= '0; every <= 4'd1; after <= 4'd1; cnt <= '0;
             cfg <= '0; count <= '0; photo_at <= '0; map <= '1; net_hash <= '0; lo <= '0; load_a <= '0; running <= 1'b0;
             kick <= '0; e_clr <= 1'b1; m_rvalid <= 1'b0; r_ring <= 1'b0; px <= '0; wcnt <= '0; taking <= 1'b0; overrun <= 1'b0;
             found <= '0; got <= '0; r_done <= 1'b0; ack <= 1'b0; rdata <= '0; sh <= '0;
@@ -138,8 +143,8 @@ module g1n_eye #(
             ack <= acc && (!loadh || sha_ready);
             if (acc) begin
                 casez (addr[7:2])
-                    6'd0:    rdata <= {16'd0, after, every, 6'd0, rec, see};
-                    6'd1:    rdata <= {26'd0, ie, slow, lamp, locked, st_photo, st_map};
+                    6'd0:    rdata <= {16'd0, after, every, 5'd0, bare, rec, see};
+                    6'd1:    rdata <= {25'd0, open, ie, slow, lamp, locked, st_photo, st_map};
                     6'd5:    rdata <= photo_at;
                     6'd6:    rdata <= count;
                     6'd7:    rdata <= 32'h4559_4531;
@@ -150,7 +155,7 @@ module g1n_eye #(
                 endcase
             end
             if (wr) case (addr[7:2])
-                6'd0: begin see <= wdata[0]; if (wdata[1]) rec <= 1'b1; if (|wdata[11:8]) every <= wdata[11:8]; if (|wdata[15:12]) after <= wdata[15:12]; end
+                6'd0: begin see <= wdata[0]; if (wdata[1]) begin rec <= 1'b1; bare <= wdata[2]; end if (|wdata[11:8]) every <= wdata[11:8]; if (|wdata[15:12]) after <= wdata[15:12]; end
                 6'd1: begin if (wdata[0]) st_map <= 1'b0; if (wdata[7]) ie <= wdata[5]; end
                 6'd2: lo <= wdata;
                 6'd5: if (!lamp) photo_at <= {wdata[31:3], 3'd0};
@@ -162,7 +167,7 @@ module g1n_eye #(
 
             // -------------------------------- when to look, when to tell
             if (cam_sof) begin
-                count <= count + 32'd1; rec <= 1'b0;
+                count <= count + 32'd1; rec <= 1'b0; bare <= 1'b0;
                 if (!see || !hashed) begin cnt <= '0; map <= '1; running <= 1'b0; end
                 else cnt <= cnt + 4'd1 >= every ? 4'd0 : cnt + 4'd1;
                 if (begin_look) running <= 1'b1; else if (release_m) running <= 1'b0;
@@ -190,8 +195,8 @@ module g1n_eye #(
     // ------------------------------------------------ photos
     wire         g_valid, g_last;
     wire  [15:0] g_pixel;
-    g1n_gate u_gate (.clk, .rst_n, .request(rec && hashed), .map, .sof(cam_sof), .valid(cam_valid), .pixel(cam_pixel),
-                     .lamp, .out_valid(g_valid), .out_pixel(g_pixel), .out_last(g_last));
+    g1n_gate u_gate (.clk, .rst_n, .request(rec && hashed), .allow(bare && allow_key), .map, .sof(cam_sof), .valid(cam_valid), .pixel(cam_pixel),
+                     .lamp, .open, .out_valid(g_valid), .out_pixel(g_pixel), .out_last(g_last));
 
     // statement in front of the pixels: what, which picture, what was covered, which detector decided
     logic [4:0]  hd;
@@ -203,7 +208,7 @@ module g1n_eye #(
     logic        last_in, fin, wait_hash;
     logic [31:0] pa;
     wire         hd_on = hd != 5'd16;
-    wire  [1023:0] statement = {256'd0, net_hash, 20'd0, map, cfg, count,
+    wire  [1023:0] statement = {255'd0, open, net_hash, 20'd0, map, cfg, count,
                                   64'h6f74_6f68_7020_3145, 64'h5945_4152_4f52_5541}     /* "AURORAEYE1 photo" */;
     wire         g_word = g_valid && gp == 2'd3;
     wire         f_have = fw != fr;

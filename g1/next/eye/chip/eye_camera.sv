@@ -30,7 +30,7 @@ module g1n_eye_sim (
     logic on; always_ff @(posedge clk) if (!rst_n) on <= 1'b0; else if (req && we && addr[11:0] == 12'd0 && wdata[0]) on <= 1'b1;
     wire sof, valid; wire [15:0] pixel;
     eye_camera u_cam (.clk, .rst_n, .on, .sof, .valid, .pixel);
-    g1n_eye u_eye (.clk, .rst_n, .req, .addr, .we, .wdata, .ack, .rdata, .irq, .lamp, .cam_sof(sof), .cam_valid(valid), .cam_pixel(pixel),
+    g1n_eye u_eye (.clk, .rst_n, .req, .addr, .we, .wdata, .ack, .rdata, .irq, .lamp, .allow_key(1'b0), .cam_sof(sof), .cam_valid(valid), .cam_pixel(pixel),
         .p_req, .p_addr, .p_wdata, .p_gnt);
 endmodule
 `default_nettype wire

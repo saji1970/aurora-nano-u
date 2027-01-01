@@ -1,5 +1,6 @@
 // The eye with a simulated camera.
-//   eyesim EYE.BIN CFG PICTURES OUT CLOCKS_PER_PIXEL BLANK_CLOCKS EVERY AFTER RECORD(0/1) RAM_STALL
+//   eyesim EYE.BIN CFG PICTURES OUT CLOCKS_PER_PIXEL BLANK_CLOCKS EVERY AFTER RECORD(0/1/2/3) RAM_STALL
+// RECORD 2: software asks for people uncovered, the switch is off. 3: the switch is on, too.
 // EYE.BIN: words for LOAD. PICTURES: RGB565, 320 x 240 each; shown one after the other, plus one more
 // at the end. OUT.map: the map after each release. OUT.photo: photos as they arrived in RAM.
 #include <cstdio>
@@ -34,9 +35,9 @@ int main(int c, char **v) {
     size_t P = 320 * 240 * 2, n = pic.size() / P; count = true; int bad = 0, looks = 0;
     for (size_t k = 0; k <= n; k++) for (int e = 0; e < every && !(k == n && e); e++) {
         const uint16_t *p = (const uint16_t *)&pic[(k < n ? k : n - 1) * P];
-        if (record && e == 0) reg(1, 0, 3 | every << 8 | after << 12);
+        if (record && e == 0) { t->allow_key = record != 2 && record != 1; reg(1, 0, (record > 1 ? 7 : 3) | every << 8 | after << 12); }
         uint64_t b0 = busy, c0 = cyc;
-        looks += e == 0; t->cam_sof = 1; tick(); t->cam_sof = 0; for (int i = 0; i < 8; i++) tick();
+        looks += e == 0; t->cam_sof = 1; tick(); t->cam_sof = 0; for (int i = 0; i < 8; i++) tick(); t->allow_key = 0;
         if (after < every ? e == after : k > 0 && e == 0) {
             uint32_t m[10]; bool irq = t->irq; for (int i = 0; i < 10; i++) m[i] = reg(0, 0x80 + 4 * i, 0); fwrite(m, 4, 10, fm);
             int f = 0; for (int i = 0; i < 10; i++) f += __builtin_popcount(m[i]); if (irq != (f > 0)) { puts("interrupt wrong"); bad = 1; } reg(1, 4, 1);
@@ -44,7 +45,7 @@ int main(int c, char **v) {
         for (int i = 0; i < 76800; i++) { t->cam_valid = 1; t->cam_pixel = p[i]; tick(); t->cam_valid = 0; t->cam_pixel = 0; for (int j = 1; j < cpp; j++) tick(); }
         for (int i = 0; i < 700; i++) tick();
         uint32_t s = reg(0, 4, 0);
-        if (record && e == 0) { if ((s & 0x12) != 2) { printf("photo status %x\n", s); bad = 1; } uint32_t h[8]; for (int i = 0; i < 8; i++) h[i] = reg(0, 0x40 + 4 * i, 0); fwrite(&ram[PH], 1, 128 + P, fp); fwrite(h, 4, 8, fp); reg(1, 4, 2); }
+        if (record && e == 0) { if ((s & 0x12) != 2 || (s >> 6 & 1) != (record == 3)) { printf("photo status %x\n", s); bad = 1; } uint32_t h[8]; for (int i = 0; i < 8; i++) h[i] = reg(0, 0x40 + 4 * i, 0); fwrite(&ram[PH], 1, 128 + P, fp); fwrite(h, 4, 8, fp); reg(1, 4, 2); }
         uint64_t end = cyc + blank; while (cyc < end) tick();
         if (e == 0 && k < n) printf("picture %zu: overrun %d, engine busy %llu clocks so far\n", k, S(overrun), (unsigned long long)(busy)); (void)b0; (void)c0;
         if (k == n) break;

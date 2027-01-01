@@ -4,7 +4,7 @@ loaded after 687491 clocks
 picture 0: overrun 0, engine busy 6541461 clocks so far
 picture 1: overrun 0, engine busy 13082944 clocks so far
 picture 2: overrun 0, engine busy 19624427 clocks so far
-totals: 3 pictures, RAM bytes 614912, eye memory reads 1304892 writes 366000, ring reads 141760 writes 76800, multiplier clocks 21766400, engine busy 26165910
+totals: 4 looks (the last picture is looked at once more or cut short), RAM bytes 614912, eye memory reads 1304892 writes 366000 (8 bytes each), ring reads 141760 writes 76800, multiplier clocks 21766400, engine busy 26165910
  
 000000000785.jpg: 57 cells with a person, same as TensorFlow Lite
 000000001000.jpg: 133 cells with a person, same as TensorFlow Lite

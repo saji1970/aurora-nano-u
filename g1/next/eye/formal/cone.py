@@ -85,6 +85,7 @@ def main():
         ("software sees when the engine is ready", (E, "6'd0:    rdata <= {16'd0,", "6'd0:    rdata <= {15'd0, e_irq,")),
         ("software sees that a row came too late", (E, "6'd6:    rdata <= count;", "6'd6:    rdata <= {overrun, count[30:0]};")),
         ("the map comes when the engine is ready", (E, "if (release_m && see) begin map", "if ((release_m || e_irq) && see) begin map")),
+        ("people uncovered depends on what the engine says", (E, ".allow(bare && allow_key)", ".allow(bare && (allow_key || e_irq))")),
         ("photo words around the gate", (E, "ff[fw[4:0]] <= {g_pixel, gs};", "ff[fw[4:0]] <= {cam_pixel, gs};"))]:
         r = walk(netlist(ch), CUTS); found = any(h for h, _ in r.values()); bad |= not found
         print(f"deliberate leak, {title}: {'found' if found else 'NOT FOUND'} at {', '.join(o for o, (h, _) in r.items() if h)}")

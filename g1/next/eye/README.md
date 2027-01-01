@@ -11,6 +11,10 @@ included, learns two things only:
    person, and the cells next to them, are plain grey. A statement (picture number, map, fingerprint of the
    detector) goes in front, and SHA-256 runs over every byte.
 
+   The wearer can allow people to be seen (decided by Saji, 1 January 2027: "Covered unless the wearer allows it"). It
+   holds for one photo, needs the request of the software **and** a switch on the glasses wired to the eye (`allow_key`),
+   and is written into the photo's statement. Software alone cannot do it.
+
 `rtl/g1n_eye.sv` is the block with its registers, `rtl/g1n_gate.sv` the pixel gate, `rtl/g1n_sha256.sv` the hash. The AI
 engine is `g1/npu2`, unchanged. `chip/` puts the eye on a Chipyard chip with one medium BOOM.
 
@@ -38,8 +42,8 @@ that is busy four clocks out of five, a detector that is too slow, and writes af
 `results/boom-chip.txt`: the processor loads the eye, then sleeps. Two pictures later (13.3 million clocks) it is woken
 because a person is there. In that time it was awake for 156 clocks and 16 instructions, and the RAM port moved nothing.
 It then asked for a photo; all pixels, the map and the interrupt were right. Loading the detector takes 2.1 million clocks,
-once after power-on. (After this run the two memories of the eye were moved into a module of their own; the tests above
-and the proofs were repeated after that, this run was not.)
+once after power-on. (After this run the two memories of the eye were moved into a module of their own and the wearer's
+switch was added; the tests above and the proofs were repeated after that, this run was not.)
 
 ## Proof
 
@@ -47,9 +51,10 @@ and the proofs were repeated after that, this run was not.)
 
 * `formal/cone.py` walks back from every output of the eye through all logic, flip-flops and memories. With the two gates
   closed, no output has camera pixels, the engine, the eye's memory or the camera ring behind it. The engine is treated
-  as a black box that may do anything. Five versions with a deliberate leak are all caught.
+  as a black box that may do anything. Six versions with a deliberate leak are all caught.
 * `formal/gate.sv` proves for any pictures, maps and length of time: two scenes that differ only under covered cells give the
-  same outputs, and nothing comes out while the lamp is off.
+  same outputs, nothing comes out while the lamp is off, and people are uncovered only in a picture at whose start the
+  wearer allowed it.
 
 What this does not say:
 
@@ -57,6 +62,7 @@ What this does not say:
 * A photo is covered with the map of the picture before it. Fast head movement can outrun the margin of one cell.
 * A hostile detector could use the 300 bits for something else, at most 300 per picture. The fingerprint of the loaded
   detector is readable and in every photo; checking it against a signature is up to the boot software.
+* The switch must be a real one. If it were wired to a pin that software drives, software could uncover people.
 * It is about the wiring in the source code. Somebody who opens the glasses can tap the camera's cable.
 
 ## Run

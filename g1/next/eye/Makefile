@@ -12,6 +12,8 @@ test: sim
 	$(PY) tools/check.py --photos $(PHOTOS)
 	$(PY) tools/check.py --photos $(PHOTOS) --n 2 --skip 3 --every 3 --after 2 --blank 1500000 --stall 5
 	$(PY) tools/check.py --photos $(PHOTOS) --n 1 --cpp 24 --blank 100000 --late
+	$(PY) tools/check.py --photos $(PHOTOS) --n 1 --skip 4 --blank 100000 --late --uncovered software
+	$(PY) tools/check.py --photos $(PHOTOS) --n 1 --skip 4 --blank 100000 --late --uncovered wearer
 prove:
 	$(PY) formal/prove.py
 clean:

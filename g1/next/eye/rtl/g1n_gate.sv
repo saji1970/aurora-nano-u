@@ -2,6 +2,7 @@
 // under way, and the same flip-flop lights the recording lamp. Pixels in a cell of
 // 16 x 16 in which a person was found, or next to one, are replaced by plain grey.
 // Grey, not a blur: a blurred face can often still be recognised.
+// The wearer can allow people to be seen, for one picture: `allow` comes from a switch on the glasses.
 // formal/gate.sv proves that what lies under a covered cell has no effect on any output.
 `default_nettype none
 module g1n_gate #(
@@ -11,11 +12,13 @@ module g1n_gate #(
     input  wire               clk,
     input  wire               rst_n,
     input  wire               request,        // record the next whole picture
+    input  wire               allow,          // and leave people uncovered in it
     input  wire [GX*GY-1:0]   map,            // cells with a person
     input  wire               sof,            // one clock, before the first pixel of a picture
     input  wire               valid,
     input  wire [15:0]        pixel,
     output logic              lamp,
+    output logic              open,           // this picture shows people
     output logic              out_valid,
     output logic [15:0]       out_pixel,
     output logic              out_last
@@ -35,16 +38,16 @@ module g1n_gate #(
     wire last = int'(x) == W - 1 && int'(y) == H - 1;
     always_ff @(posedge clk) begin
         if (!rst_n) begin
-            {lamp, out_valid, out_last} <= '0; out_pixel <= '0; x <= '0; y <= '0; full <= 1'b1;
+            {lamp, open, out_valid, out_last} <= '0; out_pixel <= '0; x <= '0; y <= '0; full <= 1'b1;
         end else begin
             out_valid <= 1'b0; out_last <= 1'b0; out_pixel <= '0;
             if (sof) begin
-                lamp <= request; x <= '0; y <= '0; full <= 1'b0;
+                lamp <= request; open <= request && allow; x <= '0; y <= '0; full <= 1'b0;
             end else if (valid && !full) begin
                 x <= int'(x) == W - 1 ? '0 : x + 1'b1;
                 if (int'(x) == W - 1) y <= y + 1'b1;
                 if (last) full <= 1'b1;
-                if (lamp) begin out_valid <= 1'b1; out_pixel <= covered ? 16'h8410 : pixel; out_last <= last; end
+                if (lamp) begin out_valid <= 1'b1; out_pixel <= covered && !open ? 16'h8410 : pixel; out_last <= last; end
             end
         end
     end

@@ -1,36 +1,39 @@
 the eye, gates closed
   ack        315 cells behind it, no raw data
-  rdata      706 cells behind it, no raw data
+  rdata      727 cells behind it, no raw data
   irq        455 cells behind it, no raw data
   lamp       315 cells behind it, no raw data
   p_req      317 cells behind it, no raw data
   p_addr     339 cells behind it, no raw data
-  p_wdata    590 cells behind it, no raw data
+  p_wdata    611 cells behind it, no raw data
 gate map_next opened: raw data arrives, as it must at rdata, irq, p_wdata
 gate g_pixel opened: raw data arrives, as it must at rdata, p_wdata
 deliberate leak, software can read the camera ring: found at rdata
 deliberate leak, software sees when the engine is ready: found at rdata
 deliberate leak, software sees that a row came too late: found at rdata
 deliberate leak, the map comes when the engine is ready: found at rdata, irq, p_wdata
+deliberate leak, people uncovered depends on what the engine says: found at rdata, p_wdata
 deliberate leak, photo words around the gate: found at rdata, p_wdata
 PASS
-SBY  9:21:25 [/home/user/aurora-nano-u/g1/next/eye/build/gate-97jn88ow/run_leak] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:01 (1)
-SBY  9:21:25 [/home/user/aurora-nano-u/g1/next/eye/build/gate-97jn88ow/run_leak] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:04 (4)
-SBY  9:21:25 [/home/user/aurora-nano-u/g1/next/eye/build/gate-97jn88ow/run_leak] summary: engine_0 (smtbmc z3) returned FAIL
-SBY  9:21:25 [/home/user/aurora-nano-u/g1/next/eye/build/gate-97jn88ow/run_leak] summary: counterexample trace: /home/user/aurora-nano-u/g1/next/eye/build/gate-97jn88ow/run_leak/engine_0/trace.vcd
-SBY  9:21:25 [/home/user/aurora-nano-u/g1/next/eye/build/gate-97jn88ow/run_leak] summary:   failed assertion gate_proof.same_out at gate.sv:31.9-31.74 step 4
-SBY  9:21:25 [/home/user/aurora-nano-u/g1/next/eye/build/gate-97jn88ow/run_leak] DONE (FAIL, rc=0)
-SBY  9:21:25 [/home/user/aurora-nano-u/g1/next/eye/build/gate-97jn88ow/run_cover] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:02 (2)
-SBY  9:21:25 [/home/user/aurora-nano-u/g1/next/eye/build/gate-97jn88ow/run_cover] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:05 (5)
-SBY  9:21:25 [/home/user/aurora-nano-u/g1/next/eye/build/gate-97jn88ow/run_cover] summary: engine_0 (smtbmc z3) returned pass
-SBY  9:21:25 [/home/user/aurora-nano-u/g1/next/eye/build/gate-97jn88ow/run_cover] summary: cover trace: /home/user/aurora-nano-u/g1/next/eye/build/gate-97jn88ow/run_cover/engine_0/trace0.vcd
-SBY  9:21:25 [/home/user/aurora-nano-u/g1/next/eye/build/gate-97jn88ow/run_cover] summary:   reached cover statement gate_proof._witness_.check_6824 at gate.sv:37.30-37.80 step 4
-SBY  9:21:25 [/home/user/aurora-nano-u/g1/next/eye/build/gate-97jn88ow/run_cover] DONE (PASS, rc=0)
-SBY  9:21:26 [/home/user/aurora-nano-u/g1/next/eye/build/gate-97jn88ow/run_proof] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:02 (2)
-SBY  9:21:26 [/home/user/aurora-nano-u/g1/next/eye/build/gate-97jn88ow/run_proof] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:06 (6)
-SBY  9:21:26 [/home/user/aurora-nano-u/g1/next/eye/build/gate-97jn88ow/run_proof] summary: engine_0 (smtbmc z3) returned pass for basecase
-SBY  9:21:26 [/home/user/aurora-nano-u/g1/next/eye/build/gate-97jn88ow/run_proof] summary: engine_0 (smtbmc z3) returned pass for induction
-SBY  9:21:26 [/home/user/aurora-nano-u/g1/next/eye/build/gate-97jn88ow/run_proof] summary: engine_0 did not produce any traces
-SBY  9:21:26 [/home/user/aurora-nano-u/g1/next/eye/build/gate-97jn88ow/run_proof] summary: successful proof by k-induction.
-SBY  9:21:26 [/home/user/aurora-nano-u/g1/next/eye/build/gate-97jn88ow/run_proof] DONE (PASS, rc=0)
+SBY 18:33:02 [/home/user/aurora-nano-u/g1/next/eye/build/gate-21ymm3h1/run_leak] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:03 (3)
+SBY 18:33:02 [/home/user/aurora-nano-u/g1/next/eye/build/gate-21ymm3h1/run_leak] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:04 (4)
+SBY 18:33:02 [/home/user/aurora-nano-u/g1/next/eye/build/gate-21ymm3h1/run_leak] summary: engine_0 (smtbmc z3) returned FAIL
+SBY 18:33:02 [/home/user/aurora-nano-u/g1/next/eye/build/gate-21ymm3h1/run_leak] summary: counterexample trace: /home/user/aurora-nano-u/g1/next/eye/build/gate-21ymm3h1/run_leak/engine_0/trace.vcd
+SBY 18:33:02 [/home/user/aurora-nano-u/g1/next/eye/build/gate-21ymm3h1/run_leak] summary:   failed assertion gate_proof.same_out at gate.sv:33.9-33.86 step 4
+SBY 18:33:02 [/home/user/aurora-nano-u/g1/next/eye/build/gate-21ymm3h1/run_leak] DONE (FAIL, rc=0)
+SBY 18:33:02 [/home/user/aurora-nano-u/g1/next/eye/build/gate-21ymm3h1/run_cover] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:03 (3)
+SBY 18:33:02 [/home/user/aurora-nano-u/g1/next/eye/build/gate-21ymm3h1/run_cover] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:05 (5)
+SBY 18:33:02 [/home/user/aurora-nano-u/g1/next/eye/build/gate-21ymm3h1/run_cover] summary: engine_0 (smtbmc z3) returned pass
+SBY 18:33:02 [/home/user/aurora-nano-u/g1/next/eye/build/gate-21ymm3h1/run_cover] summary: cover trace: /home/user/aurora-nano-u/g1/next/eye/build/gate-21ymm3h1/run_cover/engine_0/trace0.vcd
+SBY 18:33:02 [/home/user/aurora-nano-u/g1/next/eye/build/gate-21ymm3h1/run_cover] summary:   reached cover statement gate_proof._witness_.check_6850 at gate.sv:40.30-40.80 step 4
+SBY 18:33:02 [/home/user/aurora-nano-u/g1/next/eye/build/gate-21ymm3h1/run_cover] summary: cover trace: /home/user/aurora-nano-u/g1/next/eye/build/gate-21ymm3h1/run_cover/engine_0/trace1.vcd
+SBY 18:33:02 [/home/user/aurora-nano-u/g1/next/eye/build/gate-21ymm3h1/run_cover] summary:   reached cover statement gate_proof._witness_.check_6857 at gate.sv:41.30-41.81 step 4
+SBY 18:33:02 [/home/user/aurora-nano-u/g1/next/eye/build/gate-21ymm3h1/run_cover] DONE (PASS, rc=0)
+SBY 18:33:02 [/home/user/aurora-nano-u/g1/next/eye/build/gate-21ymm3h1/run_proof] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:03 (3)
+SBY 18:33:02 [/home/user/aurora-nano-u/g1/next/eye/build/gate-21ymm3h1/run_proof] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:06 (6)
+SBY 18:33:02 [/home/user/aurora-nano-u/g1/next/eye/build/gate-21ymm3h1/run_proof] summary: engine_0 (smtbmc z3) returned pass for basecase
+SBY 18:33:02 [/home/user/aurora-nano-u/g1/next/eye/build/gate-21ymm3h1/run_proof] summary: engine_0 (smtbmc z3) returned pass for induction
+SBY 18:33:02 [/home/user/aurora-nano-u/g1/next/eye/build/gate-21ymm3h1/run_proof] summary: engine_0 did not produce any traces
+SBY 18:33:02 [/home/user/aurora-nano-u/g1/next/eye/build/gate-21ymm3h1/run_proof] summary: successful proof by k-induction.
+SBY 18:33:02 [/home/user/aurora-nano-u/g1/next/eye/build/gate-21ymm3h1/run_proof] DONE (PASS, rc=0)
 PASS: the gate is proved, and the check without the assumption fails as it must
