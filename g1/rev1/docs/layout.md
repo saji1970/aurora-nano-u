@@ -173,6 +173,11 @@ Points 1 to 5 come from the first layout, without pads and without NPU2.
 25. **Save the wiring after every round** (`layout/snapshots.tcl`). The fine wiring takes about eight hours and the router saves
     only at the end; a restart of the computer in the third hour lost all of it. Going on from a saved round works (tried on a small
     chip), best from the fourth round on, because the first three redo all wires and are skipped when wires are already there.
+26. **When the last conflicts sit in a few spots, cure the cause in the floorplan.** The second wiring of the new layout came from
+    668,562 conflicts down to 3,137 in ten rounds and stayed there, two thirds of them in three spots of 0.15 mm. Leading wires around the spots
+    (11,000 conflicts somewhere else) and pushing 21,000 cells apart (`layout/untangle.tcl`, 14,000) only moved the crowding, at two hours
+    a try. Counting what was there took a minute and showed why: blocks that had nothing to do with the NPU2's picture memory filled the
+    channel at its pins, the gap between its two columns carried 276 wires in 90 um, and two lanes above the data cache were not closed for cells.
 
 ## Checks
 
