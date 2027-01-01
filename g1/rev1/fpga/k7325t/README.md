@@ -5,8 +5,8 @@ XC7K325T board. The board's 1 GB of DDR3 takes the place of the two HyperBus chi
 [LiteDRAM](https://github.com/enjoy-digital/litedram); the picture goes to an HDMI screen.
 Nothing in `rtl/` is changed for it: the chip's own 64-bit memory port (`HYPERRAM = 0`) is used.
 
-**Status: works in simulation, and builds completely with open tools. It has never run on a board.
-With the open tools the chip part is too slow: see the table.**
+**Status: works in simulation, and builds completely with open tools, at 31 MHz in place of 48. It has never run on a
+board.**
 
 | File | What |
 | --- | --- |
@@ -26,36 +26,33 @@ the 31 in `aurora_k7_top.sv` and `k7_cells.v`. Nothing in `rtl/` or `sw/` change
 
 ## Results
 
-Simulation, 2027-01-01:
+Chip at 31 MHz, 2027-01-01:
 
-| Check | Result |
+| Check in simulation | Result |
 | --- | --- |
-| Bridge alone, 4 clock ratios, 438 restarts in the middle of work | about 120,000 writes and 198,000 reads, 0 errors |
+| Bridge alone, 5 clock ratios with restarts in the middle of work | about 150,000 writes and 246,000 reads, 0 errors |
 | Bridge with the restart protection taken out | fails, as it should |
-| Reading in a row at 48 / 100 MHz | 358 MB/s (the glasses' RAM chips: about 96 MB/s) |
-| First answer | 16 chip clocks, 333 ns. LiteDRAM's model, not a real board |
-| HDMI block | 6 pictures, 0 wrong pixels |
-| Whole chip: hello, self-test parts 1, 2 and 4 | pass |
-| Aurora OS (Linux 6.12) | starts, shows its screens, NPU self test passes, powers off |
+| Reading in a row | 235 MB/s (358 at 48 MHz; the glasses' RAM chips: about 96 MB/s) |
+| First answer | 11 chip clocks, 355 ns. LiteDRAM's model, not a real board |
+| HDMI block, chip at 31, 24 and 48 MHz | 0 wrong pixels. About 39 new pictures a second at 31 MHz, the screen gets 60 |
+| Self-test parts 1, 2 and 4, USB at its own 48 MHz | pass; USB sends 9.2 Mbit/s |
+| Aurora OS (Linux 6.12) | starts from RAM and eMMC, screens right, NPU self test passes, powers off. Ready after 4.8 s, 3.0 s at 48 MHz |
 
-Build with open tools (Yosys with slang, nextpnr with its static placer, prjxray):
+Build with open tools (Yosys with slang, nextpnr with its static placer, prjxray). Every clock is fast enough:
 
-| | Used | Of the FPGA |
-| --- | --- | --- |
-| Logic (LUTs) as counted by Yosys | about 93,000 | 46 % |
-| Logic sites as placed by nextpnr | 114,003 | 55 % |
-| Flip-flops | 48,696 | 11 % |
-| Multipliers (DSP) | 132 | |
-| Block RAM | 58 of 36 Kb, 4 of 18 Kb | |
-
-| Clock after wiring | Needed | Seed 2 | Seed 5, `--tmg-ripup` |
+| Clock after wiring | Needed | Seed 6 | Seed 2 |
 | --- | --- | --- | --- |
-| Chip | 47.9 MHz | **35.1 MHz, too slow** | **34.8 MHz, too slow** |
-| DDR3 side | 100 MHz | 115.5 MHz | 102.4 MHz |
+| Chip | 31 MHz | 40.3 MHz | 37.1 MHz |
+| USB | 47.9 MHz | 151 MHz | 152 MHz |
+| DDR3 side | 100 MHz | 107 MHz | 109 MHz |
+| Pixels | 25.2 MHz | 123 MHz | 111 MHz |
 
-Both runs end with a complete bitstream. Runs with `timing-opt` (seeds 3 and 4) were stopped unfinished after 1.5 hours.
-The estimate before wiring was 49 MHz for seed 2. Its longest path runs from CVA6's instruction fetch to the instruction
-cache tags and is mostly wire. nextpnr's delays for this FPGA do not come from AMD, so treat all clock numbers as estimates.
+Used: 114,033 logic sites (55 %), 48,711 flip-flops (11 %), 132 multipliers (15 %), 178 block RAMs of 36 Kb (40 %, 120 of
+them for the HDMI picture).
+
+nextpnr's delays for this FPGA do not come from AMD, so treat all clock numbers as estimates; that is why the chip gets
+a margin. At 48 MHz two builds reached only 35.1 and 34.8 MHz; the longest path runs from CVA6's instruction fetch to the
+instruction cache tags and is mostly wire.
 
 ## How to run
 
@@ -66,13 +63,16 @@ fpga/k7325t/software.sh                      # boot ROM, self-tests and device t
 fpga/k7325t/test.sh                          # bridge and HDMI alone
 fpga/k7325t/sim.sh                           # the whole chip: build/g1r1sim-ddr, used like build/g1r1sim
 make linux; fpga/k7325t/boot.sh              # Aurora OS on it, about 1.5 hours
-docker run --rm -v $REPO:$REPO openroad/orfs $REPO/g1/rev1/fpga/k7325t/synth.sh     # an hour
-PNR="--placer static" fpga/k7325t/route.sh 2         # 45 minutes; ends with build/fpga/seed2.bit
+docker run --rm -v $REPO:$REPO openroad/orfs $REPO/g1/rev1/fpga/k7325t/synth.sh     # 1.5 hours
+PNR="--placer static" fpga/k7325t/route.sh 6         # 45 minutes; ends with build/fpga/seed6.bit
 ```
 
 nextpnr's usual placer (heap) is far slower on this design and gave a worse placement; use `static`.
 
 ## The board
+
+Loading works from macOS, Linux or Windows with openFPGALoader, which lists this board (not tried here):
+`openFPGALoader -b opensourceSDRLabKintex7 build/fpga/seed6.bit`.
 
 Storage is the SD card (boot source 1); there is no eMMC. Buttons: reset, volume up, volume down, home, enter. Console: the
 board's USB serial port, 115200 baud. LEDs 4 to 7: picture on, chip running, memory ready, memory fault.
@@ -116,7 +116,7 @@ Header J1, in the order of LiteX-Boards' pin list, 3.3 V. **Compare with the mak
 
 ## Still open
 
-- The chip part must reach 48 MHz. First try: Vivado, whose free Basic licence covers this FPGA.
+- 48 MHz. First try: Vivado, whose free Basic licence covers this FPGA.
 - Linux uses 112 MB of the 1 GB. The rest needs only a larger `memory` entry in the device tree, but the DMA pools stay where they are.
 - Aurora OS looks for its storage on the eMMC; starting completely from the SD card is not tried.
 - The debug port (JTAG) is tied off, because the bridge cannot see a restart that the debugger makes.
