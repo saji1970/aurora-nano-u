@@ -29,16 +29,24 @@ module g1r1_plic #(
     logic [NSRC-1:0] pending, active;
     logic [4:0]      best   [0:NCTX-1];
 
-    // highest priority wins, lowest id on a tie; the threshold masks irq only
+    // highest priority wins, lowest id on a tie; the threshold masks irq only.
+    // The winners of pairs, then of pairs of winners: 5 steps. The result goes straight into the CPU's decoder
+    localparam int N2 = 1 << $clog2(NSRC);
     always_comb begin
         for (int c = 0; c < NCTX; c++) begin
-            automatic logic [2:0] bp;
-            best[c] = 5'd0; bp = 3'd0;
-            for (int i = NSRC - 1; i >= 1; i--)
-                if (pending[i] && enable[c][i] && prio[i] != 3'd0 && prio[i] >= bp) begin
-                    best[c] = 5'(i); bp = prio[i];
-                end
-            irq[c] = (best[c] != 5'd0) && (bp > thr[c]);
+            automatic logic [2:0] bp [0:2*N2-1];
+            automatic logic [4:0] bi [0:2*N2-1];
+            bp[0] = 3'd0; bi[0] = 5'd0;
+            for (int i = 0; i < N2; i++) begin
+                bp[N2+i] = (i > 0 && i < NSRC && pending[i] && enable[c][i]) ? prio[i] : 3'd0;
+                bi[N2+i] = (bp[N2+i] != 3'd0) ? 5'(i) : 5'd0;
+            end
+            for (int k = N2 - 1; k >= 1; k--) begin
+                bp[k] = (bp[2*k] >= bp[2*k+1]) ? bp[2*k] : bp[2*k+1];
+                bi[k] = (bp[2*k] >= bp[2*k+1]) ? bi[2*k] : bi[2*k+1];
+            end
+            best[c] = bi[1];
+            irq[c]  = (bi[1] != 5'd0) && (bp[1] > thr[c]);
         end
     end
 
