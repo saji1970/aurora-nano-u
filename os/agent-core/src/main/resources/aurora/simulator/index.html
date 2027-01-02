@@ -115,6 +115,17 @@
   .display.green > * { filter:url(#greenlight); } .display.green #streetmap > div, .display.green .web:not(.map):not(.drone) canvas { filter:invert(1) brightness(2.2); }
   .display.green .map, .display.green .web { background:#000; } .display.green .map button, .display.green .map .sheet, .display.green .map form input, .display.green .map .turn, .display.green .map .by { background:#0a0f14; color:#fff; border:1px solid #fff8; } .display.green .map .sheet { border-width:1px 0 0; } .display.green .map .sheet small, .display.green .map .found small { color:#ccc; } .display.green .map .found button { border:0; } .display.green .map .by { border:0; color:#bbb; }
   .display.green .map button.main, .display.green button.yes { background:#fff; color:#000; } .display.green .bub.mine { background:#ddd; color:#000; } .display.green { --dim:#b4c2cf; }
+  /* As on the glasses: exactly 640 x 400 display pixels. The display only adds light, so nothing behind it gets darker. */
+  @media (min-width: 1120px) { main:has(.glasses.real) { grid-template-columns:minmax(300px, 1fr) 732px; } }
+  .real .lens-wrap { margin:0 16px; width:700px; } .real .lens-wrap::before, .real .lens-wrap::after { display:none; }
+  .real .world { aspect-ratio:auto; height:560px; border-width:9px; }
+  .real .display { inset:auto; left:21px; top:71px; width:640px; height:400px; border-radius:0; padding:8px 12px; gap:6px; background:#000; mix-blend-mode:screen; backdrop-filter:none; filter:url(#pixels); }
+  .real .display.dim { background:#000; opacity:.45; } .real .hw { margin-left:16px; margin-right:16px; }
+  .real .display:has(.tiles) .you { display:none; } .real .display:has(.tiles) .reply { font-size:17px; min-height:0; flex-shrink:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .real .drone .fly { flex-wrap:nowrap; gap:4px; padding:5px 4px; } .real .drone .fly button { padding:4px 7px; white-space:nowrap; } .real .drone .tag, .real .display .sms .top button, .real .rows em { font-size:14px; }
+  .real .display.browsing { padding:6px 8px; } .real .display .web, .real .display .sms { border-radius:0; }
+  .real .img img, .real .img video { max-height:250px; } .real .scan canvas { height:220px; } .real .app { padding:6px 4px; } .real .toast { left:12px; right:12px; }
+  .real .display small, .real .display .src, .real .display .rows time, .real .display .status, .real .display .sms .note, .real .display .product dl div, .real .display .product .about { font-size:14px; }
   .notice { color:var(--warn); font-size:14px; margin:10px 0 0; } .notice:empty { display:none; }
   .row { display:flex; gap:10px; margin-top:8px; }
   button { font:inherit; color:var(--ink); background:#1b2633; border:1px solid #2f4256; border-radius:9px; padding:7px 13px; cursor:pointer; }
@@ -142,7 +153,7 @@
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="greenlight" color-interpolation-filters="sRGB"><feColorMatrix values=".03 .07 .01 0 0  .33 .72 .12 0 0  .07 .15 .03 0 0  0 0 0 1 0"/></filter></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="greenlight" color-interpolation-filters="sRGB"><feColorMatrix values=".03 .07 .01 0 0  .33 .72 .12 0 0  .07 .15 .03 0 0  0 0 0 1 0"/></filter><filter id="pixels"></filter></svg>
 <header><h1>Aurora OS</h1><span>glasses simulator</span></header>
 <main>
   <div>
@@ -201,6 +212,8 @@
       <div class="line"><span>Chat</span><button type="button" id="join">Open the other person's side</button><button type="button" id="joinPhone">Let a phone join</button></div>
       <p id="joinNote"></p>
       <div class="line"><span>Display</span><button type="button" id="colour" aria-pressed="true">Full colour</button><button type="button" id="green" aria-pressed="false">Green only</button></div>
+      <div class="line"><span>Size</span><button type="button" id="roomy" aria-pressed="true">Roomy</button><button type="button" id="real" aria-pressed="false">As on the glasses (640 × 400)</button></div>
+      <p id="sizeNote"></p>
       <p id="realNote"></p>
     </div>
   </div>
@@ -464,6 +477,25 @@ function beepOnce() { try { tone ??= new AudioContext(); const o = tone.createOs
 // ---- one colour or all: some small displays only have green light ----
 function display(green) { $("display").classList.toggle("green", green); $("green").setAttribute("aria-pressed", green); $("colour").setAttribute("aria-pressed", !green); try { localStorage.greenOnly = green ? 1 : ""; } catch { /* private window */ } }
 $("green").onclick = () => display(true); $("colour").onclick = () => display(false); try { display(!!localStorage.greenOnly); } catch { /* private window */ }
+
+// ---- the size and the pixels of a real display: 640 x 400 across 21 degrees, as small glasses modules have ----
+function pixels() { // on a sharp screen one display pixel covers several screen pixels; show one colour for all of them
+  const n = Math.round(devicePixelRatio || 1), px = 1 / n, copy = (dx, dy, i) => `<feOffset in="a${i}" dx="${dx}" dy="${dy}" result="o${i}"/><feMerge result="a${i + 1}"><feMergeNode in="a${i}"/><feMergeNode in="o${i}"/></feMerge>`;
+  let f = `<feGaussianBlur in="SourceGraphic" stdDeviation="${n > 1 ? .3 : 0}" result="soft"/>`;
+  if (n > 1) {
+    f += `<feFlood x="0" y="0" width="${px}" height="${px}" flood-color="#000" result="dot"/><feComposite in="dot" in2="dot" operator="over" x="0" y="0" width="1" height="1" result="cell"/><feTile in="cell" result="grid"/><feComposite in="soft" in2="grid" operator="in" result="a0"/>`;
+    let i = 0; for (let d = 1; d < n; d *= 2) f += copy(Math.min(d, n - d) * px, 0, i++);
+    for (let d = 1; d < n; d *= 2) f += copy(0, Math.min(d, n - d) * px, i++);
+  }
+  const e = $("pixels"); for (const [k, v] of Object.entries({ x: 0, y: 0, width: 640, height: 400, filterUnits: "userSpaceOnUse", primitiveUnits: "userSpaceOnUse", "color-interpolation-filters": "sRGB" })) e.setAttribute(k, v);
+  e.innerHTML = f;
+}
+function size(real) {
+  document.querySelector(".glasses").classList.toggle("real", real); $("real").setAttribute("aria-pressed", real); $("roomy").setAttribute("aria-pressed", !real); pixels();
+  $("sizeNote").textContent = real ? "Every pixel of a 640 × 400 display with a 26° view. Sit so that the picture is 2.7 times its own width away from your eyes (on a MacBook about 33 cm, 13 inches): then it looks as large as in the glasses. Real brightness and sharpness depend on the lens." : "";
+  try { localStorage.realSize = real ? 1 : ""; } catch { /* private window */ }
+}
+$("real").onclick = () => size(true); $("roomy").onclick = () => size(false); addEventListener("resize", pixels); try { size(!!localStorage.realSize); } catch { /* private window */ }
 // ---- messages: pressing and typing go straight to the app, which still asks before anything is sent ----
 const sms = (what, args, said) => { hush(); return run(said, "/api/direct", { capability: "com.aurora.messages." + what, args }); };
 const openChat = (name) => sms("read", { name }, `open messages with ${name}`);
