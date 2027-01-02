@@ -13,5 +13,14 @@ proc detailed_route {args} {
     pin_access -verbose 0
     foreach {w net} $wires { $w attach $net }
     unset wires
+    # From round 7 on the router's squares lie so that an edge can cut a memory's pins. If a conflict is left
+    # there by then, it stops ("does not have access point", DRT-1231). So start again after round 6, up to three times.
+    set report [lindex $args [expr {[lsearch $args -output_drc] + 1}]]
+    for {set k 0} {$k < 3} {incr k} {
+        file delete $report
+        uplevel 1 [list detailed_route_all {*}$args -no_pin_access -droute_end_iter 6]
+        if {[file exists $report] && [file size $report] == 0} { return }
+        puts "go_on: conflicts are left after round 6, again"
+    }
     uplevel 1 [list detailed_route_all {*}$args -no_pin_access]
 }

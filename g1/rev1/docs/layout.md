@@ -181,6 +181,17 @@ Points 1 to 5 come from the first layout, without pads and without NPU2.
     channel at its pins, the gap between its two columns carried 276 wires in 90 um, and two lanes above the data cache were not closed for cells.
     With these cured and a new placement the wiring went from 646,759 conflicts to 751 in ten rounds and to 16 in 26.
 
+27. **A memory's pins must not lie on the edge of the router's squares.** The router works in squares of 7 x 7 grid cells of 7.2 um
+    and moves the squares from round to round. The pins of the data cache's tag memories sit at y = 1886.20 to 1886.46 um, across the
+    grid line at 1886.40. As soon as a square ends there and a conflict is left inside, the router stops ("does not have access
+    point", DRT-1231): here three times in rounds 7 and 8. `layout/go_on.tcl` therefore starts again after round 6 as long as conflicts are left.
+    Next time: shift such a memory by 0.3 um in `layout/macros.tcl`.
+28. **The memories' clock is the cheapest repair.** Nearly all paths that were too slow with the real wires (93 of 95, up to 0.38 ns) started at the eight
+    tag memories of the data cache, and the paths into them had 0.9 to 2.6 ns to spare. The clock tree had put 3 or 4 buffers in front of
+    each just to slow their clock down. Taking 19 of them out cured these paths; 27 stronger cells did the rest.
+29. **Try repairs with the real wires, not with estimates.** `layout/setup.tcl` expected -0.12 ns after its changes, the drawn wires gave
+    -0.60 ns. One weak buffer on a long detour was worth 0.15 ns. With OpenSTA kept open and the SPEF read once, a change is tried in a second.
+
 ## Checks
 
 - `make test-ihp` runs the 148 hardware checks on the chip as it goes into the layout, with IHP's
