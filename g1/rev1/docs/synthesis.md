@@ -84,6 +84,18 @@ Counted in the netlist of the layout now being made, as it enters the floor plan
 | `slgcp` | 1,418 | Clock switch with a test input |
 | others | 65,423 | AND, OR, mixed gates, delays, fixed 0 and 1 |
 
+**Why the chip's checks say about 500,000.** `same.py` compares 500,895 parts of the same netlist. It looks through parts that only pass a
+signal on, because later steps add and remove those freely:
+
+| | |
+| --- | --- |
+| All small parts | 722,198 |
+| without buffers, inverters and delay cells | - 224,338 |
+| without the parts for a fixed 0 or 1 | - 298 |
+| with memory blocks, key bits and signal pads (41 + 3,073 + 128) | + 3,242 |
+| with the chip's 91 output and two-way pins | + 91 |
+| Compared by `same.py` | 500,895 |
+
 Yosys itself chooses `dfrbpq` and `lgcp`. `scan.tcl` exchanges most of them for the versions with a test input, `sdfrbpq` and `slgcp`, right after.
 
 ### Memory blocks
