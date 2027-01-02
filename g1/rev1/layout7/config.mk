@@ -35,6 +35,7 @@ export PLACE_DENSITY    = 0.60
 export MACRO_PLACE_HALO = 3 3
 export SKIP_FLOORPLAN_REPAIR_TIMING = 1
 export POST_FLOORPLAN_TCL = $(REV1)/layout7/delays.tcl
+export PRE_CTS_TCL = $(REV1)/layout7/clock_ends.tcl
 export TNS_END_PERCENT  = 0
 export LEC_CHECK        = 0
 export SKIP_REPORT_METRICS = 1

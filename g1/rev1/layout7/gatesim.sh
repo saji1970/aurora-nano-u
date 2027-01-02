@@ -13,7 +13,7 @@ python3 layout7/gates7.py "$O/lib" "$O/gates.txt" "$O/gates.names" > "$O/gates.v
 verilator --cc --exe --build -j 3 -O3 --no-timing --x-assign fast --x-initial fast --noassert \
   -Wno-fatal -Wno-lint -Wno-style -Wno-UNOPTFLAT -Wno-BLKANDNBLK -Wno-MULTIDRIVEN --output-split 20000 --output-split-cfuncs 2000 \
   --top-module g1r1_sim_top --Mdir "$O/obj" -o "$O/gatesim" -CFLAGS -march=native \
-  -CFLAGS "$(pkg-config --cflags slirp)" -LDFLAGS "$(pkg-config --libs slirp)" -MAKEFLAGS "OPT_FAST=-O1 OPT_SLOW=-O0" \
+  -CFLAGS "$(pkg-config --cflags slirp)" -LDFLAGS "$(pkg-config --libs slirp)" -MAKEFLAGS "OPT_FAST=-O2 OPT_SLOW=-O0" \
   "$O/gates.v" build/layout7/sram7.v sim/g1r1_mem_dpi.sv sim/g1r1_sim_top.sv "$PWD/sim/g1r1_tb.cpp" > "$O/build.log" 2>&1
 make -s $(for p in $PARTS; do echo "build/tests-$p.bin build/tests-$p.sig"; done)
 for p in $PARTS; do
