@@ -23,7 +23,7 @@ RTL := $(addprefix rtl/,g1r1_cpu.sv g1r1_axi_bridge.sv g1r1_mem_arb.sv g1r1_plic
          periph/g1_audio.v npu/g1_npu.v gpu/g1_gpu_slot.v) ../../rtl/an_mv_engine.v $(USBV)
 SIM := sim/g1r1_mem_dpi.sv sim/g1r1_sim_top.sv
 
-.PHONY: sim boot-test unit-test panel-test npu2-test lang-test person-boot rgb-boot jtag-test chip-test image-test sim-fast test test-ihp pins bootsrc linux emulator boot fpga-size print-rtl clean
+.PHONY: sim boot-test unit-test panel-test npu2-test lang-test person-boot rgb-boot jtag-test chip-test image-test sim-fast test test-ihp test-7nm pins bootsrc linux emulator boot fpga-size print-rtl clean
 sim: $(B)/g1r1sim $(B)/bootrom.hex
 sim-fast: $(B)/g1r1sim-fast $(B)/bootrom.hex
 
@@ -80,6 +80,25 @@ $(B)/g1r1sim-ihp: $(B)/layout/rtl.txt $(SIM)
 	  $(SIM) $(CURDIR)/sim/g1r1_tb.cpp > $@.log 2>&1 || { grep -E 'rror' $@.log | head -30; exit 1; }
 test-ihp: $(B)/g1r1sim-ihp $(B)/tests.sig
 	cd $(B) && ./g1r1sim-ihp --strap 2 --load 0x80000000 tests.bin --load 0x87FFE000 tests.sig --emmc-blank 1024 --ppm test- --max-cycles 60000000
+
+# The same with the stand-ins for the memory blocks of the 7 nm trial (layout7/)
+$(B)/layout7/sram7.v: layout7/sram7.py
+	python3 $< $(@D)
+$(B)/layout7/cva6.f: $(B)/layout/rtl.txt
+	@mkdir -p $(@D)
+	sed 's|^.*/tc_sram_wrapper.sv|$(CURDIR)/layout7/tlb_sram.sv|' $(B)/layout/cva6.f > $@ && grep -q tlb_sram $@
+$(B)/g1r1sim-7nm: $(B)/layout/rtl.txt $(B)/layout7/sram7.v $(B)/layout7/cva6.f layout7/tlb_sram.sv $(SIM)
+	verilator --cc --exe --build -j 4 -O3 --no-timing --x-assign fast --x-initial fast --noassert \
+	  -Wno-fatal -Wno-lint -Wno-style -Wno-UNOPTFLAT -Wno-BLKANDNBLK -Wno-MULTIDRIVEN \
+	  --top-module g1r1_sim_top --Mdir $@.obj -o ../$(@F) -CFLAGS -march=native -DAURORA_IHP130_SRAM -DIHP_SRAM -DFUNCTIONAL \
+	  -CFLAGS "$(shell pkg-config --cflags slirp)" -LDFLAGS "$(shell pkg-config --libs slirp)" \
+	  $(if $(findstring clang,$(HOSTCXX)),--compiler clang) -MAKEFLAGS "CXX=$(HOSTCXX) LINK=$(HOSTCXX) OPT_FAST=-O3 OPT_SLOW=-O1" \
+	  $(CVA6)/verilator_config.vlt -f $(B)/layout7/cva6.f $(shell cat $(B)/layout/rtl.txt 2>/dev/null) \
+	  $(B)/layout7/sram7.v \
+	  $(SIM) $(CURDIR)/sim/g1r1_tb.cpp > $@.log 2>&1 || { grep -E 'rror' $@.log | head -30; exit 1; }
+test-7nm: $(B)/g1r1sim-7nm $(foreach p,1 2 4 8,$(B)/tests-$(p).bin $(B)/tests-$(p).sig)
+	cd $(B) && for p in 1 2 4 8; do ./g1r1sim-7nm --strap 2 --load 0x80000000 tests-$$p.bin --load 0x87FFE000 tests-$$p.sig --emmc-blank 1024 --ppm test7-$$p- --max-cycles 60000000 > 7nm-$$p.log 2>&1 & done; wait; \
+	  grep -H "FAIL\|RESULT\|^checks" 7nm-*.log; test "`cat 7nm-*.log | grep -c 'RESULT: PASS'`" = 4
 
 # The key that signs the software. Without BOOT_KEY a trial key is made in build/
 export BOOT_KEY ?= $(CURDIR)/$(B)/boot-key.pem

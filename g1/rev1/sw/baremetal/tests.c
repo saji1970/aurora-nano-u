@@ -474,10 +474,49 @@ static void t_image(void)
 	eq("shrunk picture", fnv((uint8_t *)UNCACHED(d), 1536), 0x832AAD86);
 }
 
+/* ------------------------------------------------------- virtual memory */
+/* Sv39 with three levels of tables, as Linux uses it. 100 pages do not fit into the 16 entries of the data
+ * TLB, so the shared TLB behind it and the page table walker have to work as well. */
+static uint64_t pt2[512] __attribute__((aligned(4096))), pt1[512] __attribute__((aligned(4096))), pt0[512] __attribute__((aligned(4096)));
+#define VA(page) (0x40000000ul + (page) * 4096ul)
+#define PA(page) (0x82200000ul + ((page) * 37 % 101) * 4096ul)
+#define MPRV (1ul << 17)
+/* one access with the translation of supervisor mode; nothing else may touch memory meanwhile */
+static uint64_t vload(uint64_t va) { uint64_t v; asm volatile("csrs mstatus, %2; ld %0, 0(%1); csrc mstatus, %2" : "=&r"(v) : "r"(va), "r"(MPRV) : "memory"); return v; }
+static void vstore(uint64_t va, uint64_t v) { asm volatile("csrs mstatus, %2; sd %0, 0(%1); csrc mstatus, %2" :: "r"(v), "r"(va), "r"(MPRV) : "memory"); }
+static void t_mmu(void)
+{
+	extern char super_code[];
+	uint64_t bad = 0, mie = csrr(mstatus) & 8, code = (uint64_t)super_code, r, old, n;
+	csrc(mstatus, 8 | 3ul << 11); csrs(mstatus, 1ul << 11);         /* no interrupts; previous mode = supervisor */
+	csrw(pmpaddr0, ~0ull >> 10); csrw(pmpcfg0, 0x1F);
+	pt2[1] = (uint64_t)pt1 >> 12 << 10 | 1; pt1[0] = (uint64_t)pt0 >> 12 << 10 | 1;
+	for (int i = 0; i < 100; i++) pt0[i] = PA(i) >> 12 << 10 | 0xC7;  /* valid, readable, writable, accessed, dirty */
+	pt0[200] = code >> 12 << 10 | 0x4B;                               /* valid, readable, executable, accessed */
+	csrw(satp, 8ull << 60 | (uint64_t)pt2 >> 12); asm volatile("sfence.vma");
+	for (int i = 0; i < 100; i++) vstore(VA(i) + 8 * i, 0x1234567800000000ull + i);
+	for (int i = 0; i < 100; i++) bad += *(volatile uint64_t *)(PA(i) + 8 * i) != 0x1234567800000000ull + i;
+	eq("pages written", bad, 0); bad = 0;
+	for (int k = 0; k < 2; k++) for (int i = 99; i >= 0; i--) bad += vload(VA(i) + 8 * i) != 0x1234567800000000ull + i;
+	eq("pages read", bad, 0);
+	*(volatile uint64_t *)(PA(100)) = 0xABCD; pt0[0] = PA(100) >> 12 << 10 | 0xC7; asm volatile("sfence.vma");
+	eq("page moved", vload(VA(0)), 0xABCD);
+	/* a few instructions in supervisor mode, fetched through the instruction TLB */
+	asm volatile("csrr %1, mtvec; la %0, 1f; csrw mtvec, %0; csrw mepc, %2; mv a0, %3; mret\n"
+	             ".balign 4096\n.globl super_code\nsuper_code: ld a1, 0(a0); addi a0, a1, 1; ecall\n"
+	             ".balign 4\n1: csrw mtvec, %1; mv %0, a0" : "=&r"(r), "=&r"(old) : "r"(VA(200)), "r"(VA(0)) : "a0", "a1", "memory");
+	eq("supervisor code", r, 0xABCE); eq("came back with", csrr(mcause), 9);
+	csrc(mstatus, 3ul << 11); csrs(mstatus, 1ul << 11);
+	n = t_count; asm volatile(".option push\n.option norvc\ncsrs mstatus, %1\nld t0, 0(%0)\n.option pop" :: "r"(VA(300)), "r"(MPRV) : "t0", "memory");
+	csrc(mstatus, MPRV);
+	eq("missing page", t_count - n, 1); eq("its cause", t_cause, 13); eq("its address", csrr(mtval), VA(300));
+	csrw(satp, 0); asm volatile("sfence.vma"); csrs(mstatus, mie);
+}
+
 // The simulation of the finished gates is a hundred times slower, so there the tests run
-// in three parts next to each other: make build/tests-1.bin (2, 4)
+// in four parts next to each other: make build/tests-1.bin (2, 4, 8)
 #ifndef PARTS
-#define PARTS 7
+#define PARTS 15
 #endif
 int main(void)
 {
@@ -506,6 +545,7 @@ int main(void)
 	puts_("parallel display\n"); t_parallel();
 	}
 	if (PARTS & 4) { puts_("usb\n"); t_usb(); }
+	if (PARTS & 8) { puts_("virtual memory\n"); t_mmu(); }
 	puts_(fails ? "RESULT: FAIL\n" : "RESULT: PASS\n");
 	puts_("checks "); hex(checks); puts_("\n");
 	R32(SYSCON) = fails ? 0xFA00 | (fails & 0xFF) : 0x3333;
