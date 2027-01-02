@@ -10,7 +10,7 @@ The Aurora glasses SoC, designed from the ground up with no Qualcomm design.
   with MMU. It boots standard Linux 6.12 and our own Aurora OS (no Android), with display, camera, SD card and a separate
   5G modem. This is where current work happens.
 * **NPU2 (runs in simulation)**: [npu2/](npu2/README.md), the next AI engine: 64 multiply-accumulates per clock, runs a
-  person detector by itself in 6.4 ms at 50 MHz. It is part of revision 1 and of its finished [130 nm layout](rev1/docs/layout.md).
+  person detector by itself in 6.4 ms at 50 MHz. It is part of revision 1 and of its [130 nm layout](rev1/docs/layout.md), which is being rebuilt.
 * **Design package for a chip partner (5G version)**: [docs/g1-5g/aurora-g1-5g-design-package.md](docs/g1-5g/aurora-g1-5g-design-package.md)
   covers the G1-5G with the modem inside: requirements, blocks, 5G receiver, clocks, power, pins, measured sizes and a request for quote.
 * **Revision 0**: our own RV32IMA core (R1), bus, CLINT timer, PLIC interrupt controller, 16550 UART,

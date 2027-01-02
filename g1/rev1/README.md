@@ -6,7 +6,7 @@ it, a separate 5G modem, and our own Linux-based Aurora OS. No Android and no
 Qualcomm parts. [docs/architecture.md](docs/architecture.md) has the decisions,
 the memory map and what is still missing. [docs/package.md](docs/package.md) has the package and pin map for the board. [docs/layout.md](docs/layout.md) has the layout in 130 nm: size, speed, price, checks. [docs/secure-boot.md](docs/secure-boot.md) says how the chip makes sure that the software is ours.
 
-**Status: works in simulation (Verilator). A first 130 nm layout is finished and passes the checks we can run with free tools; a new one with secure boot and factory test circuits is in progress. It has not run on an FPGA board, and nothing has been manufactured.**
+**Status: works in simulation (Verilator). A first 130 nm layout was drawn completely, but four memories of the processor are missing from it, so it would not start Linux ([layout.md](docs/layout.md)); a corrected one is in progress. It has not run on an FPGA board, and nothing has been manufactured.**
 
 ```
 make test      # self test of every block, no OS (about 1 minute)
