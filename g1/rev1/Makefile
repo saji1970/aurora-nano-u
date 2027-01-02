@@ -87,13 +87,13 @@ $(B)/layout7/sram7.v: layout7/sram7.py
 $(B)/layout7/cva6.f: $(B)/layout/rtl.txt
 	@mkdir -p $(@D)
 	sed 's|^.*/tc_sram_wrapper.sv|$(CURDIR)/layout7/tlb_sram.sv|' $(B)/layout/cva6.f > $@ && grep -q tlb_sram $@
-$(B)/g1r1sim-7nm: $(B)/layout/rtl.txt $(B)/layout7/sram7.v $(B)/layout7/cva6.f layout7/tlb_sram.sv $(SIM)
+$(B)/g1r1sim-7nm: $(B)/layout/rtl.txt $(B)/layout7/sram7.v $(B)/layout7/cva6.f layout7/tlb_sram.sv layout7/plic.sv $(SIM)
 	verilator --cc --exe --build -j 4 -O3 --no-timing --x-assign fast --x-initial fast --noassert \
 	  -Wno-fatal -Wno-lint -Wno-style -Wno-UNOPTFLAT -Wno-BLKANDNBLK -Wno-MULTIDRIVEN \
 	  --top-module g1r1_sim_top --Mdir $@.obj -o ../$(@F) -CFLAGS -march=native -DAURORA_IHP130_SRAM -DIHP_SRAM -DFUNCTIONAL \
 	  -CFLAGS "$(shell pkg-config --cflags slirp)" -LDFLAGS "$(shell pkg-config --libs slirp)" \
 	  $(if $(findstring clang,$(HOSTCXX)),--compiler clang) -MAKEFLAGS "CXX=$(HOSTCXX) LINK=$(HOSTCXX) OPT_FAST=-O3 OPT_SLOW=-O1" \
-	  $(CVA6)/verilator_config.vlt -f $(B)/layout7/cva6.f $(shell cat $(B)/layout/rtl.txt 2>/dev/null) \
+	  $(CVA6)/verilator_config.vlt -f $(B)/layout7/cva6.f $(patsubst rtl/g1r1_plic.sv,layout7/plic.sv,$(shell cat $(B)/layout/rtl.txt 2>/dev/null)) \
 	  $(B)/layout7/sram7.v \
 	  $(SIM) $(CURDIR)/sim/g1r1_tb.cpp > $@.log 2>&1 || { grep -E 'rror' $@.log | head -30; exit 1; }
 test-7nm: $(B)/g1r1sim-7nm $(foreach p,1 2 4 8,$(B)/tests-$(p).bin $(B)/tests-$(p).sig)

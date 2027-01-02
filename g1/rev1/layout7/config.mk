@@ -6,7 +6,7 @@ export DESIGN_NICKNAME  = g1r1_7nm
 
 RAMS = $(basename $(notdir $(wildcard $(REV1)/build/layout7/aurora7_*.lef)))
 export SYNTH_HDL_FRONTEND = slang
-export VERILOG_FILES    = $(REV1)/layout7/cells7.v $(REV1)/build/layout7/sram7.v $(addprefix $(REV1)/,$(shell cat $(REV1)/build/layout/rtl.txt))
+export VERILOG_FILES    = $(REV1)/layout7/cells7.v $(REV1)/build/layout7/sram7.v $(addprefix $(REV1)/,$(patsubst rtl/g1r1_plic.sv,layout7/plic.sv,$(shell cat $(REV1)/build/layout/rtl.txt)))
 export SYNTH_SLANG_ARGS = -f $(REV1)/build/layout7/cva6.f -D AURORA_IHP130 -D AURORA_IHP130_SRAM -D IHP_SRAM --allow-use-before-declare --ignore-initial
 export VERILOG_TOP_PARAMS = BOOTROM_FILE {"$(REV1)/build/bootrom.hex"}
 export SDC_FILE         = $(REV1)/layout7/constraint.sdc

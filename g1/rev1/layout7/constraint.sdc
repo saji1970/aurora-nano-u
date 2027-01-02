@@ -1,5 +1,5 @@
 # Times in ps. The whole chip has one clock; USB needs 48 MHz and has its own input here
-set period [expr {[info exists ::env(PERIOD)] ? $::env(PERIOD) : 1800}]
+set period [expr {[info exists ::env(PERIOD)] ? $::env(PERIOD) : 3500}]
 create_clock -name clk     -period $period [get_ports clk]
 create_clock -name usb_clk -period 20833   [get_ports usb_clk]
 create_clock -name rwds    -period 5000    [get_ports ram_rwds_i]
