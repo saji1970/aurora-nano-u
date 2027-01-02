@@ -31,7 +31,7 @@ data class StoreListing(
  * app can do what was asked: it searches the store by *capability* ("translate
  * a sign"), not by app name, and offers to install the best match.
  */
-class StoreClient(private val baseUrl: String, private val timeoutMs: Int = 4_000) {
+class StoreClient(private val baseUrl: String, private val timeoutMs: Int = 4_000, private val online: () -> Boolean = { true }) {
     private val json = Json { ignoreUnknownKeys = true }
 
     fun search(need: String, limit: Int = 3): List<StoreListing> =
@@ -60,6 +60,7 @@ class StoreClient(private val baseUrl: String, private val timeoutMs: Int = 4_00
     }
 
     private fun open(pathOrUrl: String): HttpURLConnection {
+        if (!online()) throw StoreException("there is no internet connection")
         val url = if (pathOrUrl.startsWith("http")) pathOrUrl else baseUrl.trimEnd('/') + pathOrUrl
         return (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = timeoutMs; readTimeout = timeoutMs * 4

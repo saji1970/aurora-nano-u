@@ -75,9 +75,12 @@ class Policy(
 
     private fun bad(name: String, type: String) = Result.failure<JsonObject>(IllegalArgumentException("'$name' must be a $type"))
 
+    /** What the user is asked before a sensitive step. */
+    fun question(cap: Capability, args: JsonObject) = describe(cap, args)
+
     private fun describe(cap: Capability, args: JsonObject): String {
         if (cap.confirm.isNotBlank()) {
-            return Regex("\\{([a-zA-Z_][a-zA-Z0-9_]*)}").replace(cap.confirm) { m ->
+            return Regex("\\{([a-zA-Z_][a-zA-Z0-9_]*)\\}").replace(cap.confirm) { m ->
                 (args[m.groupValues[1]] as? JsonPrimitive)?.content ?: "…"
             }
         }

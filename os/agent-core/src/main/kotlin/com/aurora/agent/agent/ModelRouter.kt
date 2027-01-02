@@ -32,6 +32,9 @@ class ModelRouter(
     private val small: LlmEngine? = null,
     private val cloud: LlmEngine? = null,
 ) {
+    /** False when no model is installed at all, as opposed to one that is paused for heat or battery. */
+    val installed: Boolean get() = large != null || small != null || cloud != null
+
     data class Choice(val tier: String, val engine: LlmEngine?)
 
     fun choose(s: DeviceState): Choice {
