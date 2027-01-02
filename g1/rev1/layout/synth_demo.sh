@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # layout/synth_demo.sh: synthesis of ONE small block of the chip (rtl/g1r1_reset.sv), to learn from.
-# Same tools and same settings as the whole chip, but seconds instead of an hour. Needs only Docker.
+# Same tools and same settings as the whole chip, but seconds instead of half an hour. Needs only Docker.
 # Results in build/synth_demo. Explained in docs/synthesis.md.
 set -euo pipefail
 cd "$(dirname "$0")/.."

@@ -2,7 +2,7 @@
 
 Synthesis is step 1 of making the chip. It turns the design, which is text, into a list of real parts from
 IHP's catalogue and of the wires between them. The free tool [Yosys](https://github.com/YosysHQ/yosys) does it. Our part is the design and
-about 15 settings. The Yosys commands come from [OpenROAD-flow-scripts](https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts) ("the flow"), and our settings steer them.
+15 settings. The Yosys commands come from [OpenROAD-flow-scripts](https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts) ("the flow"), and our settings steer them.
 
 ## What goes in and what comes out
 
@@ -278,7 +278,7 @@ Yosys noticed that every bit of the third copy always equals a bit of the first 
 
 The protection is weaker than the comment in the file says: the chance that random values agree is 1 in 65,536, not one in four thousand million.
 If that happened, the reset would in nearly all cases be too short rather than missing. The cure is to put each copy in a small module of its own marked
-`(* keep_hierarchy *)`, which gives all 55 in a trial; `(* keep *)` on the registers is not enough. The design has not been changed yet.
+`(* keep_hierarchy *)`, which gives all 55 in a trial; `(* keep *)` on the registers is not enough. The cure is on the list for the next synthesis; the layout being made now keeps the 39.
 
 This is a good lesson about synthesis: it keeps what the circuit does, and removes what looks doubled, also when it was doubled on purpose.
 
@@ -286,7 +286,7 @@ This is a good lesson about synthesis: it keeps what the circuit does, and remov
 
 ```
 cd g1/rev1
-layout/run.sh synth        # about an hour, 16 GB of memory
+layout/run.sh synth        # 27 minutes last time, 2.2 GB of memory
 layout/gatesim.sh          # self test on the finished gates
 ```
 
@@ -294,7 +294,9 @@ The results are in `/work/orfs/out`: `results/.../1_2_yosys.v`, `reports/.../syn
 
 ## Versions, and how this was checked
 
-- The commands were read from the scripts in the `openroad/orfs` image of 1 January 2027 (Yosys 0.68), with our settings put in by the flow itself. Their order was
-  checked against the log of the small block. `run.sh` takes whatever image is newest or already on the computer, so the chip's run may have used a slightly older one.
-- The numbers of parts were counted in the chip's own netlist, after `scan.tcl`.
+- The chip was synthesised on 31 December 2026 with the `openroad/orfs` image of 24 December 2026
+  (`sha256:6645276c1ef2...`), Yosys 0.68.
+- The commands were read from the scripts in the image of 1 January 2027, also Yosys 0.68, with our settings put in by the flow itself. Their order was
+  checked against the log of the chip's own run.
+- The numbers of parts were counted in the chip's own netlist, after `scan.tcl`. Flip-flops, clock switches and memory blocks agree with the log.
 - CVA6 is fixed at commit `bc70d82`, the USB controller at `17c1d3d`. The Docker image and IHP's kit are not fixed to a version. They should be before a chip is ordered.
