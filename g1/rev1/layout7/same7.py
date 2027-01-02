@@ -2,7 +2,7 @@
 """same7.py A B [--break]: layout/same.py for the 7 nm trial. A and B are two stages as written by layout/netlist.tcl.
 Checks that B is A with only buffers, inverters, delay cells, cell sizes and equivalent pins changed: every other cell
 exists in both, with the same function, and each input comes from the same source with the same polarity once buffers
-and inverters are looked through. Copies of clock switches count as the switch they copy.
+and inverters are looked through. Copies with the same inputs count as the cell they copy.
 --break first rewires one cell of B, to show that a difference is found."""
 import re, sys
 
@@ -45,27 +45,40 @@ def load(path, spoil=False):
 def groups(cell, pins):
     """Inputs that may be exchanged without changing the function."""
     if re.match(r"(NAND|NOR|AND|OR|XOR|XNOR|HA|FA|MAJ)", cell): key = lambda p: ""
-    elif re.match(r"(AO|OA)", cell): key = lambda p: p[0]
+    elif re.match(r"(AO|OA)", cell): key = lambda p: p[0] if len(p) > 1 else ""      # B and C of an AO211 are alike
     else: key = lambda p: p
     g = {}
     for p, d in pins.items(): g.setdefault(key(p), []).append(d)
     return {k: sorted(v) for k, v in g.items()}
 
-def merge_switches(cells, known):
-    """Clock tree building may copy a clock switch: a switch that A does not have must equal one that A has."""
-    of = {}
-    for n, (c, i) in cells.items():
-        if c == "ICG" and n in known: of[i["ENA"]] = n
-    new = {n: of[i["ENA"]] for n, (c, i) in cells.items() if c == "ICG" and n not in known and i["ENA"] in of}
-    for n in new: del cells[n]
+def signature(cell, pins): return cell, tuple(sorted((k, tuple(v)) for k, v in groups(cell, pins).items()))
+
+def rename(cells, to):
+    """Lets the cells in `to` stand for others: whoever listens to one of them now listens to its twin."""
     for c, i in cells.values():
         for p, d in i.items():
             flip, d0 = ("not ", d[4:]) if d.startswith("not ") else ("", d)
-            if d0.rsplit("/", 1)[0] in new: i[p] = f"{flip}{new[d0.rsplit('/', 1)[0]]}/{d0.rsplit('/', 1)[1]}"
-    return len(new)
+            n, _, out = d0.rpartition("/")
+            if n in to: i[p] = f"{flip}{to[n]}/{out}"
+
+def drop_copies(a, b):
+    """The tools may copy a cell to share its load. A cell that only B has is a copy if A has one with the same function
+    and the same inputs. Several clock switches with the same inputs in A count as one. Flip-flops are never taken as copies."""
+    twin, first = {}, {}
+    for n, (c, i) in a.items():
+        k = signature(c, i)
+        if c == "ICG" and k in first: twin[n] = first[k]
+        else: first.setdefault(k, n)
+    for cells in (a, b): rename(cells, twin)
+    copies = 0
+    while True:
+        new = {n: first[k] for n in b.keys() - a.keys() if b[n][0][:3] not in ("DFF", "aur", "por") and (k := signature(*b[n])) in first}
+        if not new: return copies
+        for n in new: del b[n]
+        rename(b, new := {n: twin.get(t, t) for n, t in new.items()}); copies += len(new)
 
 a, b = load(sys.argv[1]), load(sys.argv[2], "--break" in sys.argv)
-copies = merge_switches(b, a)
+copies = drop_copies(a, b)
 both = a.keys() & b.keys()
 bad = [f"only in {'first' if n in a else 'second'}: {n} {a.get(n, b.get(n))[0]}" for n in sorted(a.keys() ^ b.keys())]
 opened = 0
@@ -73,6 +86,6 @@ for n in both:
     (ca, pa), (cb, pb) = a[n], b[n]
     opened += sum(v.endswith("open") for v in pb.values())
     if ca != cb or groups(ca, pa) != groups(cb, pb): bad.append(f"{n}: {ca} {pa} / {cb} {pb}")
-print(f"{len(both):,} logic cells, memory blocks and outputs compared, {copies} copied clock switches, {opened} open inputs, {len(bad)} differences")
+print(f"{len(both):,} logic cells, memory blocks and outputs compared, {copies} copied clock switches and gates, {opened} open inputs, {len(bad)} differences")
 for x in bad[:12]: print("  ", x[:350])
 print("SAME" if not bad else "DIFFERENT"); sys.exit(bool(bad))
