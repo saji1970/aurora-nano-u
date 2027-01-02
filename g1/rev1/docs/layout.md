@@ -3,8 +3,11 @@
 How big, how fast and how expensive the chip would be in IHP's 130 nm process, from
 a real layout made with free tools instead of a comparison with other chips. It is the whole
 chip: CPU, all blocks, the stronger AI engine (NPU2) and the pads, with every wire drawn, seal ring and
-metal fill. The layout file is finished and passes the [checks](#checks) we can run with free tools. **We should not order this
-chip yet**: a few things are still missing in the design itself, listed [below](#before-a-factory-could-make-it).
+metal fill. The layout file is finished and passes the [checks](#checks) we can run with free tools.
+
+**The finished layout described here must not be made:** four memories of the CPU are missing in it ([lesson 30](#what-we-learned)),
+and it could not start Linux. The layout is being made again with them.
+We should not order this chip for other reasons either: a few things are still missing in the design itself, listed [below](#before-a-factory-could-make-it).
 
 ## Result
 
@@ -191,11 +194,18 @@ Points 1 to 5 come from the first layout, without pads and without NPU2.
     each just to slow their clock down. Taking 19 of them out cured these paths; 27 stronger cells did the rest.
 29. **Try repairs with the real wires, not with estimates.** `layout/setup.tcl` expected -0.12 ns after its changes, the drawn wires gave
     -0.60 ns. One weak buffer on a long detour was worth 0.15 ns. With OpenSTA kept open and the SPEF read once, a change is tried in a second.
+30. **Synthesis can leave out a whole memory and say nothing.** CVA6 keeps the memories of its shared TLB between `synthesis translate_off`
+    and `translate_on`. Every simulation had them; in the gates there was a constant 0. The CPU would have hung at the first address
+    translation, so no Linux. None of our checks could see it: the self test used no address translation, Linux had only run on
+    the design before synthesis, and `layout/same.py` and LVS compare with what synthesis made. Found on 2 January 2027 by the trial in 7 nm.
+    Now: IHP's blocks in `layout/ihp130_sram.sv`, part 8 of the self test (on the gates too), `layout/as_seen.py`, which takes out of
+    the simulation what synthesis does not see, and `layout/empty.py`, which looks in the gates for parts that are
+    only constants. On the old gates it finds these four among 725,616 cells, and nothing else.
 
 ## Checks
 
-- `make test-ihp` runs the 148 hardware checks on the chip as it goes into the layout, with IHP's
-  models of the memory blocks: all pass.
+- `make test-ihp` runs the hardware checks (183 in four parts) on the chip as it goes into the layout, with IHP's
+  models of the memory blocks and without the lines that synthesis does not see: all pass.
 - `layout/gatesim.sh` runs the self test on the gates that synthesis made, driven at the pads,
   with every cell's function from IHP's library file and IHP's models of the memory blocks: all
   three parts pass, in exactly as many clocks as the original design (1,953,390, 7,040,109 and
@@ -231,9 +241,9 @@ the gates, and go into the next layout.
 **Clean start at power-on** (`rtl/g1r1_reset.sv`). The chip resets itself when the supply comes up, also if
 the board's reset line is late or missing, and waits until the clock has run for 65,536 clocks (1.4 ms).
 IHP's kit has no analog cell for this, so it is done with a counter kept in several codes that hardly ever agree by chance.
-Synthesis merged the third copy with the other two, since it only reorders their bits: 39 of 55 flip-flops are left, and random
-values agree once in 65,536 power-ons, not once in four thousand million. The reset is then shorter, not missing. For the next
-synthesis each copy has to sit in a small module of its own (`keep_hierarchy`; `keep` is not enough). The
+Synthesis once merged the third copy with the other two, since it only reorders their bits. Random values would then agree
+once in 65,536 power-ons, not once in four thousand million, and the reset would be shorter. So each copy sits in a small
+module of its own (`keep_hierarchy`; `keep` is not enough). The
 board still needs its voltage supervisor for slow dips of the supply.
 
 **Adjustable RAM delay** (`g1r1_quarter_delay` in `rtl/g1r1_hyperram.sv`). The RAM bus needs a delay of about a quarter clock, 5.2 ns, in
@@ -253,7 +263,7 @@ warm, the driver has to repeat the trial.
 
 **Tests after manufacture** (`rtl/g1r1_selftest.sv`, `layout/scan.tcl`), over the JTAG pins, without a working CPU:
 
-- **Memory self test.** All 41 memory blocks are written and read by a small tester inside the chip (March C-, with
+- **Memory self test.** All 45 memory blocks are written and read by a small tester inside the chip (March C-, with
   solid and with checkered data), all at the same time, in under a millisecond. The answer is one bit per memory. IHP's blocks have separate test
   inputs for this, so the normal path gets no slower.
 - **Scan chains.** 71,679 of the 72,386 flip-flops can be joined into eight long chains: a tester shifts any state in, gives one clock,
