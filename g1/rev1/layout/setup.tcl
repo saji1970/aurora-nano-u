@@ -26,7 +26,7 @@ estimate_parasitics -global_routing
 puts "setup: worst [worst_slack -max] ns before"
 set_dont_use {sg13g2_IOPad* sg13g2_lgcp_1 sg13g2_sighold sg13g2_dfrbp_2}
 set block [ord::get_db_block]
-foreach i [$block getInsts] { if {[regexp {^ram_(gate|pad)_|g_delay} [$i getName]]} { $i setDoNotTouch 1 } }
+foreach i [$block getInsts] { if {[regexp {^ram_(gate|pad)_|g_delay\W+\d+\W+u_d$} [$i getName]]} { $i setDoNotTouch 1 } }
 # a net's wires fit as long as it has the same pins of the same cells
 proc nets {} {
     set all [dict create]

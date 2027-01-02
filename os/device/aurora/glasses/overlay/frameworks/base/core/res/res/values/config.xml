@@ -2,6 +2,9 @@
 <resources>
     <!-- The shell is the assistant: KEYCODE_ASSIST and the touchpad's long-press open it. -->
     <string name="config_defaultAssistant" translatable="false">com.aurora.os.shell</string>
+    <!-- The agent is the phone and SMS app: calls and texts go through the glasses' own SIM. -->
+    <string name="config_defaultDialer" translatable="false">com.aurora.os.agent</string>
+    <string name="config_defaultSms" translatable="false">com.aurora.os.agent</string>
     <!-- No navigation bar on the lenses; the touchpad's swipe-down is Back. -->
     <bool name="config_showNavigationBar">false</bool>
     <!-- The display is off most of the time; wake on touchpad or voice, sleep fast. -->

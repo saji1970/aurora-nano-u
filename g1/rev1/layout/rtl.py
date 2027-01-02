@@ -7,17 +7,20 @@ import os, re, sys
 
 out, files = sys.argv[1], sys.argv[2:]
 words = open("build/bootrom.hex").read().split()
+assert len(words) <= 1952, "the boot ROM reaches into the place of the key"
 with open(f"{out}/bootrom.sv", "w") as f:
     f.write("""// Made by layout/rtl.py from build/bootrom.hex.
 module g1r1_bootrom #(parameter INIT_FILE = "") (
-    input wire clk, input wire rst_n, input wire req, input wire [31:0] addr, output logic ack, output logic [31:0] rdata);
+    input wire clk, input wire rst_n, input wire req, input wire [31:0] addr,
+    output wire [6:0] key_word, input wire [31:0] key_data, output logic ack, output logic [31:0] rdata);
     logic [31:0] d;
     always_comb case (addr[12:2])
 """)
     for i, w in enumerate(words): f.write(f"        11'd{i}: d = 32'h{w};\n")
     f.write("""        default: d = 32'h0;
     endcase
-    always_ff @(posedge clk) begin ack <= rst_n && req && !ack; rdata <= d; end
+    always_ff @(posedge clk) begin ack <= rst_n && req && !ack; rdata <= (addr[12:2] >= 11'd1952) ? key_data : d; end
+    assign key_word = 7'(addr[12:2] - 11'd1952);      // the key comes from g1r1_key.sv
 endmodule
 """)
 

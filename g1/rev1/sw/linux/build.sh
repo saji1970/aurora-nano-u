@@ -39,13 +39,20 @@ dir /bin 755 0 0
 dir /lib 755 0 0
 file /lib/person.net $REV1/build/person.net 644 0 0
 file /lib/lang.net $REV1/lang/lang.net 644 0 0
+dir /apps 755 0 0
 file /init $OUT/os/init 755 0 0
 file /bin/aurora $OUT/os/aurora 755 0 0
 file /bin/npu2-check $OUT/os/npu2-check 755 0 0
+file /bin/scanner-check $OUT/os/scanner-check 755 0 0
 file /bin/netd $REV1/sw/os/netd.sh 755 0 0
 file /bin/netup $REV1/sw/os/netup.sh 755 0 0
 file /bin/busybox $OUT/busybox/busybox 755 0 0
 EOF
+# the apps that come with it; more can be put on the storage, in /data/apps
+for d in "$REV1"/sw/apps/*/; do
+  a="$(basename "$d")"; echo "dir /apps/$a 755 0 0"
+  for f in "$d"*; do m=644; [ "$(basename "$f")" = run ] && m=755; echo "file /apps/$a/$(basename "$f") $f $m 0 0"; done
+done >> "$OUT/initramfs.list"
 for a in $(cat "$OUT/busybox/applets.txt"); do echo "slink /bin/$a busybox 777 0 0"; done >> "$OUT/initramfs.list"
 
 # 4. kernel, with the Aurora drivers copied into drivers/aurora
@@ -53,6 +60,10 @@ rm -rf "$SRC/linux/drivers/aurora"; cp -r "$HERE/drivers" "$SRC/linux/drivers/au
 cp "$REV1/sw/jpeg.h" "$SRC/linux/drivers/aurora/"
 grep -q drivers/aurora "$SRC/linux/drivers/Kconfig" || sed -i 's|^endmenu|source "drivers/aurora/Kconfig"\n\nendmenu|' "$SRC/linux/drivers/Kconfig"
 grep -q aurora/ "$SRC/linux/drivers/Makefile" || echo 'obj-y += aurora/' >> "$SRC/linux/drivers/Makefile"
+# The scanner's port is open to programs as /dev/spidev1.0 until a scanner is chosen.
+grep -q aurora,scanner "$SRC/linux/drivers/spi/spidev.c" || sed -i \
+  -e '/^static const struct of_device_id spidev_dt_ids/a\\t{ .compatible = "aurora,scanner", .data = \&spidev_of_check },' \
+  -e '/^static const struct spi_device_id spidev_spi_ids/a\\t{ .name = "scanner" },' "$SRC/linux/drivers/spi/spidev.c"
 # Uncached DMA memory comes from a fixed pool (our core has no page-based memory
 # types). Linux allows that, but not together with Zicbom, which we also have.
 sed -i '/^config DMA_GLOBAL_POOL/,/^$/{/DMA_DIRECT_REMAP/d}' "$SRC/linux/kernel/dma/Kconfig"

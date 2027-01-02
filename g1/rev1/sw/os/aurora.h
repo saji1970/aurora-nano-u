@@ -4,6 +4,10 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#ifndef DATA
+#define DATA "/data"				/* what the wearer keeps: notes, photos, contacts */
+#endif
+
 /* camera.c: one RGB565 frame from /dev/video0 */
 #define CAM_W 320
 #define CAM_H 240

@@ -1,16 +1,17 @@
-"""Trains the model and writes lang.net. Usage: train.py SPACY_MD_DIR CLINC_JSON OUT [STEPS]
+"""Trains the model and writes lang.net. Usage: train.py SPACY_MD_DIR CLINC_JSON OUT [STEPS [LANG_NET_PT]]
+LANG_NET_PT: weights of an earlier training to go on from
 SPACY_MD_DIR: the unpacked en_core_web_md 3.8.0 (.../en_core_web_md-3.8.0/vocab)
 pip: torch numpy msgpack wordfreq"""
 import sys, time
 import msgpack, numpy as np, torch, torch.nn.functional as F
 from wordfreq import top_n_list
 import data
-from data import INTENTS, R, sentence, typo, clinc
+from data import INTENTS, APART, R, sentence, typo, clinc
 from net import *
 
 vocab, clinc_file, out = sys.argv[1:4]
 steps = int(sys.argv[4]) if len(sys.argv) > 4 else 5000
-torch.manual_seed(1); np.random.seed(1); torch.set_num_threads(3)
+torch.manual_seed(1); np.random.seed(1); torch.set_num_threads(4)
 
 # 1. word vectors: the 25,000 most used words, 300 numbers cut to 128 by PCA
 vec = np.load(vocab + "/vectors"); rows = msgpack.unpack(open(vocab + "/key2row", "rb"), strict_map_key=False)
@@ -50,34 +51,46 @@ for i in range(150):
 print(f"letters explain {1 - l.item() / (goal ** 2 * w).mean().item():.0%} of the word vectors")
 
 # 3. sentences
-coder = Coder(words); net = Net(E, T.detach().numpy())
+coder = Coder(words); net = Net(E, T.detach().numpy(), .08)
 net.vec = torch.cat([net.vec, torch.zeros(1, D)])
-known = coder.row
+if len(sys.argv) > 5:
+    old = torch.load(sys.argv[5], weights_only=False); assert old["words"] == words; net.load_state_dict(old["net"])
 test = [l.rstrip("\n").split("\t") for l in [*open("dev.tsv"), *open("test.tsv")] if l.strip() and l[0] != "#"]
-forbidden = {" ".join(data.words(t[1])) for t in test}
-crowd = [(data.words(t), k) for t, k in clinc(clinc_file, "train")]
+forbidden = {" ".join(w) for w in (data.words(t[1]) for t in test) if len(w) > 4}    # "stop" and "good morning" must be learned; evaluate.py counts them apart
+rows = [(data.words(t), k, c) for t, k, c in clinc(clinc_file, "train")]
+crowd = [r[:2] for r in rows if r[1]]
+# An app brings its own sentences, which the model has never seen. So that the model's picture of a
+# sentence is good for more than our own actions, it also learns to tell the classes of CLINC150
+# apart. APART are left out of that: apps.py tests with them.
+classes = sorted({c for _, _, c in rows if c} - set(APART)); side = [(w, classes.index(c)) for w, _, c in rows if c and c not in APART]
+head2 = torch.nn.Linear(D, len(classes))
 others = [c for c in crowd if c[1] == "none"]; ours = [c for c in crowd if c[1] != "none"]
 data.EXTRA = [w for w, k in others if len(w) > 1]
+often = [len(data.PATTERNS[k]) ** .5 for k in INTENTS[1:]]          # more ways to say it, more examples
 def sample():
     r = R.random()
-    if r < .28: w, k = R.choice(others); span = None
-    elif r < .33: w, k = R.choice(ours); span = (3, len(w) - 1) if k == "note" and w[0] == "remind" else None
+    if r < .18: w, k = R.choice(others); span = None
+    elif r < .38:
+        w, k = R.choice(ours); span = (3, len(w) - 1) if k == "note" and w[0] == "remind" else None
+        if k in ("text", "myname", "timer", "note") and not span: return w, INTENTS.index(k), None    # where the message is, nobody has marked
     else:
-        k = "none" if r < .40 else R.choice(INTENTS[1:]); w, span = sentence(k)
+        k = "none" if r < .44 else R.choices(INTENTS[1:], often)[0]; w, span = sentence(k)
         if " ".join(w) in forbidden: return sample()
     w = [typo(x) if R.random() < .04 else x for x in w]
     if span is None and len(w) > 3 and R.random() < .08: w.pop(R.randrange(len(w)))
-    return w, INTENTS.index(k), span or (-1, -1)
-opt = torch.optim.AdamW([{"params": [p for q, p in net.named_parameters() if q != "tri"]}, {"params": [net.tri], "lr": 1e-4}], 1.5e-3, weight_decay=.02)
+    return w, INTENTS.index(k), span
+opt = torch.optim.AdamW([{"params": [p for q, p in net.named_parameters() if q != "tri"] + [*head2.parameters()]}, {"params": [net.tri], "lr": 1e-4}], 1.5e-3, weight_decay=.02)
 sched = torch.optim.lr_scheduler.OneCycleLR(opt, [1.5e-3, 1e-4], steps, pct_start=.08)
 t0 = time.time()
 for i in range(steps):
-    b = [sample() for _ in range(192)]
-    y = torch.tensor([x[1] for x in b]); sp = torch.tensor([x[2] for x in b]) + 1
-    li, ls = net(*coder([x[0] for x in b]))
+    b = [sample() for _ in range(160)]
+    y = torch.tensor([x[1] for x in b]); sp = torch.tensor([x[2] or (-1, -1) for x in b]) + 1
+    li, ls, _ = net(*coder([x[0] for x in b]))
     has = sp[:, 0] > 0
     loss = F.cross_entropy(li, y, label_smoothing=.05)
     if has.any(): loss = loss + .5 * (F.cross_entropy(ls[has, :, 0], sp[has, 0]) + F.cross_entropy(ls[has, :, 1], sp[has, 1]))
+    c = [R.choice(side) for _ in range(64)]
+    loss = loss + .2 * F.cross_entropy(head2(net(*coder([[typo(x) if R.random() < .04 else x for x in w] for w, _ in c]))[2] * 8), torch.tensor([k for _, k in c]))
     opt.zero_grad(); loss.backward(); torch.nn.utils.clip_grad_norm_(net.parameters(), 1.); opt.step(); sched.step()
     if i % 500 == 499: print(f"step {i + 1}, loss {loss.item():.3f}, {time.time() - t0:.0f} s", flush=True)
 

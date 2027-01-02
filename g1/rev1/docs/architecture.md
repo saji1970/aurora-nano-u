@@ -15,8 +15,8 @@ spec stays as the long-term target.
 | --- | --- | --- |
 | CPU: CVA6, RV64GC, Sv39 MMU, 16 KB + 32 KB caches | open source, OpenHW Group, Solderpad 2.0 | yes, all of it; today only the configuration is ours (`rtl/g1r1_cva6_config_pkg.sv`) |
 | AXI bridge, atomics, memory arbiter | ours | yes |
-| HyperBus RAM controller, projector port, image block (shrink, JPEG) | ours | yes |
-| Parallel display controller (FPGA only), camera capture, SD/SPI, UART, PLIC, CLINT, audio, system control | ours | yes |
+| HyperBus RAM controller, serial and parallel display port, image block (shrink, JPEG) | ours | yes |
+| Camera capture, SPI (SD card, scanner), UART, PLIC, CLINT, audio, system control | ours | yes |
 | AI engine: [NPU2](../../npu2), runs whole networks from RAM, 64 multipliers | ours | yes |
 | Small NPU: Aurora-Nano | ours, same engine as the IHP test chip | yes |
 | GPU | empty slot | Vortex (open) on FPGA later |
@@ -48,10 +48,10 @@ every driver for our own blocks is ours.
    |  memory arbiter                device bus, 32 bit                    |
    |   ^  ^  |                       |- boot ROM, CLINT, PLIC             |
    |   |  |  |                       |- UART0 console, UART1 modem        |
-   |   |  |  |                       |- SPI (SD slot), audio, GPIO, debug |
+   |   |  |  |                       |- 2 x SPI, audio, GPIO, debug       |
    |   |  |  |                       |- small NPU, GPU slot               |
    |   |  '--|--- camera capture ----|                                    |
-   |   |-----|--- projector port ----|                                    |
+   |   |-----|--- display ports -----|                                    |
    |   '-----|--- image block -------|                                    |
    |         |--- USB host ----------|                                    |
    |         |--- eMMC host ---------|                                    |
@@ -75,15 +75,16 @@ every driver for our own blocks is ours.
 | `0x1011_0000` | GPIO, 32 pins with direction, interrupts and debounce (DesignWare register map) | 14 |
 | `0x1020_0000` | audio | 3 |
 | `0x1030_0000` | SPI, SD card (SiFive register map) | 5 |
+| `0x1031_0000` | SPI, fingerprint or iris scanner (the same) | 15 |
 | `0x1040_0000` | USB host (OHCI), 5G modem data | 9 |
 | `0x1050_0000` | eMMC host, built-in storage | 10 |
 | `0x1060_0000` | RAM controller status and delay settings | |
 | `0x1070_0000` | SHA-256 and debug lock, for the boot ROM | |
 | `0x4000_0000` | small NPU | 2 |
 | `0x4100_0000` | GPU slot | 4 |
-| `0x4300_0000` | parallel display controller, FPGA only (`RGB=1`) | 6 |
+| `0x4300_0000` | parallel display port | 6 |
 | `0x4301_0000` | camera capture | 7 |
-| `0x4302_0000` | projector port | 11 |
+| `0x4302_0000` | serial display port | 11 |
 | `0x4303_0000` | image block | 12 |
 | `0x4304_0000` | NPU2 | 13 |
 | `0x8000_0000` | DRAM, cached | |
@@ -108,11 +109,13 @@ phone. Nothing has to be plugged in or loaded.
 3. Linux starts `/init` (`sw/os/init.c`), which mounts the data partition of the
    built-in storage on `/data`, keeps the assistant and the network script
    running, and handles power off.
-4. The assistant (`sw/os/main.c`) takes a line of plain words, picks a
-   capability, and answers on the HUD. Sending anything and powering off need a
-   "yes" first. A small language model of our own
-   ([lang/](../lang)) finds the action in free wording. It runs on the CPU, without a connection; exact
-   commands are matched by keyword.
+4. The assistant (`sw/os/main.c`) holds a conversation with the wearer. It remembers what was said before ("send it",
+   "tell her I'm late", "and the blue one"), asks for what is missing, and takes corrections. A small language model of our own
+   ([lang/](../lang)) finds the action, or the kind of small talk, in free wording. It runs on the CPU, without a connection;
+   exact commands are matched by keyword. Sending anything, deleting and powering off need a "yes" first.
+   * Listening (`speech.c`, [speech/](../speech)) and speaking (`voice.c`) also run inside Aurora OS. **In the emulator only so far:**
+     the chip has no driver for its microphone and speaker yet, and its CPU alone is too slow for them.
+   * Apps of other makers take part in the same conversation: [app-conversation.md](app-conversation.md).
 
 The SD slot stays for the first installation and for repair: if the built-in
 storage holds no valid system, the boot ROM tries the card. GPIO_IN[1:0] can force the
@@ -153,21 +156,55 @@ In simulation the chips are a model at the pins (`sim/g1r1_hyperram.h`) that
 checks the main data sheet rules. The model is ours, not the maker's.
 `HYPERRAM=0` gives a plain 64-bit port instead, for an FPGA board's own memory.
 
-## Projector port
+## Display ports
 
-`rtl/g1r1_panel.sv` reads the picture from RAM and sends it to a green 640 x 480
-micro-LED projector over four data lines. A full picture takes 12.3 ms at 50 MHz.
-The projector keeps the picture, so nothing is sent while it stays the same.
+The chip has two display ports on the same pins. Software chooses one; after reset it is the
+serial one.
 
-- The commands follow public descriptions of the JBD 0.13 inch panel. The maker's
-  data sheet is not public, and the layout of pixels on four lines is our
-  assumption. It must be checked against the data sheet.
-- **JBD is a Chinese company**, and the glasses are to avoid Chinese suppliers. A
-  different projector needs different commands here, and possibly another port
-  altogether. Reading the picture from RAM stays the same.
-- The candidate is a Himax colour LCoS panel, 720 x 720; its interface is not
-  public. If it does not keep the picture itself, the chip must send every frame:
-  62 MB/s at 60 frames a second in 16-bit colour, most of what the RAM can give.
+**Serial, for displays that keep the picture themselves** (`rtl/g1r1_panel.sv`). It reads the
+picture from RAM and sends it over one or four data lines, only when it has changed. What is
+particular to a display is in registers, so software decides it, not the chip:
+
+- the commands before and after the pixels, on one or four lines, with or without a
+  data/command line,
+- the SPI mode, clock, pauses, bit order and the order of the four lines,
+- the pixels: 16 grey levels, 256 grey levels, 16-bit or 24-bit colour, in either order.
+
+The first display is the green 640 x 480 micro-LED panel **JBD 0.13 inch** (JBD4010). Its
+settings are in `sw/panel.h` for the boot ROM and in one table entry of the Linux driver
+(`aurora_panel.c`) and follow its data sheet (JBD013VGA, version 2.0): line n carries bit n of a
+pixel, four clocks after the last pixel, 1 us of rest after a command and 1 ms after "show", and at
+power-on black at the four extreme positions, or the edge may stay lit. A full picture takes
+12.8 ms on four lines at 24 MHz; one line works too, at about 20 pictures a second. The data sheet
+gives the clock limit as "8 (32) MHz" without saying when which one counts, so a first test starts
+slowly. The panel's signals are 2.5 V, see [package.md](package.md), "Signal voltage".
+The boot ROM asks the display who it is and
+sends the JBD commands only to a JBD; another display stays dark until Linux starts.
+JBD is a Chinese company: it is for the proof of concept, the product is to avoid Chinese suppliers.
+
+`make panel-test` runs the port with 3,000 random settings against a display that follows them.
+
+**Parallel, for displays without a picture memory** (`rtl/g1r1_display.sv`): 16-bit colour,
+HSYNC, VSYNC, DE and a 24 MHz pixel clock, for example 640 x 400 at 60 Hz. Such a display
+wants every picture again and again, so it takes a third of what the RAM can give. Measured in
+simulation (person detector on the AI engine, `sw/baremetal/npu2_test.c`):
+
+| | one picture through the AI engine | |
+| --- | --- | --- |
+| no parallel display | 147 ms | |
+| 640 x 400 at 60 Hz, 16-bit colour | 168 to 170 ms | 14 to 15 % slower: it fits |
+| the same with 32 bits per pixel in RAM (24-bit colour) | 331 ms | less than half the speed: left out |
+
+The display has the first turn at the RAM, so the others wait, not the picture. A display of
+this kind usually also needs commands of its own (the SPI port below) and its own supplies.
+
+## Scanner port
+
+A second SPI port (`0x1031_0000`, the same block as for the SD card) is for a fingerprint or
+iris scanner, up to 24 MHz, with GPIO28 as its interrupt and GPIO29 as its reset. Which scanner is not decided, so
+there is no driver for one: Linux gives programs the port as `/dev/spidev1.0`. In simulation a
+stand-in answers there (`scanner-check`). The pictures of a scanner are personal data. They
+should be compared on the glasses and not be stored or sent.
 
 ## Image block
 

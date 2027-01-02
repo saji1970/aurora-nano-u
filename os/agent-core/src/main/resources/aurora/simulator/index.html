@@ -11,24 +11,44 @@
   header { padding:14px 22px; border-bottom:1px solid var(--line); display:flex; gap:16px; align-items:baseline; }
   header h1 { margin:0; font-size:18px; font-weight:600; letter-spacing:.02em; }
   header span { color:var(--dim); font-size:13px; }
-  main { display:grid; grid-template-columns: 700px 1fr; gap:22px; padding:22px; max-width:1240px; }
-  .lens-wrap { position:relative; }
+  main { display:grid; grid-template-columns: minmax(320px, 5fr) minmax(480px, 7fr); gap:28px; padding:20px 24px; max-width:1500px; margin:0 auto; align-items:start; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; padding:14px; } main .glasses { order:-1; } }
+  h2.side { margin:0 0 10px; font-size:15px; font-weight:600; }
+  .chat { height:min(52vh, 480px); overflow:auto; display:flex; flex-direction:column; gap:8px; padding:14px; background:var(--panel); border:1px solid var(--line); border-radius:14px; }
+  .msg { max-width:86%; padding:8px 12px; border-radius:12px; background:#1b2633; align-self:flex-start; overflow-wrap:anywhere; }
+  .msg.me { align-self:flex-end; background:#12495a; }
+  .msg small { display:block; color:var(--dim); font-size:12px; margin-top:3px; }
+  .glasses { position:sticky; top:14px; }
+  /* One lens of the glasses, with the start of the bridge and the arm. */
+  .lens-wrap { position:relative; margin:0 30px; }
+  .lens-wrap::before, .lens-wrap::after { content:""; position:absolute; top:24%; width:32px; height:26px; background:#05070a; border:1px solid #33465a; }
+  .lens-wrap::before { left:-30px; border-radius:16px 0 0 4px; } .lens-wrap::after { right:-30px; border-radius:0 8px 8px 0; height:44px; }
   /* The world behind the lens: the display only adds light, so black shows this through. */
-  .world { width:680px; height:510px; border-radius:26px; overflow:hidden; position:relative;
-           background: linear-gradient(180deg,#30424f 0%,#4b5d63 45%,#3a3f3c 46%,#2a2d2b 100%); box-shadow: 0 0 0 1px #2d3a48, 0 20px 50px #0008; }
-  .world::before { content:""; position:absolute; left:40px; bottom:150px; width:170px; height:210px; background:#5a4a3c; border-radius:4px;
-                   box-shadow: 230px 30px 0 -10px #4c5660, 430px -20px 0 0 #574e46; }
-  .world::after  { content:"RUA DAS FLORES — SAÍDA"; position:absolute; left:250px; top:120px; padding:6px 10px; background:#1d5a3a; color:#dfe; font: 600 12px/1 sans-serif; letter-spacing:.08em; border-radius:3px; }
-  .display { position:absolute; inset:15px; border-radius:18px; padding:20px 22px; display:flex; flex-direction:column; gap:10px;
+  .world { width:100%; aspect-ratio:4/3; border:11px solid #05070a; border-radius:52px 52px 84px 84px; overflow:hidden; position:relative; background:#2a2d2b; box-shadow: 0 0 0 1px #2d3a48, 0 20px 50px #0008; }
+  .world > canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .world.nod > canvas { animation:nod .5s 2; } .world.shake > canvas { animation:shake .4s 2; }
+  @keyframes nod { 30% { transform:translateY(-4%) scale(1.09); } 70% { transform:translateY(4%) scale(1.09); } }
+  @keyframes shake { 30% { transform:translateX(-4%) scale(1.09); } 70% { transform:translateX(4%) scale(1.09); } }
+  /* The light that tells people nearby the camera is on. */
+  .led { position:absolute; z-index:2; right:-19px; top:15%; width:9px; height:9px; border-radius:50%; background:#1b2430; border:1px solid #33465a; }
+  .led.on { background:#fff; border-color:#fff; box-shadow:0 0 12px 4px #fffa; } .led.rec { animation:pulse 1s infinite alternate; } @keyframes pulse { to { opacity:.35; } }
+  .hw { margin:16px 30px 0; display:grid; gap:10px; } .hw .line { display:flex; gap:8px; align-items:center; } .hw .line > span { color:var(--dim); font-size:13px; width:64px; flex-shrink:0; }
+  .pad { flex:1; min-width:0; height:46px; border-radius:23px; border:1.5px solid #33465a; background:linear-gradient(#141c26,#0d131a); color:var(--dim); font-size:13px; display:grid; place-items:center; text-align:center; cursor:grab; user-select:none; -webkit-user-select:none; touch-action:none; }
+  .pad:focus-visible, .pad.hit { outline:none; border-color:var(--accent); color:var(--ink); }
+  .hw button { white-space:nowrap; } .hw input[type=range] { flex:1; min-width:60px; accent-color:var(--accent); }
+  .hw button[aria-pressed=true] { background:#12495a; border-color:var(--accent); }
+  .hw p { margin:0 0 0 72px; font-size:12.5px; color:var(--dim); } .hw p:empty { display:none; }
+  .display { z-index:1; position:absolute; inset:12px; border-radius:36px 36px 66px 66px; padding:18px 30px 26px; display:flex; flex-direction:column; gap:10px;
              background: rgba(0,0,0,.55); backdrop-filter: blur(1px); overflow:hidden; }
   .display.dim { background: rgba(0,0,0,.25); }
   .status { display:flex; justify-content:space-between; color:var(--dim); font-size:13px; font-variant-numeric: tabular-nums; }
   .status b { color:var(--ink); font-weight:600; }
+  .status, .live, .you, .reply { flex-shrink:0; }
   .reply { font-size:21px; line-height:1.35; color:#fff; min-height:30px; text-shadow: 0 0 8px #000; }
   .you { color:var(--accent); font-size:14px; }
-  .cards { display:flex; flex-direction:column; gap:9px; overflow:auto; }
+  .cards { display:flex; flex-direction:column; gap:9px; overflow:auto; padding:3px; margin:-3px; }
   .card { border:1.5px solid #9fd8ff55; border-radius:12px; padding:10px 14px; background:#00000088; }
-  .card.focus, .card:focus { outline:2px solid var(--accent); }
+  .cards .focus { outline:2px solid var(--accent); outline-offset:1px; background:#0e3a49cc; } .card:focus { outline:2px solid var(--accent); }
   .card h3 { margin:0 0 4px; font-size:15px; color:var(--accent); font-weight:600; }
   .card p { margin:0; white-space:pre-line; }
   .card ul { margin:0; padding-left:18px; }
@@ -36,11 +56,74 @@
   .glance { display:flex; align-items:baseline; gap:14px; }
   .glance .v { font-size:40px; font-weight:700; color:#fff; font-variant-numeric: tabular-nums; }
   .glance .l { color:var(--ink); }
-  .img { height:90px; border-radius:8px; background: linear-gradient(135deg,#2c3e50,#4ca1af); display:flex; align-items:end; padding:8px; color:#fff; font-size:13px; }
+  .img img, .img video { display:block; width:100%; max-height:min(210px, 17vw); object-fit:contain; border-radius:8px; } .img p { color:var(--dim); font-size:14px; margin-top:5px; }
+  .live { display:flex; flex-wrap:wrap; gap:8px; } .live:empty { display:none; }
+  .live span { border:1.5px solid var(--accent); border-radius:20px; padding:2px 11px; font-size:14px; font-variant-numeric:tabular-nums; }
+  details { margin-top:14px; } summary { cursor:pointer; color:var(--dim); margin-bottom:10px; }
+  /* One screen of a web page */
+  .page { padding:12px 16px 14px; } .page .site { display:flex; justify-content:space-between; color:var(--dim); font-size:12px; margin-bottom:2px; }
+  .page h3 { font-size:17px; margin-bottom:6px; } .page h4 { margin:10px 0 3px; font-size:16px; color:#fff; font-weight:600; }
+  .page p { margin:0 0 7px; line-height:1.5; } .page p.li { padding-left:16px; text-indent:-12px; margin-bottom:4px; } .page p.li::before { content:"•  "; color:var(--dim); }
+  .page button { display:flex; gap:9px; width:100%; text-align:left; background:none; border:0; border-top:1px solid #9fd8ff22; border-radius:0; padding:6px 2px; color:var(--accent); }
+  .page button b { color:var(--dim); font-weight:500; min-width:16px; } .page button:hover { background:#9fd8ff14; }
+  .pills { display:flex; flex-wrap:wrap; gap:7px; } .pills button { font-size:14px; padding:4px 12px; border-radius:20px; background:#00000088; border:1.5px solid #9fd8ff55; }
+  /* A real web page fills the lens */
+  .display.browsing { padding:12px 22px 20px; gap:6px; } .display.browsing .you { display:none; } .display.browsing .reply { font-size:14px; min-height:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .display.browsing .cards { flex:1; min-height:0; overflow:hidden; } .web { flex:1; min-height:0; display:flex; flex-direction:column; padding:0; overflow:hidden; background:#fff; border-radius:12px 12px 46px 46px; }
+  .web .bar { display:flex; gap:8px; align-items:center; padding:4px 8px; background:#121820; font-size:13px; color:var(--dim); } .web .bar b { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--ink); font-weight:500; text-align:center; } .web .bar button { padding:1px 10px; border-radius:14px; font-size:13px; }
+  .web canvas { flex:1; min-height:0; width:100%; outline:none; cursor:pointer; background:#fff; } .web canvas:focus-visible { box-shadow:inset 0 0 0 2px var(--accent); }
+  /* The street map fills the lens too */
+  .map { background:#e8e4dc; color:#202124; position:relative; } #streetmap { flex:1; min-height:0; position:relative; overflow:hidden; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; outline:none; }
+  #streetmap:focus-visible { box-shadow:inset 0 0 0 2px var(--accent); } #streetmap.held { cursor:grabbing; } #streetmap img { position:absolute; left:0; top:0; width:256px; height:256px; transform-origin:0 0; pointer-events:none; max-width:none; }
+  #streetmap svg { position:absolute; inset:0; width:100%; height:100%; } #streetmap [data-pin] { cursor:pointer; }
+  .map button { color:#1a73e8; background:#fff; border:0; box-shadow:0 1px 3px #0005; } .map button:hover { background:#f1f6fe; } .map button.main { background:#1a73e8; color:#fff; }
+  .map form { position:absolute; z-index:2; left:10px; right:58px; top:8px; display:flex; } .map form input { flex:1; min-width:0; font:inherit; font-size:14px; padding:6px 14px; border:0; border-radius:20px; background:#fff; color:#202124; box-shadow:0 1px 4px #0006; }
+  .map .turn { position:absolute; z-index:2; left:10px; right:58px; top:8px; background:#0f7b45; color:#fff; border-radius:10px; padding:6px 12px; font-size:15px; font-weight:600; box-shadow:0 1px 4px #0006; }
+  .map .zoom { position:absolute; z-index:2; right:10px; top:8px; display:grid; gap:6px; } .map .zoom button { width:34px; height:32px; padding:0; font-size:19px; line-height:1; border-radius:9px; color:#3c4043; }
+  .map .by { position:absolute; z-index:1; right:0; bottom:0; font-size:10.5px; padding:0 5px; background:#fffc; color:#333; }
+  .map .sheet { z-index:2; background:#fff; padding:7px 30px 9px; font-size:14px; display:flex; flex-wrap:wrap; gap:4px 8px; align-items:center; box-shadow:0 -1px 4px #0003; } .map .sheet > span { flex:1; min-width:130px; } .map .sheet small { display:block; color:#5f6368; font-size:12px; line-height:1.3; }
+  .map .sheet button { font-size:13px; padding:4px 11px; border-radius:16px; } .map .found { flex:1; display:grid; max-height:92px; overflow:auto; } .map .found button { text-align:left; box-shadow:none; border-radius:4px; color:#202124; padding:4px 6px; } .map .found small { display:inline; margin-left:6px; }
+  /* Messages */
+  .display.browsing .sms { flex:1; } .sms { display:flex; flex-direction:column; min-height:0; padding:0; overflow:hidden; background:#0b1117e6; border-radius:12px 12px 46px 46px; }
+  .sms .top { display:flex; gap:8px; align-items:center; padding:6px 12px; border-bottom:1px solid #9fd8ff22; } .sms .top b { flex:1; font-size:15px; color:#fff; } .sms .top small, .sms .note { color:var(--dim); font-size:12px; } .sms .top button { padding:2px 10px; border-radius:14px; font-size:13px; }
+  .sms .note { text-align:center; padding:3px 34px 9px; } .chatlog { flex:1; min-height:0; overflow:auto; display:flex; flex-direction:column; gap:5px; padding:9px 14px; } .chatlog > :first-child { margin-top:auto; }
+  .bub { max-width:78%; padding:6px 12px; border-radius:16px 16px 16px 4px; background:#26323f; color:#fff; font-size:15px; overflow-wrap:anywhere; white-space:pre-line; align-self:flex-start; } .bub.mine { align-self:flex-end; background:#0b57d0; border-radius:16px 16px 4px 16px; } .bub small { display:block; font-size:11px; opacity:.7; }
+  .sms form { display:flex; gap:8px; padding:4px 26px 4px; } .sms form input { flex:1; min-width:0; font:inherit; font-size:14px; padding:6px 14px; border-radius:20px; border:1px solid #2f4256; background:#0f151c; color:var(--ink); } .sms form button { border-radius:20px; padding:4px 14px; font-size:14px; }
+  .rows { flex:1; min-height:0; overflow:auto; } .rows button { display:grid; grid-template-columns:34px 1fr auto; gap:0 10px; align-items:center; width:100%; text-align:left; background:none; border:0; border-radius:0; border-bottom:1px solid #9fd8ff1a; padding:7px 14px; }
+  .rows i { grid-row:span 2; width:34px; height:34px; border-radius:50%; background:#12495a; color:#fff; display:grid; place-items:center; font-style:normal; font-weight:600; } .rows span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:14px; color:var(--dim); } .rows time { color:var(--dim); font-size:12px; }
+  .rows .new b, .rows .new span { color:#fff; font-weight:600; } .rows em { justify-self:end; background:var(--accent); color:#00202b; border-radius:10px; font-size:12px; font-style:normal; font-weight:700; padding:0 7px; }
+  .call { position:absolute; inset:0; z-index:6; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; background:#050a0ff2; } .call[hidden] { display:none; }
+  .call i { width:76px; height:76px; border-radius:50%; background:#12495a; color:#fff; display:grid; place-items:center; font-style:normal; font-size:32px; font-weight:600; } .call.ring i { animation:ringing 1s infinite; } @keyframes ringing { 50% { box-shadow:0 0 0 14px #5ee0ff33; } }
+  .call b { font-size:24px; color:#fff; margin-top:6px; } .call span { color:var(--dim); font-variant-numeric:tabular-nums; } .call small { color:var(--dim); font-size:12px; margin-top:8px; } .call .row { gap:14px; } .call .row button { border-radius:22px; padding:8px 20px; color:#fff; } .call .up { background:#137a43; border-color:#2a8a5b; } .call .down { background:#c5221f; border-color:#e25f5c; }
+  .toast { position:absolute; z-index:5; left:26px; right:26px; top:38px; display:flex; gap:10px; align-items:center; padding:9px 14px; border-radius:16px; background:#16212cf5; border:1.5px solid var(--accent); box-shadow:0 6px 20px #000a; } .toast p { flex:1; min-width:0; margin:0; font-size:15px; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; } .toast b { display:block; font-size:13px; color:var(--accent); } .toast button { font-size:13px; padding:4px 11px; border-radius:16px; }
+  /* Product details */
+  .display.detail .you { display:none; } .display.detail .reply { font-size:14px; min-height:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .product { display:grid; grid-template-columns:auto 1fr; gap:0 14px; } .product .pic { width:104px; height:132px; object-fit:contain; border-radius:8px; background:#fff; } .product .who { min-width:0; } .product h3 { font-size:20px; color:#fff; line-height:1.2; margin:0; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  .product.bare { grid-template-columns:1fr; } .product .brand { color:var(--accent); font-size:15px; } .product .big { margin-top:6px; font-size:17px; color:#fff; font-weight:600; } .product .guess { border:1.5px dashed currentColor; border-radius:8px; padding:4px 9px; margin-top:6px; font-size:14px; }
+  .product dl { grid-column:1/-1; display:grid; grid-template-columns:1fr 1fr; gap:3px 18px; margin:9px 0 0; } .product dl div { display:flex; justify-content:space-between; gap:8px; border-bottom:1px solid #9fd8ff33; padding:3px 0; font-size:14px; } .product dl div.wide { grid-column:1/-1; } .product dt { color:var(--dim); flex-shrink:0; } .product dd { margin:0; text-align:right; }
+  .product .about { grid-column:1/-1; font-size:13px; margin-top:8px; color:var(--ink); } .product .src { grid-column:1/-1; text-transform:none; letter-spacing:0; font-size:12px; }
+  .scan { text-align:center; } .scan canvas { display:block; width:auto; height:min(230px, 19vw); aspect-ratio:4/3; margin:0 auto 8px; border-radius:10px; border:1.5px solid var(--accent); }
+  /* The drone's picture fills the lens */
+  .drone { position:relative; background:#000; } .drone canvas { flex:1; min-height:0; width:100%; background:#000; outline:none; } .drone canvas:focus-visible { box-shadow:inset 0 0 0 2px var(--accent); }
+  .drone .tag { position:absolute; left:10px; top:8px; border:1.5px solid var(--warn); color:var(--warn); background:#000c; border-radius:7px; font-size:12px; font-weight:700; letter-spacing:.05em; padding:2px 8px; }
+  .drone .nums { position:absolute; right:10px; top:8px; font-size:14px; font-weight:600; background:#000c; border-radius:7px; padding:2px 9px; font-variant-numeric:tabular-nums; }
+  .drone .found { position:absolute; left:10px; top:38px; font-size:14px; background:#000c; border-radius:7px; padding:2px 9px; } .drone .found:empty { display:none; }
+  .drone .fly { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; padding:6px 26px 9px; background:#0b1117; } .drone .fly button { font-size:14px; padding:5px 11px; border-radius:16px; } .drone .fly .halt { border-color:#fff; color:#fff; font-weight:700; } .drone .fly [aria-pressed=true] { background:#12495a; border-color:var(--accent); }
+  .bub img { display:block; width:100%; max-width:220px; border-radius:10px; margin-bottom:3px; }
+  .hw a { color:var(--accent); }
+  /* A display with one colour: everything becomes brightness of green, and light areas turn dark so they don't block the view. */
+  .display.green > * { filter:url(#greenlight); } .display.green #streetmap > div, .display.green .web:not(.map):not(.drone) canvas { filter:invert(1) brightness(2.2); }
+  .display.green .map, .display.green .web { background:#000; } .display.green .map button, .display.green .map .sheet, .display.green .map form input, .display.green .map .turn, .display.green .map .by { background:#0a0f14; color:#fff; border:1px solid #fff8; } .display.green .map .sheet { border-width:1px 0 0; } .display.green .map .sheet small, .display.green .map .found small { color:#ccc; } .display.green .map .found button { border:0; } .display.green .map .by { border:0; color:#bbb; }
+  .display.green .map button.main, .display.green button.yes { background:#fff; color:#000; } .display.green .bub.mine { background:#ddd; color:#000; } .display.green { --dim:#b4c2cf; }
+  .notice { color:var(--warn); font-size:14px; margin:10px 0 0; } .notice:empty { display:none; }
   .row { display:flex; gap:10px; margin-top:8px; }
   button { font:inherit; color:var(--ink); background:#1b2633; border:1px solid #2f4256; border-radius:9px; padding:7px 13px; cursor:pointer; }
   button:hover { border-color:var(--accent); }
   button.yes { background:#12452f; border-color:#2a8a5b; } button.no { background:#3a1c1c; border-color:#7a3a3a; }
+  .action h3 { margin:0; }
+  .tiles { display:grid; grid-template-columns:repeat(5, 1fr); gap:9px; }
+  .app { display:flex; flex-direction:column; align-items:center; gap:4px; background:#00000088; border:1.5px solid #9fd8ff55; border-radius:14px; padding:9px 4px; font-size:14px; overflow-wrap:anywhere; }
+  .app span { font-size:26px; line-height:1.2; }
   .action { cursor:pointer; } .action:hover { border-color:var(--accent); }
   .ask { display:flex; gap:8px; margin-top:16px; }
   .ask input { flex:1; font:inherit; font-size:16px; padding:11px 14px; border-radius:11px; border:1px solid #2f4256; background:#0f151c; color:var(--ink); }
@@ -59,53 +142,73 @@
 </style>
 </head>
 <body>
-<header><h1>Aurora OS</h1><span>simulator · the agent is the interface · lens display 640 × 480, black is see-through</span></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="greenlight" color-interpolation-filters="sRGB"><feColorMatrix values=".03 .07 .01 0 0  .33 .72 .12 0 0  .07 .15 .03 0 0  0 0 0 1 0"/></filter></svg>
+<header><h1>Aurora OS</h1><span>glasses simulator</span></header>
 <main>
-  <div class="lens-wrap">
-    <div class="world">
-      <div class="display" id="display">
-        <div class="status"><span id="clock">--:--</span><span><b id="tierBadge">—</b> · <span id="batt">--%</span></span></div>
-        <div class="you" id="you"></div>
-        <div class="reply" id="reply">Say "Hey Aurora", or type below.</div>
-        <div class="cards" id="cards"></div>
-      </div>
-    </div>
+  <div>
+    <h2 class="side">Talk to Aurora</h2>
+    <div class="chat" id="chat" aria-live="polite"></div>
     <form class="ask" id="ask">
-      <input id="text" autocomplete="off" placeholder="Ask Aurora… (Enter to send, or press the mic)">
-      <button type="button" id="mic" title="Speak (uses the browser's speech recognition)">🎤</button>
-      <button>Send</button>
+      <input id="text" autocomplete="off" aria-label="Ask Aurora" placeholder="Ask Aurora…">
+      <button type="button" id="mic" title="Speak">🎤</button>
+      <button id="send">Send</button>
     </form>
+    <label><input type="checkbox" id="wake"> Listen for “Hey Aurora”</label>
+    <p class="notice" id="notice"></p><p class="meta" id="voiceNote"></p>
     <div class="chips" id="chips"></div>
-    <p class="meta" id="meta"></p>
+    <details>
+      <summary>Settings and details</summary>
+      <aside>
+        <section>
+          <h2>Model</h2>
+          <div>Answering with: <span class="tier" id="tier">—</span></div>
+          <div class="meta" id="models"></div>
+          <label><input type="checkbox" id="modelFirst"> Let the AI model handle every request</label>
+        </section>
+        <section>
+          <h2>Device</h2>
+          <label>Connection <select id="net"><option>Wi-Fi</option><option>5G</option><option>Phone</option><option>No connection</option></select></label>
+          <label>Battery <input type="range" min="1" max="100" id="battery"><span id="battVal"></span></label>
+          <label>Arm temperature <select id="thermal"><option>NORMAL</option><option>WARM</option><option>HOT</option></select></label>
+          <label><input type="checkbox" id="charging"> Charging</label>
+          <label><input type="checkbox" id="cloud"> Allow cloud AI for hard questions</label>
+          <label><input type="checkbox" id="speak"> Speak replies</label>
+        </section>
+        <section><h2>Installed apps</h2><ul class="apps" id="apps"></ul></section>
+        <section><h2>Agent log</h2><pre id="log"></pre></section>
+      </aside>
+    </details>
   </div>
-  <aside>
-    <section>
-      <h2>Model</h2>
-      <div>Answering with: <span class="tier" id="tier">—</span></div>
-      <div class="meta" id="models"></div>
-    </section>
-    <section>
-      <h2>Device</h2>
-      <label>Battery <input type="range" min="1" max="100" id="battery"><span id="battVal"></span></label>
-      <label>Arm temperature <select id="thermal"><option>NORMAL</option><option>WARM</option><option>HOT</option></select></label>
-      <label><input type="checkbox" id="charging"> Charging</label>
-      <label><input type="checkbox" id="cloud"> Allow cloud AI for hard questions</label>
-      <label><input type="checkbox" id="speak" checked> Speak replies</label>
-    </section>
-    <section>
-      <h2>Installed apps</h2>
-      <ul class="apps" id="apps"></ul>
-    </section>
-    <section>
-      <h2>Agent log</h2>
-      <pre id="log"></pre>
-    </section>
-  </aside>
+  <div class="glasses">
+    <h2 class="side">What the glasses show</h2>
+    <div class="lens-wrap"><i class="led" id="led" title="Camera light"></i><div class="world" id="view"><canvas id="world" width="1280" height="960"></canvas>
+      <div class="display" id="display">
+        <div class="status"><span id="clock">--:--</span><span id="compass">N</span><span><span id="netShow">Wi-Fi</span> · <span id="batt">--%</span></span></div>
+        <div class="live" id="live"></div>
+        <div class="you" id="you"></div>
+        <div class="reply" id="reply">Say “Hey Aurora”, or type a request.</div>
+        <div class="cards" id="cards"></div>
+        <div class="call" id="call" role="dialog" aria-label="Phone call" hidden></div>
+      </div>
+    </div></div>
+    <div class="hw">
+      <div class="line"><span>Touchpad</span><div class="pad" id="pad" tabindex="0" role="application" aria-label="Touchpad on the right arm">swipe to move · tap to choose · swipe down for home · hold to talk</div><button type="button" id="back" title="Two-finger tap on the touchpad">Back</button></div>
+      <div class="line"><span>Buttons</span><button type="button" id="shutter">Take photo</button><button type="button" id="record">Record</button><button type="button" id="quieter" aria-label="Volume down">Vol −</button><button type="button" id="louder" aria-label="Volume up">Vol +</button></div>
+      <div class="line"><span>Phone</span><button type="button" id="getText">Get a practice message</button><button type="button" id="getCall">Get a practice call</button></div>
+      <div class="line"><span>Head</span><input type="range" id="turn" min="-180" max="180" value="0" aria-label="Turn your head"><button type="button" id="nod">Nod (yes)</button><button type="button" id="shake">Shake (no)</button></div>
+      <div class="line"><span>Real life</span><button type="button" id="cam" aria-pressed="false">Use this computer's camera</button><button type="button" id="loc" aria-pressed="false">Use my real location</button></div>
+      <div class="line"><span>In hand</span><button type="button" id="pack" aria-pressed="false">Hold up a sample pack</button></div>
+      <div class="line"><span>Chat</span><button type="button" id="join">Open the other person's side</button><button type="button" id="joinPhone">Let a phone join</button></div>
+      <p id="joinNote"></p>
+      <div class="line"><span>Display</span><button type="button" id="colour" aria-pressed="true">Full colour</button><button type="button" id="green" aria-pressed="false">Green only</button></div>
+      <p id="realNote"></p>
+    </div>
+  </div>
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
-const SUGGEST = ["take a photo", "set a timer for 5 minutes", "remember that I parked on level 3", "where did I park",
-  "text Sam running late", "translate this sign", "install Lingua Translate", "what's the weather in Lisbon", "what apps do I have", "battery"];
+const SUGGEST = ["show all apps", "open the drone", "launch the drone", "scan the perimeter", "bring the drone home", "what product is this", "open the chat", "send what I see", "open GPS", "show Lisbon on the map", "pretend I'm in Lisbon", "find a cafe near me", "set a timer for 5 minutes", "what time is it in Tokyo", "what's on my calendar",
+  "add dentist to my calendar tomorrow at 3 pm", "show my notes", "take a note call the plumber", "show my photos", "take a photo", "open phone book", "call Priya", "show my recent calls", "open messages", "text Sam I'm on my way", "play a video", "pause the video", "search the web for solar eclipse", "open website bbc.com"];
 let state = null;
 
 function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
@@ -116,7 +219,24 @@ function renderCard(c) {
     case "text": return `<div class="card" tabindex="0">${c.title ? `<h3>${esc(c.title)}</h3>` : ""}<p>${esc(c.body)}</p>${src}</div>`;
     case "list": return `<div class="card" tabindex="0"><h3>${esc(c.title)}</h3><ul>${c.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>${src}</div>`;
     case "glance": return `<div class="card glance" tabindex="0"><span class="v">${esc(c.value)}</span><span class="l">${esc(c.label)}</span></div>`;
-    case "image": return `<div class="card" tabindex="0"><div class="img">📷 ${esc(c.caption || "")}</div>${src}</div>`;
+    case "image": {
+      if (c.uri.startsWith("/video/")) { const [file, q] = c.uri.split("?");
+        return `<div class="card img" tabindex="0"><video controls playsinline data-file="${esc(file)}" ${q === "paused=1" ? "data-paused" : ""} src="${esc(file)}"></video><p>${esc(c.caption || "")}</p>${src}</div>`; }
+      const ok = /^\/(photo\/|map\.svg)/.test(c.uri);
+      return `<div class="card img" tabindex="0">${ok ? `<img ${c.uri === "/map.svg" ? "data-map" : ""} src="${esc(c.uri)}?t=${Date.now()}" alt="${esc(c.caption || "photo")}">` : ""}<p>${esc(c.caption || "")}</p>${src}</div>`;
+    }
+    case "web": return `<div class="card web"><div class="bar"><button type="button" data-web="back" aria-label="Previous page">‹</button><b>${esc(c.site)}</b><button type="button" class="action" data-utter="show it as text">Text</button></div><canvas id="webpage" tabindex="0" aria-label="${esc(c.title)}"></canvas></div>`;
+    case "map": return `<div class="card web map"><div id="streetmap" tabindex="0" role="application" aria-label="Map"></div></div>`;
+    case "chat": return `<div class="card sms" data-chat="${esc(c.name)}"><div class="top"><button type="button" data-sms="list" aria-label="All conversations">‹</button><b>${esc(c.name)}</b><small>${c.name === c.number ? "" : esc(c.number)}</small></div><div class="chatlog">${c.lines.map(l => bub(l.text, l.time, l.mine)).join("") || `<small class="note">No messages yet</small>`}</div><form data-reply="${esc(c.name === c.number ? c.number : c.name)}"><input placeholder="Write to ${esc(c.name)}" aria-label="Write a message" autocomplete="off" maxlength="1000"><button>Send</button></form>${c.note ? `<div class="note">${esc(c.note)}</div>` : ""}</div>`;
+    case "product": return `<div class="card product${c.picture ? "" : " bare"}" tabindex="0">${/^\/product\/\d+\.img$/.test(c.picture || "") ? `<img class="pic" src="${esc(c.picture)}" alt="">` : ""}<div class="who"><h3>${esc(c.name)}</h3><div class="brand">${esc(c.brand)}</div>${c.note ? `<div class="guess">${esc(c.note)}</div>` : ""}${c.facts[0] ? `<div class="big">${esc(c.facts[0].label)}: ${esc(c.facts[0].value)}</div>` : ""}</div>` +
+        `<dl>${c.facts.slice(1).map(f => `<div class="${f.label.length + f.value.length > 32 ? "wide" : ""}"><dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd></div>`).join("")}</dl>${c.about ? `<p class="about">${esc(c.about)}</p>` : ""}<div class="src">Barcode ${esc(c.code)} · from ${esc(c.from)}</div></div>`;
+    case "scan": return `<div class="card scan" data-scan><canvas width="640" height="480"></canvas><p>${esc(c.caption)}…</p></div>`;
+    case "drone": return `<div class="card web drone" data-sim="${c.simulated ? 1 : 0}"><canvas id="droneview" tabindex="0" aria-label="The drone's picture"></canvas>${c.simulated ? `<div class="tag">SIMULATED DRONE</div>` : ""}<div class="nums"></div><div class="found"></div><div class="fly"></div></div>`;
+    case "team": return `<div class="card sms" id="team"><div class="top"><b>Chat</b><small></small><button type="button" class="action" data-utter="send what I see">Send what I see</button></div><div class="chatlog"></div><form data-team><input placeholder="Write a message" aria-label="Write a message" autocomplete="off" maxlength="1000"><button>Send</button></form><div class="note"></div></div>`;
+    case "call": return ""; // drawn over the whole lens while it lasts
+    case "inbox": return `<div class="card sms"><div class="top"><b>Messages</b></div><div class="rows">${c.rows.map(r => `<button type="button" data-person="${esc(r.name)}" class="${r.unread ? "new" : ""}"><i>${esc([...r.name][0].toUpperCase())}</i><b>${esc(r.name)}</b><time>${esc(r.time)}</time><span>${esc(r.text)}</span>${r.unread ? `<em>${+r.unread}</em>` : ""}</button>`).join("")}</div>${c.note ? `<div class="note">${esc(c.note)}</div>` : ""}</div>`;
+    case "page": return `<div class="card page" tabindex="0"><div class="site"><span>${esc(c.site)}</span><span>${c.parts > 1 ? `${+c.part} of ${+c.parts}` : ""}</span></div><h3>${esc(c.title)}</h3>` +
+        c.blocks.map(b => b.kind === "h" ? `<h4>${esc(b.text)}</h4>` : b.kind === "link" ? `<button type="button" class="action" data-utter="open link ${+b.link}"><b>${+b.link}</b>${esc(b.text)}</button>` : `<p${b.kind === "li" ? ' class="li"' : ""}>${esc(b.text)}</p>`).join("") + `</div>`;
     case "confirm": return `<div class="card" tabindex="0"><h3>${esc(c.prompt)}</h3><p>${esc(c.detail)}</p>
         <div class="row"><button class="yes" data-token="${esc(c.token)}" data-yes="1">Yes</button><button class="no" data-token="${esc(c.token)}" data-yes="0">No</button></div></div>`;
     case "action": return `<div class="card action" tabindex="0" data-utter="${esc(c.utterance || "")}" data-opens="${esc(c.opens || "")}"><h3>→ ${esc(c.label)}</h3>${src}</div>`;
@@ -124,26 +244,308 @@ function renderCard(c) {
   return "";
 }
 
+const bub = (text, time, mine) => `<div class="bub${mine ? " mine" : ""}">${esc(text)}<small>${esc(time)}</small></div>`;
+let volume = 1, aloud = false; // aloud: this request was spoken, so the answer is too
+function say(text, force) {
+  if (!(force || $("speak").checked) || !("speechSynthesis" in window)) return;
+  const u = new SpeechSynthesisUtterance(text); u.volume = volume; speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+function bubble(text, me, note) {
+  const d = document.createElement("div"); d.className = "msg" + (me ? " me" : ""); d.textContent = text;
+  if (note) { const n = document.createElement("small"); n.textContent = note; d.append(n); }
+  $("chat").append(d); $("chat").scrollTop = $("chat").scrollHeight; return d;
+}
+const ICON = { Camera: "📷", Messages: "💬", Music: "🎵", GPS: "🧭", Clock: "⏰", Calendar: "📅", Textpad: "📝", Photos: "🖼️", "Phone book": "📇", "Video player": "🎬", "Web browser": "🌐", Drone: "🛸", "Product lookup": "🏷️", Chat: "👥" };
+const isApp = (c) => c.type === "action" && c.source === "Apps";
+function renderCards(cards) {
+  const apps = cards.filter(isApp);
+  const tiles = apps.map(c => `<button type="button" class="action app" data-utter="${esc(c.utterance || "")}"><span>${ICON[c.label] || "🧩"}</span>${esc(c.label)}</button>`).join("");
+  // Below a web page, small buttons leave the room to the text.
+  const web = cards.some(c => c.type === "product" || c.type === "page" || c.type === "web" || c.type === "map"), small = web ? cards.filter(c => c.type === "action" && !isApp(c)) : [];
+  const pills = small.map(c => `<button type="button" class="action" data-utter="${esc(c.utterance || "")}">${esc(c.label)}</button>`).join("");
+  return (tiles && `<div class="tiles">${tiles}</div>`) + cards.filter(c => !isApp(c) && !small.includes(c)).map(renderCard).join("") + (pills && `<div class="pills">${pills}</div>`);
+}
+// ---- a real web page: its picture comes from Chrome on this computer; taps, scrolling and keys go back to it ----
+let shownPage = null, watchingPage = null;
+const toPage = (o) => post("/api/web/input", o).catch(() => ({}));
+function pageView() {
+  const c = $("webpage"); $("display").classList.toggle("browsing", !!(c || $("streetmap") || $("droneview") || $("cards").querySelector(".sms"))); if (c === shownPage) return; shownPage = c;
+  watchingPage?.abort(); watchingPage = null; if (!c) return; // an unfinished request would keep its connection
+  const mine = watchingPage = new AbortController();
+  const g = c.getContext("2d"), box = () => c.getBoundingClientRect(); let queue = Promise.resolve();
+  const at = (e) => { const b = box(); return { x: e.clientX - b.x, y: e.clientY - b.y }; };
+  const fit = () => { const b = box(); if (b.width > 50 && b.height > 50) { c.style.width = ""; toPage({ do: "size", w: Math.round(b.width), h: Math.round(b.height) }); } };
+  new ResizeObserver(() => { clearTimeout(c.later); c.later = setTimeout(fit, 150); }).observe(c.parentElement); fit();
+  c.onclick = (e) => { c.focus({ preventScroll: true }); toPage({ do: "tap", ...at(e) }); };
+  let dx = 0, dy = 0, due = 0; const roll = (x, y, p) => { dx += x; dy += y; if (!due) due = setTimeout(() => { toPage({ do: "wheel", ...p, dx, dy }); dx = dy = due = 0; }, 40); };
+  c.roll = (x, y) => roll(x, y, { x: box().width / 2, y: box().height / 2 });
+  c.addEventListener("wheel", (e) => { e.preventDefault(); roll(e.deltaX, e.deltaY, at(e)); }, { passive: false });
+  c.onkeydown = (e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); e.stopPropagation(); const o = e.key.length === 1 ? { do: "type", text: e.key } : { do: "key", key: e.key, shift: e.shiftKey }; queue = queue.then(() => toPage(o)); };
+  c.addEventListener("paste", (e) => { e.preventDefault(); toPage({ do: "type", text: e.clipboardData.getData("text") }); });
+  (async () => { let n = 0; while (!mine.signal.aborted) { try {
+    const r = await fetch("/api/web/picture?after=" + n, { signal: mine.signal }); const site = r.headers.get("X-Site"); if (site) c.parentElement.querySelector("b").textContent = site.replace(/^www\./, "");
+    if (r.status === 200) { n = +r.headers.get("X-Number"); const p = await createImageBitmap(await r.blob()); if (c.width !== p.width || c.height !== p.height) { c.width = p.width; c.height = p.height; } g.drawImage(p, 0, 0); p.close(); } else if (r.status !== 204) throw 0;
+  } catch { if (!mine.signal.aborted) await new Promise(ok => setTimeout(ok, 1000)); } } })();
+}
+new MutationObserver(() => { $("display").classList.toggle("detail", !!$("cards").querySelector(".product")); pageView(); mapView(); droneView(); teamView(); scanView(); const l = $("cards").querySelector(".chatlog"); if (l) l.scrollTop = l.scrollHeight; }).observe($("cards"), { childList: true });
+// ---- the street map: OpenStreetMap's pictures, drawn here so it can be dragged and zoomed ----
+let look = { lat: 25, lon: 10, z: 2 }; try { look = JSON.parse(localStorage.mapLook) || look; } catch { /* first time */ } // stays in this browser
+let maps = { view: 0, route: 0, pins: [] }, mapLine = [], fitted = 0, follow = false, shownMap = null, drawMap = () => {};
+const mx = (lon, z) => (lon + 180) / 360 * 256 * 2 ** z, my = (lat, z) => (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * 256 * 2 ** z;
+const unx = (x, z) => x / 256 / 2 ** z * 360 - 180, uny = (y, z) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / 256 / 2 ** z))) * 180 / Math.PI;
+const toMap = async (o) => { const r = await post("/api/map", o); if (r.say || r.error) $("reply").textContent = r.say || "Something went wrong."; await mapNews(); return r; };
+async function mapNews() {
+  if (!$("streetmap")) return; let s; try { s = await (await fetch("/api/map?route=" + maps.route)).json(); } catch { return; }
+  if (s.route !== maps.route) mapLine = s.line || [];
+  const old = JSON.stringify(maps); maps = { ...s, line: null }; const moved = JSON.stringify(maps) !== old;
+  if (moved) sheet(); // first, because it changes how much room the map has
+  if (s.view !== fitted) { fitted = s.view; fitMap(); } else if (follow && s.me) { look.lat = s.me.lat; look.lon = s.me.lon; }
+  drawMap();
+}
+function fitMap() {
+  const e = $("streetmap"), c = maps.chosen; follow = false; let pts = [];
+  if (mapLine.length && maps.route) pts = mapLine; else if (c?.box) pts = [{ lat: c.box[0], lon: c.box[1] }, { lat: c.box[2], lon: c.box[3] }];
+  else if (c) { look = { ...c.at, z: c.zoom }; return; } else if (maps.pins.length) pts = [...maps.pins.map(p => p.at), ...(maps.me ? [maps.me] : [])];
+  else if (maps.me) { look = { ...maps.me, z: 16 }; follow = true; return; } else return;
+  const xs = pts.map(p => mx(p.lon, 0)), ys = pts.map(p => my(p.lat, 0)), a = Math.min(...xs), b = Math.max(...xs), t = Math.min(...ys), u = Math.max(...ys);
+  const z = Math.max(2, Math.min(17, Math.log2(Math.min((e.clientWidth - 110) / (b - a || 1e-9), (e.clientHeight - 100) / (u - t || 1e-9)))));
+  look = { lon: unx((a + b) / 2, 0), lat: uny((t + u) / 2 - 28 / 2 ** z, 0), z }; // a little lower, below the search box
+}
+const away = (a, b) => { const m = Math.hypot((a.lon - b.lon) * Math.cos(a.lat * Math.PI / 180), a.lat - b.lat) * 111195; return m < 950 ? `${Math.round(m)} m` : m < 1e5 ? `${(m / 1000).toFixed(1)} km` : ""; };
+function sheet() {
+  const card = $("streetmap")?.parentElement; if (!card) return; const c = maps.chosen, m = maps;
+  const real = `<button type="button" class="main" data-map="real">Use my real location</button>`;
+  card.querySelector(".turn").textContent = m.turn || ""; card.querySelector(".turn").hidden = !m.turn; card.querySelector("form").hidden = !!m.turn;
+  card.querySelector(".sheet").innerHTML = m.to ? `<span><b>${esc(m.left)}</b><small>to ${esc(m.to)}${m.real ? "" : " · a pretend walk, 6 times faster"}</small></span><button type="button" data-map="stop">Stop</button>`
+    : c ? `<span><b>${esc(c.name)}</b><small>${esc(c.detail)}</small></span>${m.me ? `<button type="button" class="main" data-map="route">Directions</button>` : real}${m.real ? "" : `<button type="button" data-map="here">Pretend I'm here</button>`}<button type="button" data-map="clear" aria-label="Close">✕</button>`
+    : m.pins.length ? `<div class="found">${m.pins.map((p, i) => `<button type="button" data-pick="${i}">${esc(p.name)}<small>${[m.me && away(m.me, p.at), esc(p.detail)].filter(Boolean).join(" · ")}</small></button>`).join("")}</div>`
+    : m.real ? `<span>Your real location</span><button type="button" data-map="real">Turn off</button>` : `<span>${m.me ? "Pretend location" : "Where are you?"}<small>${m.me ? "Search for a place to go to" : "Or search for a town above"}</small></span>${real}`;
+}
+function mapView() {
+  const e = $("streetmap"); if (e === shownMap) return; shownMap = e; if (!e) { drawMap = () => {}; return; }
+  const card = e.parentElement; card.querySelectorAll("form, .zoom, .turn, .sheet").forEach(x => x.remove());
+  e.innerHTML = `<div></div><svg></svg><span class="by">© OpenStreetMap contributors</span>`;
+  e.insertAdjacentHTML("beforebegin", `<form><input type="search" placeholder="Search the map" aria-label="Search the map" autocomplete="off"></form><div class="turn" hidden></div><div class="zoom"><button type="button" data-map="in" aria-label="Zoom in">+</button><button type="button" data-map="out" aria-label="Zoom out">−</button><button type="button" data-map="me" aria-label="Show where I am">◎</button></div>`);
+  e.insertAdjacentHTML("afterend", `<div class="sheet"></div>`);
+  const layer = e.firstChild, svg = e.querySelector("svg"), have = new Map();
+  const zoomAt = (z, x = e.clientWidth / 2, y = e.clientHeight / 2) => { // the spot under the pointer stays where it is
+    z = Math.max(1, Math.min(19, z)); const dx = x - e.clientWidth / 2, dy = y - e.clientHeight / 2, lon = unx(mx(look.lon, look.z) + dx, look.z), lat = uny(my(look.lat, look.z) + dy, look.z);
+    look = { z, lon: unx(mx(lon, z) - dx, z), lat: uny(my(lat, z) - dy, z) }; drawMap(); };
+  const pan = (dx, dy) => { follow = false; look.lon = unx(mx(look.lon, look.z) + dx, look.z); look.lat = Math.max(-84, Math.min(84, uny(my(look.lat, look.z) + dy, look.z))); drawMap(); };
+  let due = 0; drawMap = () => { if (!due) due = requestAnimationFrame(() => { due = 0; if (e.isConnected) paintMap(); }); };
+  function paintMap() {
+    look.lon = ((look.lon + 540) % 360 + 360) % 360 - 180; try { localStorage.mapLook = JSON.stringify(look); } catch { /* private window */ }
+    const W = e.clientWidth, H = e.clientHeight, z = look.z, tz = Math.max(1, Math.min(19, Math.round(z))), k = 2 ** (z - tz), size = 256 * k, n = 2 ** tz, left = mx(look.lon, z) - W / 2, top = my(look.lat, z) - H / 2, want = new Set();
+    if (maps.tiles && state?.device.online !== false) for (let x = Math.floor(left / size); x <= (left + W) / size; x++) for (let y = Math.max(0, Math.floor(top / size)); y <= Math.min(n - 1, (top + H) / size); y++) {
+      const key = `${tz}/${x}/${y}`; want.add(key); if (have.has(key)) continue;
+      const i = new Image(256, 256); i.alt = ""; i.onload = i.onerror = () => { i.done = true; drawMap(); }; i.src = maps.tiles.replace("{z}", tz).replace("{x}", (x % n + n) % n).replace("{y}", y); have.set(key, i); layer.append(i);
+    }
+    const ready = [...want].every(q => have.get(q).done); // older pictures stay underneath until the new ones have come
+    for (const [key, i] of have) { const [a, x, y] = key.split("/").map(Number); if (!want.has(key) && (ready || a === tz || !i.done)) { i.remove(); have.delete(key); continue; }
+      const f = 2 ** (z - a), s = 256 * f; i.style.zIndex = a === tz ? 1 : 0; i.style.transform = `translate(${x * s - left}px, ${y * s - top}px) scale(${f * 1.002})`; }
+    layer.style.cssText = "position:absolute;inset:0;z-index:0"; svg.style.zIndex = 1;
+    const at = (p) => { let x = mx(p.lon, z) - left; const w = 256 * 2 ** z; if (x < -w / 2) x += w; else if (x > w / 2 + W) x -= w; return [x.toFixed(1), (my(p.lat, z) - top).toFixed(1)]; };
+    const line = maps.route ? mapLine.map(p => at(p).join()).join(" ") : "", spot = (p, i, big) => `<g data-pin="${i}" transform="translate(${at(p.at)}) scale(${big ? 1.25 : 1})"><path d="M0 0C-3 -9 -10 -12 -10 -20A10 10 0 0 1 10 -20C10 -12 3 -9 0 0Z" fill="#ea4335" stroke="#fff" stroke-width="1.5"/><circle cy="-20" r="3.6" fill="#7a1a12"/></g>`;
+    svg.innerHTML = (line && `<polyline points="${line}" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${line}" fill="none" stroke="#1a73e8" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>`)
+      + maps.pins.map((p, i) => maps.chosen?.name === p.name && maps.chosen.detail === p.detail ? "" : spot(p, i)).join("") + (maps.chosen ? spot(maps.chosen, -1, true) : "")
+      + (maps.me ? `<g transform="translate(${at(maps.me)})"><path d="M0 0L-17 -38A42 42 0 0 1 17 -38Z" fill="#1a73e8" opacity=".35" transform="rotate(${maps.heading})"/><circle r="9" fill="#fff"/><circle r="6.5" fill="#1a73e8"/></g>` : "");
+  }
+  const touch = new Map(); let gone = 0;
+  e.onpointerdown = (v) => { if (v.button) return; e.setPointerCapture(v.pointerId); if (!touch.size) gone = 0; touch.set(v.pointerId, [v.clientX, v.clientY]); e.classList.add("held"); };
+  e.onpointermove = (v) => { const a = touch.get(v.pointerId); if (!a) return; const b = [v.clientX, v.clientY], o = [...touch].find(([id]) => id !== v.pointerId)?.[1];
+    gone += Math.hypot(b[0] - a[0], b[1] - a[1]); touch.set(v.pointerId, b); if (gone < 4) return;
+    if (o) { const r = e.getBoundingClientRect(); zoomAt(look.z + Math.log2(Math.hypot(b[0] - o[0], b[1] - o[1]) / Math.max(1, Math.hypot(a[0] - o[0], a[1] - o[1]))), (b[0] + o[0]) / 2 - r.x, (b[1] + o[1]) / 2 - r.y); } else pan(a[0] - b[0], a[1] - b[1]); };
+  e.onpointerup = (v) => { touch.delete(v.pointerId); if (!touch.size) e.classList.remove("held"); if (gone >= 4) return; e.focus({ preventScroll: true });
+    const p = document.elementsFromPoint(v.clientX, v.clientY).map(x => x.closest?.("[data-pin]")).find(Boolean); if (p && +p.dataset.pin >= 0) toMap({ do: "choose", pin: maps.pins[+p.dataset.pin] }); };
+  e.onpointercancel = (v) => { touch.delete(v.pointerId); e.classList.remove("held"); };
+  e.ondblclick = (v) => { const r = e.getBoundingClientRect(); zoomAt(Math.round(look.z) + 1, v.clientX - r.x, v.clientY - r.y); };
+  e.addEventListener("wheel", (v) => { v.preventDefault(); const r = e.getBoundingClientRect(); zoomAt(look.z - Math.max(-60, Math.min(60, v.deltaY)) / (v.ctrlKey ? 60 : 200), v.clientX - r.x, v.clientY - r.y); }, { passive: false });
+  e.onkeydown = (v) => { const act = { ArrowLeft: () => pan(-80, 0), ArrowRight: () => pan(80, 0), ArrowUp: () => pan(0, -80), ArrowDown: () => pan(0, 80), "+": () => e.step(1), "=": () => e.step(1), "-": () => e.step(-1) }[v.key]; if (act && !v.metaKey && !v.ctrlKey) { v.preventDefault(); v.stopPropagation(); act(); } };
+  e.step = (d) => zoomAt(Math.round(look.z) + d); e.pan = pan;
+  e.me = () => { if (!maps.me) { $("reply").textContent = "I don't know where you are yet. Press “Use my real location”."; return; } look = { ...maps.me, z: Math.max(16, look.z) }; follow = true; drawMap(); };
+  card.querySelector("form").onsubmit = async (v) => { v.preventDefault(); const q = card.querySelector("input"); if (!q.value.trim()) return; $("reply").textContent = "Searching…"; q.blur(); await toMap({ do: "search", q: q.value, ...(look.z > 7 ? { near: { lat: look.lat, lon: look.lon } } : {}) }); };
+  card.onclick = async (v) => {
+    const pick = v.target.closest("[data-pick]"); if (pick) return toMap({ do: "choose", pin: maps.pins[+pick.dataset.pick] });
+    const b = v.target.closest("[data-map]"); if (!b) return; const w = b.dataset.map;
+    if (w === "in") e.step(1); else if (w === "out") e.step(-1); else if (w === "me") e.me(); else if (w === "real") $("loc").click();
+    else { b.disabled = true; await toMap(w === "clear" ? { do: "choose" } : w === "stop" ? { do: "stop" } : { do: w, pin: maps.chosen }); b.disabled = false; }
+  };
+  new ResizeObserver(() => drawMap()).observe(e); sheet(); drawMap(); mapNews();
+}
+// ---- the drone: its picture is drawn here from what it reports, so the same screen works for any aircraft ----
+let bird = null, birdScene = null, flown = null, shownBird = null; // bird: the last report; flown: where it is drawn, moving smoothly between reports
+const TILT = 22 * Math.PI / 180, near = (a, b, k) => a + (b - a) * k, turnTo = (a, b, k) => a + (((b - a + 540) % 360) - 180) * k;
+const flyIt = async (what, args = {}) => { const t = await post("/api/direct", { capability: "com.aurora.drone." + what, args }); $("reply").textContent = t.reply || "Something went wrong."; return birdNews(); };
+async function birdNews() { try { const r = await (await fetch("/api/drone")).json(); bird = { ...r.state, follow: r.follow }; birdPanel(); } catch { /* try again */ } }
+function birdPanel() {
+  const card = $("droneview")?.parentElement; if (!card) return; const b = bird, up = b.mode !== "ground", bar = card.querySelector(".fly"), key = up + "|" + b.follow;
+  card.querySelector(".nums").textContent = `${b.mode === "patrol" ? `scan ${b.patrol}%` : b.mode} · ${Math.round(b.z)} m up · ${Math.round(b.speed * 3.6)} km/h · 🔋 ${b.battery}%`;
+  const n = (k) => b.found.filter(f => f.kind === k).length; card.querySelector(".found").textContent = up ? `Found: people ${n("Person")} · vehicles ${n("Vehicle")}` : "";
+  if (bar.dataset.key === key) return; bar.dataset.key = key;
+  const k = (what, label, args, name, cls) => `<button type="button" class="${cls || ""}" data-fly="${what}" data-args='${JSON.stringify(args || {})}' aria-label="${name || label}">${label}</button>`;
+  bar.innerHTML = !up ? k("take_off", "Launch", null, "Launch the drone") : k("stop", "Stop", null, "Stop in the air", "halt") + k("turn", "↺", { direction: "left", degrees: 30 }, "Turn left") + k("move", "Forward", { direction: "forward" }) + k("move", "Back", { direction: "back" }) + k("turn", "↻", { direction: "right", degrees: 30 }, "Turn right")
+    + k("move", "Up", { direction: "up" }) + k("move", "Down", { direction: "down" }) + k("patrol", "Perimeter", null, "Scan the perimeter") + k("look", "My head", { on: !b.follow }, "Look with my head").replace("<button", `<button aria-pressed="${b.follow}"`) + k("home", "Home", null, "Bring the drone home");
+}
+function droneView() {
+  const c = $("droneview"); if (c === shownBird) return; shownBird = c; if (!c) return; const g = c.getContext("2d");
+  if (!birdScene) fetch("/api/drone/scene").then(r => r.json()).then(s => birdScene = s).catch(() => {});
+  (async () => { while (c === shownBird && c.isConnected) { await birdNews(); await new Promise(ok => setTimeout(ok, 200)); } })();
+  let then = performance.now();
+  const frame = (t) => { if (c !== shownBird || !c.isConnected) return; const k = 1 - Math.exp(-(t - then) / 160); then = t; if (bird) {
+      flown = flown ? { x: near(flown.x, bird.x, k), y: near(flown.y, bird.y, k), z: near(flown.z, bird.z, k), h: turnTo(flown.h, bird.heading, k) } : { x: bird.x, y: bird.y, z: bird.z, h: bird.heading };
+      const r = devicePixelRatio || 1, w = Math.round(c.clientWidth * r), h = Math.round(c.clientHeight * r); if (w > 50 && h > 50) { if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } paintBird(g, w, h, r); } }
+    requestAnimationFrame(frame); };
+  requestAnimationFrame(frame);
+}
+function paintBird(g, W, H, r) {
+  const h = flown.h * Math.PI / 180, sh = Math.sin(h), ch = Math.cos(h), st = Math.sin(TILT), ct = Math.cos(TILT), cx = flown.x, cy = flown.y, cz = Math.max(1.6, flown.z), F = W / 2 / Math.tan(32 * Math.PI / 180);
+  const cam = (x, y, z) => { x -= cx; y -= cy; z -= cz; const f = x * sh + y * ch; return [x * ch - y * sh, f * st + z * ct, f * ct - z * st]; }; // right, up, ahead
+  const flat = (p) => [W / 2 + p[0] / p[2] * F, H / 2 - p[1] / p[2] * F], NEAR = .5;
+  const shape = (pts, fill, line, open) => { // cuts off what is behind the camera, then draws
+    const q = [], n = pts.length; for (let i = 0; i < (open ? n - 1 : n); i++) { const a = pts[i], b = pts[(i + 1) % n]; if (a[2] >= NEAR) q.push(a); if ((a[2] < NEAR) !== (b[2] < NEAR)) { const k = (NEAR - a[2]) / (b[2] - a[2]); q.push(a.map((v, j) => v + (b[j] - v) * k)); } if (open && i === n - 2 && b[2] >= NEAR) q.push(b); }
+    if (q.length < 2) return; g.beginPath(); q.map(flat).forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); if (!open) g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (line) { g.strokeStyle = line; g.stroke(); } };
+  g.lineWidth = r; g.fillStyle = "#04090d"; g.fillRect(0, 0, W, H); const sky = H / 2 - Math.tan(TILT) * F; if (sky > 0) { g.fillStyle = "#0b1a26"; g.fillRect(0, 0, W, sky); g.strokeStyle = "#8fb6cc"; g.beginPath(); g.moveTo(0, sky); g.lineTo(W, sky); g.stroke(); }
+  for (let i = -200; i <= 200; i += 20) { shape([cam(i, -200, 0), cam(i, 200, 0)], null, "#17303f", true); shape([cam(-200, i, 0), cam(200, i, 0)], null, "#17303f", true); }
+  for (const s of [-60, 60]) { shape([cam(s - 5, -200, 0), cam(s + 5, -200, 0), cam(s + 5, 200, 0), cam(s - 5, 200, 0)], "#1c2a34", "#48616f"); shape([cam(-200, s - 5, 0), cam(-200, s + 5, 0), cam(200, s + 5, 0), cam(200, s - 5, 0)], "#1c2a34", "#48616f"); }
+  if (bird.route.length) { g.lineWidth = 2.5 * r; g.setLineDash([9 * r, 7 * r]); shape(bird.route.map(p => cam(p.x, p.y, 0)), null, "#5ee0ff", true); g.setLineDash([]); g.lineWidth = r; }
+  shape([...Array(16)].map((_, i) => cam(3 * Math.cos(i * Math.PI / 8), 3 * Math.sin(i * Math.PI / 8), 0)), "#12495a", "#5ee0ff");
+  const box = (b, side, lit, top, edge) => { const x0 = b.x - b.w / 2, x1 = b.x + b.w / 2, y0 = b.y - b.d / 2, y1 = b.y + b.d / 2, wall = (a, c, d, e, fill) => shape([cam(a, c, 0), cam(d, e, 0), cam(d, e, b.h), cam(a, c, b.h)], fill, edge);
+    if (cy > y1) wall(x0, y1, x1, y1, side); if (cy < y0) wall(x0, y0, x1, y0, side); if (cx > x1) wall(x1, y0, x1, y1, lit); if (cx < x0) wall(x0, y0, x0, y1, lit); if (cz > b.h) shape([cam(x0, y0, b.h), cam(x1, y0, b.h), cam(x1, y1, b.h), cam(x0, y1, b.h)], top, edge); };
+  const things = [...(birdScene?.blocks || []).map(b => [b, 0]), ...(birdScene?.trees || []).map(b => [b, 1]), ...bird.seen.map(s => [{ x: s.x, y: s.y, w: s.kind === "Person" ? .8 : 2.2, d: s.kind === "Person" ? .8 : 4.2, h: s.kind === "Person" ? 1.8 : 1.5 }, 2])];
+  things.sort((a, b) => Math.hypot(b[0].x - cx, b[0].y - cy) - Math.hypot(a[0].x - cx, a[0].y - cy));
+  for (const [b, kind] of things) kind === 0 ? box(b, "#22313c", "#2c3f4c", "#3b5363", "#8fb6cc") : kind === 1 ? box(b, "#12301f", "#173c27", "#1f5134", "#4f9c70") : box(b, "#fff", "#fff", "#fff", "#fff");
+  g.font = `600 ${13 * r}px system-ui, sans-serif`; g.textBaseline = "alphabetic"; g.textAlign = "left"; g.lineWidth = 2 * r;
+  for (const s of bird.seen) { const a = cam(s.x, s.y, 0), b = cam(s.x, s.y, 2); if (a[2] < 2) continue; const [x, y1] = flat(a), y0 = flat(b)[1], tall = Math.max(16 * r, y1 - y0 + 8 * r), wide = Math.max(14 * r, tall * (s.kind === "Person" ? .7 : 1.9)), m = (y0 + y1) / 2;
+    g.strokeStyle = g.fillStyle = "#ffe08a"; g.strokeRect(x - wide / 2, m - tall / 2, wide, tall); g.fillText(`${s.kind} ${s.metres} m`, x - wide / 2, m - tall / 2 - 5 * r); }
+  // Small map, north up.
+  const R = 52 * r, mx0 = W - R - 10 * r, my0 = H - R - 10 * r, k = R / 108, at = (p) => [mx0 + p.x * k, my0 - p.y * k]; g.lineWidth = r; g.fillStyle = "#000c"; g.fillRect(mx0 - R, my0 - R, 2 * R, 2 * R); g.strokeStyle = "#8fb6cc"; g.strokeRect(mx0 - R, my0 - R, 2 * R, 2 * R);
+  g.fillStyle = "#2c3f4c"; for (const b of birdScene?.blocks || []) { const [x, y] = at(b); g.fillRect(x - b.w * k / 2, y - b.d * k / 2, b.w * k, b.d * k); }
+  if (bird.route.length) { g.strokeStyle = "#5ee0ff"; g.beginPath(); bird.route.forEach((p, i) => g[i ? "lineTo" : "moveTo"](...at(p))); g.stroke(); }
+  g.strokeStyle = "#fff"; g.beginPath(); g.arc(...at({ x: 0, y: 0 }), 4 * r, 0, 7); g.stroke();
+  g.fillStyle = "#ffe08a"; for (const f of bird.found) { const [x, y] = at(f); f.kind === "Person" ? (g.beginPath(), g.arc(x, y, 3 * r, 0, 7), g.fill()) : g.fillRect(x - 3 * r, y - 3 * r, 6 * r, 6 * r); }
+  g.save(); g.translate(...at(flown)); g.rotate(h); g.fillStyle = "#5ee0ff33"; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 34 * r, -Math.PI / 2 - .56, -Math.PI / 2 + .56); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.moveTo(0, -7 * r); g.lineTo(5 * r, 6 * r); g.lineTo(-5 * r, 6 * r); g.fill(); g.restore();
+}
+$("cards").addEventListener("click", (e) => { const b = e.target.closest("[data-fly]"); if (!b) return; if (b.dataset.fly === "take_off") run("launch the drone", "/api/direct", { capability: "com.aurora.drone.take_off", args: {} }); else flyIt(b.dataset.fly, JSON.parse(b.dataset.args)); });
+// ---- the live chat ----
+let shownTeam = null;
+function teamView() {
+  const e = $("team"); if (e === shownTeam) return; shownTeam = e; if (!e) return; const log = e.querySelector(".chatlog"); log.innerHTML = ""; let last = 0;
+  e.look = async () => { try { const s = await (await fetch("/api/chat?after=" + last)).json(); if (e !== shownTeam) return;
+    e.querySelector("small").textContent = s.here ? "● they are here" : "○ nobody has joined yet"; e.querySelector(".note").textContent = s.here ? "" : "Use “Open the other person's side” below the glasses.";
+    for (const l of s.lines) if (l.id > last) { last = l.id; const at = new Date(l.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); log.insertAdjacentHTML("beforeend", l.picture ? bub(l.text, at, l.mine).replace(">", `><img src="/chat/picture/${+l.id}" alt="">`) : bub(l.text, at, l.mine)); log.scrollTop = log.scrollHeight; log.lastElementChild.querySelector("img")?.addEventListener("load", () => log.scrollTop = log.scrollHeight); }
+  } catch { /* try again */ } };
+  (async () => { while (e === shownTeam && e.isConnected) { await e.look(); await new Promise(ok => setTimeout(ok, 700)); } })();
+}
+$("cards").addEventListener("submit", async (e) => { const f = e.target.closest("[data-team]"); if (!f) return; e.preventDefault(); const i = f.querySelector("input"), text = i.value.trim(); if (!text) return; i.value = ""; const r = await post("/api/chat", { text }).catch(() => ({ error: 1 })); if (r.error) { i.value = text; $("reply").textContent = "The message wasn't sent. Try again."; } else $("team")?.look(); });
+async function door(network) {
+  const a = await post("/api/chat/door", { network }), n = $("joinNote"); n.textContent = "";
+  if (!a.url) { n.textContent = "This computer isn't on a local network, so a phone can't join."; return; }
+  const l = document.createElement("a"); l.href = a.url; l.target = "_blank"; l.rel = "noreferrer"; l.textContent = a.url; n.append(network ? "On a phone on the same Wi-Fi, open " : "The other person's side: ", l); if (!network) l.click();
+}
+$("join").onclick = () => door(false);
+$("joinPhone").onclick = () => { if (confirm("Let a phone join the chat?\n\nWhile this simulator runs, anyone on your Wi-Fi who has the address with its secret code can read the chat and write in it. They can't reach the camera, your location or the other apps.")) door(true); };
+// ---- looking for a barcode: pictures go to the simulator on this computer until one can be read ----
+let shownScan = null;
+function scanView() {
+  const e = $("cards").querySelector("[data-scan]"); if (e === shownScan) return; shownScan = e; if (!e) return;
+  const g = e.querySelector("canvas").getContext("2d"), alive = () => e === shownScan && e.isConnected, until = Date.now() + 25000; $("led").classList.add("on");
+  const see = () => { if (!alive()) return; drawView(); g.drawImage(world, 0, 0, 640, 480); g.strokeStyle = "#fff"; g.lineWidth = 4; g.strokeRect(120, 130, 400, 220); setTimeout(see, 60); }; see();
+  (async () => {
+    while (alive() && Date.now() < until) {
+      if (!busy) try { const b = await new Promise(ok => world.toBlob(ok, "image/jpeg", .9)), r = await (await fetch("/api/scan", { method: "POST", body: b })).json();
+        if (r.code && alive() && !busy) { $("led").classList.remove("on"); beepOnce(); return run(`barcode ${r.code}`, "/api/direct", { capability: "com.aurora.product.lookup", args: { code: r.code } }); } } catch { /* the next picture may work */ }
+      await new Promise(ok => setTimeout(ok, 250));
+    }
+    if (!clip) $("led").classList.remove("on"); if (!alive() || busy) return;
+    $("reply").textContent = "I couldn't find a barcode."; $("cards").innerHTML = renderCards([{ type: "action", label: "Try again", utterance: "what product is this" }, { type: "action", label: "Read the words on the pack", utterance: "read the pack" }]);
+  })();
+}
+function beepOnce() { try { tone ??= new AudioContext(); const o = tone.createOscillator(), g = tone.createGain(); o.frequency.value = 1200; g.gain.value = .05 * volume; o.connect(g).connect(tone.destination); o.start(); o.stop(tone.currentTime + .09); } catch { /* no sound */ } }
+// ---- one colour or all: some small displays only have green light ----
+function display(green) { $("display").classList.toggle("green", green); $("green").setAttribute("aria-pressed", green); $("colour").setAttribute("aria-pressed", !green); try { localStorage.greenOnly = green ? 1 : ""; } catch { /* private window */ } }
+$("green").onclick = () => display(true); $("colour").onclick = () => display(false); try { display(!!localStorage.greenOnly); } catch { /* private window */ }
+// ---- messages: pressing and typing go straight to the app, which still asks before anything is sent ----
+const sms = (what, args, said) => { hush(); return run(said, "/api/direct", { capability: "com.aurora.messages." + what, args }); };
+const openChat = (name) => sms("read", { name }, `open messages with ${name}`);
+$("cards").addEventListener("submit", (e) => { const f = e.target.closest("[data-reply]"); if (!f) return; e.preventDefault(); const text = f.querySelector("input").value.trim(); if (text && !busy) sms("send", { to: f.dataset.reply, text }, `text ${f.dataset.reply}: ${text}`); });
+$("getText").onclick = () => post("/api/practice", { what: "text" }); $("getCall").onclick = async () => { await post("/api/practice", { what: "call" }); callSoon(); };
+// ---- calls: the panel covers the lens while a call lasts ----
+let calling = null, tone = null, toneAt = 0;
+const phoneDo = async (what) => { const t = await post("/api/direct", { capability: "com.aurora.phonebook." + what, args: {} }); if (!busy) $("reply").textContent = t.reply; bubble(t.reply, false, "Phone book"); callSoon(); };
+function beep() { // a soft ring, until somebody answers
+  if (Date.now() - toneAt < 2800) return; toneAt = Date.now();
+  try { tone ??= new AudioContext(); if (tone.state !== "running") return; for (const at of [0, .4]) { const o = tone.createOscillator(), g = tone.createGain(); o.frequency.value = calling.incoming ? 660 : 425; g.gain.value = .06 * volume; o.connect(g).connect(tone.destination); o.start(tone.currentTime + at); o.stop(tone.currentTime + at + .3); } } catch { /* no sound */ }
+}
+function callSoon() { clearTimeout(liveAgain); live(); }
+function liveCall(c) {
+  const p = $("call"), was = calling; calling = c || null;
+  if (!c) { p.hidden = true; if (was) p.innerHTML = ""; return; }
+  const ring = c.state === "ringing", key = c.number + c.state + c.muted, t = `${Math.floor(c.seconds / 60)}:${String(c.seconds % 60).padStart(2, "0")}`;
+  if (p.hidden || p.dataset.key !== key) {
+    p.dataset.key = key; p.className = "call" + (c.state === "active" ? "" : " ring"); p.hidden = false; $("display").classList.remove("dim");
+    p.innerHTML = `<i>${esc([...c.name][0].toUpperCase())}</i><b>${esc(c.name)}</b><span></span><div class="row">${ring ? `<button type="button" class="up" data-call="answer">Answer</button><button type="button" class="down" data-call="hang_up">Decline</button>` : `${c.state === "active" ? `<button type="button" data-call="${c.muted ? "unmute" : "mute"}">${c.muted ? "Unmute" : "Mute"}</button>` : ""}<button type="button" class="down" data-call="hang_up">Hang up</button>`}</div>${c.note ? `<small>${esc(c.note)}</small>` : ""}`;
+    if (ring && !was) { bubble(`${c.name} is calling`, false, "alert"); say(`${c.name} is calling`); }
+  }
+  p.querySelector("span").textContent = ring ? "is calling you" : c.state === "dialing" ? "Calling…" : t + (c.muted ? " · muted" : "");
+  if (c.state !== "active") beep();
+}
+$("call").onclick = (e) => { const b = e.target.closest("[data-call]"); if (b) { b.disabled = true; phoneDo(b.dataset.call); } };
+function teamArrived(text) {
+  hush(); bubble(`Chat: ${text}`, false, "alert"); say(`New chat message: ${text}`); $("display").classList.remove("dim");
+  const t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.innerHTML = `<p><b>👥 Chat</b>${esc(text)}</p><button type="button">Open</button><button type="button" aria-label="Close">✕</button>`;
+  const [show, close] = t.querySelectorAll("button"); show.onclick = () => { if (!busy) { hush(); run("open the chat", "/api/direct", { capability: "com.aurora.chat.open", args: {} }); } }; close.onclick = hush; $("display").append(t); hushing = setTimeout(hush, 12000);
+}
+let hushing = 0; function hush() { clearTimeout(hushing); $("display").querySelector(".toast")?.remove(); }
+function arrived(m) {
+  hush(); bubble(`New message from ${m.name}: ${m.text}`, false, "alert"); say(`${m.name} says: ${m.text}`); $("display").classList.remove("dim");
+  const open = [...$("cards").querySelectorAll("[data-chat]")].find(c => c.dataset.chat === m.name);
+  if (open && !busy) { const l = open.querySelector(".chatlog"); l.insertAdjacentHTML("beforeend", bub(m.text, "now")); l.scrollTop = l.scrollHeight; post("/api/direct", { capability: "com.aurora.messages.read", args: { name: m.name } }); return; }
+  const t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.innerHTML = `<p><b>💬 ${esc(m.name)}</b>${esc(m.text)}</p><button type="button">Open</button><button type="button" aria-label="Close">✕</button>`;
+  const [show, close] = t.querySelectorAll("button"); show.onclick = () => { if (!busy) openChat(m.name); }; close.onclick = hush; $("display").append(t); hushing = setTimeout(hush, 12000);
+}
+const appOf = (id) => state?.apps.find(a => id.startsWith(a.id + "."))?.name ?? id;
 function show(turn, said) {
   $("you").textContent = said ? `“${said}”` : "";
   $("reply").textContent = turn.reply;
-  $("cards").innerHTML = (turn.cards || []).map(renderCard).join("");
+  // A question about the open web page leaves the page in view.
+  if (!($("webpage") && !turn.cards?.length && !turn.calls?.length)) { $("cards").innerHTML = renderCards(turn.cards || []); $("cards").scrollTop = 0; }
+  const v = $("cards").querySelector("video");
+  if (v) {
+    v.volume = volume;
+    if (lastVideo?.file === v.dataset.file) v.currentTime = lastVideo.at; // pause and resume keep the place
+    if (!("paused" in v.dataset)) v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }); // browsers may refuse sound before a click
+  }
   $("display").classList.remove("dim");
-  $("meta").textContent = `${turn.tier || ""} · ${turn.millis} ms` + (turn.calls?.length ? ` · ran ${turn.calls.join(", ")}` : "");
-  if ($("speak").checked && "speechSynthesis" in window) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(turn.reply)); }
-  refresh();
+  const apps = [...new Set((turn.calls || []).map(appOf))].join(", ");
+  const how = turn.tier === "fast-path" ? "set phrase" : "AI model";
+  bubble(turn.reply, false, [apps && `opened ${apps}`, how, turn.millis >= 1000 ? `${(turn.millis / 1000).toFixed(1)} s` : `${turn.millis ?? 0} ms`].filter(Boolean).join(" · "));
+  say(turn.reply, aloud); light(turn.calls || []); refresh();
 }
 
 async function post(url, body) {
   const r = await fetch(url, { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body) });
   return r.json();
 }
-async function utter(text) { if (!text.trim()) return; show(await post("/api/utter", { text }), text); }
+let busy = false, lastVideo = null;
+async function run(said, url, body) {
+  if (busy) return;
+  remember(); focusAt = -1;
+  const old = $("cards").querySelector("video");
+  if (old) lastVideo = { file: old.dataset.file, at: old.ended ? 0 : old.currentTime };
+  busy = true; $("send").disabled = true; bubble(said, true); $("you").textContent = `“${said}”`; $("reply").textContent = "Thinking…"; if (!$("webpage")) $("cards").innerHTML = "";
+  try { await sendView(); const t = await post(url, body); if (t.error) throw new Error(t.error); show(t, said); }
+  catch (e) { $("reply").textContent = "Something went wrong."; bubble("Something went wrong: " + e.message); }
+  finally { busy = false; aloud = false; $("send").disabled = false; }
+}
+function utter(text) { if (text.trim()) return run(text, "/api/utter", { text }).finally(callSoon); }
 
-$("ask").onsubmit = (e) => { e.preventDefault(); const t = $("text").value; $("text").value = ""; utter(t); };
+$("ask").onsubmit = (e) => { e.preventDefault(); if (busy) return; const t = $("text").value; $("text").value = ""; utter(t); };
 $("cards").onclick = async (e) => {
+  if (e.target.closest("[data-web=back]")) return goBack();
+  const person = e.target.closest("[data-person]"); if (person) return openChat(person.dataset.person);
+  const s = e.target.closest("[data-sms]"); if (s) { return sms("list", {}, "open messages"); }
   const b = e.target.closest("button[data-token]");
-  if (b) return show(await post("/api/confirm", { token: b.dataset.token, yes: b.dataset.yes === "1" }), b.dataset.yes === "1" ? "yes" : "no");
+  if (b) return run(b.dataset.yes === "1" ? "yes" : "no", "/api/confirm", { token: b.dataset.token, yes: b.dataset.yes === "1" });
   const a = e.target.closest(".action");
   if (a && a.dataset.utter) utter(a.dataset.utter);
   else if (a && a.dataset.opens) $("reply").textContent = `(would open ${a.dataset.opens})`;
@@ -151,26 +553,210 @@ $("cards").onclick = async (e) => {
 $("chips").innerHTML = SUGGEST.map(s => `<button type="button">${esc(s)}</button>`).join("");
 $("chips").onclick = (e) => { if (e.target.tagName === "BUTTON") utter(e.target.textContent); };
 
+// ---- what is in front of the lens: this computer's camera, or a drawn street all around the wearer ----
+const world = $("world"), paint2d = world.getContext("2d"), eye = document.createElement("video"); eye.muted = true; eye.playsInline = true;
+let camera = null, heading = 0, clip = null, ticking = 0;
+const STREET = [ // degrees from north, width in degrees, height, colour, sign
+  [-22, 17, 430, "#5a4a3c"], [0, 13, 330, "#4c5660", "RUA DAS FLORES — SAÍDA"], [21, 16, 470, "#574e46"], [44, 20, 300, "#6b4b42", "CAFÉ AZUL"], [70, 18, 400, "#465058"],
+  [92, 16, 350, "#5d5648", "FARMÁCIA"], [115, 22, 480, "#4a4740"], [142, 18, 310, "#54606a", "ESTAÇÃO"], [168, 20, 420, "#5a4a3c"], [192, 16, 340, "#4f5a50", "MERCADO"], [216, 20, 450, "#574e46"],
+  [242, 18, 320, "#6b5a48", "HOTEL RIO"], [266, 20, 400, "#4c5660"], [292, 18, 460, "#5a4640"], [316, 18, 330, "#4a5560", "BANCO"]];
+function drawView() {
+  const g = paint2d, W = world.width, H = world.height;
+  if (camera && eye.videoWidth) { const k = Math.max(W / eye.videoWidth, H / eye.videoHeight), w = eye.videoWidth * k, h = eye.videoHeight * k; g.drawImage(eye, (W - w) / 2, (H - h) / 2, w, h); return; }
+  g.textBaseline = "middle";
+  const sky = g.createLinearGradient(0, 0, 0, 560); sky.addColorStop(0, "#3d5666"); sky.addColorStop(1, "#6d8289"); g.fillStyle = sky; g.fillRect(0, 0, W, 560);
+  g.fillStyle = "#33383a"; g.fillRect(0, 560, W, H - 560); g.fillStyle = "#4a5052"; g.fillRect(0, 560, W, 46);
+  const deg = W / 60; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "600 24px sans-serif";
+  for (const [at, w, h, colour, sign] of STREET) {
+    const x = W / 2 + (((at - heading) % 360 + 540) % 360 - 180) * deg; if (x < -W || x > 2 * W) continue;
+    g.fillStyle = colour; g.fillRect(x - w * deg / 2, 590 - h, w * deg, h);
+    g.fillStyle = "#ffe9a822"; for (let r = 0; r < h / 90 - 2; r++) for (let c = 0; c < 3; c++) g.fillRect(x - w * deg / 2 + (c + .5) * w * deg / 3 - 20, 620 - h + r * 90, 40, 52);
+    if (sign) { const sw = g.measureText(sign).width + 40; g.fillStyle = "#1d5a3a"; g.fillRect(x - sw / 2, 470, sw, 48); g.fillStyle = "#eafff2"; g.fillText(sign, x, 495); }
+  }
+  if (sample) samplePack(g);
+}
+let sample = false;
+function samplePack(g) { // a plain pack with a real product's barcode, for trying the lookup without a camera
+  g.fillStyle = "#c9a77a"; g.fillRect(400, 250, 480, 560); g.fillStyle = "#e6d3b3"; g.fillRect(424, 274, 432, 512); g.fillStyle = "#3a2a18"; g.textAlign = "center"; g.font = "700 44px sans-serif"; g.fillText("SAMPLE PACK", 640, 350); g.font = "500 24px sans-serif"; g.fillText("for trying product lookup", 640, 398);
+  const code = "3017620422003", L = "0001101 0011001 0010011 0111101 0100011 0110001 0101111 0111011 0110111 0001011".split(" "), flip = (s) => [...s].map(b => 1 - b).join(""), G = L.map(s => [...flip(s)].reverse().join("")), mix = "LLLLLL LLGLGG LLGGLG LLGGGL LGLLGG LGGLLG LGGGLL LGLGLG LGLGGL LGGLGL".split(" ")[+code[0]];
+  const bars = "101" + [...code.slice(1, 7)].map((d, i) => (mix[i] === "L" ? L : G)[+d]).join("") + "01010" + [...code.slice(7)].map(d => flip(L[+d])).join("") + "101";
+  g.fillStyle = "#fff"; g.fillRect(465, 470, 350, 230); g.fillStyle = "#000"; [...bars].forEach((b, i) => { if (b === "1") g.fillRect(498 + i * 3, 490, 3, 160); }); g.font = "600 26px monospace"; g.fillText(code, 640, 676);
+}
+$("pack").onclick = () => { sample = !sample; $("pack").setAttribute("aria-pressed", sample); $("realNote").textContent = sample && camera ? "Turn off this computer's camera to see the sample pack." : ""; drawView(); };
+function tick() { clearInterval(ticking); ticking = camera || clip ? setInterval(drawView, 40) : 0; drawView(); }
+async function sendView() { // stays on this computer, in memory, unless a photo is taken
+  try { drawView(); const b = await new Promise(ok => world.toBlob(ok, "image/jpeg", .88)); if (b) await fetch("/api/frame?real=" + (camera ? 1 : 0), { method: "POST", body: b }); } catch { /* the request still works without a picture */ }
+}
+function light(calls) {
+  const id = calls.find(c => /(camera\.(photo|describe)|product\.(look|read_pack)|chat\.show_view)$/.test(c)); if (!id) return;
+  $("led").classList.add("on"); setTimeout(() => { if (!clip) $("led").classList.remove("on"); }, id.endsWith("photo") ? 500 : 1500);
+}
+const why = (e, what) => e.name === "NotAllowedError" || e.code === 1 ? `The browser was not allowed to use ${what}. Allow it from the icon beside the address, and in System Settings under Privacy & Security.` : `I couldn't use ${what}: ${e.message || e.name}.`;
+$("cam").onclick = async () => {
+  if (camera) { camera.getTracks().forEach(t => t.stop()); camera = null; eye.srcObject = null; }
+  else try { camera = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 960 } } }); eye.srcObject = camera; await eye.play(); $("realNote").textContent = "Pictures stay on this computer. Only photos and clips you ask for are saved."; }
+  catch (e) { camera = null; $("realNote").textContent = why(e, "the camera"); }
+  $("cam").setAttribute("aria-pressed", !!camera); tick();
+};
+async function startClip(job) {
+  clip = { id: job.id, start: Date.now(), seconds: job.seconds }; const mine = clip; tick(); $("led").classList.add("on", "rec");
+  let mic = null; const done = () => { mic?.getTracks().forEach(t => t.stop()); clip = null; $("led").classList.remove("on", "rec"); tick(); };
+  try {
+    const stream = world.captureStream(25);
+    if (camera) mic = await navigator.mediaDevices.getUserMedia({ audio: true }).catch(() => null); // without a microphone the clip is silent
+    mic?.getAudioTracks().forEach(t => stream.addTrack(t));
+    const type = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm"].find(t => MediaRecorder.isTypeSupported(t)), parts = [];
+    const m = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 4e6 }); mine.stop = () => m.state !== "inactive" && m.stop();
+    m.ondataavailable = e => e.data.size && parts.push(e.data);
+    m.onstop = async () => { done(); await fetch("/api/clip?id=" + job.id, { method: "POST", headers: { "Content-Type": type.split(";")[0] }, body: new Blob(parts) }).catch(() => {}); };
+    mine.start = Date.now(); m.start(1000); setTimeout(mine.stop, job.seconds * 1000);
+  } catch (e) { done(); bubble("I couldn't record: " + e.message, false, "alert"); }
+}
+
+// ---- head ----
+const POINTS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]; let telling = 0;
+function face(d) {
+  heading = Math.round(d); const h = (heading + 360) % 360; $("turn").value = heading; $("compass").textContent = `${POINTS[Math.round(h / 45) % 8]} ${h}°`; if (!camera) drawView();
+  clearTimeout(telling); telling = setTimeout(async () => { await post("/api/heading", { degrees: h }); redrawMaps(); }, 150);
+}
+const redrawMaps = () => { mapNews(); document.querySelectorAll("img[data-map]").forEach(i => i.src = "/map.svg?t=" + Date.now()); };
+$("turn").oninput = () => face(+$("turn").value);
+function gesture(kind) {
+  $("view").classList.remove("nod", "shake"); void $("view").offsetWidth; $("view").classList.add(kind); setTimeout(() => $("view").classList.remove(kind), 1000);
+  if (calling?.state === "ringing") return phoneDo(kind === "nod" ? "answer" : "hang_up");
+  const b = $("cards").querySelector(`button[data-token][data-yes="${kind === "nod" ? 1 : 0}"]`);
+  if (b) b.click(); else if (kind === "shake") home(); else $("reply").textContent = "A nod answers yes. There is no question right now.";
+}
+$("nod").onclick = () => gesture("nod"); $("shake").onclick = () => gesture("shake");
+
+// ---- touchpad: moves a highlight, as on the glasses, because there is no touch screen ----
+let focusAt = -1; const past = [];
+const stops = () => [...$("cards").querySelectorAll(".card, .app, .pills button, .page button, .rows button, button[data-token]")].filter(e => !(e.classList.contains("card") && e.querySelector("button")));
+function mark(i) { const all = stops(); $("cards").querySelectorAll(".focus").forEach(e => e.classList.remove("focus")); if (!all.length) { focusAt = -1; return null; } focusAt = Math.max(0, Math.min(all.length - 1, i)); all[focusAt].classList.add("focus"); all[focusAt].scrollIntoView({ block: "nearest" }); return all[focusAt]; }
+const move = (d) => $("droneview") && bird?.mode !== "ground" ? flyIt("turn", { direction: d < 0 ? "left" : "right", degrees: 30 }) : $("streetmap") ? $("streetmap").step(d) : $("webpage") ? toPage({ do: "key", key: "Tab", shift: d < 0 }) : mark(focusAt < 0 ? 0 : focusAt + d);
+function choose() {
+  if (calling?.state === "ringing") return phoneDo("answer");
+  if ($("droneview")) return bird?.mode === "ground" ? $("cards").querySelector("[data-fly]")?.click() : flyIt("stop"); // a tap always stops it
+  if ($("streetmap")) return $("streetmap").me();
+  if ($("webpage")) return toPage({ do: "key", key: "Enter" });
+  const e = stops()[focusAt]; if (!e || !e.classList.contains("focus")) return mark(0);
+  const v = e.querySelector("video"); if (v) v.paused ? v.play() : v.pause(); else e.click();
+}
+function remember() { const c = $("cards"); if (c.innerHTML && !c.querySelector("[data-token]")) { past.push({ you: $("you").textContent, reply: $("reply").textContent, cards: c.innerHTML }); if (past.length > 20) past.shift(); } }
+async function goBack() { if (busy) return; if (calling) return phoneDo("hang_up"); if ($("webpage") && (await toPage({ do: "back" })).ok) return; const p = past.pop(); if (!p) return home(false); $("you").textContent = p.you; $("reply").textContent = p.reply; $("cards").innerHTML = p.cards; focusAt = -1; $("cards").querySelectorAll(".focus").forEach(e => e.classList.remove("focus")); }
+function home(keep = true) {
+  if (busy || !state) return; if (keep) remember(); if ("speechSynthesis" in window) speechSynthesis.cancel(); focusAt = -1;
+  $("you").textContent = ""; $("reply").textContent = "Say “Hey Aurora”, or pick an app.";
+  $("cards").innerHTML = renderCards(state.apps.filter(a => a.id !== "aurora.system").map(a => ({ type: "action", label: a.name, utterance: a.open, source: "Apps" })));
+}
+const pad = $("pad"), fingers = new Map(); let hold = 0, spent = false, wheel = 0, wheelAt = 0;
+pad.onpointerdown = (e) => {
+  if (e.button) return; pad.setPointerCapture(e.pointerId); fingers.set(e.pointerId, [e.clientX, e.clientY]); pad.classList.add("hit");
+  if (fingers.size === 2) { spent = true; clearTimeout(hold); goBack(); return; }
+  spent = false; hold = setTimeout(() => { spent = true; listen(); }, 550);
+};
+pad.onpointermove = (e) => { const f = fingers.get(e.pointerId); if (f && Math.hypot(e.clientX - f[0], e.clientY - f[1]) > 12) clearTimeout(hold); };
+pad.onpointerup = (e) => {
+  const f = fingers.get(e.pointerId); fingers.delete(e.pointerId); if (!fingers.size) pad.classList.remove("hit"); clearTimeout(hold); if (!f || spent) return;
+  const x = e.clientX - f[0], y = e.clientY - f[1];
+  if (Math.hypot(x, y) < 12) choose(); else if (y > 20 && y > Math.abs(x)) home(); else if (Math.abs(x) > 20) move(x > 0 ? 1 : -1);
+};
+pad.onpointercancel = (e) => { fingers.delete(e.pointerId); clearTimeout(hold); pad.classList.remove("hit"); };
+pad.oncontextmenu = (e) => { e.preventDefault(); if (!spent) goBack(); }; // a two-finger tap on a Mac trackpad
+pad.addEventListener("wheel", (e) => { e.preventDefault(); if ($("streetmap")) return $("streetmap").pan(e.deltaX, e.deltaY); if ($("webpage") && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) return $("webpage").roll(0, e.deltaY); const now = Date.now(); if (now - wheelAt > 300) wheel = 0; wheelAt = now; wheel += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (Math.abs(wheel) > 70) { move(wheel > 0 ? 1 : -1); wheel = 0; } }, { passive: false });
+$("back").onclick = goBack;
+document.addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest("input, select, textarea, video, summary, #webpage")) return;
+  if ((e.key === "Enter" || e.key === " ") && e.target.closest("button")) return;
+  if ($("droneview") && bird?.mode !== "ground" && (e.key === "ArrowUp" || e.key === "ArrowDown")) { e.preventDefault(); return flyIt("move", { direction: e.key === "ArrowUp" ? "forward" : "back" }); }
+  const act = { ArrowRight: () => move(1), ArrowDown: () => move(1), ArrowLeft: () => move(-1), ArrowUp: () => move(-1), Enter: choose, Escape: goBack, Backspace: goBack, Home: home, " ": listen }[e.key];
+  if (act && !(e.repeat && e.key === " ")) { e.preventDefault(); act(); }
+});
+$("shutter").onclick = () => utter("take a photo");
+$("record").onclick = () => utter(clip ? "stop recording" : "record a video");
+function setVolume(v) { volume = Math.max(0, Math.min(1, Math.round(v * 10) / 10)); document.querySelectorAll("video").forEach(x => x.volume = volume); $("quieter").title = $("louder").title = `Volume ${volume * 100}%`; $("realNote").textContent = `Volume ${Math.round(volume * 100)}%`; }
+$("quieter").onclick = () => setVolume(volume - .1); $("louder").onclick = () => setVolume(volume + .1);
+
+// ---- voice ----
 const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-$("mic").onclick = () => {
-  if (!Rec) { $("reply").textContent = "This browser has no speech recognition; type instead."; return; }
-  const r = new Rec(); r.lang = "en-US"; r.onresult = (e) => utter(e.results[0][0].transcript); r.start();
-  $("reply").textContent = "Listening…";
+const lang = /^en/i.test(navigator.language) ? navigator.language : "en-US";
+let hearing = null, waking = null, onMac = false;
+(async () => { // newer Chrome versions can understand speech without sending it anywhere
+  const ways = { langs: [lang], processLocally: true }; let s = "unavailable";
+  try { s = await Rec.available(ways); } catch { /* older browser */ }
+  onMac = s === "available";
+  $("voiceNote").textContent = !Rec ? "This browser can't understand speech. Chrome and Safari can." : onMac ? "Speech is understood on this computer." : "While it listens, your browser may send the sound to its maker to turn it into words (Chrome uses Google).";
+  if (s === "downloadable") {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = "Keep speech on this computer (Chrome downloads a language pack)"; $("voiceNote").append(" ", b);
+    b.onclick = async () => { b.disabled = true; b.textContent = "Downloading…"; try { onMac = await Rec.install(ways); } catch { onMac = false; } $("voiceNote").textContent = onMac ? "Speech is understood on this computer." : "The language pack couldn't be installed, so speech is still understood online."; };
+  }
+})();
+function recogniser(continuous) { const r = new Rec(); r.lang = lang; r.interimResults = true; r.continuous = continuous; if (onMac) r.processLocally = true; return r; }
+const trouble = (e) => e === "not-allowed" || e === "service-not-allowed" ? "The browser was not allowed to use the microphone. Allow it from the icon beside the address." : e === "network" ? "Speech needs an internet connection in this browser." : e === "audio-capture" ? "No microphone was found." : "";
+function listen() {
+  if (busy) return;
+  if (!Rec) { $("reply").textContent = "This browser can't understand speech; type instead."; return; }
+  if (hearing) { hearing.stop(); return; }
+  if ("speechSynthesis" in window) speechSynthesis.cancel(); waking?.abort(); waking = null;
+  const r = hearing = recogniser(false); let final = "", problem = "", before = $("reply").textContent;
+  r.onresult = (e) => { const t = [...e.results].map(x => x[0].transcript).join(""); $("you").textContent = `“${t}”`; if (e.results[e.results.length - 1].isFinal) final = t; };
+  r.onerror = (e) => { problem = trouble(e.error); };
+  r.onend = () => { hearing = null; $("mic").classList.remove("yes"); if (final.trim()) { aloud = true; utter(final); } else { $("you").textContent = ""; $("reply").textContent = problem || "I didn't hear anything."; if (!problem) setTimeout(() => { if (!busy && !hearing && $("reply").textContent === "I didn't hear anything.") $("reply").textContent = before; }, 2500); } };
+  $("mic").classList.add("yes"); $("reply").textContent = "Listening…"; $("display").classList.remove("dim");
+  try { r.start(); } catch { hearing = null; }
+}
+$("mic").onclick = listen;
+const WAKE = /\b(?:hey|hi|hay|ok|okay|hello)[\s,.]+(?:aurora|arora|aurara|a roar(?:er|a)|orora)\b[\s,.!?]*(.*)$/i;
+function wakeUp() { // runs again whenever the browser stops it, and never while Aurora itself is talking
+  const want = $("wake").checked && !busy && !hearing && !(window.speechSynthesis?.speaking);
+  if (!want) { if (waking) { waking.onend = null; waking.abort(); waking = null; } return; }
+  if (waking) return;
+  const r = waking = recogniser(true); let went = false;
+  r.onresult = (e) => {
+    for (let i = e.resultIndex; i < e.results.length && !went; i++) {
+      const m = WAKE.exec(e.results[i][0].transcript); if (!m) continue;
+      $("display").classList.remove("dim"); $("reply").textContent = "Listening…"; $("you").textContent = m[1] ? `“${m[1]}”` : "";
+      if (!e.results[i].isFinal) continue;
+      went = true; r.onend = null; r.abort(); waking = null;
+      if (m[1].trim().length > 1) { aloud = true; utter(m[1]); } else setTimeout(listen, 250);
+    }
+  };
+  r.onerror = (e) => { const t = trouble(e.error); if (t) { $("wake").checked = false; $("notice").textContent = t; } };
+  r.onend = () => { if (waking === r) waking = null; };
+  try { r.start(); } catch { waking = null; }
+}
+if (!Rec) $("wake").disabled = true;
+$("wake").onchange = wakeUp; setInterval(wakeUp, 500);
+
+// ---- real location: only while the button is on ----
+let watching = null;
+$("loc").onclick = async () => {
+  if (watching !== null) { navigator.geolocation.clearWatch(watching); watching = null; await post("/api/location", {}); $("realNote").textContent = "Your real location is off."; redrawMaps(); }
+  else if (!confirm("Use your real location?\n\nYour browser will look up where you are. The free map services OpenStreetMap, Photon and FOSSGIS will get your position and the places you ask for, to draw the map and find routes. You can turn it off at any time.")) return;
+  else {
+    $("realNote").textContent = "Finding you…";
+    watching = navigator.geolocation.watchPosition(async (p) => { if (watching === null) return; await post("/api/location", { lat: p.coords.latitude, lon: p.coords.longitude }); $("realNote").textContent = `GPS uses your real location, accurate to about ${Math.round(p.coords.accuracy)} metres.`; redrawMaps(); },
+      (e) => { if (e.code !== 1) { $("realNote").textContent = why(e, "your location"); return; } navigator.geolocation.clearWatch(watching); watching = null; $("loc").setAttribute("aria-pressed", false); $("realNote").textContent = why(e, "your location"); }, { enableHighAccuracy: true, maximumAge: 5000 });
+  }
+  $("loc").setAttribute("aria-pressed", watching !== null);
 };
 
 async function pushDevice() {
   const d = { batteryPercent: +$("battery").value, thermal: $("thermal").value, charging: $("charging").checked,
-              online: true, cloudAllowed: $("cloud").checked };
+              online: $("net").value !== "No connection", cloudAllowed: $("cloud").checked };
   state = await post("/api/device", d); paint();
 }
-["battery","thermal","charging","cloud"].forEach(id => $(id).oninput = pushDevice);
+$("modelFirst").onchange = async () => { state = await post("/api/model-first", { on: $("modelFirst").checked }); paint(); };
+["net","battery","thermal","charging","cloud"].forEach(id => $(id).oninput = pushDevice);
 
 function paint() {
   const d = state.device;
   $("battery").value = d.batteryPercent; $("battVal").textContent = d.batteryPercent + "%"; $("batt").textContent = d.batteryPercent + "%";
-  $("thermal").value = d.thermal; $("charging").checked = d.charging; $("cloud").checked = d.cloudAllowed;
-  $("tier").textContent = state.tier; $("tier").className = "tier " + state.tier; $("tierBadge").textContent = state.tier;
-  $("models").textContent = state.models.length ? state.models.join(" · ") : "No model server set (AURORA_LLM_URL), so only exact commands and store search work.";
+  if (!d.online) $("net").value = "No connection"; else if ($("net").value === "No connection") $("net").value = "Wi-Fi";
+  $("netShow").textContent = $("net").value; $("thermal").value = d.thermal; $("charging").checked = d.charging; $("cloud").checked = d.cloudAllowed;
+  $("tier").textContent = state.tier; $("tier").className = "tier " + state.tier; $("modelFirst").checked = state.modelFirst;
+  $("models").textContent = state.models.join(" · ");
+  $("notice").textContent = state.models.length ? "" : "No AI model is connected, so only set phrases like the ones below work.";
   $("apps").innerHTML = state.apps.map(a => `<li>${esc(a.name)} <small>${esc(a.capabilities.join(" · "))}</small></li>`).join("");
 }
 async function refresh() {
@@ -178,8 +764,29 @@ async function refresh() {
   $("log").textContent = (await (await fetch("/api/log")).json()).slice(-12).join("\n");
 }
 setInterval(() => { $("clock").textContent = new Date().toLocaleTimeString([], {hour: "numeric", minute: "2-digit"}); }, 1000);
+let lastClip = 0, lastNav = null, liveAgain = 0;
+async function live() {
+  try {
+    const l = await (await fetch("/api/live")).json();
+    if (l.recording && !clip && l.recording.id !== lastClip && !l.recording.stop) { lastClip = l.recording.id; startClip(l.recording); }
+    if (l.recording?.stop) clip?.stop?.();
+    $("record").textContent = clip ? "Stop recording" : "Record";
+    $("live").innerHTML = [clip && `● REC ${Math.max(0, Math.ceil(clip.seconds - (Date.now() - clip.start) / 1000))} s`, l.nav && !$("streetmap") && `${l.nav}`, l.timer && `⏱ ${l.timer}`, l.stopwatch && `Stopwatch ${l.stopwatch}`, l.unread && !$("cards").querySelector(".sms") && `💬 ${l.unread} new`, l.teamUnread && !$("team") && `👥 ${l.teamUnread} new`, l.drone && !$("droneview") && l.drone].filter(Boolean).map(t => `<span>${esc(t)}</span>`).join("");
+    if (l.nav !== lastNav || (l.nav && watching === null) || l.events.length) redrawMaps(); else mapNews(); lastNav = l.nav;
+    liveCall(l.call); for (const m of l.incoming || []) arrived(m); for (const t of l.team || []) if (!$("team")) teamArrived(t);
+    for (const e of l.events) { if (!busy) { $("you").textContent = ""; $("reply").textContent = e; } $("display").classList.remove("dim"); bubble(e, false, "alert"); say(e); }
+  } catch { /* the simulator was stopped; try again next second */ }
+  clearTimeout(liveAgain); liveAgain = setTimeout(live, 1000);
+}
+live();
 let idle; document.addEventListener("input", () => { clearTimeout(idle); idle = setTimeout(() => $("display").classList.add("dim"), 15000); });
-refresh();
+async function start() { // the home screen: every app, before the first request
+  await refresh();
+  if ($("cards").innerHTML || busy) return;
+  home(false);
+}
+start(); drawView(); face(0); post("/api/location", {}); // a reloaded page starts without the real location
+addEventListener("pagehide", () => { if (watching !== null) navigator.sendBeacon("/api/location", "{}"); });
 </script>
 </body>
 </html>

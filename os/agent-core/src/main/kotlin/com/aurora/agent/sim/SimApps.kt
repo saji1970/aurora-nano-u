@@ -6,25 +6,74 @@ import com.aurora.agent.capability.CapabilityManifest
 import com.aurora.agent.capability.CapabilityProvider
 import com.aurora.agent.capability.CapabilityRegistry
 import com.aurora.agent.capability.ToolResult
+import com.aurora.agent.chat.TeamChat
+import com.aurora.agent.drone.DroneApp
+import com.aurora.agent.drone.SimDrone
+import com.aurora.agent.phone.MessagesApp
+import com.aurora.agent.phone.PhoneBookApp
+import com.aurora.agent.product.ProductApp
+import com.aurora.agent.product.ProductFetcher
 import com.aurora.agent.store.AppInstaller
 import com.aurora.agent.ui.Card
 import kotlinx.serialization.json.JsonObject
+import java.io.File
+import java.nio.file.Files
 import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import kotlin.math.roundToInt
 
 /**
- * Stand-ins for the launch apps, so the whole OS loop can be tried on a
- * computer. Each one ships the same aurora-capabilities.json a real app would;
- * only the code behind it is simulated (no camera, phone or GPS here).
+ * The launch apps, so the whole OS loop can be tried on a computer. GPS, clock,
+ * calendar, text pad, camera, photos, phone book, messages (without a phone), video player and web browser
+ * really work and keep their data in [dataDir]; music and store apps are
+ * stand-ins. Each ships the same aurora-capabilities.json a real app would.
  */
-class SimApps(private val clock: () -> Long = System::currentTimeMillis) {
-    private val notes = mutableListOf("Buy milk and eggs", "Ask Priya about the demo on Friday")
-    private var timerEndsAt: Long? = null
-    private var photoCount = 0
+class SimApps(
+    private val clock: () -> Long = System::currentTimeMillis,
+    dataDir: File = Files.createTempDirectory("aurora-sim").toFile(),
+    zone: ZoneId = ZoneId.systemDefault(),
+    web: WebFetcher = PublicWeb(),
+    eyes: Eyes = Eyes { null },
+    map: RealMap = RealMap(),
+    chrome: ChromeView? = null,
+    products: ProductFetcher = ProductFetcher(ProductApp::download),
+) {
+    private val storage = AppStorage(dataDir)
+    val photos = PhotosApp(storage, clock)
+    val videos = VideosApp(File(dataDir, "videos"))
+    val clockApp = ClockApp(storage, clock, zone)
+    val gps = GpsApp(clock, map)
+    /** Never a real phone: nothing in the simulator can send or call. */
+    val phone = PracticePhone(storage, clock)
+    val messages = MessagesApp(phone, phone, clock, zone, practice = true)
+    val phoneBook = PhoneBookApp(phone, phone, zone, practice = true)
+    val camera = CameraApp(photos, File(dataDir, "videos"), clock, eyes)
+    val simDrone = SimDrone(clock)
+    val drone = DroneApp(simDrone) { gps.heading }
+    val team = TeamChat(clock) { camera.picture() }
+    val product = ProductApp(File(dataDir, "products"), Barcodes(), { jpeg -> eyes.look(jpeg)?.text }, products) { camera.picture() }
+    private val working: Map<String, CapabilityProvider> = mapOf(
+        "com.aurora.navigate" to gps,
+        "com.aurora.clock" to clockApp,
+        "com.aurora.calendar" to CalendarApp(storage) { Instant.ofEpochMilli(clock()).atZone(zone) },
+        "com.aurora.notes" to TextpadApp(storage),
+        "com.aurora.photos" to photos,
+        "com.aurora.camera" to camera,
+        "com.aurora.phonebook" to phoneBook,
+        "com.aurora.messages" to messages,
+        "com.aurora.videos" to videos,
+        "com.aurora.browser" to BrowserApp(web, chrome),
+        "com.aurora.drone" to drone,
+        "com.aurora.product" to product,
+        "com.aurora.chat" to team,
+    )
 
-    val builtIn = listOf("camera", "notes", "messages", "clock", "navigate", "music")
+    val builtIn = listOf("drone", "product", "chat", "navigate", "clock", "calendar", "notes", "photos", "phonebook", "videos", "browser", "camera", "messages", "music")
+
+    /** What is running right now, polled by the simulator page every second. */
+    fun live(): Live { val c = clockApp.live(); val g = gps.live(); val r = camera.live(); val missed = phone.missed()?.let { listOf("Missed call from ${com.aurora.agent.phone.Directory(phone).person(it).name}.") }.orEmpty()
+        val new = phone.arrivals().map { messages.arrived(it.number, it.text) }; return c.copy(team = team.arrivals().map { it.text.ifEmpty { "a picture" } }, teamUnread = team.state(0, false).unread, drone = droneLine(), unread = messages.unread(), incoming = new, call = phoneBook.now(), nav = g.nav, recording = r, events = c.events + g.events + camera.news() + drone.news() + missed) }
+    /** Shown at the top of the lens while another app is open. */
+    private fun droneLine() = drone.state().takeIf { it.flying }?.let { "Simulated drone ${it.z.toInt()} m up, ${it.mode}" }
 
     fun registerBuiltIns(registry: CapabilityRegistry) {
         for (name in builtIn) {
@@ -40,67 +89,12 @@ class SimApps(private val clock: () -> Long = System::currentTimeMillis) {
         listing.appId
     }
 
-    val provider = CapabilityProvider { id, args -> run(id, args) }
+    val provider = object : CapabilityProvider {
+        override fun invoke(capabilityId: String, args: JsonObject) = working[capabilityId.substringBeforeLast('.')]?.invoke(capabilityId, args) ?: run(capabilityId, args)
+        override fun prepare(capabilityId: String, args: JsonObject) = working[capabilityId.substringBeforeLast('.')]?.prepare(capabilityId, args) ?: CapabilityProvider.Prepared(args)
+    }
 
     private fun run(id: String, a: JsonObject): ToolResult = when (id) {
-        "com.aurora.camera.photo" -> {
-            photoCount++
-            val name = "IMG_${DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss").withZone(ZoneId.systemDefault()).format(Instant.ofEpochMilli(clock()))}.jpg"
-            ToolResult.ok("Photo taken and saved as $name.", cards = listOf(Card.Image("sim://photo/$photoCount", "Saved $name · syncs to your phone")))
-        }
-        "com.aurora.camera.video" -> {
-            val s = (a.num("seconds") ?: 30.0).toInt().coerceIn(5, 180)
-            ToolResult.ok("Recording a $s second video. The privacy light is on.", cards = listOf(Card.Glance("● REC", "$s s clip")))
-        }
-        "com.aurora.camera.describe" -> ToolResult.ok(
-            "You're looking at a street corner with a café on the left. The sign says \"Rua das Flores — Saída\".",
-            cards = listOf(Card.Text("In view", "Street corner, café on the left. Sign: \"Rua das Flores — Saída\" (Portuguese)."))
-        )
-        "com.aurora.notes.create" -> {
-            val t = a.str("text").orEmpty().replaceFirstChar { it.uppercase() }
-            notes.add(0, t)
-            ToolResult.ok("Saved a note: $t.", cards = listOf(Card.Text("Note saved", t)))
-        }
-        "com.aurora.notes.list" -> ToolResult.ok("You have ${notes.size} notes. The latest is: ${notes.first()}.",
-            cards = listOf(Card.ListCard("Notes", notes.take(5))))
-        "com.aurora.notes.search" -> {
-            val q = a.str("query").orEmpty().lowercase()
-            val hits = notes.filter { n -> q.split(" ").any { it.length > 2 && n.lowercase().contains(it) } }
-            if (hits.isEmpty()) ToolResult.ok("No notes match \"$q\".")
-            else ToolResult.ok("Found: ${hits.first()}.", cards = listOf(Card.ListCard("Notes about $q", hits)))
-        }
-        "com.aurora.messages.send" -> {
-            val to = a.str("to").orEmpty().replaceFirstChar { it.uppercase() }
-            ToolResult.ok("Sent to $to.", cards = listOf(Card.Text("Sent to $to", a.str("text").orEmpty())))
-        }
-        "com.aurora.messages.unread" -> ToolResult.ok(
-            "Two new messages. Sam says: running 10 minutes late. Mum says: call me when you're free.",
-            cards = listOf(Card.ListCard("New messages", listOf("Sam: running 10 minutes late", "Mum: call me when you're free"))))
-        "com.aurora.clock.timer" -> {
-            val m = a.num("minutes") ?: 1.0
-            timerEndsAt = clock() + (m * 60_000).toLong()
-            val label = if (m == m.toLong().toDouble()) "${m.toLong()} min" else "$m min"
-            ToolResult.ok("Timer set for $label.", cards = listOf(Card.Glance(label, "timer started")))
-        }
-        "com.aurora.clock.timer_status" -> {
-            val end = timerEndsAt
-            if (end == null || end < clock()) ToolResult.ok("No timer is running.")
-            else {
-                val left = ((end - clock()) / 1000.0).roundToInt()
-                val txt = "%d:%02d".format(left / 60, left % 60)
-                ToolResult.ok("$txt left on the timer.", cards = listOf(Card.Glance(txt, "left on timer")))
-            }
-        }
-        "com.aurora.navigate.route" -> {
-            val d = a.str("destination").orEmpty()
-            val mode = a.str("mode") ?: "walk"
-            ToolResult.ok("Starting ${if (mode == "cycle") "cycling" else "walking"} directions to $d. It's about 12 minutes. First, head north 200 metres.",
-                cards = listOf(Card.Glance("↑ 200 m", "then right · $d · 12 min"), Card.Action("Open full map", opens = "com.aurora.navigate/.MapActivity")))
-        }
-        "com.aurora.navigate.nearby" -> {
-            val k = a.str("kind").orEmpty()
-            ToolResult.ok("The nearest $k is 180 metres ahead on the right.", cards = listOf(Card.ListCard("$k nearby", listOf("180 m · ahead on the right", "450 m · behind you", "700 m · across the square"))))
-        }
         "com.aurora.music.play" -> {
             val q = a.str("query") ?: "your mix"
             ToolResult.ok("Playing $q.", cards = listOf(Card.Glance("▶", q)))

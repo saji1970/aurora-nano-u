@@ -1,0 +1,28 @@
+# LiteDRAM for the OpenSourceSDRLab Kintex-7 325T board: two MT41K256M16 DDR3 chips, 32 bits, 1 GB.
+# The timing and PHY settings are those of LiteX-Boards' target opensourcesdrlab_kintex7.
+# A small VexRiscv inside the controller starts and calibrates the memory, then raises init_done.
+{
+    "speedgrade": -2,
+    "cpu":        "vexriscv",
+    "cpu_variant": "minimal",
+    "memtype":    "DDR3",
+    "uart":       "rs232",
+    "integrated_sram_size": 8192,
+
+    "cmd_latency":     0,
+    "sdram_module":    "MT41K256M16",
+    "sdram_module_nb": 4,
+    "sdram_rank_nb":   1,
+    "sdram_phy":       K7DDRPHY,
+
+    "rtt_nom": "60ohm",
+    "rtt_wr":  "60ohm",
+    "ron":     "34ohm",
+
+    "input_clk_freq":   50e6,
+    "sys_clk_freq":     100e6,
+    "iodelay_clk_freq": 200e6,
+
+    "cmd_buffer_depth": 16,
+    "user_ports": {"soc": {"type": "native"}},
+}

@@ -1,6 +1,6 @@
 ball,x_mm,y_mm,name,direction,supply,connects_to,state,rtl_port,note
-A1,-6.0,-6.0,DISP_SCK,O,VDDIO_FRONT,projector QSPI clock,in the design,disp_sck,
-A2,-5.2,-6.0,DISP_CS_N,O,VDDIO_FRONT,projector QSPI select,in the design,disp_cs_n,
+A1,-6.0,-6.0,DISP_SCK,O,VDDIO_FRONT,projector QSPI clock,in the design,disp_sck,"with a parallel display the pixel clock, 24 MHz"
+A2,-5.2,-6.0,DISP_CS_N,O,VDDIO_FRONT,projector QSPI select,in the design,disp_cs_n,with a parallel display DE
 A3,-4.4,-6.0,KEY_POWER_N,I,VDDIO_SYS,"button to ground, pull-up",in the design,gpio_in[2],interrupt and 5.5 ms debounce in the chip
 A4,-3.6,-6.0,KEY_VOL_DOWN_N,I,VDDIO_SYS,"button to ground, pull-up",in the design,gpio_in[4],interrupt and 5.5 ms debounce in the chip
 A5,-2.8,-6.0,KEY_BACK_N,I,VDDIO_SYS,"button to ground, pull-up",in the design,gpio_in[6],interrupt and 5.5 ms debounce in the chip
@@ -15,8 +15,8 @@ A13,3.6,-6.0,RST_N,I,VDDIO_SYS,reset from the power chip,in the design,rst_n,
 A14,4.4,-6.0,CLK48,I,VDDIO_SYS,"48 MHz oscillator, 500 ppm or better",in the design,clk usb_clk,"one clock for chip and USB, so no PLL"
 A15,5.2,-6.0,MEM_CS0_N,O,VDDIO_MEM,RAM 1 CS#,in the design,ram_cs_n[0],
 A16,6.0,-6.0,MEM_RST_N,O,VDDIO_MEM,RAM 1 and 2 RESET#,in the design,ram_rst_n,
-B1,-6.0,-5.2,DISP_D0,IO,VDDIO_FRONT,projector QSPI data 0,in the design,disp_d_o[0] disp_d_oe[0] disp_d_i[0],
-B2,-5.2,-5.2,DISP_D1,IO,VDDIO_FRONT,projector QSPI data 1,in the design,disp_d_o[1] disp_d_oe[1] disp_d_i[1],
+B1,-6.0,-5.2,DISP_D0,IO,VDDIO_FRONT,projector QSPI data 0,in the design,disp_d_o[0] disp_d_oe[0] disp_d_i[0],with a parallel display RGB565 bit 0
+B2,-5.2,-5.2,DISP_D1,IO,VDDIO_FRONT,projector QSPI data 1,in the design,disp_d_o[1] disp_d_oe[1] disp_d_i[1],with a parallel display RGB565 bit 1
 B3,-4.4,-5.2,KEY_VOL_UP_N,I,VDDIO_SYS,"button to ground, pull-up",in the design,gpio_in[3],interrupt and 5.5 ms debounce in the chip
 B4,-3.6,-5.2,KEY_HOME_N,I,VDDIO_SYS,"button to ground, pull-up",in the design,gpio_in[5],interrupt and 5.5 ms debounce in the chip
 B5,-2.8,-5.2,KEY_ENTER_N,I,VDDIO_SYS,"button to ground, pull-up",in the design,gpio_in[7],interrupt and 5.5 ms debounce in the chip
@@ -31,8 +31,8 @@ B13,3.6,-5.2,VSS,power,VSS,ground,,,
 B14,4.4,-5.2,VSS,power,VSS,ground,,,
 B15,5.2,-5.2,MEM_DQ1,IO,VDDIO_MEM,RAM 1 and 2 DQ1,in the design,ram_dq_o[1] ram_dq_oe ram_dq_i[1],
 B16,6.0,-5.2,MEM_DQ0,IO,VDDIO_MEM,RAM 1 and 2 DQ0,in the design,ram_dq_o[0] ram_dq_oe ram_dq_i[0],
-C1,-6.0,-4.4,DISP_D2,IO,VDDIO_FRONT,projector QSPI data 2,in the design,disp_d_o[2] disp_d_oe[2] disp_d_i[2],
-C2,-5.2,-4.4,DISP_D3,IO,VDDIO_FRONT,projector QSPI data 3,in the design,disp_d_o[3] disp_d_oe[3] disp_d_i[3],
+C1,-6.0,-4.4,DISP_D2,IO,VDDIO_FRONT,projector QSPI data 2,in the design,disp_d_o[2] disp_d_oe[2] disp_d_i[2],with a parallel display RGB565 bit 2
+C2,-5.2,-4.4,DISP_D3,IO,VDDIO_FRONT,projector QSPI data 3,in the design,disp_d_o[3] disp_d_oe[3] disp_d_i[3],with a parallel display RGB565 bit 3
 C3,-4.4,-4.4,VSS,power,VSS,ground,,,
 C4,-3.6,-4.4,VDDIO_SYS,power,VDDIO_SYS,pads of everything else,,,
 C5,-2.8,-4.4,VSS,power,VSS,ground,,,
@@ -50,8 +50,8 @@ C16,6.0,-4.4,MEM_DQ2,IO,VDDIO_MEM,RAM 1 and 2 DQ2,in the design,ram_dq_o[2] ram_
 D1,-6.0,-3.6,DISP_RST_N,O,VDDIO_FRONT,projector reset,in the design,gpio_out[19],
 D2,-5.2,-3.6,DISP_TE,I,VDDIO_FRONT,"projector frame sync, if it has one",in the design,gpio_in[20],
 D3,-4.4,-3.6,VDDIO_FRONT,power,VDDIO_FRONT,"pads of camera, projector and microphones",,,
-D4,-3.6,-3.6,VSS,power,VSS,ground,,,
-D5,-2.8,-3.6,VSS,power,VSS,ground,,,
+D4,-3.6,-3.6,DISP_D5,O,VDDIO_FRONT,parallel display only: RGB565 bit 5,in the design,disp_d_o[5] disp_d_oe[5],"switched off unless software uses a parallel display, so it may be left open or grounded"
+D5,-2.8,-3.6,DISP_D4,O,VDDIO_FRONT,direction of DISP_D1 for a level shifter: high = chip to display,in the design,disp_d_o[4] disp_d_oe[4],"the boot ROM switches it on, so do not ground it; pull-down on the board; with a parallel display RGB565 bit 4"
 D6,-2.0,-3.6,VSS,power,VSS,ground,,,
 D7,-1.2,-3.6,VSS,power,VSS,ground,,,
 D8,-0.4,-3.6,VSS,power,VSS,ground,,,
@@ -65,8 +65,8 @@ D15,5.2,-3.6,MEM_CK_N,O,VDDIO_MEM,RAM 1 and 2 CK#,in the design,ram_ck_n,optiona
 D16,6.0,-3.6,MEM_CK,O,VDDIO_MEM,RAM 1 and 2 CK,in the design,ram_ck,
 E1,-6.0,-2.8,MIC_CLK,O,VDDIO_FRONT,"both microphones, clock",in the design,pdm_clk,
 E2,-5.2,-2.8,MIC_DAT,I,VDDIO_FRONT,"both microphones, data",partly,pdm_dat,the design reads one microphone; the second shares the line on the other clock edge
-E3,-4.4,-2.8,VSS,power,VSS,ground,,,
-E4,-3.6,-2.8,VSS,power,VSS,ground,,,
+E3,-4.4,-2.8,DISP_D6,O,VDDIO_FRONT,parallel display only: RGB565 bit 6,in the design,disp_d_o[6] disp_d_oe[6],"switched off unless software uses a parallel display, so it may be left open or grounded"
+E4,-3.6,-2.8,DISP_D7,O,VDDIO_FRONT,parallel display only: RGB565 bit 7,in the design,disp_d_o[7] disp_d_oe[7],"switched off unless software uses a parallel display, so it may be left open or grounded"
 E5,-2.8,-2.8,VSS,power,VSS,ground,,,
 E6,-2.0,-2.8,VSS,power,VSS,ground,,,
 E7,-1.2,-2.8,VSS,power,VSS,ground,,,
@@ -82,7 +82,7 @@ E16,6.0,-2.8,MEM_RWDS,IO,VDDIO_MEM,RAM 1 and 2 RWDS,in the design,ram_rwds_o ram
 F1,-6.0,-2.0,CAM_PWR_EN,O,VDDIO_FRONT,switch for the camera supply,in the design,gpio_out[17],"wire the privacy light to the switched supply, so software cannot run the camera with the light off; low at reset"
 F2,-5.2,-2.0,CAM_RST_N,O,VDDIO_FRONT,camera RESETB,in the design,gpio_out[18],
 F3,-4.4,-2.0,VDDIO_FRONT,power,VDDIO_FRONT,"pads of camera, projector and microphones",,,
-F4,-3.6,-2.0,VSS,power,VSS,ground,,,
+F4,-3.6,-2.0,DISP_D8,O,VDDIO_FRONT,parallel display only: RGB565 bit 8,in the design,disp_d_o[8] disp_d_oe[8],"switched off unless software uses a parallel display, so it may be left open or grounded"
 F5,-2.8,-2.0,VSS,power,VSS,ground,,,
 F6,-2.0,-2.0,VDD,power,VDD,"core supply, 1.2 V on a 130 nm chip",,,
 F7,-1.2,-2.0,VSS,power,VSS,ground,,,
@@ -98,7 +98,7 @@ F16,6.0,-2.0,MEM_DQ4,IO,VDDIO_MEM,RAM 1 and 2 DQ4,in the design,ram_dq_o[4] ram_
 G1,-6.0,-1.2,CAM_SCL,OD,VDDIO_FRONT,camera SIOC,in the design,gpio_out[21] gpio_in[21],I2C in software (Linux i2c-gpio); pull-up on the board
 G2,-5.2,-1.2,CAM_SDA,OD,VDDIO_FRONT,camera SIOD,in the design,gpio_out[22] gpio_in[22],I2C in software (Linux i2c-gpio); pull-up on the board
 G3,-4.4,-1.2,VSS,power,VSS,ground,,,
-G4,-3.6,-1.2,VSS,power,VSS,ground,,,
+G4,-3.6,-1.2,DISP_D9,O,VDDIO_FRONT,parallel display only: RGB565 bit 9,in the design,disp_d_o[9] disp_d_oe[9],"switched off unless software uses a parallel display, so it may be left open or grounded"
 G5,-2.8,-1.2,VSS,power,VSS,ground,,,
 G6,-2.0,-1.2,VSS,power,VSS,ground,,,
 G7,-1.2,-1.2,VDD,power,VDD,"core supply, 1.2 V on a 130 nm chip",,,
@@ -114,7 +114,7 @@ G16,6.0,-1.2,MEM_DQ6,IO,VDDIO_MEM,RAM 1 and 2 DQ6,in the design,ram_dq_o[6] ram_
 H1,-6.0,-0.4,CAM_XCLK,O,VDDIO_FRONT,camera XCLK,in the design,cam_xclk,"24 MHz, half the chip clock"
 H2,-5.2,-0.4,VSS,power,VSS,ground,,,
 H3,-4.4,-0.4,VDDIO_FRONT,power,VDDIO_FRONT,"pads of camera, projector and microphones",,,
-H4,-3.6,-0.4,VSS,power,VSS,ground,,,
+H4,-3.6,-0.4,DISP_D10,O,VDDIO_FRONT,parallel display only: RGB565 bit 10,in the design,disp_d_o[10] disp_d_oe[10],"switched off unless software uses a parallel display, so it may be left open or grounded"
 H5,-2.8,-0.4,VSS,power,VSS,ground,,,
 H6,-2.0,-0.4,VDD,power,VDD,"core supply, 1.2 V on a 130 nm chip",,,
 H7,-1.2,-0.4,VSS,power,VSS,ground,,,
@@ -129,8 +129,8 @@ H15,5.2,-0.4,EMMC_D1,IO,VDDIO_EMMC,eMMC DAT1,in the design,emmc_dat_i[1] emmc_da
 H16,6.0,-0.4,EMMC_D0,IO,VDDIO_EMMC,eMMC DAT0,in the design,emmc_dat_i[0] emmc_dat_o[0] emmc_dat_oe,pull-up on the board
 J1,-6.0,0.4,CAM_PCLK,I,VDDIO_FRONT,camera PCLK,in the design,cam_pclk,"passes two flip-flops in rtl/g1r1_chip.sv; at most a quarter of the chip clock, 12 MHz"
 J2,-5.2,0.4,VSS,power,VSS,ground,,,
-J3,-4.4,0.4,VSS,power,VSS,ground,,,
-J4,-3.6,0.4,VSS,power,VSS,ground,,,
+J3,-4.4,0.4,DISP_D11,O,VDDIO_FRONT,parallel display only: RGB565 bit 11,in the design,disp_d_o[11] disp_d_oe[11],"switched off unless software uses a parallel display, so it may be left open or grounded"
+J4,-3.6,0.4,DISP_D12,O,VDDIO_FRONT,parallel display only: RGB565 bit 12,in the design,disp_d_o[12] disp_d_oe[12],"switched off unless software uses a parallel display, so it may be left open or grounded"
 J5,-2.8,0.4,VSS,power,VSS,ground,,,
 J6,-2.0,0.4,VSS,power,VSS,ground,,,
 J7,-1.2,0.4,VDD,power,VDD,"core supply, 1.2 V on a 130 nm chip",,,
@@ -146,7 +146,7 @@ J16,6.0,0.4,EMMC_D2,IO,VDDIO_EMMC,eMMC DAT2,in the design,emmc_dat_i[2] emmc_dat
 K1,-6.0,1.2,CAM_VSYNC,I,VDDIO_FRONT,camera VSYNC,in the design,cam_vsync,passes two flip-flops in rtl/g1r1_chip.sv
 K2,-5.2,1.2,CAM_HREF,I,VDDIO_FRONT,camera HREF,in the design,cam_href,passes two flip-flops in rtl/g1r1_chip.sv
 K3,-4.4,1.2,VDDIO_FRONT,power,VDDIO_FRONT,"pads of camera, projector and microphones",,,
-K4,-3.6,1.2,VSS,power,VSS,ground,,,
+K4,-3.6,1.2,DISP_D13,O,VDDIO_FRONT,parallel display only: RGB565 bit 13,in the design,disp_d_o[13] disp_d_oe[13],"switched off unless software uses a parallel display, so it may be left open or grounded"
 K5,-2.8,1.2,VSS,power,VSS,ground,,,
 K6,-2.0,1.2,VDD,power,VDD,"core supply, 1.2 V on a 130 nm chip",,,
 K7,-1.2,1.2,VSS,power,VSS,ground,,,
@@ -162,7 +162,7 @@ K16,6.0,1.2,EMMC_CLK,O,VDDIO_EMMC,eMMC CLK,in the design,emmc_clk,
 L1,-6.0,2.0,CAM_D7,I,VDDIO_FRONT,camera D7 (the upper 8 of a 10-bit sensor),in the design,cam_data[7],passes two flip-flops in rtl/g1r1_chip.sv
 L2,-5.2,2.0,CAM_D6,I,VDDIO_FRONT,camera D6 (the upper 8 of a 10-bit sensor),in the design,cam_data[6],passes two flip-flops in rtl/g1r1_chip.sv
 L3,-4.4,2.0,VSS,power,VSS,ground,,,
-L4,-3.6,2.0,VSS,power,VSS,ground,,,
+L4,-3.6,2.0,DISP_D14,O,VDDIO_FRONT,parallel display only: RGB565 bit 14,in the design,disp_d_o[14] disp_d_oe[14],"switched off unless software uses a parallel display, so it may be left open or grounded"
 L5,-2.8,2.0,VSS,power,VSS,ground,,,
 L6,-2.0,2.0,VSS,power,VSS,ground,,,
 L7,-1.2,2.0,VDD,power,VDD,"core supply, 1.2 V on a 130 nm chip",,,
@@ -178,7 +178,7 @@ L16,6.0,2.0,EMMC_CMD,IO,VDDIO_EMMC,eMMC CMD,in the design,emmc_cmd_i emmc_cmd_o 
 M1,-6.0,2.8,CAM_D5,I,VDDIO_FRONT,camera D5 (the upper 8 of a 10-bit sensor),in the design,cam_data[5],passes two flip-flops in rtl/g1r1_chip.sv
 M2,-5.2,2.8,CAM_D4,I,VDDIO_FRONT,camera D4 (the upper 8 of a 10-bit sensor),in the design,cam_data[4],passes two flip-flops in rtl/g1r1_chip.sv
 M3,-4.4,2.8,VDDIO_FRONT,power,VDDIO_FRONT,"pads of camera, projector and microphones",,,
-M4,-3.6,2.8,VSS,power,VSS,ground,,,
+M4,-3.6,2.8,DISP_D15,O,VDDIO_FRONT,parallel display only: RGB565 bit 15,in the design,disp_d_o[15] disp_d_oe[15],"switched off unless software uses a parallel display, so it may be left open or grounded"
 M5,-2.8,2.8,VSS,power,VSS,ground,,,
 M6,-2.0,2.8,VSS,power,VSS,ground,,,
 M7,-1.2,2.8,VSS,power,VSS,ground,,,
@@ -194,7 +194,7 @@ M16,6.0,2.8,EMMC_D4,IO,VDDIO_EMMC,eMMC DAT4,in the design,emmc_dat_i[4] emmc_dat
 N1,-6.0,3.6,CAM_D3,I,VDDIO_FRONT,camera D3 (the upper 8 of a 10-bit sensor),in the design,cam_data[3],passes two flip-flops in rtl/g1r1_chip.sv
 N2,-5.2,3.6,CAM_D2,I,VDDIO_FRONT,camera D2 (the upper 8 of a 10-bit sensor),in the design,cam_data[2],passes two flip-flops in rtl/g1r1_chip.sv
 N3,-4.4,3.6,VSS,power,VSS,ground,,,
-N4,-3.6,3.6,VSS,power,VSS,ground,,,
+N4,-3.6,3.6,DISP_D16,O,VDDIO_FRONT,parallel display only: HSYNC,in the design,disp_d_o[16] disp_d_oe[16],"switched off unless software uses a parallel display, so it may be left open or grounded"
 N5,-2.8,3.6,VSS,power,VSS,ground,,,
 N6,-2.0,3.6,VSS,power,VSS,ground,,,
 N7,-1.2,3.6,VSS,power,VSS,ground,,,
@@ -210,7 +210,7 @@ N16,6.0,3.6,EMMC_D6,IO,VDDIO_EMMC,eMMC DAT6,in the design,emmc_dat_i[6] emmc_dat
 P1,-6.0,4.4,CAM_D1,I,VDDIO_FRONT,camera D1 (the upper 8 of a 10-bit sensor),in the design,cam_data[1],passes two flip-flops in rtl/g1r1_chip.sv
 P2,-5.2,4.4,CAM_D0,I,VDDIO_FRONT,camera D0 (the upper 8 of a 10-bit sensor),in the design,cam_data[0],passes two flip-flops in rtl/g1r1_chip.sv
 P3,-4.4,4.4,VDDIO_FRONT,power,VDDIO_FRONT,"pads of camera, projector and microphones",,,
-P4,-3.6,4.4,VSS,power,VSS,ground,,,
+P4,-3.6,4.4,DISP_D17,O,VDDIO_FRONT,parallel display only: VSYNC,in the design,disp_d_o[17] disp_d_oe[17],"switched off unless software uses a parallel display, so it may be left open or grounded"
 P5,-2.8,4.4,VDDIO_SYS,power,VDDIO_SYS,pads of everything else,,,
 P6,-2.0,4.4,VSS,power,VSS,ground,,,
 P7,-1.2,4.4,VDDIO_SYS,power,VDDIO_SYS,pads of everything else,,,
@@ -223,15 +223,15 @@ P13,3.6,4.4,VDD_USB,power,VDD_USB,"USB pads, always 3.3 V",,,
 P14,4.4,4.4,VSS,power,VSS,ground,,,
 P15,5.2,4.4,MODEM_RX,I,VDDIO_MODEM,modem MAIN_TXD,in the design,modem_rx_valid modem_rx_data,serial line logic in rtl/g1r1_uart_line.sv
 P16,6.0,4.4,MODEM_TX,O,VDDIO_MODEM,modem MAIN_RXD,in the design,modem_tx_valid modem_tx_data modem_tx_ready modem_divisor,serial line logic in rtl/g1r1_uart_line.sv
-R1,-6.0,5.2,VSS,power,VSS,ground,,,
-R2,-5.2,5.2,VSS,power,VSS,ground,,,
+R1,-6.0,5.2,SPI_SCK,O,VDDIO_SYS,"fingerprint or iris scanner, SPI clock",in the design,spi_sck,at most 24 MHz
+R2,-5.2,5.2,SPI_MISO,I,VDDIO_SYS,"fingerprint or iris scanner, SPI data from it",in the design,spi_miso,needs a pull-up on the board
 R3,-4.4,5.2,I2C_SDA,OD,VDDIO_SYS,"touchpad, gyro, power chip",in the design,gpio_out[24] gpio_in[24],I2C in software (Linux i2c-gpio); pull-up on the board
 R4,-3.6,5.2,SPK_EN,O,VDDIO_SYS,speaker amplifier SD_MODE,in the design,gpio_out[16],
 R5,-2.8,5.2,SPK_LRCLK,O,VDDIO_SYS,speaker amplifier LRCLK,in the design,i2s_lrclk,
 R6,-2.0,5.2,GYRO_INT,I,VDDIO_SYS,gyro INT1,in the design,gpio_in[9],can give an interrupt
 R7,-1.2,5.2,GPIO25,IO,VDDIO_SYS,spare,in the design,gpio_out[25] gpio_in[25],input after reset; can give an interrupt
 R8,-0.4,5.2,GPIO27,IO,VDDIO_SYS,compute card ID link 1,in the design,gpio_out[27] gpio_in[27],input after reset; can give an interrupt; use as an input only
-R9,0.4,5.2,GPIO29,IO,VDDIO_SYS,spare,in the design,gpio_out[29] gpio_in[29],input after reset; can give an interrupt
+R9,0.4,5.2,GPIO29,IO,VDDIO_SYS,"fingerprint or iris scanner, reset",in the design,gpio_out[29] gpio_in[29],input after reset; can give an interrupt
 R10,1.2,5.2,VSS,power,VSS,ground,,,
 R11,2.0,5.2,MODEM_PWRKEY,O,VDDIO_MODEM,transistor that pulls modem PWRKEY low,in the design,gpio_out[14],high = key pressed; low at reset
 R12,2.8,5.2,VSS,power,VSS,ground,,,
@@ -239,15 +239,15 @@ R13,3.6,5.2,USB_DM,IO,VDD_USB,modem USB_DM,in the design,usb_dm_i usb_dm_o usb_d
 R14,4.4,5.2,VSS,power,VSS,ground,,,
 R15,5.2,5.2,MODEM_CTS_N,I,VDDIO_MODEM,modem MAIN_CTS,in the design,modem_cts_n,obeyed by the UART itself
 R16,6.0,5.2,MODEM_RTS_N,O,VDDIO_MODEM,modem MAIN_RTS,in the design,modem_rts_n,driven by the UART itself
-T1,-6.0,6.0,VSS,power,VSS,ground,,,
-T2,-5.2,6.0,VSS,power,VSS,ground,,,
+T1,-6.0,6.0,SPI_CS_N,O,VDDIO_SYS,"fingerprint or iris scanner, select",in the design,spi_cs_n,
+T2,-5.2,6.0,SPI_MOSI,O,VDDIO_SYS,"fingerprint or iris scanner, SPI data to it",in the design,spi_mosi,
 T3,-4.4,6.0,I2C_SCL,OD,VDDIO_SYS,"touchpad, gyro, power chip",in the design,gpio_out[23] gpio_in[23],I2C in software (Linux i2c-gpio); pull-up on the board
 T4,-3.6,6.0,TOUCH_INT,I,VDDIO_SYS,touchpad ready,in the design,gpio_in[8],can give an interrupt
 T5,-2.8,6.0,SPK_BCLK,O,VDDIO_SYS,speaker amplifier BCLK,in the design,i2s_bclk,
 T6,-2.0,6.0,SPK_DAT,O,VDDIO_SYS,speaker amplifier DIN,in the design,i2s_sdo,
 T7,-1.2,6.0,POWER_INT,I,VDDIO_SYS,power chip interrupt,in the design,gpio_in[10],can give an interrupt
 T8,-0.4,6.0,GPIO26,IO,VDDIO_SYS,compute card ID link 0,in the design,gpio_out[26] gpio_in[26],input after reset; can give an interrupt; use as an input only
-T9,0.4,6.0,GPIO28,IO,VDDIO_SYS,spare,in the design,gpio_out[28] gpio_in[28],input after reset; can give an interrupt
+T9,0.4,6.0,GPIO28,IO,VDDIO_SYS,"fingerprint or iris scanner, interrupt",in the design,gpio_out[28] gpio_in[28],input after reset; can give an interrupt
 T10,1.2,6.0,GPIO30,IO,VDDIO_SYS,spare,in the design,gpio_out[30] gpio_in[30],input after reset; can give an interrupt
 T11,2.0,6.0,MODEM_STATUS,I,VDDIO_MODEM,modem STATUS,in the design,gpio_in[11],
 T12,2.8,6.0,MODEM_RESET,O,VDDIO_MODEM,transistor that pulls modem RESET_N low,in the design,gpio_out[15],high = reset; low at reset

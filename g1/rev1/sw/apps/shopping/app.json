@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "appId": "org.aurora.shopping",
+  "appName": "Shopping List",
+  "capabilities": [
+    {
+      "id": "org.aurora.shopping.add",
+      "title": "add something to the shopping list",
+      "description": "Puts one thing on the shopping list.",
+      "params": [{ "name": "item", "ask": "What should I put on the list?" }],
+      "risk": "act",
+      "examples": ["add {item} to my shopping list", "add {item} to the shopping list", "put {item} on my shopping list", "put {item} on the list", "add {item} to the list",
+                   "we need to buy {item}", "i need to buy {item}", "we are out of {item}", "add something to my shopping list"]
+    },
+    {
+      "id": "org.aurora.shopping.read",
+      "title": "read the shopping list",
+      "description": "Reads what is on the shopping list.",
+      "examples": ["what is on my shopping list", "read my shopping list", "what do i need to buy", "show the shopping list", "what should i buy"]
+    },
+    {
+      "id": "org.aurora.shopping.shop",
+      "title": "go through the shopping list in the shop",
+      "description": "Names one thing after the other and takes off what you have.",
+      "examples": ["let's go shopping", "i am in the shop", "start shopping", "i am at the supermarket"]
+    }
+  ],
+  "disclosures": ["The list stays on the glasses."]
+}

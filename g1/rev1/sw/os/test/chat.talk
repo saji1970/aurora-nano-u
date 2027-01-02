@@ -1,0 +1,29 @@
+---
+> tell me a joke
+< \w
+> another one
+<! (sure what you mean|didn't get)
+> who are you
+< Aurora
+> are you recording me
+< not recorded
+> i am so tired
+< (break|rest)
+> i hurt my leg
+< command centre: "i hurt my leg"
+> yes do it
+< (Sent|They have it|with the command centre|has it)
+> who won the world cup in 1998
+< (don't know|can't answer|outside)
+> what's the weather like tomorrow
+< weather
+> sing me an opera in chinese
+< (still don't|sure what|don't|can't|not following|beyond)
+> how do i use this
+< (talk to me|Try|Ask me)
+> speak a bit slower please
+< (better|like this|How is this)
+> flip a coin
+< (Heads|Tails)
+> goodbye aurora
+< (later|Goodbye|care)

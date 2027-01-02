@@ -11,6 +11,7 @@
 #define SYSCON   0x10100000ul
 #define GPIO     0x10110000ul          /* DesignWare register map */
 #define SPI0     0x10300000ul
+#define SPI1     0x10310000ul          /* fingerprint or iris scanner */
 #define USB      0x10400000ul
 #define EMMC     0x10500000ul
 #define NPU      0x40000000ul

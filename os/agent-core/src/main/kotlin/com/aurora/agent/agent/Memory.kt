@@ -17,7 +17,11 @@ class Memory(private val file: File? = null, private val maxTurns: Int = 6) {
     @Serializable
     data class Fact(val text: String, val savedAtMillis: Long)
 
-    private val turns = ArrayDeque<Pair<String, String>>()
+    /** One exchange, with what was really done, so the model sees that answers follow from actions. */
+    data class Turn(val user: String, val assistant: String, val done: List<Done> = emptyList())
+    data class Done(val callJson: String, val result: String)
+
+    private val turns = ArrayDeque<Turn>()
     private val facts = mutableListOf<Fact>()
 
     init {
@@ -26,12 +30,12 @@ class Memory(private val file: File? = null, private val maxTurns: Int = 6) {
         }
     }
 
-    @Synchronized fun addTurn(user: String, assistant: String) {
-        turns.addLast(user to assistant)
+    @Synchronized fun addTurn(user: String, assistant: String, done: List<Done> = emptyList()) {
+        turns.addLast(Turn(user, assistant, done))
         while (turns.size > maxTurns) turns.removeFirst()
     }
 
-    @Synchronized fun recentTurns(): List<Pair<String, String>> = turns.toList()
+    @Synchronized fun recentTurns(): List<Turn> = turns.toList()
 
     @Synchronized fun remember(text: String, now: Long = System.currentTimeMillis()): Fact {
         val f = Fact(text.trim(), now)

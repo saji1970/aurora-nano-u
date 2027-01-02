@@ -17,13 +17,13 @@ THREADS ?= 1
 HOSTCXX := $(shell command -v clang++ || echo g++)
 
 RTL := $(addprefix rtl/,g1r1_cpu.sv g1r1_axi_bridge.sv g1r1_mem_arb.sv g1r1_plic.sv g1r1_display.sv \
-         g1r1_camera.sv g1r1_secure.sv g1r1_selftest.sv g1r1_spi.sv g1r1_gpio.sv g1r1_debug.sv g1r1_bootrom.sv g1r1_uart16550.v g1r1_usb.sv g1r1_emmc.sv g1r1_hyperram.sv g1r1_panel.sv g1r1_ram.sv g1r1_image.sv g1r1_jpeg_huff.sv aurora_g1r1_soc.sv) \
+         g1r1_camera.sv g1r1_secure.sv g1r1_selftest.sv g1r1_spi.sv g1r1_gpio.sv g1r1_debug.sv g1r1_key.sv g1r1_bootrom.sv g1r1_uart16550.v g1r1_usb.sv g1r1_emmc.sv g1r1_hyperram.sv g1r1_panel.sv g1r1_ram.sv g1r1_image.sv g1r1_jpeg_huff.sv aurora_g1r1_soc.sv) \
        ../npu2/rtl/g1_npu2_sram.sv ../npu2/rtl/g1_npu2.sv \
        $(addprefix $(R0)/,bus/g1_bus_decoder.v periph/g1_clint.v periph/g1_syscon.v \
          periph/g1_audio.v npu/g1_npu.v gpu/g1_gpu_slot.v) ../../rtl/an_mv_engine.v $(USBV)
 SIM := sim/g1r1_mem_dpi.sv sim/g1r1_sim_top.sv
 
-.PHONY: sim boot-test unit-test npu2-test lang-test person-boot jtag-test chip-test image-test sim-fast test test-ihp pins bootsrc linux emulator boot fpga-size print-rtl clean
+.PHONY: sim boot-test unit-test panel-test npu2-test lang-test person-boot rgb-boot jtag-test chip-test image-test sim-fast test test-ihp pins bootsrc linux emulator boot fpga-size print-rtl clean
 sim: $(B)/g1r1sim $(B)/bootrom.hex
 sim-fast: $(B)/g1r1sim-fast $(B)/bootrom.hex
 
@@ -38,7 +38,7 @@ $(USBV): scripts/fetch_usb.sh
 
 # g1r1sim has the two RAM chips of the glasses board at pin level; g1r1sim-fast
 # has a fast stand-in for them, for work on software
-$(B)/g1r1sim-fast: VARIANT := -GHYPERRAM=0 -GRGB=1 -CFLAGS -DFAST_RAM
+$(B)/g1r1sim-fast: VARIANT := -GHYPERRAM=0 -CFLAGS -DFAST_RAM
 $(B)/g1r1sim $(B)/g1r1sim-fast: $(B)/cva6.f $(RTL) $(SIM) sim/g1r1_tb.cpp sim/g1r1_usb_modem.h sim/g1r1_emmc.h sim/g1r1_hyperram.h sim/g1r1_panel.h sim/g1r1_jtag.h
 	verilator --cc --exe --build -j 4 -O3 --threads $(THREADS) --x-assign fast --x-initial fast --noassert \
 	  -Wno-fatal -Wno-lint -Wno-style -Wno-UNOPTFLAT -Wno-BLKANDNBLK \
@@ -59,9 +59,10 @@ $(B)/g1r1sim-chip: $(B)/cva6.f $(RTL) rtl/g1r1_chip.sv rtl/g1r1_reset.sv rtl/g1r
 	  $(CURDIR)/sim/g1r1_tb.cpp > $@.log 2>&1 || { grep -E 'rror' $@.log | head -30; exit 1; }
 # parts 1, 2 and 4 of the self test, and a power-on with RST_N high from the first moment
 chip-test: $(B)/g1r1sim-chip $(B)/tests-1.sig $(B)/tests-2.sig $(B)/tests-4.sig $(B)/hello.sig
-	cd $(B) && for p in 1 2 4; do ./g1r1sim-chip --strap 2 --load 0x80000000 tests-$$p.bin --load 0x87FFE000 tests-$$p.sig --emmc-blank 1024 --max-cycles 60000000 > chip-$$p.log 2>&1 & done; \
+	cd $(B) && for p in 1 2 4; do ./g1r1sim-chip --strap 2 --load 0x80000000 tests-$$p.bin --load 0x87FFE000 tests-$$p.sig --emmc-blank 1024 --ppm chip-$$p- --max-cycles 60000000 > chip-$$p.log 2>&1 & done; \
 	  ./g1r1sim-chip --no-reset --strap 2 --load 0x80000000 hello.bin --load 0x87FFE000 hello.sig --max-cycles 6000000 > chip-hello.log 2>&1 & wait; \
 	  for p in 1 2 4; do echo "part $$p"; tail -n 14 chip-$$p.log | grep -E "RESULT|checks|broken|errors"; done; grep HELLO chip-hello.log && ! grep -L "RESULT: PASS" chip-1.log chip-2.log chip-4.log | grep .
+	python3 tools/rgb_check.py $(B)/chip-2-rgb-last.ppm
 
 # The chip as it goes into the 130 nm layout: IHP's own models of the SRAM blocks
 IHP_PDK ?= $(SRC)/pdk/ihp
@@ -82,11 +83,13 @@ test-ihp: $(B)/g1r1sim-ihp $(B)/tests.sig
 
 # The key that signs the software. Without BOOT_KEY a trial key is made in build/
 export BOOT_KEY ?= $(CURDIR)/$(B)/boot-key.pem
-$(B)/boot_key.h: scripts/bootkey.py
+# DEBUG_OPEN=1 keeps the debug port open for good (trial chips)
+DEBUG_OPEN ?= 0
+$(B)/boot_key.hex: scripts/bootkey.py
 	@mkdir -p $(B)
-	python3 scripts/bootkey.py $(BOOT_KEY) $@
-$(B)/bootrom.hex: sw/bootrom/start.S sw/bootrom/bootrom.c sw/bootrom/bootrom.ld sw/g1r1.h sw/emmc.h sw/panel.h $(B)/boot_key.h
-	$(CROSS)gcc $(MARCH) -Os -Wall -ffreestanding -fno-builtin -nostdlib -I$(B) -T sw/bootrom/bootrom.ld -o $(B)/bootrom.elf \
+	python3 scripts/bootkey.py $(BOOT_KEY) $@ $(DEBUG_OPEN)
+$(B)/bootrom.hex: sw/bootrom/start.S sw/bootrom/bootrom.c sw/bootrom/bootrom.ld sw/g1r1.h sw/emmc.h sw/panel.h $(B)/boot_key.hex
+	$(CROSS)gcc $(MARCH) -Os -Wall -ffreestanding -fno-builtin -nostdlib -T sw/bootrom/bootrom.ld -o $(B)/bootrom.elf \
 	  sw/bootrom/start.S sw/bootrom/bootrom.c
 	$(CROSS)objcopy -O binary $(B)/bootrom.elf $(B)/bootrom.bin
 	python3 ../scripts/bin2hex.py $(B)/bootrom.bin > $@
@@ -118,6 +121,7 @@ $(B)/image_tb: rtl/g1r1_image.sv rtl/g1r1_ram.sv rtl/g1r1_jpeg_huff.sv sim/image
 
 test: sim $(B)/tests.sig
 	cd $(B) && ./g1r1sim --strap 2 --load 0x80000000 tests.bin --load 0x87FFE000 tests.sig --emmc-blank 1024 --ppm test- --max-cycles 60000000
+	python3 tools/rgb_check.py $(B)/test-rgb-last.ppm
 
 # the debug port with OpenOCD and GDB (apt: openocd gdb-multiarch)
 jtag-test: sim $(B)/tests-1.bin
@@ -130,6 +134,14 @@ $(B)/unit_tb: rtl/g1r1_reset.sv rtl/g1r1_secure.sv rtl/g1r1_selftest.sv sim/unit
 	  -o ../unit_tb $(filter %.sv,$^) $(CURDIR)/sim/unit_tb.cpp > $(B)/unit_tb.log 2>&1 || { grep -E 'rror' $(B)/unit_tb.log | head -30; exit 1; }
 unit-test: $(B)/unit_tb
 	$(B)/unit_tb
+
+# the display port alone, with random settings against a display that follows them
+$(B)/panel_tb: rtl/g1r1_panel.sv sim/panel_tb.cpp
+	@mkdir -p $(B)
+	verilator --cc --exe --build -j 4 -O3 --x-assign unique --x-initial unique -Wno-fatal -Wno-lint --top-module g1r1_panel --Mdir $(B)/panel_tb.obj \
+	  -o ../panel_tb rtl/g1r1_panel.sv $(CURDIR)/sim/panel_tb.cpp > $(B)/panel_tb.log 2>&1 || { grep -E 'rror' $(B)/panel_tb.log | head -30; exit 1; }
+panel-test: $(B)/panel_tb
+	$(B)/panel_tb
 
 # the boot ROM: signed and forged software, delay settings of the RAM bus
 $(B)/hello.bin: sw/baremetal/start.S sw/baremetal/hello.c sw/baremetal/link.ld sw/g1r1.h
@@ -188,6 +200,18 @@ person-boot: $(SIMBIN) $(B)/bootrom.hex
 	  --emmc emmc-person.img --camera camera.bin --ppm person- --max-cycles 1000000000 --script "aurora> " person-session.txt \
 	  --send-after "aurora> " shell --send-after "# " npu2-check --send-after "# " exit --script "aurora> " person-end.txt > person-boot.log
 	python3 tools/check_person.py $(B) person-boot.log
+
+# Aurora OS with a parallel display of 640 x 400 in place of the serial one, and the check of the
+# scanner's port. SIMBIN=build/g1r1sim-fast is quicker
+rgb-boot: $(SIMBIN) $(B)/bootrom.hex
+	sed '/^\t\tdisplay@43000000/,/^\t\t}/s/"disabled"/"okay"/; /^\t\tpanel@43020000/a\\t\t\tstatus = "disabled";' sw/linux/aurora-g1r1.dts | dtc -q -I dts -O dtb -o $(B)/linux/rgb.dtb
+	scripts/mkstorage.sh $(B) $(B)/emmc-rgb.img
+	printf '%s\n' status > $(B)/rgb-session.txt; printf '%s\n' "power off" yes > $(B)/rgb-end.txt
+	python3 scripts/mkboot.py --header $(B)/rgb.sig 0x80000000:$(B)/linux/fw_jump.bin 0x80200000:$(B)/linux/Image 0x87000000:$(B)/linux/rgb.dtb
+	cd $(B) && ./$(notdir $(SIMBIN)) --strap 2 --load 0x87FFE000 rgb.sig --load 0x80000000 linux/fw_jump.bin --load 0x80200000 linux/Image --load 0x87000000 linux/rgb.dtb \
+	  --emmc emmc-rgb.img --ppm rgb- --max-cycles 1000000000 --script "aurora> " rgb-session.txt \
+	  --send-after "aurora> " shell --send-after "# " scanner-check --send-after "# " exit --script "aurora> " rgb-end.txt > rgb-boot.log
+	grep "scanner picture: 0 of" $(B)/rgb-boot.log && grep "fb0: 640x400" $(B)/rgb-boot.log
 
 # Power on with Aurora OS on the built-in storage; nothing is preloaded. One line
 # of sim/session.txt is typed at each prompt; screens are saved as

@@ -1,9 +1,11 @@
 // Aurora G1 rev 1: display controller. Reads a frame buffer from DRAM and
-// sends it out as a parallel RGB stream with sync signals (to an HDMI/DVI
-// serialiser on an FPGA board, to a MIPI-DSI bridge or micro-LED driver on the
-// glasses).
+// sends it out as RGB565 on 16 lines, with sync signals and a pixel clock: for a
+// display without a picture memory of its own, which wants every picture 60 times a
+// second. Its pins are shared with the serial display port (g1r1_panel.sv).
 //
-//   0x00 CTRL    bit0 enable, bit1 format (0 RGB565, 1 XRGB8888), bit2 vblank irq enable
+//   0x00 CTRL    bit0 enable, bit2 vblank irq enable, bit3 pixels change when the pixel
+//                clock rises (else when it falls), bit4 HSYNC, bit5 VSYNC, bit6 DE active low,
+//                bit7 the pins belong to this display, not to the serial port
 //   0x04 STATUS  bit0 vblank (write 1 to clear), bit1 FIFO underflow (write 1 to clear)
 //   0x08 FBADDR  frame buffer address, 8-byte aligned; taken over at the next frame
 //   0x0C STRIDE  bytes per line, multiple of 8
@@ -11,9 +13,9 @@
 //   0x14 HTIM1   [11:0] sync    [27:16] back porch
 //   0x18 VTIM0   [11:0] active  [27:16] front porch
 //   0x1C VTIM1   [11:0] sync    [27:16] back porch
-//   0x20 PIXDIV  clocks per pixel, minus 1
+//   0x20 PIXDIV  clocks per pixel, minus 1; at least 1
 //   0x24 FRAME   frames shown since enable
-//   0x28 ID      "DSP1"
+//   0x28 ID      "DSP2"
 `default_nettype none
 
 module g1r1_display #(
@@ -34,19 +36,24 @@ module g1r1_display #(
     input  wire         m_gnt,
     input  wire         m_rvalid,
     input  wire  [63:0] m_rdata,
-    // pixels: valid for one clock each
-    output logic        pix_valid,            // one pixel period starts
-    output logic        pix_de,
-    output logic        pix_hsync,
-    output logic        pix_vsync,
-    output logic [23:0] pix_rgb
+    // pins
+    output wire         on_pins,              // CTRL bit7
+    output wire         pix_clk,
+    output wire         pix_de,
+    output wire         pix_hsync,
+    output wire         pix_vsync,
+    output logic [15:0] pix_rgb
 );
-    logic        en, fmt, ie, st_vb, st_uf;
+    logic        en, ie, st_vb, st_uf;
     logic [31:0] fbaddr, frames;
     logic [15:0] stride;
     logic [11:0] ha, hf, hs, hb, va, vf, vs, vb;
     logic [7:0]  div;
     assign irq = ie && st_vb;
+    logic [4:0]  pins;
+    logic        pc, de_q, hs_q, vs_q;
+    assign on_pins = pins[4];
+    assign pix_clk = pc ^ pins[0]; assign pix_hsync = hs_q ^ pins[1]; assign pix_vsync = vs_q ^ pins[2]; assign pix_de = de_q ^ pins[3];
 
     logic ev_vblank, ev_underflow, ev_frame;
 
@@ -54,7 +61,7 @@ module g1r1_display #(
     wire acc = req && !ack;
     always_ff @(posedge clk) begin
         if (!rst_n) begin
-            ack <= 1'b0; rdata <= '0; en <= 1'b0; fmt <= 1'b0; ie <= 1'b0; st_vb <= 1'b0; st_uf <= 1'b0;
+            ack <= 1'b0; rdata <= '0; en <= 1'b0; pins <= '0; ie <= 1'b0; st_vb <= 1'b0; st_uf <= 1'b0;
             fbaddr <= '0; stride <= '0; frames <= '0; div <= 8'd1;
             {ha, hf, hs, hb, va, vf, vs, vb} <= '0;
         end else begin
@@ -64,7 +71,7 @@ module g1r1_display #(
             if (ev_frame)     frames <= frames + 32'd1;
             if (acc) begin
                 case (addr[5:2])
-                    4'd0:    rdata <= {29'd0, ie, fmt, en};
+                    4'd0:    rdata <= {24'd0, pins, ie, 1'b0, en};
                     4'd1:    rdata <= {30'd0, st_uf, st_vb};
                     4'd2:    rdata <= fbaddr;
                     4'd3:    rdata <= {16'd0, stride};
@@ -74,12 +81,12 @@ module g1r1_display #(
                     4'd7:    rdata <= {4'd0, vb, 4'd0, vs};
                     4'd8:    rdata <= {24'd0, div};
                     4'd9:    rdata <= frames;
-                    4'd10:   rdata <= 32'h4453_5031;
+                    4'd10:   rdata <= 32'h4453_5032;
                     default: rdata <= '0;
                 endcase
                 if (we) case (addr[5:2])
                     4'd0: begin
-                        {ie, fmt, en} <= wdata[2:0];
+                        {pins, ie} <= wdata[7:2]; en <= wdata[0];
                         if (!wdata[0]) frames <= '0;
                     end
                     4'd1: begin
@@ -122,9 +129,8 @@ module g1r1_display #(
     logic [1:0]         sub;                  // pixel inside the word
     wire  [63:0]        word = fifo[rp];
     wire  [15:0]        p16  = word[16*sub +: 16];
-    wire  [31:0]        p32  = word[32*sub[0] +: 32];
     wire                have = (cnt != '0);
-    wire                last_in_word = fmt ? (sub == 2'd1) : (sub == 2'd3);
+    wire                last_in_word = (sub == 2'd3);
     wire                pop  = tick && de && have && (last_in_word || x + 13'd1 == 13'(ha));
     assign ev_underflow = tick && de && !have;
 
@@ -133,7 +139,7 @@ module g1r1_display #(
     logic [31:0] la, fa;                      // line start, fetch address
     logic [11:0] fy;
     logic [12:0] wleft;                       // 64-bit words left in the line
-    wire  [12:0] wpl  = fmt ? (13'(ha) + 13'd1) >> 1 : (13'(ha) + 13'd3) >> 2;
+    wire  [12:0] wpl  = (13'(ha) + 13'd3) >> 2;
     wire         room = (resv != (FIFO_AW+1)'(1 << FIFO_AW));
     // Ask for at least a quarter of the FIFO in a row, not for a word each time
     // one is used up: the RAM is only fast in bursts.
@@ -152,7 +158,7 @@ module g1r1_display #(
             dcnt <= '0; x <= '0; y <= 13'(va) + 13'(vf); sub <= '0;
             wp <= '0; rp <= '0; cnt <= '0; resv <= '0; fetching <= 1'b0;
             la <= '0; fa <= '0; fy <= '0; wleft <= '0; filling <= 1'b0;
-            pix_valid <= 1'b0; pix_de <= 1'b0; pix_hsync <= 1'b0; pix_vsync <= 1'b0; pix_rgb <= '0;
+            pc <= 1'b0; de_q <= 1'b0; hs_q <= 1'b0; vs_q <= 1'b0; pix_rgb <= '0;
             if (!rst_n) begin flight <= '0; drop <= '0; end
             else begin
                 flight <= flight - (FIFO_AW+1)'(m_rvalid);
@@ -161,15 +167,14 @@ module g1r1_display #(
         end else begin
             // pixel clock enable
             dcnt <= (dcnt == 8'd0) ? div : dcnt - 8'd1;
-            pix_valid <= tick;
+            if (tick) pc <= 1'b0; else if (dcnt == (div + 8'd1) >> 1) pc <= 1'b1;
             if (tick) begin
                 x <= xend ? '0 : x + 13'd1;
                 if (xend) y <= yend ? '0 : y + 13'd1;
-                pix_de    <= de;
-                pix_hsync <= (x >= 13'(ha) + 13'(hf)) && (x < 13'(ha) + 13'(hf) + 13'(hs));
-                pix_vsync <= (y >= 13'(va) + 13'(vf)) && (y < 13'(va) + 13'(vf) + 13'(vs));
-                pix_rgb   <= (!de || !have) ? 24'd0 : fmt ? p32[23:0] :
-                             {p16[15:11], p16[15:13], p16[10:5], p16[10:9], p16[4:0], p16[4:2]};
+                de_q    <= de;
+                hs_q    <= (x >= 13'(ha) + 13'(hf)) && (x < 13'(ha) + 13'(hf) + 13'(hs));
+                vs_q    <= (y >= 13'(va) + 13'(vf)) && (y < 13'(va) + 13'(vf) + 13'(vs));
+                pix_rgb <= (!de || !have) ? 16'd0 : p16;
                 if (de) sub <= (last_in_word || x + 13'd1 == 13'(ha)) ? 2'd0 : sub + 2'd1;
             end
 

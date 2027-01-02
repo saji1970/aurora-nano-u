@@ -8,7 +8,7 @@ silicon: it cannot be changed or switched off later, and it cannot be added late
 1. The CPU starts in the boot ROM. The debug port is closed.
 2. The ROM reads the header (512 bytes) and its signature (384 bytes) from the built-in storage, the SD
    card, or, for simulation, from RAM.
-3. It checks the signature with the public key that is built into the ROM. If the signature is wrong,
+3. It checks the signature with the public key that is built into the chip, beside the ROM. If the signature is wrong,
    nothing of that source is used.
 4. It loads each file named in the header and compares the file's SHA-256 with the one in the signed
    header. One changed bit in Linux, OpenSBI, the device tree or the start-up picture stops the start.
@@ -23,12 +23,12 @@ stops. There is no way around the check: no pin, no command, no password.
 | Signature | RSA, 3072 bits, exponent 65537, SHA-256, PKCS #1 v1.5; the whole decrypted block is compared | About 128 bits of security, on the United States' FIPS list that police buyers ask for, OpenSSL makes it, and checking it is short enough for a ROM: 1.6 KB of code |
 | Hash | SHA-256 in hardware (`rtl/g1r1_secure.sv`), reading RAM directly | 9 MB in about a quarter of a second; the CPU alone would need several seconds |
 | Time | about 30 ms for the signature | |
-| Boot ROM | 4.7 of 8 KB used | |
+| Boot ROM | 4.5 of 7.6 KB used, and 384 bytes for the key | |
 
 ## Signing
 
 ```
-make BOOT_KEY=/path/to/key.pem build/bootrom.hex           # the ROM gets the public half
+make BOOT_KEY=/path/to/key.pem build/boot_key.hex          # the public half, 3,072 bits
 python3 scripts/mkboot.py OUT ADDR:FILE ... --key /path/to/key.pem    # --debug to open the debug port
 ```
 
@@ -43,6 +43,21 @@ and keep at least two copies of it in different safe places:
 * It must never be put into this repository, which is public. Only the public half is needed for the ROM
   and the layout: `openssl rsa -in key.pem -pubout -out key.pub.pem`, then `BOOT_KEY=key.pub.pem`.
 
+### The key goes into the layout last
+
+The key is not mixed with the logic of the chip. Each of its bits is a small cell of our own that offers a one and a zero
+(`rtl/g1r1_key.sv`, `layout/keybit.py`), and two tiny contacts choose. The layout is made without them, and its wires and
+timing are the same for every key. `layout/key.py` puts the contacts into the finished file and reads all bits back:
+
+```
+layout/or.sh places_key.tcl 6_final OUT=/work/gc/key.places
+python3 layout/key.py chip.gds key.places build/boot_key.hex chip-with-key.gds      # a few minutes
+python3 layout/key.py --read chip-with-key.gds key.places                          # which key is in this file?
+```
+
+It changes one layer (Via1), so a later series with another key needs one new mask, not a new set. A file without a key,
+or with the trial key, must not go to a factory.
+
 ## The debug port
 
 The JTAG port can do anything with the CPU and memory, so it is closed at power-on and by `RST_N`. While it is
@@ -53,7 +68,7 @@ kept as safely as the key.
 
 For the first 20 trial chips this has a price: if the boot ROM itself does not run on the real chip, the
 debugger cannot help to find out why. The two tests below still work then. Whether the first chips should be made
-with an open port is worth deciding before the order; it is one constant, `SAMPLE` in `rtl/g1r1_secure.sv`, and signatures are checked either way.
+with an open port is worth deciding before the order. It is one more bit beside the key (`make DEBUG_OPEN=1`), put in at the same moment, and signatures are checked either way.
 
 The tests after manufacture ([layout.md](layout.md)) also use the JTAG pins and stay open. They are no way around the locks:
 the chip holds no secrets that could be read out, and entering or leaving a test resets everything

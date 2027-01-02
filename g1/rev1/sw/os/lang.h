@@ -7,6 +7,7 @@ struct lang_word { const char *from, *to; int len; };
 struct lang {
 	char intent[9];			/* "photo", "note", ... or "none" */
 	float sure;			/* 0 to 1 */
+	float sense[128];		/* what the sentence is about: sentences that mean the same point the same way */
 	int words;			/* how many it read */
 	const char *from, *to;		/* the message or note in the line, if the intent has one */
 };

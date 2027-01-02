@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "appId": "org.aurora.taxi",
+  "appName": "Taxi Demo",
+  "capabilities": [
+    {
+      "id": "org.aurora.taxi.book",
+      "title": "book a taxi",
+      "description": "Shows how an app asks for what is missing and gets a yes before it costs money. It books nothing.",
+      "params": [
+        { "name": "place", "ask": "Where do you want to go?" },
+        { "name": "people", "type": "integer", "ask": "For how many people?" },
+        { "name": "size", "enum": ["small", "large"], "ask": "A small car or a large one?" }
+      ],
+      "risk": "sensitive",
+      "confirm": "a {size} taxi to {place} for {people}, shall I book it",
+      "examples": ["book a taxi", "book a taxi to {place}", "i need a taxi", "get me a cab to {place}", "call a taxi to {place} for {people} people", "order a taxi", "i need a ride to {place}"]
+    }
+  ],
+  "disclosures": ["A demonstration. No taxi is booked and nothing is sent."]
+}

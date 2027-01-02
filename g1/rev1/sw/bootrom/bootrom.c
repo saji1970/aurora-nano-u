@@ -14,7 +14,7 @@
  */
 #include "../emmc.h"
 #include "../panel.h"
-#include "boot_key.h"
+static const uint64_t *const key_n = (const uint64_t *)0x11E80;    /* 48 words, rtl/g1r1_key.sv */
 
 #define SEC    0x10700000ul           /* rtl/g1r1_secure.sv */
 #define HEADER 0x87FFE000ul           /* 512 bytes, then 384 of signature */
@@ -135,11 +135,13 @@ static int below_n(const uint64_t *a)
 }
 static void mont(uint64_t *r, const uint64_t *a, const uint64_t *b)
 {
-	uint64_t t[L], top = 0;
+	uint64_t t[L], top = 0, key_inv = key_n[0];
+	for (int i = 0; i < 5; i++) key_inv *= 2 - key_n[0] * key_inv;     /* 1 / n mod 2^64: 3 bits, 6, 12, ... */
+	key_inv = -key_inv;
 	for (int i = 0; i < L; i++) t[i] = 0;
 	for (int i = 0; i < L; i++) {
 		u128 x = (u128)a[i] * b[0] + t[0], y;
-		uint64_t m = (uint64_t)x * KEY_INV, c = x >> 64, d;
+		uint64_t m = (uint64_t)x * key_inv, c = x >> 64, d;
 		y = (u128)m * key_n[0] + (uint64_t)x; d = y >> 64;
 		for (int j = 1; j < L; j++) {
 			x = (u128)a[i] * b[j] + t[j] + c; c = x >> 64;
@@ -201,12 +203,8 @@ static int right_file(uint32_t addr, uint32_t bytes, const uint8_t *hash)
 
 static void splash(void)
 {
-	if (panel_init() == 0x4010) panel_show(SPLASH, 480, 1, 0);
-	if (R32(DISPLAY + 0x28) != 0x44535031) return;                                   /* FPGA board: a screen too */
-	R32(DISPLAY + 0x08) = SPLASH; R32(DISPLAY + 0x0C) = 1280;
-	R32(DISPLAY + 0x10) = 16 << 16 | 640; R32(DISPLAY + 0x14) = 48 << 16 | 96;       /* 640 x 480, 59.5 Hz */
-	R32(DISPLAY + 0x18) = 10 << 16 | 480; R32(DISPLAY + 0x1C) = 33 << 16 | 2;
-	R32(DISPLAY + 0x20) = 1; R32(DISPLAY) = 1;
+	/* the row for the black picture: free bytes behind the header */
+	if (panel_init(HEADER + 1024) == 0x4010) panel_show(SPLASH, 480, 1, 0);
 }
 
 /* Load everything from one source and check it: 0, or an error code. */
