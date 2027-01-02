@@ -1,0 +1,20 @@
+[tasks]
+proof
+cover
+leak
+[options]
+proof: mode prove
+cover: mode cover
+leak: mode bmc
+leak: expect fail
+depth 6
+[engines]
+smtbmc z3
+[script]
+proof: read_slang --threads 1 --top gate_proof g1e_gate.sv gate.sv
+cover: read_slang --threads 1 --top gate_proof g1e_gate.sv gate.sv
+leak: read_slang --threads 1 --top gate_proof -G LEAK=1 g1e_gate.sv gate.sv
+prep -top gate_proof
+[files]
+gate.sv
+../rtl/g1e_gate.sv

@@ -1,0 +1,55 @@
+the eye chip, every output pin
+  spi_miso      1473 cells behind it, no raw data
+  spi_miso_oe     27 cells behind it, no raw data
+  irq           1417 cells behind it, no raw data
+  cam_mclk        27 cells behind it, no raw data
+  cam_scl_low   1271 cells behind it, no raw data
+  cam_sda_low   1283 cells behind it, no raw data
+  pic_pclk      1275 cells behind it, no raw data
+  pic_vsync     1294 cells behind it, no raw data
+  pic_href      1267 cells behind it, no raw data
+  pic_d         1283 cells behind it, no raw data
+  lamp          1203 cells behind it, no raw data
+map_next opened: raw data arrives, as it must, at spi_miso, irq, cam_scl_low, cam_sda_low, pic_pclk, pic_vsync, pic_href, pic_d, lamp
+g_pixel opened: raw data arrives, as it must, at spi_miso, irq, cam_scl_low, cam_sda_low, pic_pclk, pic_vsync, pic_href, pic_d, lamp
+set_data opened: raw data arrives, as it must, at spi_miso, irq, cam_scl_low, cam_sda_low, pic_pclk, pic_vsync, pic_href, pic_d, lamp
+deliberate leak, the processor can read the ring: found at spi_miso
+deliberate leak, the processor sees when the engine is ready: found at spi_miso
+deliberate leak, the processor sees that a row came too late: found at spi_miso
+deliberate leak, the map comes when the engine is ready: found at spi_miso, irq, cam_scl_low, cam_sda_low, pic_pclk, pic_vsync, pic_href, pic_d, lamp
+deliberate leak, people uncovered depends on the engine: found at spi_miso, irq, cam_scl_low, cam_sda_low, pic_pclk, pic_vsync, pic_href, pic_d, lamp
+deliberate leak, pixels around the gate: found at pic_d
+deliberate leak, the photo's hash sees what is under the grey: found at spi_miso, irq, cam_scl_low, cam_sda_low, pic_pclk, pic_vsync, pic_href, pic_d, lamp
+deliberate leak, a pixel bends the lamp: found at spi_miso, irq, cam_scl_low, cam_sda_low, pic_pclk, pic_vsync, pic_href, pic_d, lamp
+deliberate leak, the settings' way stays open: found at spi_miso, irq, cam_scl_low, cam_sda_low, pic_pclk, pic_vsync, pic_href, pic_d, lamp
+deliberate leak, a pixel on the camera's clock: found at cam_mclk
+PASS
+SBY 11:31:29 [gate_leak] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:03 (3)
+SBY 11:31:29 [gate_leak] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:06 (6)
+SBY 11:31:29 [gate_leak] summary: engine_0 (smtbmc z3) returned FAIL
+SBY 11:31:29 [gate_leak] summary: counterexample trace: /home/user/aurora-nano-u/g1/next/eyechip/build/proof-df1c94a0/gate_leak/engine_0/trace.vcd
+SBY 11:31:29 [gate_leak] summary:   failed assertion gate_proof.same_out at gate.sv:27.9-27.98 step 4
+SBY 11:31:29 [gate_leak] DONE (FAIL, rc=0)
+SBY 11:31:29 [gate_cover] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:04 (4)
+SBY 11:31:29 [gate_cover] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:07 (7)
+SBY 11:31:29 [gate_cover] summary: engine_0 (smtbmc z3) returned pass
+SBY 11:31:29 [gate_cover] summary: cover trace: /home/user/aurora-nano-u/g1/next/eyechip/build/proof-df1c94a0/gate_cover/engine_0/trace0.vcd
+SBY 11:31:29 [gate_cover] summary:   reached cover statement gate_proof._witness_.check_6811 at gate.sv:32.30-32.78 step 4
+SBY 11:31:29 [gate_cover] summary: cover trace: /home/user/aurora-nano-u/g1/next/eyechip/build/proof-df1c94a0/gate_cover/engine_0/trace1.vcd
+SBY 11:31:29 [gate_cover] summary:   reached cover statement gate_proof._witness_.check_6802 at gate.sv:31.30-31.84 step 4
+SBY 11:31:29 [gate_cover] DONE (PASS, rc=0)
+SBY 11:31:29 [gate_proof] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:04 (4)
+SBY 11:31:29 [gate_proof] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:07 (7)
+SBY 11:31:29 [gate_proof] summary: engine_0 (smtbmc z3) returned pass for basecase
+SBY 11:31:29 [gate_proof] summary: engine_0 (smtbmc z3) returned pass for induction
+SBY 11:31:29 [gate_proof] summary: engine_0 did not produce any traces
+SBY 11:31:29 [gate_proof] summary: successful proof by k-induction.
+SBY 11:31:29 [gate_proof] DONE (PASS, rc=0)
+SBY 11:31:27 [shut] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:02 (2)
+SBY 11:31:27 [shut] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:01 (1)
+SBY 11:31:27 [shut] summary: engine_0 (smtbmc z3) returned pass for basecase
+SBY 11:31:27 [shut] summary: engine_0 (smtbmc z3) returned pass for induction
+SBY 11:31:27 [shut] summary: engine_0 did not produce any traces
+SBY 11:31:27 [shut] summary: successful proof by k-induction.
+SBY 11:31:27 [shut] DONE (PASS, rc=0)
+PASS: pins, gate and start-up are proved; the check without the assumption fails as it must

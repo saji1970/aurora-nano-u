@@ -18,6 +18,8 @@ included, learns two things only:
 `rtl/g1n_eye.sv` is the block with its registers, `rtl/g1n_gate.sv` the pixel gate, `rtl/g1n_sha256.sv` the hash. The AI
 engine is `g1/npu2`, unchanged. `chip/` puts the eye on a Chipyard chip with one medium BOOM.
 
+The same block as a small chip with pins of its own, which closes two gaps of this one: [`../eyechip`](../eyechip).
+
 ## Results
 
 | | First chip (`g1/rev1`) | Eye |

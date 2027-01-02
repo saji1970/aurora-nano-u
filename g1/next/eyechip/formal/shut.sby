@@ -1,0 +1,21 @@
+[options]
+mode prove
+depth 4
+[engines]
+smtbmc z3
+[script]
+read_slang --threads 1 --top shut_proof --blackboxed-module g1_npu2 --blackboxed-module g1n_ram --blackboxed-module g1e_gate --blackboxed-module g1e_camera --blackboxed-module g1e_bin --blackboxed-module g1n_sha256 box.v g1n_eye.sv g1n_sha256.sv g1n_gate.sv g1e_core.sv g1e_gate.sv g1e_camera.sv g1e_bin.sv g1e_lamp.sv g1e_i2c.sv shut.sv
+cutpoint -blackbox
+prep -top shut_proof
+[files]
+shut.sv
+box.v ../../eye/formal/npu_box.v
+../../eye/rtl/g1n_eye.sv
+../../eye/rtl/g1n_sha256.sv
+../../eye/rtl/g1n_gate.sv
+../rtl/g1e_core.sv
+../rtl/g1e_gate.sv
+../rtl/g1e_camera.sv
+../rtl/g1e_bin.sv
+../rtl/g1e_lamp.sv
+../rtl/g1e_i2c.sv

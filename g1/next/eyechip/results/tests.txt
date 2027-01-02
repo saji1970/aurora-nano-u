@@ -1,0 +1,16 @@
+ok   detector, photos 1 and 2: 2 maps, 7 photos, 7 photos right in every byte; people in [0, 0] cells like TensorFlow Lite; loaded in 29942524 clocks
+ok   detector, photos 3 and 4: 2 maps, 7 photos, 7 photos right in every byte; people in [0, 54] cells like TensorFlow Lite; loaded in 29942524 clocks
+ok   detector, photos 5 and 6: 2 maps, 7 photos, 7 photos right in every byte; people in [126, 18] cells like TensorFlow Lite; loaded in 29942524 clocks
+ok   detector, a map that gets old, red lower right: 2 maps, 8 photos, 8 photos right in every byte; people in [129, 17] cells like TensorFlow Lite; loaded in 29942524 clocks
+ok   people uncovered by software alone: 2 maps, 3 photos, 3 photos right in every byte
+ok   people uncovered by the wearer: 2 maps, 3 photos, 3 photos right in every byte
+ok   lamp dead: 2 maps, 3 photos
+ok   lamp's check tied high: no photo
+ok   lamp dies during the photo: 2 maps, 3 photos
+ok   another detector: nothing comes out
+ok   another threshold: nothing comes out
+ok   empty fuses: nothing comes out
+ok   camera does not answer: nothing comes out
+ok   a line is too short: 2 maps, 3 photos
+ok   the picture ends early: 2 maps, 3 photos
+PASS

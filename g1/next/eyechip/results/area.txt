@@ -1,0 +1,12 @@
+Logic of the eye chip in three open factory kits, Yosys 0.68, mapped for area at a relaxed clock, before layout, without memories (syn/area.sh)
+
+                       AI engine     everything else   together
+IHP 130 nm             0.875 mm2     0.363 mm2         1.238 mm2
+Nangate 45 nm          0.0936 mm2    0.0373 mm2        0.131 mm2
+ASAP 7 nm (a study kit)0.0071 mm2    0.0025 mm2        0.0096 mm2
+
+22 nm has no open kit. Scaling the 45 nm figure by the square of the length gives 0.03 mm2, real processes shrink less: 0.03 to
+0.06 mm2, and about twice that after layout. So logic is a small part.
+Memory: 704 KB + 64 KB + 16 KB + 640 bytes = 785 KB. At 22 nm about 1.3 to 2.0 mm2 (estimate from published memory cells, not
+from the factory's generator). With pads about 2 to 3 mm2 for the whole chip. That is an estimate until a factory's kit is there.
+The three copies of the power-on counter all survive synthesis (48 flip-flops in three blocks of their own).

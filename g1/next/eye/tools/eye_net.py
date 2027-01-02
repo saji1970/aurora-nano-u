@@ -1,13 +1,13 @@
 """The person detector (or another network) placed in the eye's own memory.
-place(path) -> bytes to load, LOCK register, word address of the scores, words needed"""
+place(path) -> bytes to load, LOCK register, word address of the scores, words needed. extra: free bytes to leave behind the image"""
 import json, pathlib, struct, sys
 NPU2 = pathlib.Path(__file__).resolve().parents[3] / "npu2"; sys.path.insert(0, str(NPU2 / "tools"))
 from compile import compile_net
 NET = NPU2 / "nets" / "person_320x240.tflite"
 WINDOW = 1 << 20                                        # here the engine finds the camera's rows
 
-def place(path=NET, threshold=None):
-    n = compile_net(str(path)); image = bytearray(n.image); cut = n.out_addr - n.in_addr
+def place(path=NET, threshold=None, extra=0):
+    n = compile_net(str(path)); image = bytearray(n.image); cut = n.out_addr - n.in_addr - extra
     for i in range(n.commands):
         w = struct.unpack_from("<8Q", image, 64 * i); op = w[0] & 15; a = w[4]
         if op == 0: continue

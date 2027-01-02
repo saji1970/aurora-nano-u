@@ -1,0 +1,17 @@
+Which camera does the person detector need? All 5,000 photos of COCO val2017, cut to 4:3, 640 x 480, then binned 2 x 2 as the
+chip does it (tools/camera_kind.py). 2,440 photos with people, 2,342 without, 218 unclear. TensorFlow Lite, same network.
+People are "found" if at least one square says so. Last column: thresholds moved so that all have the same false alarms.
+
+                                                        found   false alarms | found at 4.2 % false alarms
+full colour, 320 x 240 (as the detector was trained)    88.6 %  5.4 %        | 86.8 %
+black and white sensor                                  84.6 %  7.0 %        | 80.3 %
+colour sensor, colours and light already corrected      89.7 %  6.7 %        | 86.1 %
+colour sensor, plain light values, nothing corrected    77.2 %  3.9 %        | 77.2 %
+  gains for red and blue only                           83.8 %  6.1 %        | 80.9 %
+  gains and light curve in 7 pieces (in the chip)       87.9 %  6.3 %        | 85.6 %
+  the same, red 25 % too strong and blue 20 % too weak  87.9 %  6.1 %        | 84.8 %
+  the same, half the light                              87.0 %  5.6 %        | 85.1 %
+
+So: a colour sensor, and the correction is worth its few gates. Fixed gains are good enough for the detector.
+The "plain light values" are photos calculated back (power 2.2, red x 0.55, blue x 0.65), not pictures of a real sensor.
+Noise, blur and the small lens of a real one are not in these numbers.
