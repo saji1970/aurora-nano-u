@@ -13,7 +13,7 @@ module unit_top (
     output wire thold, output wire scan, input wire [3:0] fault
 );
     g1r1_reset  u_reset  (.clk, .pin_n, .hold, .rst_n, .alive);
-    g1r1_secure u_secure (.clk, .rst_n(srst_n), .por_n(srst_n), .req, .addr, .we, .wdata, .ack, .rdata, .m_req, .m_addr, .m_gnt, .m_rvalid, .m_rdata, .debug_open);
+    g1r1_secure u_secure (.clk, .rst_n(srst_n), .por_n(srst_n), .req, .addr, .we, .wdata, .ack, .rdata, .m_req, .m_addr, .m_gnt, .m_rvalid, .m_rdata, .sample(1'b0), .debug_open);
 
     wire [15:0] t; wire [3:0] fail;
     g1r1_selftest #(.NMEM(4)) u_test (.clk, .alive(talive), .tck, .tms, .tdi, .trst_n, .tdo, .tdo_mine(mine), .hold(thold), .scan_mode(scan), .test(t), .fail);

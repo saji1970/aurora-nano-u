@@ -1,4 +1,4 @@
-# Places the 41 memory blocks. The flow's own placer stacks them with lanes too narrow
+# Places the 45 memory blocks. The flow's own placer stacks them with lanes too narrow
 # for their wires. Here: one row at the bottom edge and one at the top, pins towards the
 # middle; a second row at the bottom with gaps for the wires of the first; the rest in
 # columns at the left and right edge, open to the middle. Data cache at the bottom,
@@ -12,7 +12,14 @@ proc pick {pattern} {
     foreach s [lsort -dictionary -index 0 $::sram] { if {[regexp $pattern [lindex $s 0]]} { lappend r [lindex $s 1] } }
     return $r
 }
-proc put {inst x y orient} { place_macro -macro_name [$inst getName] -location [list $x $y] -orientation $orient }
+proc put {inst x y orient} {
+    # The pins are 0.26 um high, at the block's edge. Where a line of the router's 7.2 um grid went through them, it found
+    # "no access point" and gave up after hours (DRT-1231): move such a block up by less than 1 um
+    set pin [expr {$orient eq "R0" ? $y : $y + [h $inst] - 0.26}]
+    set off [expr {fmod($pin + 0.5, 7.2)}]
+    if {$off < 0.76} { set y [expr {$y + 0.76 - $off}]; puts "[$inst getName] moved up by [format %.2f [expr {0.76 - $off}]] um" }
+    place_macro -macro_name [$inst getName] -location [list $x $y] -orientation $orient
+}
 set um [$block getDbUnitsPerMicron]
 set core [$block getCoreArea]
 foreach {v m} {x0 xMin y0 yMin x1 xMax y1 yMax} { set $v [expr {[$core $m] / double($um)}] }
@@ -67,8 +74,20 @@ set y [expr {$yb + 2 * (191.34 + $lane)}]
 foreach i [concat [lrange $dt 4 7] [lrange $dt 0 3]] { put $i [expr {$x0 + $edge}] $y MX; keep_lane $i [expr {$x0 + $edge}] $y; set y [expr {$y + [h $i] + $lane}] }
 set y [expr {$y + 100}]
 foreach i [concat [pick {u_image}] [pick {u_npu/.*wmem}]] { put $i [expr {$x0 + $edge}] $y MX; keep_lane $i [expr {$x0 + $edge}] $y; set y [expr {$y + [h $i] + $lane}] }
+set left $y
 set y [expr {$y1 - $edge - 191.34 - $lane}]
 foreach i [lrange $it 2 3] { put $i [expr {$x0 + $edge}] [expr {$y - [h $i]}] R0; keep_lane $i [expr {$x0 + $edge}] [expr {$y - [h $i]}]; set y [expr {$y - [h $i] - $lane}] }
+# The shared TLB, where the CPU's address translation settles: the tags in what is left of the column, evenly, the
+# entries under the instruction cache
+set tt [pick {i_shared_tlb.*tag_sram}]; set te [pick {i_shared_tlb.*pte_sram}]
+if {[llength $tt] != 2 || [llength $te] != 2} { error "shared TLB: memories missing" }
+set gap [expr {($y + $lane - $left - 2 * [h [lindex $tt 0]] + $lane) / 3.0}]; puts "shared TLB: lanes of [format %.0f $gap] um"
+set y [expr {$left - $lane + $gap}]
+foreach i $tt { put $i [expr {$x0 + $edge}] $y MX; keep_free [expr {$x0 + $edge}] [expr {$y + [h $i] + 1}] [expr {$x0 + $edge + [w $i]}] [expr {$y + [h $i] + $gap - 1}]; set y [expr {$y + [h $i] + $gap}] }
+foreach i $te over [list [lindex $id 1] [lindex $it 0]] {
+    set b [$over getBBox]; set x [expr {[$b xMin] / double($um)}]; set y [expr {[$b yMin] / double($um) - $lane - [h $i]}]
+    put $i $x $y R0; keep_lane $i $x $y
+}
 set y [expr {$yb + 2 * (191.34 + $lane)}]
 foreach i [pick {u_usb}] { put $i [expr {$x1 - $edge - [w $i]}] $y MX; set y [expr {$y + [h $i] + $lane}] }
 

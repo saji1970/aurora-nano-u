@@ -57,25 +57,29 @@ $(B)/g1r1sim-chip: $(B)/cva6.f $(RTL) rtl/g1r1_chip.sv rtl/g1r1_reset.sv rtl/g1r
 	  $(if $(findstring clang,$(HOSTCXX)),--compiler clang) -MAKEFLAGS "CXX=$(HOSTCXX) LINK=$(HOSTCXX) OPT_FAST=-O3 OPT_SLOW=-O1" \
 	  $(CVA6)/verilator_config.vlt -f $(B)/cva6.f $(RTL) rtl/g1r1_uart_line.sv rtl/g1r1_reset.sv rtl/g1r1_chip.sv sim/ihp130_pads.v sim/g1r1_chip_top.sv \
 	  $(CURDIR)/sim/g1r1_tb.cpp > $@.log 2>&1 || { grep -E 'rror' $@.log | head -30; exit 1; }
-# parts 1, 2 and 4 of the self test, and a power-on with RST_N high from the first moment
-chip-test: $(B)/g1r1sim-chip $(B)/tests-1.sig $(B)/tests-2.sig $(B)/tests-4.sig $(B)/hello.sig
-	cd $(B) && for p in 1 2 4; do ./g1r1sim-chip --strap 2 --load 0x80000000 tests-$$p.bin --load 0x87FFE000 tests-$$p.sig --emmc-blank 1024 --ppm chip-$$p- --max-cycles 60000000 > chip-$$p.log 2>&1 & done; \
+# parts 1, 2, 4 and 8 of the self test, and a power-on with RST_N high from the first moment
+chip-test: $(B)/g1r1sim-chip $(B)/tests-1.sig $(B)/tests-2.sig $(B)/tests-4.sig $(B)/tests-8.sig $(B)/hello.sig
+	cd $(B) && for p in 1 2 4 8; do ./g1r1sim-chip --strap 2 --load 0x80000000 tests-$$p.bin --load 0x87FFE000 tests-$$p.sig --emmc-blank 1024 --ppm chip-$$p- --max-cycles 60000000 > chip-$$p.log 2>&1 & done; \
 	  ./g1r1sim-chip --no-reset --strap 2 --load 0x80000000 hello.bin --load 0x87FFE000 hello.sig --max-cycles 6000000 > chip-hello.log 2>&1 & wait; \
-	  for p in 1 2 4; do echo "part $$p"; tail -n 14 chip-$$p.log | grep -E "RESULT|checks|broken|errors"; done; grep HELLO chip-hello.log && ! grep -L "RESULT: PASS" chip-1.log chip-2.log chip-4.log | grep .
+	  for p in 1 2 4 8; do echo "part $$p"; tail -n 14 chip-$$p.log | grep -E "RESULT|checks|broken|errors"; done; grep HELLO chip-hello.log && ! grep -L "RESULT: PASS" chip-1.log chip-2.log chip-4.log chip-8.log | grep .
 	python3 tools/rgb_check.py $(B)/chip-2-rgb-last.ppm
 
-# The chip as it goes into the 130 nm layout: IHP's own models of the SRAM blocks
+# The chip as it goes into the 130 nm layout: IHP's own models of the SRAM blocks, and without the
+# lines that synthesis does not see (layout/as_seen.py)
 IHP_PDK ?= $(SRC)/pdk/ihp
 IHPMEM  := $(IHP_PDK)/ihp-sg13g2/libs.ref/sg13g2_sram/verilog
 $(B)/layout/rtl.txt: $(B)/cva6.f $(B)/bootrom.hex $(RTL) layout/files.sh layout/rtl.py layout/ihp130_sram.sv
 	layout/files.sh
-$(B)/g1r1sim-ihp: $(B)/layout/rtl.txt $(SIM)
+$(B)/seen/rtl.txt: $(B)/layout/rtl.txt layout/as_seen.py
+	@mkdir -p $(@D)
+	python3 layout/as_seen.py $(CURDIR)/$(@D) $(B)/layout/cva6.f `cat $<` > $@
+$(B)/g1r1sim-ihp: $(B)/seen/rtl.txt $(SIM)
 	verilator --cc --exe --build -j 4 -O3 --no-timing --x-assign fast --x-initial fast --noassert \
 	  -Wno-fatal -Wno-lint -Wno-style -Wno-UNOPTFLAT -Wno-BLKANDNBLK -Wno-MULTIDRIVEN \
 	  --top-module g1r1_sim_top --Mdir $@.obj -o ../$(@F) -CFLAGS -march=native -DAURORA_IHP130_SRAM -DIHP_SRAM -DFUNCTIONAL \
 	  -CFLAGS "$(shell pkg-config --cflags slirp)" -LDFLAGS "$(shell pkg-config --libs slirp)" \
 	  $(if $(findstring clang,$(HOSTCXX)),--compiler clang) -MAKEFLAGS "CXX=$(HOSTCXX) LINK=$(HOSTCXX) OPT_FAST=-O3 OPT_SLOW=-O1" \
-	  $(CVA6)/verilator_config.vlt -f $(B)/layout/cva6.f $(shell cat $(B)/layout/rtl.txt 2>/dev/null) \
+	  $(CVA6)/verilator_config.vlt -f $(B)/seen/cva6.f `cat $(B)/seen/rtl.txt` \
 	  $(wildcard $(IHPMEM)/RM_IHPSG13_*_bm_bist.v) $(IHPMEM)/RM_IHPSG13_1P_core_behavioral_bm_bist.v $(IHPMEM)/RM_IHPSG13_2P_core_behavioral_bm_bist_ideal.v \
 	  $(SIM) $(CURDIR)/sim/g1r1_tb.cpp > $@.log 2>&1 || { grep -E 'rror' $@.log | head -30; exit 1; }
 test-ihp: $(B)/g1r1sim-ihp $(B)/tests.sig
@@ -102,7 +106,8 @@ $(B)/tests.bin: sw/baremetal/start.S sw/baremetal/tests.c sw/baremetal/link.ld s
 	$(CROSS)gcc $(MARCH) -O2 -ffreestanding -fno-builtin -nostdlib -T sw/baremetal/link.ld -o $(B)/tests.elf \
 	  sw/baremetal/start.S sw/baremetal/tests.c -lgcc
 	$(CROSS)objcopy -O binary $(B)/tests.elf $@
-# one of three parts of the tests: 1, 2 or 4
+.PRECIOUS: $(B)/tests-%.bin
+# one of four parts of the tests: 1, 2, 4 or 8
 $(B)/tests-%.bin: $(B)/tests.bin
 	$(CROSS)gcc $(MARCH) -O2 -DPARTS=$* -ffreestanding -fno-builtin -nostdlib -g -T sw/baremetal/link.ld -o $(B)/tests-$*.elf \
 	  sw/baremetal/start.S sw/baremetal/tests.c -lgcc

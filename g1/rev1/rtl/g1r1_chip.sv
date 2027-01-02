@@ -337,7 +337,7 @@ module g1r1_chip #(
     // ------------------------------------------------------------ test after manufacture
     // The controller and the scan chains' ends reach the rest through these buffers, which
     // layout/scan.tcl connects: test_out/test_in pairs, and one test_in for each memory's result.
-    localparam int NMEM = 41;
+    localparam int NMEM = 45;
     wire             tdo_dbg, tdo_oe_dbg, tdo_test, tdo_mine;
     wire [15:0]      test_bus;
     wire [NMEM-1:0]  test_fail;

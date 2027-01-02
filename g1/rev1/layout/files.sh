@@ -16,7 +16,8 @@ P
 {
   sed -e "s|^.*rtl/g1r1_cva6_config_pkg.sv|$PWD/$O/g1r1_cva6_config_pkg.sv|" \
       -e "s|^.*riscv-dbg/src/dm_mem.sv|$PWD/$O/dm_mem.sv|" \
-      -e '/macros\/behav\/hpdcache_sram_1rw.sv/d' -e '/macros\/behav\/hpdcache_sram_wbyteenable_1rw.sv/d' build/cva6.f
+      -e '/macros\/behav\/hpdcache_sram_1rw.sv/d' -e '/macros\/behav\/hpdcache_sram_wbyteenable_1rw.sv/d' \
+      -e '/util\/tc_sram_wrapper/d' -e '/src\/rtl\/tc_sram.sv/d' build/cva6.f
   echo "$PWD/layout/ihp130_sram.sv"
 } > "$O/cva6.f"
 python3 layout/rtl.py "$O" $(make -s print-rtl) > "$O/rtl.txt"
