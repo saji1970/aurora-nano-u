@@ -9,6 +9,7 @@
 #include <unistd.h>
 #include "aurora.h"
 #include "font.h"
+#include "voice.h"
 
 #define W 640
 #define H 480
@@ -77,14 +78,12 @@ static int text(const struct font *f, int x, int y, const char *t, uint16_t c)
 
 void hud_draw(const struct hud *h)
 {
-	if (!fb)
-		return;
 	memset(s, 0, sizeof s);
 	text(&font_big, 20, 14, h->left, CYAN);
 	text(&font_small, W - 20 - text_w(&font_small, h->right), 19, h->right, WHITE);
 	rect(20, 46, W - 40, 1, GREY);
 
-	int tx = 20, ty = 70, vh = var.yres, foot = vh - 56;	/* the lower line and what the wearer said */
+	int tx = 20, ty = 70, vh = fb ? (int)var.yres : H, foot = vh - 56;	/* the lower line and what the wearer said */
 	if (h->photo) {
 		for (int y = 0; y < CAM_H; y++) memcpy(&s[66 + y][20], h->photo + y * CAM_W, CAM_W * 2);
 		frame(18, 64, CAM_W + 4, CAM_H + 4, 2, CYAN);
@@ -102,6 +101,9 @@ void hud_draw(const struct hud *h)
 		text(&font_small, x, foot + 14, h->you, WHITE);
 	}
 
+	voice_picture(&s[0][0], W, vh);
+	if (!fb)
+		return;
 	if (var.yres_virtual >= 2 * var.yres) page ^= 1;		/* else there is only one buffer */
 	uint8_t *d = fb + page * vh * stride;
 	for (int y = 0; y < vh; y++)

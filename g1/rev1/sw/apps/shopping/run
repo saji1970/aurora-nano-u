@@ -1,0 +1,55 @@
+#!/bin/sh
+# Shopping list: an example of an app that takes part in the conversation.
+# It reads lines from Aurora OS and answers with lines; see docs/app-conversation.md.
+list="$APP_DATA/list"
+touch "$list"
+
+# What is it about?  do NAME, with BLANK VALUE, go
+while read -r word rest; do
+	case "$word" in
+	do)   action="$rest" ;;
+	with) item="${rest#item }" ;;
+	go)   break ;;
+	esac
+done
+
+count() { n=0; while read -r l; do n=$((n + 1)); done < "$list"; echo $n; }
+
+case "$action" in
+add)
+	echo "$item" >> "$list"
+	echo "ask Okay, $item. Anything else?"
+	while read -r word rest; do
+		case "$word" in
+		no | stop) break ;;
+		yes)       echo "ask What is it?" ;;
+		heard)
+			case "$rest" in *"that's all"* | *"that is all"* | *"nothing"*) break ;; esac
+			rest="${rest#and }"; rest="${rest#also }"; rest="${rest#add }"
+			echo "$rest" >> "$list"
+			echo "ask Okay, $rest. What else?" ;;
+		esac
+	done
+	n=$(count)
+	if [ "$n" = 1 ]; then echo "say There is one thing on your list."; else echo "say There are $n things on your list."; fi ;;
+read)
+	[ "$(count)" = 0 ] && { echo "say Your shopping list is empty."; exit; }
+	echo "say On your list:"
+	while read -r l; do echo "say $l."; done < "$list" ;;
+shop)
+	[ "$(count)" = 0 ] && { echo "say There is nothing on your list."; exit; }
+	: > "$list.left"
+	while read -r l <&3; do
+		echo "ask Next is $l. Do you have it?"
+		read -r word rest
+		case "$word" in
+		yes)  ;;
+		stop) echo "$l" >> "$list.left"; while read -r l <&3; do echo "$l" >> "$list.left"; done; break ;;
+		heard) case "$rest" in *"got it"* | *"have it"* | *"next"* | *"done"*) ;; *) echo "$l" >> "$list.left" ;; esac ;;
+		*)    echo "$l" >> "$list.left" ;;
+		esac
+	done 3< "$list"
+	mv "$list.left" "$list"
+	n=$(count)
+	if [ "$n" = 0 ]; then echo "say That's everything. Well done."; else echo "say Done. $n still missing, I keep it on the list."; fi ;;
+esac

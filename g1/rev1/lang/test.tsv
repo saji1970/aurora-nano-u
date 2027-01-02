@@ -1,117 +1,124 @@
 # The final test. Written while the final training was running; nothing was changed because of it.
-photo	i need a picture of this serial number
-photo	take a photograph of the broken pipe
-photo	one more shot please
-photo	could you snap a picture for me
-photo	photo now
-photo	get me an image of that truck
-photo	please take another one
-look	what can you see
-look	switch the camera on
-look	i want to see through the camera
-look	show me the view ahead
-look	camera please
-look	take a look outside
-look	display what the camera is seeing
-person	is there a man behind that tree
-person	who is standing at the gate
-person	are there people in the building
-person	can you detect anybody
-person	is anyone else in this room
-person	look for people in the smoke
-person	did you see somebody run away
-person	is the corridor clear
-find	where is my red cup
-find	do you see the green bottle
-find	look for a blue door
-find	find the yellow truck
-find	is there anything blue on the table
-find	i am searching for my red gloves
-send	send this picture to base
-send	let the team see what i see
-send	share my view with headquarters
-send	take a picture and send it to the command centre
-send	show this to the control room
-send	send them a photo
-report	tell base that i found the missing dog	i found the missing dog
-report	let hq know the water is rising	the water is rising
-report	report to the command centre that we are out of fuel	we are out of fuel
-report	please tell the control room the lock is broken	the lock is broken
-report	message base that the power is back	the power is back
-report	inform headquarters that nobody was hurt	nobody was hurt
-report	report all clear on the third floor	all clear on the third floor
-report	tell the team lunch is at one	lunch is at one
-text	text 5550131 that i am running late	i am running late
-text	send a text to +915550147 saying i have landed	i have landed
-text	tell 5550182 to bring the spare tyre	bring the spare tyre
-text	message 5550126 can you open the gate	can you open the gate
-text	let 5550163 know the parcel is here	the parcel is here
-text	send 5550119 a message we won the game	we won the game
-note	remember that i parked on the left side	i parked on the left side
-note	make a note to order more paint	order more paint
-note	write down three bags of cement	three bags of cement
-note	remind me to water the garden	water the garden
-note	take a note that the roof is leaking	the roof is leaking
-note	note that the fan makes a strange noise	the fan makes a strange noise
-note	please remember the password is on the fridge	the password is on the fridge
-note	don't let me forget to feed the fish	feed the fish
-notes	show my notes
-notes	what are my notes
-notes	what did i tell you to remember
-notes	read out my reminders
-notes	give me my list of notes
-notes	did i write anything down today
-signal	is there a network here
-signal	how is the signal
+photo	would you take a picture of that sticker for me
+photo	get a close shot of the number plate
+photo	i should photograph this before it's gone
+photo	could i have another photo of this
+photo	snap the writing on that wall
+look	put the camera picture up so i can see it
+look	what is there on the other side of the fence
+look	let me see what the camera is looking at
+look	give me a view of what's ahead
+person	can you tell if somebody is behind me
+person	is there a guy standing by the truck
+person	check whether the stairwell is empty
+person	how many people are standing over there
+person	do you think we are being watched
+person	tell me if there are people in the garden
+find	can you help me find the yellow bucket
+find	i can't see my blue bag where is it
+find	is that green thing still around here
+find	look around for something red
+send	let headquarters have a look at this
+send	send the command centre a picture of this
+send	they should see this at the command centre send it over
+report	tell the command centre we need two more people	we need two more people
+report	let base know the road is blocked by a tree	the road is blocked by a tree
+report	inform headquarters that the patient is awake	the patient is awake
+report	send word to control that we are heading back	we are heading back
+report	tell hq the delivery arrived early	the delivery arrived early
+text	tell my sister i'll pick her up at six	i'll pick her up at six
+text	text 5550143 that the keys are under the mat	the keys are under the mat
+text	send john a message saying dinner is ready	dinner is ready
+text	can you let my wife know the train is late	the train is late
+text	write to my boss that i am sick today	i am sick today
+text	message anna happy new year	happy new year
+text	i'd like to send a text to my brother
+note	please remember that the spare key is in the blue box	the spare key is in the blue box
+note	make a note the boiler needs a new valve	the boiler needs a new valve
+note	write down that the meeting is on thursday	the meeting is on thursday
+note	remind me to bring the charger back	bring the charger back
+note	don't let me forget to lock the gate	lock the gate
+note	note that the third window is cracked	the third window is cracked
+notes	what are the things i asked you to remember
+notes	could you read me back my notes
+notes	is there anything written in my notes
+signal	is the phone signal any good here
 signal	do we still have a connection
-signal	how many bars do we have
-signal	am i online
-signal	what's my signal strength
-time	what is the time now
-time	can you tell me the time
-time	what day is today
-time	do you have the time
-time	what's the date
-time	is it already evening
-status	how are you doing
-status	is the system okay
-status	how much space do you have left
-status	run a system check
-status	are you working fine
-status	show me the system status
-off	please turn off
-off	shut yourself off
-off	switch the glasses off now
-off	power down please
-off	we're finished you can shut down
-off	turn off the device
-help	what can you do for me
-help	how do i use these glasses
-help	give me a list of commands
-help	what am i able to ask you
-help	i don't understand how you work
-help	can you help me
-none	what's the weather in mumbai
-none	play my favourite song
-none	how do you make tea
-none	who is the richest man in the world
-none	set the alarm for five thirty
-none	turn on the radio
-none	call my brother
-none	translate where is the station into german
-none	i am hungry
-none	what is ten percent of two hundred
-none	how long is the great wall of china
-none	book a flight to london
-none	my car is green
-none	tell me something interesting
-none	close the window
-none	how do i fix a flat tyre
-none	good morning
-none	that was a great movie
-none	when does the next train leave
-none	what does ambiguous mean
-none	where can i buy batteries
-none	is coffee bad for you
-none	take me home
-none	make it louder
+signal	how is the mobile coverage around here
+signal	am i connected to the network
+time	could you tell me what time it is
+time	what day of the week is it today
+time	do you happen to have the time
+time	is it already past midnight
+status	is everything all right with the glasses
+status	how much free space is left on you
+status	run a quick check of the system
+status	are all your sensors working properly
+off	i am done for today please switch off
+off	would you turn yourself off now
+off	shut the glasses down please aurora
+help	what are all the things you can do
+help	i have no idea how to use these glasses
+help	can you give me a few examples of what to say
+hello	hi aurora it's good to see you
+howare	so how are you doing this fine morning
+howare	how has your day been so far
+bye	okay aurora i'll see you tomorrow then
+bye	that will be all for tonight thank you
+thanks	thank you so much for your help today
+thanks	that was very helpful of you aurora
+praise	you are doing a really good job
+praise	wow that was quick well done
+insult	you never understand what i am saying
+insult	that is not what i asked you for
+sorry	oh sorry that was my own mistake
+joke	come on tell me another funny joke
+joke	do you have any good jokes for me
+fact	tell me something i didn't know before
+fact	i'm a bit bored talk to me
+name	what was your name again please
+maker	who was it that built you
+robot	are you a machine or a real person
+robot	are you listening to me all day long
+age	how many years old are you now
+home	what place do you come from aurora
+hobby	what do you like to do all day
+feel	i feel a bit lonely this evening
+feel	my back hurts from all the lifting
+feel	today was a very long day for me
+myname	from now on please call me robin	robin
+myname	hello there my name is michael brown	michael brown
+whoami	do you still know what my name is
+again	could you say that one more time please
+again	sorry i didn't catch what you said
+yes	yes please go ahead and do that
+yes	yeah that's right that is the one
+no	no thank you i don't want that
+no	no please do not send that one
+cancel	never mind i've changed my mind about that
+cancel	stop it i don't need this any more
+delete	please delete the last note i made
+delete	throw away the picture you just took
+timer	set a timer for twenty five minutes please
+timer	remind me in half an hour to check the oven	check the oven
+timer	wake me up at six thirty tomorrow
+timer	how much time is left on my timer
+timer	remind me at noon to take my pills	take my pills
+volume	you are talking too fast for me
+volume	could you speak a little louder please
+coin	please flip a coin to decide for us
+none	what is the tallest mountain in the world
+none	how do i bake a loaf of bread
+none	turn the heating up to twenty one
+none	who is going to win the election
+none	book a table for two at eight
+none	play some quiet music in the background
+none	how much does a new phone cost
+none	is this mushroom safe to eat or not
+none	my neighbour painted his fence last summer
+none	what do the clouds look like on mars
+none	call an ambulance to the train station
+none	translate good morning into italian for me
+none	what happened in the news this morning
+none	open the door of the garage for me
+none	do dogs dream when they are sleeping

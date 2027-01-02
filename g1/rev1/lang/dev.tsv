@@ -126,23 +126,23 @@ none	how do i bake bread
 none	call my mother
 none	translate good morning into spanish
 none	what will the weather be like tomorrow
-none	set an alarm for six
+timer	set an alarm for six
 none	navigate to the train station
-none	tell me a joke
+joke	tell me a joke
 none	how old is the moon
-none	turn the volume up
+volume	turn the volume up
 none	i love pizza
 none	what is seven times eight
 none	book me a table for two
 none	open the garage door
 none	how tall is mount everest
-none	good evening
+hello	good evening
 none	the weather is nice today
 none	order a taxi
 none	is this plant poisonous
 none	read me the news
 none	who wrote hamlet
-none	what's the meaning of life
+hobby	what's the meaning of life
 photo	can i get a picture of that sunset
 photo	take three pictures
 photo	shoot
@@ -242,16 +242,16 @@ none	make the room warmer
 none	how many calories are in an apple
 none	what is the square root of eighty one
 none	find me a cheap hotel
-none	thanks a lot
-none	you are really clever
-none	start a timer for ten minutes
+thanks	thanks a lot
+praise	you are really clever
+timer	start a timer for ten minutes
 none	call the police
 none	what does this sign say
 none	my foot hurts
 none	switch the lights on
 none	is my flight on time
 none	what colour is the sky
-none	tell my wife i love her
+text	tell my wife i love her	i love her
 none	i saw a red car yesterday
 none	who painted the mona lisa
 none	delete all my photos
@@ -259,3 +259,212 @@ none	record a video
 none	how do i get to the airport
 none	the soup is too salty
 none	what's on television tonight
+hello	hey aurora are you there
+hello	good morning to you
+howare	how are you doing this morning
+howare	what's up
+bye	ok bye then
+thanks	thank you very much for your help
+praise	you are the best
+praise	that was a good one
+insult	you are not very smart
+sorry	oh sorry about that
+joke	do you know another joke
+fact	tell me something i didn't know
+fact	i'm bored
+name	who are you
+maker	who built these glasses
+robot	are you a real person
+robot	can you hear everything i say
+age	how old are you
+home	where are you from
+hobby	do you like music
+feel	i am so tired today
+feel	i had a bad day
+myname	my name is saji	saji
+myname	you can call me alex	alex
+whoami	do you know my name
+again	what did you say
+again	say that again
+yes	yes please
+yes	yeah go ahead
+yes	sure do it
+no	no thanks
+no	no don't send it
+cancel	never mind
+cancel	stop
+delete	delete the last note
+delete	erase that photo
+timer	set a timer for five minutes
+timer	remind me in ten minutes to check the gate	check the gate
+timer	remind me to call the office at six	call the office
+timer	wake me up in half an hour
+volume	speak a little louder
+volume	not so fast
+coin	flip a coin
+text	tell my brother i am running late	i am running late
+text	text maria that dinner is ready	dinner is ready
+text	send a message to my wife
+text	send a text to john saying the meeting moved	the meeting moved
+photo	i need a picture of this serial number
+photo	take a photograph of the broken pipe
+photo	one more shot please
+photo	could you snap a picture for me
+photo	photo now
+photo	get me an image of that truck
+photo	please take another one
+look	what can you see
+look	switch the camera on
+look	i want to see through the camera
+look	show me the view ahead
+look	camera please
+look	take a look outside
+look	display what the camera is seeing
+person	is there a man behind that tree
+person	who is standing at the gate
+person	are there people in the building
+person	can you detect anybody
+person	is anyone else in this room
+person	look for people in the smoke
+person	did you see somebody run away
+person	is the corridor clear
+find	where is my red cup
+find	do you see the green bottle
+find	look for a blue door
+find	find the yellow truck
+find	is there anything blue on the table
+find	i am searching for my red gloves
+send	send this picture to base
+send	let the team see what i see
+send	share my view with headquarters
+send	take a picture and send it to the command centre
+send	show this to the control room
+send	send them a photo
+report	tell base that i found the missing dog	i found the missing dog
+report	let hq know the water is rising	the water is rising
+report	report to the command centre that we are out of fuel	we are out of fuel
+report	please tell the control room the lock is broken	the lock is broken
+report	message base that the power is back	the power is back
+report	inform headquarters that nobody was hurt	nobody was hurt
+report	report all clear on the third floor	all clear on the third floor
+report	tell the team lunch is at one	lunch is at one
+text	text 5550131 that i am running late	i am running late
+text	send a text to +915550147 saying i have landed	i have landed
+text	tell 5550182 to bring the spare tyre	bring the spare tyre
+text	message 5550126 can you open the gate	can you open the gate
+text	let 5550163 know the parcel is here	the parcel is here
+text	send 5550119 a message we won the game	we won the game
+note	remember that i parked on the left side	i parked on the left side
+note	make a note to order more paint	order more paint
+note	write down three bags of cement	three bags of cement
+note	remind me to water the garden	water the garden
+note	take a note that the roof is leaking	the roof is leaking
+note	note that the fan makes a strange noise	the fan makes a strange noise
+note	please remember the password is on the fridge	the password is on the fridge
+note	don't let me forget to feed the fish	feed the fish
+notes	show my notes
+notes	what are my notes
+notes	what did i tell you to remember
+notes	read out my reminders
+notes	give me my list of notes
+notes	did i write anything down today
+signal	is there a network here
+signal	how is the signal
+signal	do we still have a connection
+signal	how many bars do we have
+signal	am i online
+signal	what's my signal strength
+time	what is the time now
+time	can you tell me the time
+time	what day is today
+time	do you have the time
+time	what's the date
+time	is it already evening
+status	how are you doing
+status	is the system okay
+status	how much space do you have left
+status	run a system check
+status	are you working fine
+status	show me the system status
+off	please turn off
+off	shut yourself off
+off	switch the glasses off now
+off	power down please
+off	we're finished you can shut down
+off	turn off the device
+help	what can you do for me
+help	how do i use these glasses
+help	give me a list of commands
+help	what am i able to ask you
+help	i don't understand how you work
+help	can you help me
+none	what's the weather in mumbai
+none	play my favourite song
+none	how do you make tea
+none	who is the richest man in the world
+timer	set the alarm for five thirty
+none	turn on the radio
+none	call my brother
+none	translate where is the station into german
+feel	i am hungry
+none	what is ten percent of two hundred
+none	how long is the great wall of china
+none	book a flight to london
+none	my car is green
+fact	tell me something interesting
+none	close the window
+none	how do i fix a flat tyre
+hello	good morning
+none	that was a great movie
+none	when does the next train leave
+none	what does ambiguous mean
+none	where can i buy batteries
+none	is coffee bad for you
+none	take me home
+volume	make it louder
+hello	hello my friend
+hello	hi there how nice to see you
+howare	so how is your day going
+howare	are you feeling good today
+bye	i'm off to bed good night
+thanks	oh thank you that helped a lot
+praise	wow you are clever
+insult	that was a silly answer
+sorry	my apologies i said that wrong
+joke	got any jokes for me
+joke	cheer me up with something funny
+fact	tell me something surprising about animals
+fact	let's have a chat
+name	what are you called again
+maker	which company made you
+robot	am i speaking with a human
+robot	are you sending my voice to somebody
+age	when is your birthday
+home	what place do you come from
+hobby	what do you enjoy doing
+feel	my legs are tired
+feel	i'm feeling a bit down
+myname	from now on call me captain	captain
+myname	my name is priya sharma	priya sharma
+whoami	what name do you have for me
+again	sorry i missed that say it once more
+yes	that's correct
+yes	yeah please do that
+yes	okay send it now
+no	no leave it
+no	nope i don't want that
+cancel	forget i asked
+cancel	stop talking now
+delete	get rid of that last note
+delete	remove the picture i just took
+timer	give me a ten minute countdown
+timer	remind me at half past three to take my pills	take my pills
+timer	in twenty minutes remind me to turn off the pump	turn off the pump
+timer	let me know in an hour
+volume	can you speak up a bit
+volume	you talk too fast
+coin	heads or tails
+text	let my sister know i will be there at five	i will be there at five
+text	message david the parcel has arrived	the parcel has arrived
+text	i want to send a message to my boss
+text	ask anna if she has the keys	she has the keys

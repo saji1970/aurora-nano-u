@@ -19,8 +19,8 @@ def write(path, net, words, row, table):
         for m in (b.n1, b.qkv, b.out, b.n2, b.up, b.down): f += [g(m.weight), g(m.bias)]
     for m in (net.norm, net.intent, net.span): f += [g(m.weight), g(m.bias)]
     f = np.concatenate(f)
-    names = b"".join(n.encode().ljust(8, b"\0") for n in INTENTS).ljust(16 * 8, b"\0")
-    head = struct.pack("<4s10I2f", b"ALNG", 2, D, HEADS, LAYERS, FF, MAXLEN, TRI, len(INTENTS), len(keys), len(table), 1 / 32, tscale)
+    names = b"".join(n.encode().ljust(8, b"\0") for n in INTENTS).ljust(48 * 8, b"\0")
+    head = struct.pack("<4s10I2f", b"ALNG", 3, D, HEADS, LAYERS, FF, MAXLEN, TRI, len(INTENTS), len(keys), len(table), 1 / 32, tscale)
     parts = [head.ljust(64, b"\0"), names, keys.tobytes(), rows.tobytes(), table.tobytes(), np.clip(np.round(tri / tscale), -127, 127).astype(np.int8).tobytes(), f.tobytes()]
     with open(path, "wb") as o:
         for p in parts: o.write(p + bytes(-len(p) % 8))

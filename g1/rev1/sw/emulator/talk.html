@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Talk to Aurora</title>
+<style>
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:#07090c;color:#eef3f5;color-scheme:dark;font:17px/1.5 Inter,system-ui,sans-serif;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,3fr) minmax(260px,2fr)}
+#view{display:grid;place-items:center;padding:20px}
+canvas{max-width:100%;max-height:100%;aspect-ratio:4/3;width:100%;object-fit:contain;border-radius:28px;background:#000}
+#log{overflow:auto;padding:24px 24px 8px 8px;display:flex;flex-direction:column;gap:12px}
+#log p{margin:0;padding:10px 16px;border-radius:18px;max-width:92%;overflow-wrap:anywhere}
+.Y{align-self:flex-end;background:#1d2730}.R{align-self:flex-start;background:#b8f5d0;color:#06140c}
+#now{min-height:1.5em;color:#9fb0ba;padding-left:6px}
+footer{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 20px 20px}
+button,input[type=text]{font:inherit;height:52px;border-radius:26px;border:0;padding:0 22px;background:#1d2730;color:inherit}
+input[type=text]{flex:1 1 200px}button{cursor:pointer}
+#mic{background:#b8f5d0;color:#06140c;font-weight:600;min-width:190px}#mic.on{background:#ff6b57;color:#1b0400}
+label{display:flex;gap:8px;align-items:center;min-height:44px}label input{width:22px;height:22px;accent-color:#b8f5d0}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(max-width:760px){body{grid-template:auto minmax(0,1fr) auto/1fr}#view{padding:12px}#log{padding:8px 16px}}
+</style></head><body>
+<div id="view"><canvas id="c" width="640" height="480" aria-label="What the glasses show"></canvas></div>
+<div id="log" aria-live="polite"><div id="now">Waiting for Aurora OS to start ...</div></div>
+<footer><button id="mic">Talk</button>
+<label><input type="checkbox" id="free">Always listen (say "Aurora" first)</label>
+<input type="text" id="t" placeholder="or type here" autocomplete="off" aria-label="Type to Aurora"><button id="stop">Quiet</button><button id="apps">Reload apps</button></footer>
+<script>{
+const $=i=>document.getElementById(i),now=$('now'),log=$('log'),g=$('c').getContext('2d'),img=g.createImageData(640,480);
+let ws,ac,mic,mode='0',at=0,playing=new Set,done=false,linked=false;
+const send=(k,d)=>{if(ws&&ws.readyState===1){const b=new Uint8Array(1+(d?d.length:0));b[0]=k.charCodeAt(0);if(d)b.set(d,1);ws.send(b)}};
+const text=(k,t)=>send(k,new TextEncoder().encode(t));
+const say=t=>{now.textContent=t};
+function line(who,t){if(!t)return;const p=document.createElement('p');p.className=who;p.textContent=t;log.insertBefore(p,now);while(log.children.length>80)log.firstChild.remove();log.scrollTop=1e9}
+function sound(){if(!ac)ac=new (window.AudioContext||webkitAudioContext)({sampleRate:16000});return ac.resume()}
+function setMode(m){mode=m;text('M',m);$('mic').classList.toggle('on',m==='1');$('mic').textContent=m==='1'?'Listening ...':'Talk'}
+async function openMic(){
+  await sound();if(mic)return true;
+  try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}})}
+  catch(e){say('The browser gives no microphone: '+e.message);return false}
+  await ac.audioWorklet.addModule(URL.createObjectURL(new Blob([`registerProcessor('ear',class extends AudioWorkletProcessor{constructor(){super();this.b=new Int16Array(640);this.n=0}
+    process(i){const x=i[0][0];if(x)for(const v of x){this.b[this.n++]=Math.max(-1,Math.min(1,v))*32767;if(this.n===640){this.port.postMessage(this.b.slice());this.n=0}}return true}})`],{type:'text/javascript'})));
+  const n=new AudioWorkletNode(ac,'ear');ac.createMediaStreamSource(mic).connect(n);n.port.onmessage=e=>{if(mode!=='0')send('A',new Uint8Array(e.data.buffer))};return true}
+const finished=()=>{if(done&&!playing.size){done=false;send('Q')}};
+function play(d){if(!ac||ac.state!=='running'){return}const s=new Int16Array(d.buffer.slice(d.byteOffset+1)),b=ac.createBuffer(1,s.length,16000),c=b.getChannelData(0);for(let i=0;i<s.length;i++)c[i]=s[i]/32768;
+  const n=ac.createBufferSource();n.buffer=b;n.connect(ac.destination);at=Math.max(at,ac.currentTime+.03);n.start(at);at+=b.duration;playing.add(n);n.onended=()=>{playing.delete(n);finished()}}
+const hush=()=>{for(const n of playing){n.onended=null;n.stop()}playing.clear();at=0;done=false};
+function draw(d){const p=new Uint16Array(d.buffer.slice(d.byteOffset+1)),o=img.data;o.fill(0);const off=(480-p.length/640>>1)*640;for(let i=0;i<p.length;i++){const v=p[i],j=(i+off)*4;o[j]=(v>>11)*255/31;o[j+1]=(v>>5&63)*255/63;o[j+2]=(v&31)*255/31;o[j+3]=255}for(let j=3;j<o.length;j+=4)o[j]=255;g.putImageData(img,0,0)}
+const names={listening:'Listening ...',thinking:'One moment ...',ask:'Aurora waits for your answer.',done:''};
+function connect(){ws=new WebSocket(`ws://${location.host}/wire`);ws.binaryType='arraybuffer';
+  ws.onclose=()=>{say('The emulator is not running. Trying again ...');setTimeout(connect,1500)};
+  ws.onmessage=e=>{const d=new Uint8Array(e.data),k=String.fromCharCode(d[0]),t=()=>new TextDecoder().decode(d.subarray(1));
+    if(k==='F')draw(d);else if(k==='S')play(d);else if(k==='D'){done=true;finished()}else if(k==='X')hush();
+    else if(k==='Y')line('Y',t());else if(k==='R')line('R',t());
+    else if(k==='C'){linked=d[1]===49;say(linked?'Press Talk and speak, or type.':'Waiting for Aurora OS to start ...');if(linked&&mode!=='0')text('M',mode)}
+    else if(k==='H'){const s=t();say(names[s]??s);if(mode==='1'&&(s==='thinking'||s.startsWith('I heard')||s==='ask'||s==='done'))setMode0()}}}
+function setMode0(){mode='0';$('mic').classList.remove('on');$('mic').textContent='Talk';if($('free').checked)setMode('2')}
+$('mic').onclick=async()=>{if(mode==='1'){send('E');return}if(await openMic())setMode('1')};
+$('free').onchange=async e=>{if(e.target.checked){if(await openMic())setMode('2');else e.target.checked=false}else setMode('0')};
+$('t').onkeydown=e=>{if(e.key==='Enter'&&e.target.value.trim()){sound();text('T',e.target.value.trim().slice(0,240));e.target.value=''}};
+$('stop').onclick=()=>{hush();text('T','stop')};$('apps').onclick=()=>{send('R');say('The apps are loaded again.')};
+connect()}</script></body></html>

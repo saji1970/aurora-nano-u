@@ -1,0 +1,34 @@
+---
+> remember that the code for the garage is four seven one
+< code for the garage is
+> remind me to call my mother
+< When should I remind you to call your mother
+> in two seconds
+< in 2 seconds I'll remind you to call your mother
+> (wait 3)
+< time to call your mother
+> remind me in twenty minutes to check the pump
+< in 20 minutes I'll remind you to check the pump
+> what did i ask you to remember
+< garage
+< check the pump
+> set a timer for five minutes
+< in 5 minutes
+> how much time is left
+< left
+> cancel the timer
+< off
+> delete the last note
+< garage.*delete it
+> yes
+< gone
+> what are my notes
+<! garage
+> remind me at half past six in the morning to take my pills
+< at 6:30 in the morning I'll remind you to take your pills
+> note buy two bags of cement
+< buy two bags of cement
+> make a note
+< (What should I remember|What is it)
+> my brother's birthday is in may
+< your brother's birthday is in may

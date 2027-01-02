@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "appId": "org.aurora.quiz",
+  "appName": "Quiz",
+  "capabilities": [
+    {
+      "id": "org.aurora.quiz.play",
+      "title": "play a quiz",
+      "description": "Asks questions one after the other and counts the right answers.",
+      "params": [{ "name": "rounds", "type": "integer", "required": false }],
+      "examples": ["play a quiz", "let's play a quiz", "let's play a game", "ask me {rounds} questions", "quiz me", "test my knowledge", "i want to play a game", "start the quiz"]
+    }
+  ]
+}

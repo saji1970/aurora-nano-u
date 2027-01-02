@@ -109,11 +109,13 @@ phone. Nothing has to be plugged in or loaded.
 3. Linux starts `/init` (`sw/os/init.c`), which mounts the data partition of the
    built-in storage on `/data`, keeps the assistant and the network script
    running, and handles power off.
-4. The assistant (`sw/os/main.c`) takes a line of plain words, picks a
-   capability, and answers on the HUD. Sending anything and powering off need a
-   "yes" first. A small language model of our own
-   ([lang/](../lang)) finds the action in free wording. It runs on the CPU, without a connection; exact
-   commands are matched by keyword.
+4. The assistant (`sw/os/main.c`) holds a conversation with the wearer. It remembers what was said before ("send it",
+   "tell her I'm late", "and the blue one"), asks for what is missing, and takes corrections. A small language model of our own
+   ([lang/](../lang)) finds the action, or the kind of small talk, in free wording. It runs on the CPU, without a connection;
+   exact commands are matched by keyword. Sending anything, deleting and powering off need a "yes" first.
+   * Listening (`speech.c`, [speech/](../speech)) and speaking (`voice.c`) also run inside Aurora OS. **In the emulator only so far:**
+     the chip has no driver for its microphone and speaker yet, and its CPU alone is too slow for them.
+   * Apps of other makers take part in the same conversation: [app-conversation.md](app-conversation.md).
 
 The SD slot stays for the first installation and for repair: if the built-in
 storage holds no valid system, the boot ROM tries the card. GPIO_IN[1:0] can force the

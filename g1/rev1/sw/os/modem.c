@@ -12,6 +12,9 @@
 #include <unistd.h>
 #include "aurora.h"
 
+#ifndef MODEM
+#define MODEM "/dev/ttyS1"
+#endif
 static int fd = -1;
 static char reply[512];
 
@@ -65,7 +68,7 @@ int modem_open(void)
 
 	if (fd >= 0)
 		return 0;
-	fd = open("/dev/ttyS1", O_RDWR | O_NOCTTY);
+	fd = open(MODEM, O_RDWR | O_NOCTTY);
 	if (fd < 0)
 		return -errno;
 	tcgetattr(fd, &t);

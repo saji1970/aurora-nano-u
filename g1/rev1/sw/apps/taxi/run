@@ -1,0 +1,6 @@
+#!/bin/sh
+# Taxi: an example with three blanks and a "yes" before it starts. Books nothing.
+while read -r word name value; do
+	case "$word $name" in "with place") place="$value" ;; go*) break ;; esac
+done
+echo "say This is only a demonstration, so no taxi is coming. A real app would now book your ride to $place."

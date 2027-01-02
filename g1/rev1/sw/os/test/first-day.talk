@@ -1,0 +1,40 @@
+--- a new wearer
+< What should I call you
+> my name is saji
+< Saji
+> hey aurora how are you today
+< you\?
+> thank you
+< (welcome|Any time|help|pleasure)
+> what's my name
+< You are Saji
+> tell my brother i am running ten minutes late
+< number for your brother
+> five five five one two three four
+< remember the number for your brother: 5 5 5 1 2 3 4
+< your brother: "i am running ten minutes late"
+> no the number is 5551235
+< 5 5 5 1 2 3 5.*ten minutes late
+> no, say i'll be there at eight
+< your brother: "i'll be there at eight"
+> yeah go ahead
+< (Sent|on its way)
+> tell him to wait at the gate
+< your brother: ".*wait at the gate"
+> nope
+<! Sent
+< (won't send|Not sent)
+> what did you say
+< (won't send|Not sent)
+> text maria that dinner is ready
+< number for Maria
+> never mind
+< (never mind|forgotten)
+--- keep
+< Saji
+> text my brother
+< What should I tell your brother
+> the meeting has moved to friday
+< "the meeting has moved to friday"
+> yes please
+< (Sent|on its way)
