@@ -201,6 +201,11 @@ Points 1 to 5 come from the first layout, without pads and without NPU2.
     Now: IHP's blocks in `layout/ihp130_sram.sv`, part 8 of the self test (on the gates too), `layout/as_seen.py`, which takes out of
     the simulation what synthesis does not see, and `layout/empty.py`, which looks in the gates for parts that are
     only constants. On the old gates it finds these four among 725,616 cells, and nothing else.
+31. **Look at the longest paths before the placement is final, and cut them in the design.** With the TLB memories at work, the path from the data
+    cache's tags through the commit stage, the next fetch address and both TLBs was 2.7 ns too long after the clock tree, and the repair
+    stopped at 0.7 ns. Three changes in the design brought it to 1.0 ns before any repair, more than days of resizing: the answer of an
+    atomic instruction passes a register (one clock more for each), the shared TLB sees an instruction miss one clock later, and the interrupt
+    controller finds the winner as a tree in 5 steps (proven equal with ABC; the tree and the proof are from the trial in 7 nm).
 
 ## Checks
 

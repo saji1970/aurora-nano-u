@@ -25,3 +25,5 @@ export GLOBAL_ROUTE_ARGS = -allow_congestion -congestion_iterations 15 -verbose
 export DETAILED_ROUTE_ARGS = -drc_report_iter_step 1
 # Each round of the antenna repair in the wire plan takes up to an hour. Two bring 4,393 places down to about 160
 export MAX_REPAIR_ANTENNAS_ITER_GRT = 2
+# The drawn wires turned out up to 0.6 ns slower than the estimates before them: leave room for them (ns)
+export SETUP_SLACK_MARGIN = 0.4

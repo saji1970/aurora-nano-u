@@ -102,8 +102,32 @@ source $::env(REV1)/layout/rambus.sdc
 # what two clock paths have in common, and needed more than 17 GB. Without variation inside one
 # chip in the libraries that correction is close to nothing, and leaving it out is the safe side.
 sta::set_crpr_enabled 0
+# The paths from the eight tag memories of the data cache are the slowest of the chip, those into them have time to spare. The
+# clock tree puts 3 to 5 buffers in front of each only to slow its clock down: take two of them out again (docs/layout.md, lesson 28).
+# All of them would leave the paths into the memories too short of time
+proc early_tags {} {
+    set gone {}; set n 0
+    foreach i [[ord::get_db_block] getInsts] {
+        if {![[$i getMaster] isBlock] || ![regexp {i_dcache/.*gen_dir_sram} [$i getName]]} continue
+        incr n; set k 0; set net [[$i findITerm A_CLK] getNet]
+        while {$k < 2} {
+            set b [[$net getFirstOutput] getInst]; set name [file tail [$b getName]]
+            if {![regexp {^(delaybuf|clkbuf_leaf)_} $name]} break
+            set net [[$b findITerm A] getNet]
+            if {[string match delaybuf_* $name] } { incr k; if {$b ni $gone} { lappend gone $b } }
+        }
+    }
+    foreach b $gone {
+        set in [[$b findITerm A] getNet]; set out [[$b findITerm X] getNet]
+        foreach t [$out getITerms] { if {![$t isOutputSignal]} { $t disconnect; $t connect $in } }
+        odb::dbInst_destroy $b; odb::dbNet_destroy $out
+    }
+    puts "early_tags: [llength $gone] clock buffers taken out in front of $n memories"
+    if {$n != 8} { error "early_tags: $n memories, not 8" }
+}
 rename repair_timing_helper repair_after_clock
 proc repair_timing_helper {args} {
+    early_tags; estimate_parasitics -placement
     write_db $::env(RESULTS_DIR)/clock.odb; write_sdc -no_timestamp $::env(RESULTS_DIR)/clock.sdc
     repair_after_clock {*}$args -skip_crpr
 }
