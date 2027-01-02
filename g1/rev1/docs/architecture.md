@@ -272,5 +272,5 @@ Yosys is usually larger than the vendor tool, so treat it as an upper estimate.
 | Several cameras, video decoding | the 360 degree view | stitch on the server, send one stream; hardware decoder is licensed IP |
 | MIPI camera and display links | small sensors and micro-displays | bridge chips on the board first |
 | GPU | 3D graphics | the HUD is drawn by the CPU; Vortex later |
-| Encrypted storage, system updates (secure boot is done) | police use, and a phone-like update that cannot brick the glasses | OpenTitan blocks; two copies of the system on the eMMC |
+| Encrypted storage, system updates (secure boot is done) | professional use, and a phone-like update that cannot brick the glasses | OpenTitan blocks; two copies of the system on the eMMC |
 | Secure link to command and control, drones | the product goal; today only plain text messages and photos | TLS with a device certificate, then live video |
