@@ -1,0 +1,5 @@
+text touches 7.8% of the groups of four pixels, panel 39.4%
+weights 1,688,136 -> 464,136 bytes, whole file 3,264,888 -> 2,040,888
+test.tsv: 116 sentences, best action right: float 107, 8-bit 107; other action than float: 0, other message: 2, certainty differs by at most 0.015; the two 8-bit versions agree: True
+dev.tsv: 260 sentences, best action right: float 250, 8-bit 250; other action than float: 0, other message: 1, certainty differs by at most 0.024; the two 8-bit versions agree: True
+CLINC150 test: 5163 sentences, best action right: float 4729, 8-bit 4729; other action than float: 13, other message: 43, certainty differs by at most 0.044; the two 8-bit versions agree: True

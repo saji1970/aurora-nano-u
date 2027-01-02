@@ -1,0 +1,8 @@
+base    Chip area for module '\g1r1_cpu': 3619844.499600
+x    Chip area for module '\g1r1_cpu': 3766898.784600
+zkn    Chip area for module '\g1r1_cpu': 3715817.905800
+all    Chip area for module '\g1x_ops': 124505.073000
+blend    Chip area for module '\one': 70820.719200
+diff    Chip area for module '\one': 10274.909400
+dot8    Chip area for module '\one': 45102.808800
+delay, slow corner, no wires: 4540 ps

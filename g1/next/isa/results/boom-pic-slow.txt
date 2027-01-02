@@ -1,0 +1,30 @@
+[UART] UART0 is here (stdin/stdout).
+text
+ blend plain: 1356083 clocks, 1975666 instructions
+ blend tuned: 356762 clocks, 274688 instructions
+ blend own: 309027 clocks, 159591 instructions
+  own and plain: same
+  tuned is off by at most 1 of 63
+panel
+ blend plain: 1912064 clocks, 2366596 instructions
+ blend tuned: 574057 clocks, 773248 instructions
+ blend own: 303887 clocks, 183911 instructions
+  own and plain: same
+  tuned is off by at most 1 of 63
+movement 320 x 240
+ diff plain: 1752294 clocks, 2536605 instructions
+ diff tuned: 537741 clocks, 715540 instructions
+ diff own: 271447 clocks, 190860 instructions
+  own, tuned and plain: same
+  most movement in column 13, row 7
+movement 80 x 60
+ diff plain: 106952 clocks, 158985 instructions
+ diff tuned: 32632 clocks, 60160 instructions
+ diff own: 25051 clocks, 22560 instructions
+  own, tuned and plain: same
+  most movement in column 12, row 7
+encryption, AES-128, 8 KB
+  FIPS 197 example: same
+ aes plain: 370813 clocks, 715293 instructions
+PASS
+exit 0

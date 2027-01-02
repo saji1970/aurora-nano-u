@@ -1,0 +1,20 @@
+128 -> 128: 11491 clocks
+128 -> 384: 32633 clocks
+128 -> 128: 11377 clocks
+128 -> 256: 22005 clocks
+256 -> 128: 21255 clocks
+6 words, whole model: 273301 clocks in NPU2
+128 -> 128: 12823 clocks
+128 -> 384: 35339 clocks
+128 -> 128: 12823 clocks
+128 -> 256: 24075 clocks
+256 -> 128: 23493 clocks
+15 words, whole model: 300013 clocks in NPU2
+wrong results: 0
+PASS
+
+g1r1sim: syscon code 0x3333 -> PASS / power off
+g1r1sim: projector 0 pictures, 0 errors
+g1r1sim: 12766623 cycles, 372.0 s, 34 kcycles/s; 0 frames shown, 0 camera frames, SD 0 reads 0 writes, 0 bad DRAM accesses
+g1r1sim: RAM set up 97 times, 5528 rules broken while trying out delays
+g1r1sim: RAM 348800 bursts, 10.6 bytes each, longest 2860 ns, 0 rules broken

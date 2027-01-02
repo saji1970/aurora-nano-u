@@ -1,0 +1,11 @@
+[UART] UART0 is here (stdin/stdout).
+grab a shot of this
+ lang float: 8517987 clocks, 8910050 instructions
+  photo, 8679 / 10000
+ lang 8-bit: 4973688 clocks, 7518003 instructions
+  photo, 8639 / 10000
+ lang 8-bit own: 2826719 clocks, 2460995 instructions
+  photo, 8639 / 10000
+  message: same
+PASS
+exit 0

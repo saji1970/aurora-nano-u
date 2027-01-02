@@ -1,0 +1,23 @@
+grab a shot of this
+ lang float: 13044807 clocks, 8910051 instructions
+  photo, 8679 / 10000
+ lang 8-bit: 10998474 clocks, 7518005 instructions
+  photo, 8648 / 10000
+ lang 8-bit own: 4057656 clocks, 2460997 instructions
+  photo, 8648 / 10000
+  message: same
+let headquarters know that the north gate is open and two people went inside
+ lang float: 27638831 clocks, 18736742 instructions
+  report, 9800 / 10000
+ lang 8-bit: 23415113 clocks, 16061859 instructions
+  report, 9800 / 10000
+ lang 8-bit own: 9548195 clocks, 5977859 instructions
+  report, 9800 / 10000
+  message: same
+PASS
+
+g1r1sim: syscon code 0x3333 -> PASS / power off
+g1r1sim: projector 0 pictures, 0 errors
+g1r1sim: 92378844 cycles, 2799.6 s, 33 kcycles/s; 0 frames shown, 0 camera frames, SD 0 reads 0 writes, 0 bad DRAM accesses
+g1r1sim: RAM set up 97 times, 5528 rules broken while trying out delays
+g1r1sim: RAM 1445181 bursts, 14.1 bytes each, longest 2740 ns, 0 rules broken

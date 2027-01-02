@@ -1,0 +1,36 @@
+text
+ blend plain: 2627841 clocks, 1975666 instructions
+ blend tuned: 864925 clocks, 274688 instructions
+ blend own: 738437 clocks, 159591 instructions
+  own and plain: same
+  tuned is off by at most 1 of 63
+panel
+ blend plain: 3714468 clocks, 2366596 instructions
+ blend tuned: 1389201 clocks, 773248 instructions
+ blend own: 742996 clocks, 183911 instructions
+  own and plain: same
+  tuned is off by at most 1 of 63
+movement 320 x 240
+ diff plain: 3803023 clocks, 2536605 instructions
+ diff tuned: 1303132 clocks, 715540 instructions
+ diff own: 871497 clocks, 190860 instructions
+  own, tuned and plain: same
+  most movement in column 13, row 7
+movement 80 x 60
+ diff plain: 238465 clocks, 158985 instructions
+ diff tuned: 75450 clocks, 60160 instructions
+ diff own: 33170 clocks, 22560 instructions
+  own, tuned and plain: same
+  most movement in column 12, row 7
+encryption, AES-128, 8 KB
+  FIPS 197 example: same
+ aes plain: 742536 clocks, 715293 instructions
+ aes standard instructions: 29894 clocks, 27700 instructions
+  both: same
+PASS
+
+g1r1sim: syscon code 0x3333 -> PASS / power off
+g1r1sim: projector 0 pictures, 0 errors
+g1r1sim: 26000999 cycles, 849.9 s, 31 kcycles/s; 0 frames shown, 0 camera frames, SD 0 reads 0 writes, 0 bad DRAM accesses
+g1r1sim: RAM set up 97 times, 5528 rules broken while trying out delays
+g1r1sim: RAM 612545 bursts, 12.8 bytes each, longest 2740 ns, 0 rules broken
