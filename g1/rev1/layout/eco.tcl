@@ -89,15 +89,45 @@ foreach name [lines DIODES] {
 }
 puts "eco: [llength [lines SIZES]] sizes, [llength [lines CONNECT]] pins reconnected, [llength [lines REMOVE]] buffers removed, $n delay cells, $k diodes"
 # every other cell stays where it is: pushed aside, it would change the timing of its own wires, and
-# the router stops at nets whose cells moved
-set held {}
+# the router stops at nets whose cells moved. Only where two cells lie on each other, because
+# one got bigger or is new (SIZES, layout/setup.tcl), they may move; of a clock's cell or a
+# flip-flop and another only the other
+proc clocked {c} { foreach t [$c getITerms] { set n [$t getNet]; if {$n ne "NULL" && [$n getSigType] eq "CLOCK"} { return 1 } }; return 0 }
+set rows {}
 foreach c [$block getInsts] {
+    if {![$c isPlaced] || [regexp "^(early|charge)_${run}_" [$c getName]]} continue
+    set b [$c getBBox]; lappend rows [list [$b yMin] [$b xMin] [$b xMax] $c]
+}
+array unset loose; array set loose {}; set lasty {}
+foreach r [lsort -integer -index 0 [lsort -integer -index 1 $rows]] {
+    lassign $r y x0 x1 c
+    if {$y eq $lasty && $x0 < $end} {
+        set a [clocked $c]; set b [clocked $last]
+        if {!$a || $b} { set loose($c) 1 }
+        if {!$b || $a} { set loose($last) 1 }
+    }
+    if {$y ne $lasty || $x1 > $end} { set end $x1; set last $c }
+    set lasty $y
+}
+unset rows
+set held {}; array set from {}
+foreach c [$block getInsts] {
+    if {[info exists loose($c)]} { $c setPlacementStatus PLACED; set from($c) [$c getLocation]; continue }
     if {[$c getPlacementStatus] eq "PLACED" && ![regexp "^(early|charge)_${run}_" [$c getName]]} {
         $c setPlacementStatus FIRM; lappend held $c
     }
 }
-detailed_placement
+puts "eco: [array size loose] cells lie on each other and may move"
+# the other method ("negotiation") never ends here: most cells are fixed
+detailed_placement -use_diamond_legalizer
 check_placement -verbose
+set moved 0
+foreach c [$block getInsts] {
+    if {![info exists from($c)] || [$c getLocation] eq $from($c)} continue
+    incr moved
+    foreach t [$c getITerms] { set net [$t getNet]; if {$net ne "NULL" && [$net getSigType] ni {POWER GROUND}} { unwire $net } }
+}
+puts "eco: $moved of them moved"
 foreach c $held { $c setPlacementStatus PLACED }
 global_route -end_incremental -allow_congestion
 lead_guides
