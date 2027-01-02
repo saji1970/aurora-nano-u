@@ -18,6 +18,8 @@ fi
 sed "s|^export REV1 .*|export REV1 = $PWD|" layout/config.mk > build/layout/config.mk
 cp layout/chip.mk build/layout/chip.mk
 mkdir -p "$WORK"; TOP=$(git rev-parse --show-toplevel)
+# The fine wiring saves itself after every round, 1 GB each (layout/snapshots.tcl): keep the newest two, the older one is surely complete.
+( while sleep 10; do ls -t "$WORK"/results/*/*/"${VARIANT:-base}"/snap/*.odb 2> /dev/null | tail -n +3 | xargs -r rm -f || true; done ) & trap "kill $!" EXIT
 docker run --rm --name aurora-layout${VARIANT:+-$VARIANT} -v "$TOP:$TOP:ro" -v "$WORK:$WORK" -v "$IHP_PDK:$IHP_PDK:ro" -v "$CVA6:$CVA6:ro" \
   ${PLACES:+-v "$PLACES:$PLACES:ro" -e SCAN_PLACES="$PLACES"} -w /OpenROAD-flow-scripts/flow openroad/orfs bash -c \
   "source ../env.sh > /dev/null 2>&1; make ${MAKEARGS:-} REV1=$PWD DESIGN_CONFIG=$PWD/build/layout/$CONFIG.mk WORK_HOME=$WORK IHP_PDK=$IHP_PDK ${VARIANT:+FLOW_VARIANT=$VARIANT} NUM_CORES=$(nproc) ${1:-finish}"
