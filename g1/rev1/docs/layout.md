@@ -219,7 +219,10 @@ the gates, and go into the next layout.
 
 **Clean start at power-on** (`rtl/g1r1_reset.sv`). The chip resets itself when the supply comes up, also if
 the board's reset line is late or missing, and waits until the clock has run for 65,536 clocks (1.4 ms).
-IHP's kit has no analog cell for this, so it is done with a counter kept in three codes that cannot agree by chance. The
+IHP's kit has no analog cell for this, so it is done with a counter kept in several codes that hardly ever agree by chance.
+Synthesis merged the third copy with the other two, since it only reorders their bits: 39 of 55 flip-flops are left, and random
+values agree once in 65,536 power-ons, not once in four thousand million. The reset is then shorter, not missing. For the next
+synthesis each copy has to sit in a small module of its own (`keep_hierarchy`; `keep` is not enough). The
 board still needs its voltage supervisor for slow dips of the supply.
 
 **Adjustable RAM delay** (`g1r1_quarter_delay` in `rtl/g1r1_hyperram.sv`). The RAM bus needs a delay of about a quarter clock, 5.2 ns, in
