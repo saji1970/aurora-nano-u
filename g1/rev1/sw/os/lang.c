@@ -16,7 +16,7 @@ struct head {
 	uint32_t version, dim, heads, layers, ff, maxlen, tri, intents, words, rows;
 	float vscale, tscale;
 	uint32_t pad[3];
-	char name[16][8];
+	char name[48][8];
 };
 
 static const struct head *H;
@@ -33,8 +33,8 @@ int lang_init(const void *file, size_t size)
 	const char *p = file;
 
 	H = NULL;
-	if (size < sizeof *h || memcmp(h->magic, "ALNG", 4) || h->version != 2 || h->dim != DIM || h->heads != HEADS ||
-	    h->ff != FFN || h->maxlen != WORDS || h->layers > 16 || h->intents < 1 || h->intents > 16 ||
+	if (size < sizeof *h || memcmp(h->magic, "ALNG", 4) || h->version != 3 || h->dim != DIM || h->heads != HEADS ||
+	    h->ff != FFN || h->maxlen != WORDS || h->layers > 16 || h->intents < 1 || h->intents > 48 ||
 	    h->words < 1 || h->words > 65535 || h->rows < 1 || h->rows > 65535 || h->tri < 1 || h->tri > 65536)
 		return -ENOEXEC;
 	size_t f = 4 * DIM + WORDS * DIM + (DIM + 1) * DIM +
@@ -213,9 +213,12 @@ int lang_read(const char *line, struct lang *r)
 		for (int i = 0; i < n * DIM; i++) x[i] += y[i];
 	}
 	f = layernorm(f, x, y, n);
-	float p[16], s[WORDS * 2];
+	float p[48], s[WORDS * 2], len = 1e-9f;
 	f = linear(f, y, DIM, p, H->intents, 1);
 	linear(f, y, DIM, s, 2, n);
+	for (int i = 0; i < DIM; i++) len += y[i] * y[i];
+	len = 1 / __builtin_sqrtf(len);
+	for (int i = 0; i < DIM; i++) r->sense[i] = y[i] * len;
 	softmax(p, H->intents);
 
 	int k = 0, a = 1, b = 1;

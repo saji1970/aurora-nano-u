@@ -46,7 +46,7 @@ class Net(nn.Module):
         x = s.drop(s.inp(e) + s.pos[:tok.shape[1]])
         for b in s.blocks: x = b(x, mask)
         x = s.norm(x)
-        return s.intent(x[:, 0]), s.span(x).masked_fill(~mask[..., None], -1e9)
+        return s.intent(x[:, 0]), s.span(x).masked_fill(~mask[..., None], -1e9), F.normalize(x[:, 0], dim=-1)
 
 class Coder:
     def __init__(s, words): s.row = {w: i + 4 for i, w in enumerate(words)}

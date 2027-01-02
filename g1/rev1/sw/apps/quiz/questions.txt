@@ -1,0 +1,7 @@
+Which planet is the largest: Mars, Jupiter or Venus?|mars,jupiter,venus|jupiter
+How many legs does a spider have?|six,eight,ten|eight
+Which is the longest river in Africa?|the nile,the congo,the niger|nile
+What is frozen water called?|ice,steam,snow|ice
+Which animal is the tallest?|elephant,giraffe,horse|giraffe
+What colour do you get from blue and yellow?|green,orange,purple|green
+How many days are in a leap year?|three hundred sixty six|sixty six

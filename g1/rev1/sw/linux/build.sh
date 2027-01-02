@@ -39,6 +39,7 @@ dir /bin 755 0 0
 dir /lib 755 0 0
 file /lib/person.net $REV1/build/person.net 644 0 0
 file /lib/lang.net $REV1/lang/lang.net 644 0 0
+dir /apps 755 0 0
 file /init $OUT/os/init 755 0 0
 file /bin/aurora $OUT/os/aurora 755 0 0
 file /bin/npu2-check $OUT/os/npu2-check 755 0 0
@@ -47,6 +48,11 @@ file /bin/netd $REV1/sw/os/netd.sh 755 0 0
 file /bin/netup $REV1/sw/os/netup.sh 755 0 0
 file /bin/busybox $OUT/busybox/busybox 755 0 0
 EOF
+# the apps that come with it; more can be put on the storage, in /data/apps
+for d in "$REV1"/sw/apps/*/; do
+  a="$(basename "$d")"; echo "dir /apps/$a 755 0 0"
+  for f in "$d"*; do m=644; [ "$(basename "$f")" = run ] && m=755; echo "file /apps/$a/$(basename "$f") $f $m 0 0"; done
+done >> "$OUT/initramfs.list"
 for a in $(cat "$OUT/busybox/applets.txt"); do echo "slink /bin/$a busybox 777 0 0"; done >> "$OUT/initramfs.list"
 
 # 4. kernel, with the Aurora drivers copied into drivers/aurora

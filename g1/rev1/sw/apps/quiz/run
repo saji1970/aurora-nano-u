@@ -1,0 +1,17 @@
+#!/bin/sh
+# Quiz: an example of a longer talk. "expect" tells the speech recogniser which answers are likely.
+rounds=3
+while read -r word rest; do
+	case "$word" in with) rounds="${rest#rounds }" ;; go) break ;; esac
+done
+right=0; n=0
+echo "say All right, a quiz. Say stop when you have had enough."
+while [ $n -lt "$rounds" ] && IFS='|' read -r question answers good <&3; do
+	n=$((n + 1))
+	echo "expect $answers"
+	echo "ask Question $n. $question"
+	IFS=' ' read -r word rest || exit 0
+	[ "$word" = stop ] && exit 0
+	case "$word $rest" in *"$good"*) right=$((right + 1)); echo "say Right!" ;; *) echo "say Not quite. It is $good." ;; esac
+done 3< questions.txt
+echo "say You got $right out of $n."

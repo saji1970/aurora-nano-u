@@ -40,7 +40,7 @@ static int send_all(int s, const void *p, size_t n)
 }
 
 /* The address of the command centre is one line, "a.b.c.d port", in this file. */
-#define CENTRE "/data/command-centre.txt"
+#define CENTRE DATA "/command-centre.txt"
 
 int centre_post(const char *path, const char *type, const void *body, size_t len, char *reply, size_t rn)
 {

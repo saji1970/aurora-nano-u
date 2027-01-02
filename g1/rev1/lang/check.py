@@ -8,7 +8,7 @@ net = Net(s["net"]["vec"][4:-1].numpy(), s["net"]["tri"][:-1].numpy()); net.vec 
 with torch.no_grad():                       # the letter table is rounded to 8 bits in the file
     t = net.tri[:TRI]; q = t.abs().max() / 127; t.copy_((t / q).round() * q)
 coder = Coder(s["words"])
-lines = [l.split("\t")[1].strip() for f in ("dev.tsv", "test.tsv") for l in open(f) if l.strip() and l[0] != "#"] + [t for t, _ in data.clinc(clinc_file, "test")]
+lines = [l.split("\t")[1].strip() for f in ("dev.tsv", "test.tsv") for l in open(f) if l.strip() and l[0] != "#"] + [t for t, _, _ in data.clinc(clinc_file, "test")]
 lines += ["", "   ", "Hello, World!", "it's  5:30 o'clock -- really?", "x" * 180, "a " * 90 + "end", "'''"]
 exe = tempfile.mktemp()
 subprocess.run(["cc", "-O2", "-Wall", "-Wextra", f'-DLANG_NET="{os.path.abspath(net_file)}"', "-fsanitize=address,undefined", "-o", exe, "check.c", "../sw/os/lang.c", "-lm"], check=True)

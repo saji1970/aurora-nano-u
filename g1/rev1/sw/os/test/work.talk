@@ -1,0 +1,47 @@
+---
+> take a photo
+< saved
+> send it to the command centre
+< command centre\?
+> yes
+< north gate
+> take a photo and send it to headquarters
+< saved
+< command centre\?
+> no
+< won't
+> find something red
+< something red
+> and what about blue
+< (something|nothing) blue
+> is anybody there
+< person
+> let headquarters know that the road is blocked
+< the command centre: "the road is blocked"
+> change it
+< What should it say|How should it go
+> the road is blocked at the bridge
+< "the road is blocked at the bridge"
+> send it
+< (command centre|They have it)
+> do that again
+<! sent
+> where is it
+<! Sent
+> find something
+< colour
+> green
+< green
+> is the system okay
+< (fine|works|systems are working)
+> switch yourself off
+< off\?
+> no wait
+<! Goodbye
+> send a photo to the office
+< command centre\?
+> what time is it
+< It's
+<! Sent
+> yes
+<! Sent

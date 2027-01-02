@@ -1,0 +1,55 @@
+---
+> add milk to my shopping list
+< Okay, milk. Anything else
+> bread
+< Okay, bread
+> and also two kilos of rice
+< two kilos of rice
+> no that's all
+< 3 things
+> what is on my shopping list
+< milk.*bread.*rice
+> could you put some eggs on my shopping list please
+< Okay, some eggs. Anything else
+> no
+< 4 things
+> i am in the shop
+< milk\. Do you have it
+> yes
+< Next is bread
+> got it
+< Next is two kilos
+> not yet
+< Next is some eggs
+> never mind
+< stop there|All right
+> what do i need to buy
+< rice
+> i need a taxi
+< Where do you want to go
+> to the airport
+< how many people
+> just the two of us
+< small car or a large
+> hmm what can i get
+< small or large
+> a big large one
+< Taxi Demo: a large taxi to (to )?the airport for 2
+> yes
+< demonstration
+> book a taxi to the station
+< how many
+> take a photo
+< saved
+> let's play a quiz
+< Question 1
+> i think it is jupiter
+< Right.*Question 2
+> six
+< Not quite.*eight.*Question 3
+> stop
+< (stop there|All right)
+> text 5551234 i am at the shop
+< 5551234: "i am at the shop"
+> no
+<! [^t] sent
