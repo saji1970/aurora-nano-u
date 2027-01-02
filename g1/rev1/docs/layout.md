@@ -3,8 +3,14 @@
 How big, how fast and how expensive the chip would be in IHP's 130 nm process, from
 a real layout made with free tools instead of a comparison with other chips. It is the whole
 chip: CPU, all blocks, the stronger AI engine (NPU2) and the pads, with every wire drawn, seal ring and
-metal fill. The layout file is finished and passes the [checks](#checks) we can run with free tools. **We should not order this
+metal fill. It passes the [checks](#checks) we ran with free tools, but has a fault that they did not find, see below. **We should not order this
 chip yet**: a few things are still missing in the design itself, listed [below](#before-a-factory-could-make-it).
+
+> **Fault found on 2 January 2027: do not use this layout.** The four memories of CVA6's shared TLB (64 x 64 bits each) are missing from it.
+> CVA6's `tc_sram_wrapper.sv` holds them between `synthesis translate_off` and `translate_on`: the simulation sees them, synthesis
+> skips them without an error. A chip made from this layout would pass the self test and would not start Linux. The checks below missed it, because
+> the self test does not use virtual memory and `layout/same.py` starts from the netlist after synthesis. Linux was started only on
+> the RTL. The layout is being made again with the memories and a test for them. The figures below are those of the faulty layout.
 
 ## Result
 

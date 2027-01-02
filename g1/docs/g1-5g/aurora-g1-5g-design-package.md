@@ -21,7 +21,7 @@ Almost all of this chip is still to be designed or licensed: the tested logic is
 
 ## 2. What the product has to do
 
-The glasses are for commercial users such as police and security teams. The wearer sees what nearby cameras and drones see, scans a perimeter, and stays linked to a command centre.
+The glasses are for professional users. The wearer sees what nearby cameras and drones see, scans a perimeter, and stays linked to a command centre.
 
 ### How the 360° view works
 

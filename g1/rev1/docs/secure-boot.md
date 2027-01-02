@@ -20,7 +20,7 @@ stops. There is no way around the check: no pin, no command, no password.
 
 | Part | Choice | Why |
 | --- | --- | --- |
-| Signature | RSA, 3072 bits, exponent 65537, SHA-256, PKCS #1 v1.5; the whole decrypted block is compared | About 128 bits of security, on the United States' FIPS list that police buyers ask for, OpenSSL makes it, and checking it is short enough for a ROM: 1.6 KB of code |
+| Signature | RSA, 3072 bits, exponent 65537, SHA-256, PKCS #1 v1.5; the whole decrypted block is compared | About 128 bits of security, on the United States' FIPS list that professional buyers ask for, OpenSSL makes it, and checking it is short enough for a ROM: 1.6 KB of code |
 | Hash | SHA-256 in hardware (`rtl/g1r1_secure.sv`), reading RAM directly | 9 MB in about a quarter of a second; the CPU alone would need several seconds |
 | Time | about 30 ms for the signature | |
 | Boot ROM | 4.5 of 7.6 KB used, and 384 bytes for the key | |
